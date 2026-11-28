@@ -7,7 +7,6 @@ import {
   Newspaper,
   Compass,
   MessageSquare,
-  Info,
   Upload,
   FileText,
   FolderUp,
@@ -17,17 +16,13 @@ import {
   LogIn,
   X,
   Sparkles,
+  BarChart3,
+  BookMarked,
 } from "lucide-react";
 import collegeLogo from "@/assets/college-logo.jpg";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 
 const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
   const location = useLocation();
@@ -63,6 +58,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
       title: "OVERVIEW",
       items: [
         { to: "/", label: "Home", icon: Home },
+        { to: "/analysis", label: "Analysis", icon: BarChart3 },
         { to: "/browse", label: "Browse Notes", icon: BookOpen },
         { to: "/exam-papers", label: "Exam Papers", icon: GraduationCap },
       ],
@@ -70,13 +66,19 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
     {
       title: "LEARNING",
       items: [
-        { to: "/tech-news", label: "Tech News", icon: Newspaper, badge: "Daily" },
+        { to: "/courses", label: "Courses", icon: BookMarked },
         {
           to: "/career-guidance",
           label: "Career Guide",
           icon: Compass,
           badge: "AI",
           isSpecial: true,
+        },
+        {
+          to: "/tech-news",
+          label: "Tech News",
+          icon: Newspaper,
+          badge: "Daily",
         },
         { to: "/community", label: "Community", icon: MessageSquare },
       ],
@@ -87,7 +89,11 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
             title: "ADMIN RESOURCES",
             items: [
               { to: "/upload", label: "Upload Notes", icon: Upload },
-              { to: "/upload-exam-paper", label: "Upload Paper", icon: FileText },
+              {
+                to: "/upload-exam-paper",
+                label: "Upload Paper",
+                icon: FileText,
+              },
               { to: "/my-uploads", label: "Manage Uploads", icon: FolderUp },
             ],
           },
@@ -98,9 +104,15 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
       items: [
         { to: "/profile", label: "Profile", icon: User },
         ...(isAdmin
-          ? [{ to: "/admin", label: "Admin Panel", icon: Shield, isAdminItem: true }]
+          ? [
+              {
+                to: "/admin",
+                label: "Admin Panel",
+                icon: Shield,
+                isAdminItem: true,
+              },
+            ]
           : []),
-        { to: "/about", label: "About", icon: Info },
       ],
     },
   ];
@@ -134,11 +146,17 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
                         active
                           ? "text-primary-foreground"
                           : item.isAdminItem
-                          ? "text-primary"
-                          : "text-muted-foreground group-hover:text-foreground"
+                            ? "text-primary"
+                            : "text-muted-foreground group-hover:text-foreground"
                       }`}
                     />
-                    <span className={item.isAdminItem && !active ? "text-primary font-medium" : ""}>
+                    <span
+                      className={
+                        item.isAdminItem && !active
+                          ? "text-primary font-medium"
+                          : ""
+                      }
+                    >
                       {item.label}
                     </span>
                   </div>
@@ -148,7 +166,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
                       className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
                         active
                           ? "bg-primary-foreground/20 text-primary-foreground"
-                          : "bg-orange-500/15 text-orange-600 dark:text-orange-400"
+                          : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                       }`}
                     >
                       {item.badge}
@@ -199,79 +217,55 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
 
   // ================= COLLAPSED VIEW (IMAGE 2 - MINI ICON RAIL) =================
   const renderCollapsedContent = () => (
-    <TooltipProvider delayDuration={100}>
-      <div className="flex flex-col h-full justify-between items-center py-2 overflow-hidden">
-        {/* Scrollbar-free icon stack */}
-        <div className="flex-1 w-full space-y-2.5 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-2 flex flex-col items-center">
-          {navSections.map((section) => (
-            <div key={section.title} className="space-y-1 flex flex-col items-center w-full">
-              {section.items.map((item) => {
-                const Icon = item.icon;
-                const active = isActive(item.to);
-                return (
-                  <Tooltip key={item.to}>
-                    <TooltipTrigger asChild>
-                      <Link
-                        to={item.to}
-                        className={`flex items-center justify-center w-9 h-9 rounded-xl transition-all ${
-                          active
-                            ? "bg-primary text-primary-foreground shadow-sm"
-                            : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-                        }`}
-                      >
-                        <Icon className="h-4.5 w-4.5" />
-                      </Link>
-                    </TooltipTrigger>
-                    <TooltipContent side="right" className="font-medium text-xs">
-                      {item.label}
-                      {item.badge && (
-                        <span className="ml-1.5 text-[10px] text-orange-400">
-                          ({item.badge})
-                        </span>
-                      )}
-                    </TooltipContent>
-                  </Tooltip>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-
-        {/* Bottom logout icon without line */}
-        <div className="pt-1 w-full flex justify-center">
-          {user ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  onClick={signOut}
-                  className="flex items-center justify-center w-9 h-9 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition"
-                >
-                  <LogOut className="h-4.5 w-4.5" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="right" className="font-medium text-xs text-destructive">
-                Log out
-              </TooltipContent>
-            </Tooltip>
-          ) : (
-            <Tooltip>
-              <TooltipTrigger asChild>
+    <div className="flex flex-col h-full justify-between items-center py-2 overflow-hidden select-none">
+      {/* Scrollbar-free icon stack */}
+      <div className="flex-1 w-full space-y-2.5 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-2 flex flex-col items-center">
+        {navSections.map((section) => (
+          <div
+            key={section.title}
+            className="space-y-1 flex flex-col items-center w-full"
+          >
+            {section.items.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(item.to);
+              return (
                 <Link
-                  to="/login"
-                  className="flex items-center justify-center w-9 h-9 rounded-xl text-muted-foreground hover:bg-primary/10 hover:text-primary transition"
+                  key={item.to}
+                  to={item.to}
+                  className={`flex items-center justify-center w-9 h-9 rounded-xl ${
+                    active
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                  }`}
                 >
-                  <LogIn className="h-4.5 w-4.5" />
+                  <Icon className="h-4.5 w-4.5" />
                 </Link>
-              </TooltipTrigger>
-              <TooltipContent side="right" className="font-medium text-xs">
-                Sign in
-              </TooltipContent>
-            </Tooltip>
-          )}
-        </div>
+              );
+            })}
+          </div>
+        ))}
       </div>
-    </TooltipProvider>
+
+      {/* Bottom logout icon without line */}
+      <div className="pt-1 w-full flex justify-center">
+        {user ? (
+          <button
+            type="button"
+            onClick={signOut}
+            className="flex items-center justify-center w-9 h-9 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+          >
+            <LogOut className="h-4.5 w-4.5" />
+          </button>
+        ) : (
+          <Link
+            to="/login"
+            className="flex items-center justify-center w-9 h-9 rounded-xl text-muted-foreground hover:bg-primary/10 hover:text-primary"
+          >
+            <LogIn className="h-4.5 w-4.5" />
+          </Link>
+        )}
+      </div>
+    </div>
   );
 
   return (

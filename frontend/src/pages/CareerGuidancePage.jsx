@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { CAREER_PATHS } from "@/data/careerData";
+import { roadmapsStore } from "@/lib/roadmapsStore";
 import { CareerPathCard } from "@/components/career/CareerPathCard";
 import { CareerDetailModal } from "@/components/career/CareerDetailModal";
 import { CareerQuizModal } from "@/components/career/CareerQuizModal";
@@ -20,14 +20,15 @@ const CareerGuidancePage = () => {
         setIsDetailModalOpen(true);
     };
     // Filter career paths based on selected branch
+    const allRoadmaps = useMemo(() => roadmapsStore.getRoadmaps(), []);
     const filteredCareers = useMemo(() => {
-        return CAREER_PATHS.filter((path) => {
+        return allRoadmaps.filter((path) => {
             const matchesBranch = selectedDept === ALL_DEPARTMENTS_FILTER ||
                 path.department === selectedDept ||
                 path.department === "All Departments";
             return matchesBranch;
         });
-    }, [selectedDept]);
+    }, [selectedDept, allRoadmaps]);
     return (<div className="min-h-screen pb-16">
       {/* Hero Section */}
       <section className="relative overflow-hidden py-12 md:py-16 bg-card border-b">

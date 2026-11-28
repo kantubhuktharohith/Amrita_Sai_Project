@@ -1,88 +1,258 @@
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { ArrowRight, Sparkles } from "lucide-react";
+import collegeLogo from "@/assets/college-logo.jpg";
 import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, Upload, Search, Compass, FileText } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { fetchNotesWithProfiles } from "@/lib/noteQueries";
-const features = [
-    {
-        icon: Upload,
-        title: "Upload Notes",
-        desc: "Share your notes with juniors. PDFs, images, or documents.",
-    },
-    {
-        icon: Search,
-        title: "Find Quickly",
-        desc: "Search by subject, semester, department, or keyword.",
-    },
-    {
-        icon: Compass,
-        title: "Career Guidance",
-        desc: "4-Year milestones, skills, project ideas & placement roadmaps for all branches.",
-    },
-    {
-        icon: BookOpen,
-        title: "Quality First",
-        desc: "Admin-reviewed uploads ensure only good content.",
-    },
-];
-const HomePage = () => {
-    const { data: topNotes = [] } = useQuery({
-        queryKey: ["top-notes"],
-        queryFn: () => fetchNotesWithProfiles({
-            status: "approved",
-            orderBy: "downloads",
-            limit: 4,
-        }),
-    });
-    return (<div>
-      <section className="relative overflow-hidden py-20 md:py-28">
-        <div className="absolute inset-0 bg-hero-gradient opacity-5"/>
-        <div className="container relative">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mx-auto max-w-2xl text-center">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border bg-card px-4 py-1.5 text-sm text-muted-foreground">
-              <BookOpen className="h-4 w-4 text-primary"/>
-              Amrita Sai Institute of Science & Technology
-            </div>
-            <h1 className="mb-4 font-display text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl">
-              Get the <span className="text-gradient">material</span> you need
-            </h1>
-            <p className="mb-8 text-lg text-muted-foreground">
-              A collaborative notes-sharing platform & career guidance hub.
-              Seniors upload. Juniors access. Everyone succeeds.
-            </p>
-            <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-              <Link to="/browse">
-                <Button size="lg" className="bg-hero-gradient text-primary-foreground hover:opacity-90">
-                  Browse Notes <ArrowRight className="ml-2 h-4 w-4"/>
-                </Button>
-              </Link>
-              <Link to="/exam-papers">
-                <Button size="lg" variant="outline" className="gap-2 border-primary/30 hover:bg-primary/5">
-                  <FileText className="h-4 w-4 text-primary"/>
-                  Exam Papers
-                </Button>
-              </Link>
-            </div>
-          </motion.div>
-        </div>
-      </section>
 
-      <section className="py-16">
-        <div className="container">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {features.map((f, i) => (<motion.div key={f.title} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 * i, duration: 0.4 }} className="rounded-lg border bg-card p-5 shadow-card hover:border-primary/40 transition-colors">
-                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-md bg-primary/10">
-                  <f.icon className="h-5 w-5 text-primary"/>
-                </div>
-                <h3 className="mb-1 font-display text-sm font-semibold">
-                  {f.title}
-                </h3>
-                <p className="text-xs text-muted-foreground">{f.desc}</p>
-              </motion.div>))}
+const cards = [
+  {
+    tag: "LEARN",
+    title: "Academics",
+    desc: "get every academic collect .",
+    action: "Access academics",
+    to: "/browse",
+    image:
+      "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=800&auto=format&fit=crop",
+  },
+  {
+    tag: "DISCOVER",
+    title: "Digital library",
+    desc: "A world of knowledge, always open.",
+    action: "Access library",
+    to: "/exam-papers",
+    image:
+      "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=800&auto=format&fit=crop",
+  },
+  {
+    tag: "CONNECT",
+    title: "Student services",
+    desc: "The right support for your next step.",
+    action: "Access student course studies",
+    to: "/career-guidance",
+    image:
+      "https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=800&auto=format&fit=crop",
+  },
+  {
+    tag: "GROW",
+    title: "Collaborate and Get support",
+    desc: "Build your skills. Find your future.",
+    action: "Access and get community support",
+    to: "/community",
+    image:
+      "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=800&auto=format&fit=crop",
+  },
+];
+
+const campusBoardUpdates = [
+  {
+    tag: "ACADEMICS",
+    title: "Keep your semester in focus",
+    desc: "Check your timetable, course materials and academic resources.",
+    to: "/browse",
+  },
+  {
+    tag: "CAMPUS LIFE",
+    title: "Find your people",
+    desc: "Explore student clubs, activities and opportunities to get involved.",
+    to: "/community",
+  },
+  {
+    tag: "CAREERS",
+    title: "Take your next step",
+    desc: "Discover career guidance, workshops and placement resources.",
+    to: "/career-guidance",
+  },
+];
+
+const HomePage = () => {
+  return (
+    <div className="min-h-full py-6 px-4 md:px-8 max-w-7xl mx-auto space-y-6">
+      {/* ================= TOP HEADER BANNER ================= */}
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-border/60"
+      >
+        {/* Left: Amrita Sai Brand info */}
+        <div className="flex items-center gap-3.5 shrink-0">
+          <img
+            src={collegeLogo}
+            alt="Amrita Sai College Logo"
+            className="h-12 w-12 rounded-xl object-cover ring-1 ring-border/80 shadow-xs"
+          />
+          <div className="lg:border-r border-border/80 lg:pr-5">
+            <h2 className="font-display font-bold text-base leading-tight text-foreground tracking-tight">
+              AMRITA SAI
+            </h2>
+            <p className="text-[11px] text-muted-foreground font-medium mt-0.5">
+              Institute of science and technology.
+            </p>
           </div>
         </div>
-      </section>
-    </div>);
+
+        {/* Center: Title & Description */}
+        <div className="flex-1 lg:px-4">
+          <span className="text-[10px] font-bold tracking-widest text-primary uppercase block">
+            CAMPUS ORBIT
+          </span>
+          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground leading-tight">
+            AMRITA SAI INTERACT
+          </h1>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Collect every resource from outcome at interact and Digital Access
+          </p>
+        </div>
+
+        {/* Right: Student Portal Badge */}
+        <div className="flex items-center shrink-0">
+          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 shadow-xs">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>Student portal</span>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* ================= SECOND ROW: YOUR CAMPUS. ONE PLACE ================= */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, delay: 0.05 }}
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1"
+      >
+        <div>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
+            Your campus. One place.
+          </h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Explore your resources and make the most of college life.
+          </p>
+        </div>
+        <div>
+          <span className="inline-flex items-center rounded-full bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+            QUICK ACCESS
+          </span>
+        </div>
+      </motion.div>
+
+      {/* ================= MAIN CONTENT GRID (CARDS + CAMPUS BOARD) ================= */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pt-2">
+        {/* Left Column: 4 Resource Cards (2x2) */}
+        <div className="lg:col-span-8 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {cards.map((card, idx) => (
+              <motion.div
+                key={card.title}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.08 * idx }}
+              >
+                <Link
+                  to={card.to}
+                  className="group flex flex-col h-full rounded-2xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 transition-all duration-200"
+                >
+                  {/* Card Image with Tag Badge */}
+                  <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-muted">
+                    <img
+                      src={card.image}
+                      alt={card.title}
+                      className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
+                      loading="lazy"
+                    />
+                    <div className="absolute top-3 left-3">
+                      <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
+                        {card.tag}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Card Body */}
+                  <div className="p-5 flex flex-col justify-between flex-1">
+                    <div>
+                      <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
+                        {card.title}
+                      </h3>
+                      <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                        {card.desc}
+                      </p>
+                    </div>
+
+                    {/* Bottom Action Row */}
+                    <div className="pt-5 mt-auto flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
+                      <span>{card.action}</span>
+                      <ArrowRight className="h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+
+          <p className="text-xs text-muted-foreground/80 pt-2 font-medium">
+            A connected campus. A better college experience.
+          </p>
+        </div>
+
+        {/* Right Column: Campus Board */}
+        <motion.div
+          initial={{ opacity: 0, x: 15 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.4, delay: 0.15 }}
+          className="lg:col-span-4"
+        >
+          <div className="rounded-2xl border border-border/70 bg-card p-6 shadow-xs space-y-6">
+            {/* Header */}
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <h3 className="font-display text-lg font-bold text-foreground">
+                  Campus board
+                </h3>
+                <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                  SAMPLE UPDATES
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                A little closer to what&apos;s happening.
+              </p>
+            </div>
+
+            {/* Updates list */}
+            <div className="space-y-4 divide-y divide-border/60">
+              {campusBoardUpdates.map((item, i) => (
+                <div key={item.tag} className={i > 0 ? "pt-4" : ""}>
+                  <Link to={item.to} className="group block space-y-1">
+                    <span className="text-[10px] font-bold tracking-wider uppercase text-emerald-700 dark:text-emerald-400 block">
+                      {item.tag}
+                    </span>
+                    <h4 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors leading-snug">
+                      {item.title}
+                    </h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </Link>
+                </div>
+              ))}
+            </div>
+
+            {/* Need a hand banner */}
+            <div className="rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 p-4 space-y-1.5">
+              <h4 className="text-sm font-bold text-foreground">Need a hand?</h4>
+              <p className="text-xs text-muted-foreground">
+                Your campus team is here to help.
+              </p>
+              <Link
+                to="/community"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline pt-1 group"
+              >
+                <span>Visit help &amp; support</span>
+                <ArrowRight className="h-3.5 w-3.5 transform group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
 };
+
 export default HomePage;

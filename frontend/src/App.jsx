@@ -8,7 +8,6 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import TopNavbar from "@/components/TopNavbar";
 import Sidebar from "@/components/Sidebar";
-import Footer from "@/components/Footer";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import MobileUploadFAB from "@/components/MobileUploadFAB";
 import HomePage from "./pages/HomePage";
@@ -20,7 +19,6 @@ import NoteDetailPage from "./pages/NoteDetailPage";
 import ExamPaperDetailPage from "./pages/ExamPaperDetailPage";
 import MyUploadsPage from "./pages/MyUploadsPage";
 import ProfilePage from "./pages/ProfilePage";
-import AboutPage from "./pages/AboutPage";
 import CareerGuidancePage from "./pages/CareerGuidancePage";
 import CommunityPage from "./pages/CommunityPage";
 import QuestionDetailPage from "./pages/QuestionDetailPage";
@@ -28,6 +26,8 @@ import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import TechNewsPage from "./pages/TechNewsPage";
 import AdminPanelPage from "./pages/AdminPanelPage";
+import CoursesPage from "./pages/CoursesPage";
+import AnalysisPage from "./pages/AnalysisPage";
 import NotFound from "./pages/NotFound";
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -86,6 +86,8 @@ const AppContent = () => {
               <Route path="/" element={<HomePage />}/>
               <Route path="/browse" element={<BrowsePage />}/>
               <Route path="/exam-papers" element={<BrowseExamPapersPage />}/>
+              <Route path="/courses" element={<CoursesPage />}/>
+              <Route path="/analysis" element={<AnalysisPage />}/>
               <Route path="/upload" element={<UploadPage />}/>
               <Route path="/upload-exam-paper" element={<UploadExamPaperPage />}/>
               <Route path="/note/:id" element={<NoteDetailPage />}/>
@@ -100,7 +102,6 @@ const AppContent = () => {
               <Route path="/community" element={<CommunityPage />}/>
               <Route path="/community/:id" element={<QuestionDetailPage />}/>
               <Route path="/discuss" element={<CommunityPage />}/>
-              <Route path="/about" element={<AboutPage />}/>
               <Route path="/admin" element={<AdminPanelPage />}/>
               <Route path="/login" element={<LoginPage />}/>
               <Route path="/signup" element={<SignupPage />}/>
@@ -108,7 +109,6 @@ const AppContent = () => {
             </Routes>
           </main>
           {!isAdminRoute && (<>
-              <Footer />
               <MobileUploadFAB />
               <MobileBottomNav />
             </>)}

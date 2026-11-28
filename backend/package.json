@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/server.js",
+    "test:db": "node src/test-db.js",
     "build": "node -e \"console.log('No build needed for server')\"",
     "start": "node src/server.js"
   },

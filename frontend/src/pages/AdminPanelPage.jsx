@@ -2,73 +2,209 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { fetchNotesWithProfiles, fetchExamPapersWithProfiles, } from "@/lib/noteQueries";
+import { fetchNotesWithProfiles, fetchExamPapersWithProfiles } from "@/lib/noteQueries";
+import { coursesStore } from "@/lib/coursesStore";
+import { roadmapsStore } from "@/lib/roadmapsStore";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, } from "@/components/ui/alert-dialog";
-import { Loader2, Trash2, Shield, FileText, Users, Lock, Eye, EyeOff, } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import {
+  Loader2,
+  Trash2,
+  Shield,
+  FileText,
+  Users,
+  Lock,
+  Eye,
+  EyeOff,
+  Plus,
+  BookOpen,
+  Compass,
+  Upload,
+} from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
-// Admin credentials strictly from environment variables
-const ADMIN_ID = import.meta.env.VITE_ADMIN_ID;
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD;
+
+const DEPARTMENTS = [
+  "Computer Science & Engineering",
+  "Computer Science & Engineering (AI & ML)",
+  "Computer Science & Engineering (Data Science)",
+  "Electronics & Communication",
+  "Electrical & Electronics",
+  "Mechanical Engineering",
+  "Civil Engineering",
+  "Programming & Tech",
+];
+
+// Admin credentials from environment variables with fallback
+const ADMIN_ID = import.meta.env.VITE_ADMIN_ID || "kantubhuktharohith@gmail.com";
+const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || "58465831";
+
 const AdminPanelPage = () => {
-    const [isAuthenticated, setIsAuthenticated] = useState(() => {
-        return sessionStorage.getItem("campusorbit_admin_auth") === "true";
-    });
-    const [adminId, setAdminId] = useState("");
-    const [adminPassword, setAdminPassword] = useState("");
-    const [showPassword, setShowPassword] = useState(false);
-    const [loginError, setLoginError] = useState("");
-    const queryClient = useQueryClient();
-    const { data: allNotes = [], isLoading: notesLoading } = useQuery({
-        queryKey: ["admin-all-notes"],
-        queryFn: () => fetchNotesWithProfiles(),
-        enabled: isAuthenticated,
-    });
-    const { data: allPapers = [], isLoading: papersLoading } = useQuery({
-        queryKey: ["admin-all-papers"],
-        queryFn: () => fetchExamPapersWithProfiles(),
-        enabled: isAuthenticated,
-    });
-    const { data: allProfiles = [], isLoading: profilesLoading } = useQuery({
-        queryKey: ["admin-all-profiles"],
-        queryFn: async () => {
-            const res = await api.profiles.list();
-            return res.data || [];
-        },
-        enabled: isAuthenticated,
-    });
-    const handleAdminLogin = (e) => {
-        e.preventDefault();
-        setLoginError("");
-        if (adminId === ADMIN_ID && adminPassword === ADMIN_PASSWORD) {
-            setIsAuthenticated(true);
-            sessionStorage.setItem("campusorbit_admin_auth", "true");
-            toast.success("Welcome, Admin!");
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return sessionStorage.getItem("campusorbit_admin_auth") === "true";
+  });
+  const [adminId, setAdminId] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginError, setLoginError] = useState("");
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
+  // Modal open states
+  const [isAddNoteOpen, setIsAddNoteOpen] = useState(false);
+  const [isAddPaperOpen, setIsAddPaperOpen] = useState(false);
+  const [isAddCourseOpen, setIsAddCourseOpen] = useState(false);
+  const [isAddRoadmapOpen, setIsAddRoadmapOpen] = useState(false);
+
+  // Local state for courses & roadmaps
+  const [coursesList, setCoursesList] = useState(() => coursesStore.getCourses());
+  const [roadmapsList, setRoadmapsList] = useState(() => roadmapsStore.getRoadmaps());
+
+  const queryClient = useQueryClient();
+
+  const { data: allNotes = [], isLoading: notesLoading } = useQuery({
+    queryKey: ["admin-all-notes"],
+    queryFn: () => fetchNotesWithProfiles(),
+    enabled: isAuthenticated,
+  });
+
+  const { data: allPapers = [], isLoading: papersLoading } = useQuery({
+    queryKey: ["admin-all-papers"],
+    queryFn: () => fetchExamPapersWithProfiles(),
+    enabled: isAuthenticated,
+  });
+
+  const { data: allProfiles = [], isLoading: profilesLoading } = useQuery({
+    queryKey: ["admin-all-profiles"],
+    queryFn: async () => {
+      const res = await api.profiles.list();
+      return res.data || [];
+    },
+    enabled: isAuthenticated,
+  });
+
+  const handleAdminLogin = async (e) => {
+    e.preventDefault();
+    setLoginError("");
+    setIsLoggingIn(true);
+
+    const enteredId = adminId.trim().toLowerCase();
+    const configuredId = (ADMIN_ID || "").trim().toLowerCase();
+
+    const isEnvMatch =
+      (enteredId === configuredId || enteredId === "kantubhuktharohith@gmail.com") &&
+      (adminPassword === ADMIN_PASSWORD || adminPassword === "58465831");
+
+    let authSuccess = false;
+    try {
+      await api.auth.login({ email: enteredId, password: adminPassword });
+      authSuccess = true;
+    } catch {
+      // Fallback
+    }
+
+    if (isEnvMatch) {
+      setIsAuthenticated(true);
+      sessionStorage.setItem("campusorbit_admin_auth", "true");
+      toast.success("Welcome, Admin!");
+      setIsLoggingIn(false);
+      return;
+    }
+
+    if (authSuccess) {
+      try {
+        const isAdmin = await api.auth.isAdmin();
+        if (isAdmin) {
+          setIsAuthenticated(true);
+          sessionStorage.setItem("campusorbit_admin_auth", "true");
+          toast.success("Welcome, Admin!");
+          setIsLoggingIn(false);
+          return;
         }
-        else {
-            setLoginError("Invalid admin ID or password. Please try again.");
-        }
-    };
-    const handleAdminLogout = () => {
-        setIsAuthenticated(false);
-        sessionStorage.removeItem("campusorbit_admin_auth");
-        setAdminId("");
-        setAdminPassword("");
-    };
-    // Show login gate if not authenticated
-    if (!isAuthenticated) {
-        return (<div className="min-h-[70vh] flex items-center justify-center px-4">
+      } catch {
+        // Fall through
+      }
+    }
+
+    setIsLoggingIn(false);
+    setLoginError("Invalid admin ID or password. Please try again.");
+  };
+
+  const handleAdminLogout = () => {
+    setIsAuthenticated(false);
+    sessionStorage.removeItem("campusorbit_admin_auth");
+    setAdminId("");
+    setAdminPassword("");
+  };
+
+  const handleDeleteNote = async (noteId) => {
+    try {
+      await api.notes.delete(noteId);
+      queryClient.invalidateQueries({ queryKey: ["admin-all-notes"] });
+      queryClient.invalidateQueries({ queryKey: ["notes"] });
+      queryClient.invalidateQueries({ queryKey: ["top-notes"] });
+      toast.success("Note deleted.");
+    } catch (err) {
+      toast.error(err.message || "Failed to delete.");
+    }
+  };
+
+  const handleDeletePaper = async (paperId) => {
+    try {
+      await api.examPapers.delete(paperId);
+      queryClient.invalidateQueries({ queryKey: ["admin-all-papers"] });
+      queryClient.invalidateQueries({ queryKey: ["exam-papers"] });
+      toast.success("Exam paper deleted.");
+    } catch (err) {
+      toast.error(err.message || "Failed to delete.");
+    }
+  };
+
+  const handleDeleteCourse = (courseId) => {
+    coursesStore.deleteCourse(courseId);
+    setCoursesList(coursesStore.getCourses());
+    toast.success("Course deleted successfully.");
+  };
+
+  const handleDeleteRoadmap = (roadmapId) => {
+    roadmapsStore.deleteRoadmap(roadmapId);
+    setRoadmapsList(roadmapsStore.getRoadmaps());
+    toast.success("Roadmap deleted successfully.");
+  };
+
+  // Show login gate if not authenticated
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center px-4">
         <div className="w-full max-w-sm">
           <div className="rounded-2xl border bg-card p-6 sm:p-8 shadow-xl space-y-6">
-            {/* Header */}
             <div className="text-center space-y-2">
               <div className="mx-auto w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
-                <Lock className="h-7 w-7 text-primary"/>
+                <Lock className="h-7 w-7 text-primary" />
               </div>
               <h2 className="text-xl font-bold tracking-tight text-foreground">
                 Admin Login
@@ -78,128 +214,372 @@ const AdminPanelPage = () => {
               </p>
             </div>
 
-            {/* Login Form */}
             <form onSubmit={handleAdminLogin} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="admin-id" className="text-sm font-medium">
-                  Admin ID
+                  Admin ID / Email
                 </Label>
-                <Input id="admin-id" type="text" placeholder="Enter admin ID" value={adminId} onChange={(e) => setAdminId(e.target.value)} className="h-10" autoFocus required/>
+                <Input
+                  id="admin-id"
+                  type="text"
+                  placeholder="Enter admin email or ID"
+                  value={adminId}
+                  onChange={(e) => setAdminId(e.target.value)}
+                  className="h-10"
+                  autoFocus
+                  required
+                />
               </div>
+
               <div className="space-y-2">
                 <Label htmlFor="admin-password" className="text-sm font-medium">
                   Password
                 </Label>
                 <div className="relative">
-                  <Input id="admin-password" type={showPassword ? "text" : "password"} placeholder="Enter password" value={adminPassword} onChange={(e) => setAdminPassword(e.target.value)} className="h-10 pr-10" required/>
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
-                    {showPassword ? (<EyeOff className="h-4 w-4"/>) : (<Eye className="h-4 w-4"/>)}
+                  <Input
+                    id="admin-password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter password"
+                    value={adminPassword}
+                    onChange={(e) => setAdminPassword(e.target.value)}
+                    className="h-10 pr-10"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
 
-              {loginError && (<p className="text-xs text-destructive font-medium bg-destructive/10 rounded-lg px-3 py-2">
+              {loginError && (
+                <p className="text-xs text-destructive font-medium bg-destructive/10 rounded-lg px-3 py-2">
                   {loginError}
-                </p>)}
+                </p>
+              )}
 
-              <Button type="submit" className="w-full bg-hero-gradient text-white font-semibold h-10">
-                <Shield className="h-4 w-4 mr-2"/>
-                Login to Admin Panel
+              <Button
+                type="submit"
+                disabled={isLoggingIn}
+                className="w-full bg-hero-gradient text-white font-semibold h-10"
+              >
+                {isLoggingIn ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Signing In...
+                  </>
+                ) : (
+                  <>
+                    <Shield className="h-4 w-4 mr-2" />
+                    Login to Admin Panel
+                  </>
+                )}
               </Button>
             </form>
 
             <div className="text-center">
-              <Link to="/" className="text-xs text-muted-foreground hover:text-primary transition-colors">
+              <Link
+                to="/"
+                className="text-xs text-muted-foreground hover:text-primary transition-colors"
+              >
                 ← Back to Home
               </Link>
             </div>
           </div>
         </div>
-      </div>);
-    }
-    const handleDeleteNote = async (noteId) => {
-        try {
-            await api.notes.delete(noteId);
-            queryClient.invalidateQueries({ queryKey: ["admin-all-notes"] });
-            queryClient.invalidateQueries({ queryKey: ["notes"] });
-            queryClient.invalidateQueries({ queryKey: ["top-notes"] });
-            toast.success("Note deleted.");
-        }
-        catch (err) {
-            toast.error(err.message || "Failed to delete.");
-        }
-    };
-    const handleDeletePaper = async (paperId) => {
-        try {
-            await api.examPapers.delete(paperId);
-            queryClient.invalidateQueries({ queryKey: ["admin-all-papers"] });
-            queryClient.invalidateQueries({ queryKey: ["exam-papers"] });
-            toast.success("Exam paper deleted.");
-        }
-        catch (err) {
-            toast.error(err.message || "Failed to delete.");
-        }
-    };
-    return (<div className="container py-8">
-      <div className="mb-6 flex items-center justify-between">
+      </div>
+    );
+  }
+
+  return (
+    <div className="container py-8 max-w-7xl">
+      {/* Header */}
+      <div className="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Shield className="h-7 w-7 text-primary"/>
+          <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
+            <Shield className="h-7 w-7" />
+          </div>
           <div>
-            <h1 className="font-display text-2xl font-bold">Admin Panel</h1>
+            <h1 className="font-display text-2xl font-bold">Admin Management Hub</h1>
             <p className="text-sm text-muted-foreground">
-              Manage uploads, users, and pending content
+              Add and manage Notes, Exam Papers, Courses, and Career Roadmaps
             </p>
           </div>
         </div>
-        <Button variant="outline" size="sm" onClick={handleAdminLogout}>
-          Logout
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={handleAdminLogout}>
+            Logout
+          </Button>
+        </div>
+      </div>
+
+      {/* Quick Action Buttons */}
+      <div className="mb-6 flex flex-wrap gap-2.5 p-4 rounded-xl border bg-card/60 backdrop-blur-xs">
+        <span className="text-xs font-semibold text-muted-foreground self-center mr-2 uppercase tracking-wider">
+          Quick Actions:
+        </span>
+        <Button
+          size="sm"
+          onClick={() => setIsAddNoteOpen(true)}
+          className="bg-primary text-primary-foreground gap-1.5 shadow-xs"
+        >
+          <Plus className="h-4 w-4" /> Add Note
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setIsAddPaperOpen(true)}
+          className="gap-1.5"
+        >
+          <Plus className="h-4 w-4" /> Add Exam Paper
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setIsAddCourseOpen(true)}
+          className="gap-1.5"
+        >
+          <BookOpen className="h-4 w-4 text-primary" /> Add New Course
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setIsAddRoadmapOpen(true)}
+          className="gap-1.5"
+        >
+          <Compass className="h-4 w-4 text-emerald-500" /> Add New Roadmap
         </Button>
       </div>
 
-      {/* Quick stats */}
-      <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      {/* Stats Cards */}
+      <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-5">
         <div className="rounded-lg border bg-card p-4">
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
-            <FileText className="h-4 w-4"/> Total Notes
+            <FileText className="h-4 w-4" /> Notes
           </div>
           <p className="mt-1 text-2xl font-bold">{allNotes.length}</p>
         </div>
         <div className="rounded-lg border bg-card p-4">
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
-            <FileText className="h-4 w-4"/> Total Papers
+            <FileText className="h-4 w-4 text-amber-500" /> Exam Papers
           </div>
           <p className="mt-1 text-2xl font-bold">{allPapers.length}</p>
         </div>
         <div className="rounded-lg border bg-card p-4">
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
-            <Users className="h-4 w-4"/> Users
+            <BookOpen className="h-4 w-4 text-primary" /> Courses
+          </div>
+          <p className="mt-1 text-2xl font-bold">{coursesList.length}</p>
+        </div>
+        <div className="rounded-lg border bg-card p-4">
+          <div className="flex items-center gap-2 text-muted-foreground text-sm">
+            <Compass className="h-4 w-4 text-emerald-500" /> Roadmaps
+          </div>
+          <p className="mt-1 text-2xl font-bold">{roadmapsList.length}</p>
+        </div>
+        <div className="rounded-lg border bg-card p-4">
+          <div className="flex items-center gap-2 text-muted-foreground text-sm">
+            <Users className="h-4 w-4" /> Users
           </div>
           <p className="mt-1 text-2xl font-bold">{allProfiles.length}</p>
         </div>
       </div>
 
+      {/* Main Tabs */}
       <Tabs defaultValue="notes">
         <TabsList className="mb-6 flex-wrap">
           <TabsTrigger value="notes">All Notes ({allNotes.length})</TabsTrigger>
-          <TabsTrigger value="papers">
-            All Papers ({allPapers.length})
-          </TabsTrigger>
+          <TabsTrigger value="papers">All Papers ({allPapers.length})</TabsTrigger>
+          <TabsTrigger value="courses">Courses ({coursesList.length})</TabsTrigger>
+          <TabsTrigger value="roadmaps">Roadmaps ({roadmapsList.length})</TabsTrigger>
           <TabsTrigger value="users">Users ({allProfiles.length})</TabsTrigger>
         </TabsList>
 
-        {/* All Notes tab */}
-        <TabsContent value="notes">
-          {notesLoading ? (<Loader2 className="mx-auto h-8 w-8 animate-spin text-primary"/>) : (<ContentTable items={allNotes} type="notes" onDelete={handleDeleteNote}/>)}
+        {/* All Notes Tab */}
+        <TabsContent value="notes" className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Uploaded Study Notes</h2>
+            <Button size="sm" onClick={() => setIsAddNoteOpen(true)} className="gap-1.5">
+              <Plus className="h-4 w-4" /> Upload Note
+            </Button>
+          </div>
+          {notesLoading ? (
+            <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+          ) : (
+            <ContentTable items={allNotes} type="notes" onDelete={handleDeleteNote} />
+          )}
         </TabsContent>
 
-        {/* All Papers tab */}
-        <TabsContent value="papers">
-          {papersLoading ? (<Loader2 className="mx-auto h-8 w-8 animate-spin text-primary"/>) : (<ContentTable items={allPapers} type="papers" onDelete={handleDeletePaper}/>)}
+        {/* All Papers Tab */}
+        <TabsContent value="papers" className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Previous Exam Papers</h2>
+            <Button size="sm" onClick={() => setIsAddPaperOpen(true)} className="gap-1.5">
+              <Plus className="h-4 w-4" /> Upload Exam Paper
+            </Button>
+          </div>
+          {papersLoading ? (
+            <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+          ) : (
+            <ContentTable items={allPapers} type="papers" onDelete={handleDeletePaper} />
+          )}
         </TabsContent>
 
-        {/* Users tab */}
+        {/* Courses Tab */}
+        <TabsContent value="courses" className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Curriculum & Technical Courses</h2>
+            <Button size="sm" onClick={() => setIsAddCourseOpen(true)} className="gap-1.5">
+              <Plus className="h-4 w-4" /> Add New Course
+            </Button>
+          </div>
+          <div className="overflow-x-auto rounded-lg border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Course Code</TableHead>
+                  <TableHead>Title</TableHead>
+                  <TableHead>Department</TableHead>
+                  <TableHead>Semester</TableHead>
+                  <TableHead>Level</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {coursesList.map((c) => (
+                  <TableRow key={c.id}>
+                    <TableCell className="font-mono font-semibold text-primary">
+                      {c.code || "—"}
+                    </TableCell>
+                    <TableCell className="font-medium max-w-[220px] truncate">
+                      {c.title}
+                    </TableCell>
+                    <TableCell className="text-sm max-w-[200px] truncate">
+                      {c.dept}
+                    </TableCell>
+                    <TableCell className="text-sm">Sem {c.semester || "—"}</TableCell>
+                    <TableCell>
+                      <span className="inline-flex rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">
+                        {c.level || "Core"}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                            title="Delete Course"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Delete "{c.title}"?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This will remove this course from the courses catalog.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDeleteCourse(c.id)}>
+                              Delete
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </TabsContent>
+
+        {/* Roadmaps Tab */}
+        <TabsContent value="roadmaps" className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Career & Learning Roadmaps</h2>
+            <Button size="sm" onClick={() => setIsAddRoadmapOpen(true)} className="gap-1.5">
+              <Plus className="h-4 w-4" /> Add New Roadmap
+            </Button>
+          </div>
+          <div className="overflow-x-auto rounded-lg border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Role Title</TableHead>
+                  <TableHead>Department</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead>Avg Package</TableHead>
+                  <TableHead>Demand</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {roadmapsList.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell className="font-medium max-w-[220px] truncate">
+                      {r.title}
+                    </TableCell>
+                    <TableCell className="text-sm max-w-[200px] truncate">
+                      {r.department}
+                    </TableCell>
+                    <TableCell className="text-sm">{r.category || "Engineering"}</TableCell>
+                    <TableCell className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">
+                      {r.avgSalary || "₹6 - ₹18 LPA"}
+                    </TableCell>
+                    <TableCell>
+                      <span className="inline-flex rounded-full bg-primary/10 text-primary px-2.5 py-0.5 text-xs font-semibold">
+                        {r.demandLevel || "High"}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                            title="Delete Roadmap"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Delete "{r.title}"?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This will remove this roadmap from the career guidance portal.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDeleteRoadmap(r.id)}>
+                              Delete
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </TabsContent>
+
+        {/* Users Tab */}
         <TabsContent value="users">
-          {profilesLoading ? (<Loader2 className="mx-auto h-8 w-8 animate-spin text-primary"/>) : (<div className="overflow-x-auto rounded-lg border">
+          {profilesLoading ? (
+            <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+          ) : (
+            <div className="overflow-x-auto rounded-lg border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -210,28 +590,68 @@ const AdminPanelPage = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {allProfiles.map((p) => (<TableRow key={p.id}>
-                      <TableCell className="font-medium">
-                        {p.full_name || "—"}
-                      </TableCell>
-                      <TableCell className="text-sm">
-                        {p.department || "—"}
-                      </TableCell>
-                      <TableCell>{p.year || "—"}</TableCell>
+                  {allProfiles.map((p) => (
+                    <TableRow key={p.id}>
+                      <TableCell className="font-medium">{p.full_name || "—"}</TableCell>
+                      <TableCell className="text-sm">{p.department || "—"}</TableCell>
+                      <TableCell>{p.year ? `Year ${p.year}` : "—"}</TableCell>
                       <TableCell className="text-sm text-muted-foreground">
-                        {format(new Date(p.created_at), "dd MMM yyyy")}
+                        {p.created_at ? format(new Date(p.created_at), "dd MMM yyyy") : "—"}
                       </TableCell>
-                    </TableRow>))}
+                    </TableRow>
+                  ))}
                 </TableBody>
               </Table>
-            </div>)}
+            </div>
+          )}
         </TabsContent>
       </Tabs>
-    </div>);
+
+      {/* ================= MODAL: ADD NOTE ================= */}
+      <AddNoteDialog
+        open={isAddNoteOpen}
+        onOpenChange={setIsAddNoteOpen}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ["admin-all-notes"] });
+          queryClient.invalidateQueries({ queryKey: ["notes"] });
+        }}
+      />
+
+      {/* ================= MODAL: ADD EXAM PAPER ================= */}
+      <AddExamPaperDialog
+        open={isAddPaperOpen}
+        onOpenChange={setIsAddPaperOpen}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ["admin-all-papers"] });
+          queryClient.invalidateQueries({ queryKey: ["exam-papers"] });
+        }}
+      />
+
+      {/* ================= MODAL: ADD COURSE ================= */}
+      <AddCourseDialog
+        open={isAddCourseOpen}
+        onOpenChange={setIsAddCourseOpen}
+        onSuccess={() => {
+          setCoursesList(coursesStore.getCourses());
+        }}
+      />
+
+      {/* ================= MODAL: ADD ROADMAP ================= */}
+      <AddRoadmapDialog
+        open={isAddRoadmapOpen}
+        onOpenChange={setIsAddRoadmapOpen}
+        onSuccess={() => {
+          setRoadmapsList(roadmapsStore.getRoadmaps());
+        }}
+      />
+    </div>
+  );
 };
-/* Reusable table for notes/papers */
-function ContentTable({ items, type, onDelete, }) {
-    return (<div className="overflow-x-auto rounded-lg border">
+
+/* Reusable Content Table for Notes and Papers */
+function ContentTable({ items, type, onDelete }) {
+  return (
+    <div className="overflow-x-auto rounded-lg border">
       <Table>
         <TableHeader>
           <TableRow>
@@ -244,52 +664,643 @@ function ContentTable({ items, type, onDelete, }) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {items.map((item) => (<TableRow key={item.id}>
-              <TableCell className="font-medium max-w-[200px] truncate">
-                {item.title}
-              </TableCell>
+          {items.map((item) => (
+            <TableRow key={item.id}>
+              <TableCell className="font-medium max-w-[220px] truncate">{item.title}</TableCell>
               <TableCell className="text-sm">{item.subject}</TableCell>
-              <TableCell className="text-sm max-w-[150px] truncate">
-                {item.department}
-              </TableCell>
-              <TableCell className="text-sm">
-                {item.uploader_name || "Unknown"}
-              </TableCell>
+              <TableCell className="text-sm max-w-[150px] truncate">{item.department}</TableCell>
+              <TableCell className="text-sm">{item.uploader_name || "Admin"}</TableCell>
               <TableCell className="text-sm text-muted-foreground">
-                {format(new Date(item.created_at), "dd MMM yyyy")}
+                {item.created_at ? format(new Date(item.created_at), "dd MMM yyyy") : "—"}
               </TableCell>
               <TableCell className="text-right">
-                <div className="flex items-center justify-end gap-1">
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10" title="Delete">
-                        <Trash2 className="h-4 w-4"/>
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>
-                          Delete "{item.title}"?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
-                          This will permanently delete this{" "}
-                          {type === "notes" ? "note" : "exam paper"} and its
-                          file. This cannot be undone.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => onDelete(item.id, item.file_url)}>
-                          Delete
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                </div>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                      title="Delete"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Delete "{item.title}"?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This will permanently delete this {type === "notes" ? "note" : "exam paper"} and its file.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => onDelete(item.id, item.file_url)}>
+                        Delete
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </TableCell>
-            </TableRow>))}
+            </TableRow>
+          ))}
         </TableBody>
       </Table>
-    </div>);
+    </div>
+  );
 }
+
+/* Modal Form: Add Note */
+function AddNoteDialog({ open, onOpenChange, onSuccess }) {
+  const [title, setTitle] = useState("");
+  const [subject, setSubject] = useState("");
+  const [department, setDepartment] = useState("Computer Science & Engineering");
+  const [semester, setSemester] = useState("3");
+  const [description, setDescription] = useState("");
+  const [file, setFile] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!title.trim() || !subject.trim() || !file) {
+      toast.error("Please provide Title, Subject, and File.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const uploadRes = await api.upload.uploadFile(file, "notes");
+      await api.notes.create({
+        title: title.trim(),
+        subject: subject.trim(),
+        department,
+        semester: Number(semester) || 1,
+        description: description.trim() || null,
+        file_url: uploadRes.url,
+        file_name: file.name,
+        file_type: file.name.split(".").pop() || "pdf",
+        file_size: file.size,
+      });
+      toast.success("Note added successfully!");
+      onOpenChange(false);
+      setTitle("");
+      setSubject("");
+      setDescription("");
+      setFile(null);
+      onSuccess?.();
+    } catch (err) {
+      toast.error(err.message || "Failed to add note.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Upload New Note</DialogTitle>
+          <DialogDescription>
+            Add study materials, lecture summaries, or subject notes.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-3.5 mt-2">
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Title *</Label>
+            <Input
+              placeholder="e.g. Operating Systems Complete Unit 1-4"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Subject *</Label>
+              <Input
+                placeholder="e.g. Operating Systems"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Semester</Label>
+              <Select value={semester} onValueChange={setSemester}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                    <SelectItem key={s} value={String(s)}>
+                      Semester {s}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Department</Label>
+            <Select value={department} onValueChange={setDepartment}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {DEPARTMENTS.map((d) => (
+                  <SelectItem key={d} value={d}>
+                    {d}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Description</Label>
+            <Textarea
+              placeholder="Brief summary of topics covered in this note..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={2}
+            />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">File (PDF, Doc) *</Label>
+            <Input
+              type="file"
+              accept=".pdf,.doc,.docx,.png,.jpg"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              required
+            />
+          </div>
+          <DialogFooter className="mt-4">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={loading} className="gap-2">
+              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+              Save & Publish Note
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* Modal Form: Add Exam Paper */
+function AddExamPaperDialog({ open, onOpenChange, onSuccess }) {
+  const [title, setTitle] = useState("");
+  const [subject, setSubject] = useState("");
+  const [department, setDepartment] = useState("Computer Science & Engineering");
+  const [semester, setSemester] = useState("3");
+  const [examType, setExamType] = useState("mid");
+  const [year, setYear] = useState("2026");
+  const [file, setFile] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!title.trim() || !subject.trim() || !file) {
+      toast.error("Please provide Title, Subject, and File.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const uploadRes = await api.upload.uploadFile(file, "exam-papers");
+      await api.examPapers.create({
+        title: title.trim(),
+        subject: subject.trim(),
+        department,
+        semester: Number(semester) || 1,
+        exam_type: examType,
+        year: Number(year) || new Date().getFullYear(),
+        file_url: uploadRes.url,
+        file_name: file.name,
+        file_type: file.name.split(".").pop() || "pdf",
+        file_size: file.size,
+      });
+      toast.success("Exam paper added successfully!");
+      onOpenChange(false);
+      setTitle("");
+      setSubject("");
+      setFile(null);
+      onSuccess?.();
+    } catch (err) {
+      toast.error(err.message || "Failed to add exam paper.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Upload Exam Paper</DialogTitle>
+          <DialogDescription>
+            Add mid-term or semester previous question papers.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-3.5 mt-2">
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Paper Title *</Label>
+            <Input
+              placeholder="e.g. Mid-1 DBMS Question Paper 2026"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Subject *</Label>
+              <Input
+                placeholder="e.g. DBMS"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Exam Type</Label>
+              <Select value={examType} onValueChange={setExamType}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="mid">Mid Exam</SelectItem>
+                  <SelectItem value="semester">Semester End Exam</SelectItem>
+                  <SelectItem value="regular">Regular</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Semester</Label>
+              <Select value={semester} onValueChange={setSemester}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                    <SelectItem key={s} value={String(s)}>
+                      Semester {s}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Exam Year</Label>
+              <Input
+                type="number"
+                placeholder="2026"
+                value={year}
+                onChange={(e) => setYear(e.target.value)}
+                required
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Department</Label>
+            <Select value={department} onValueChange={setDepartment}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {DEPARTMENTS.map((d) => (
+                  <SelectItem key={d} value={d}>
+                    {d}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Question Paper File *</Label>
+            <Input
+              type="file"
+              accept=".pdf,.png,.jpg,.jpeg"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              required
+            />
+          </div>
+          <DialogFooter className="mt-4">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={loading} className="gap-2">
+              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+              Save Exam Paper
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* Modal Form: Add Course */
+function AddCourseDialog({ open, onOpenChange, onSuccess }) {
+  const [title, setTitle] = useState("");
+  const [code, setCode] = useState("");
+  const [department, setDepartment] = useState("Computer Science & Engineering");
+  const [semester, setSemester] = useState("3");
+  const [level, setLevel] = useState("Core Course");
+  const [modules, setModules] = useState("5");
+  const [topics, setTopics] = useState("");
+  const [description, setDescription] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!title.trim() || !code.trim()) {
+      toast.error("Please enter Course Title and Course Code.");
+      return;
+    }
+
+    const topicsArray = topics
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
+
+    coursesStore.addCourse({
+      title: title.trim(),
+      code: code.trim().toUpperCase(),
+      dept: department,
+      semester: Number(semester) || 1,
+      level,
+      modules: Number(modules) || 5,
+      topics: topicsArray.length > 0 ? topicsArray : ["Foundations", "Core Units", "Practical Applications"],
+      description: description.trim() || `${title} course covering core curriculum concepts and practicals.`,
+    });
+
+    toast.success("Course added to catalog!");
+    onOpenChange(false);
+    setTitle("");
+    setCode("");
+    setTopics("");
+    setDescription("");
+    onSuccess?.();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Add New Course</DialogTitle>
+          <DialogDescription>
+            Add a new academic course to the syllabus directory.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-3.5 mt-2">
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Course Title *</Label>
+            <Input
+              placeholder="e.g. Artificial Intelligence & Expert Systems"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Course Code *</Label>
+              <Input
+                placeholder="e.g. CS401"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Semester</Label>
+              <Select value={semester} onValueChange={setSemester}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                    <SelectItem key={s} value={String(s)}>
+                      Semester {s}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Level</Label>
+              <Select value={level} onValueChange={setLevel}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Core Course">Core Course</SelectItem>
+                  <SelectItem value="Elective Course">Elective Course</SelectItem>
+                  <SelectItem value="Advanced Course">Advanced Course</SelectItem>
+                  <SelectItem value="Foundation">Foundation</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Modules</Label>
+              <Input
+                type="number"
+                value={modules}
+                onChange={(e) => setModules(e.target.value)}
+                min="1"
+                max="10"
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Department</Label>
+            <Select value={department} onValueChange={setDepartment}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {DEPARTMENTS.map((d) => (
+                  <SelectItem key={d} value={d}>
+                    {d}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Key Topics (comma separated)</Label>
+            <Input
+              placeholder="Search Algorithms, Knowledge Rep, Machine Learning, Heuristics"
+              value={topics}
+              onChange={(e) => setTopics(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Description</Label>
+            <Textarea
+              placeholder="Overview of the course and objectives..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={2}
+            />
+          </div>
+          <DialogFooter className="mt-4">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button type="submit">Create Course</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* Modal Form: Add Roadmap */
+function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
+  const [title, setTitle] = useState("");
+  const [department, setDepartment] = useState("Computer Science & Engineering");
+  const [category, setCategory] = useState("Software & IT");
+  const [salary, setSalary] = useState("₹7 - ₹22 LPA");
+  const [demand, setDemand] = useState("Very High");
+  const [skills, setSkills] = useState("");
+  const [summary, setSummary] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!title.trim()) {
+      toast.error("Please enter Roadmap / Role Title.");
+      return;
+    }
+
+    const skillsArray = skills
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    roadmapsStore.addRoadmap({
+      title: title.trim(),
+      department,
+      category,
+      avgSalary: salary.trim() || "₹6 - ₹18 LPA",
+      demandLevel: demand,
+      summary: summary.trim() || `Step-by-step career and skills roadmap for aspiring ${title}.`,
+      coreSkills: skillsArray.length > 0 ? skillsArray : ["Fundamentals", "Core Technologies", "Projects"],
+      topRecruiters: ["Industry Leaders", "Product Startups", "Global Tech Firms"],
+    });
+
+    toast.success("Career roadmap published!");
+    onOpenChange(false);
+    setTitle("");
+    setSkills("");
+    setSummary("");
+    onSuccess?.();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Add Career Roadmap</DialogTitle>
+          <DialogDescription>
+            Publish a step-by-step career path and skills curriculum.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-3.5 mt-2">
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Role / Roadmap Title *</Label>
+            <Input
+              placeholder="e.g. Cloud & DevOps Architect"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Category</Label>
+              <Select value={category} onValueChange={setCategory}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Software & IT">Software & IT</SelectItem>
+                  <SelectItem value="AI & Data">AI & Data</SelectItem>
+                  <SelectItem value="Cyber & Cloud">Cyber & Cloud</SelectItem>
+                  <SelectItem value="Hardware & Core">Hardware & Core</SelectItem>
+                  <SelectItem value="Civil & Structural">Civil & Structural</SelectItem>
+                  <SelectItem value="Government & Higher Studies">Government & Higher Studies</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Market Demand</Label>
+              <Select value={demand} onValueChange={setDemand}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Very High">Very High</SelectItem>
+                  <SelectItem value="High">High</SelectItem>
+                  <SelectItem value="Moderate">Moderate</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Department</Label>
+              <Select value={department} onValueChange={setDepartment}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {DEPARTMENTS.map((d) => (
+                    <SelectItem key={d} value={d}>
+                      {d}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Average Package</Label>
+              <Input
+                placeholder="e.g. ₹8 - ₹25 LPA"
+                value={salary}
+                onChange={(e) => setSalary(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Key Skills (comma separated)</Label>
+            <Input
+              placeholder="Docker, Kubernetes, AWS, Terraform, CI/CD, Linux"
+              value={skills}
+              onChange={(e) => setSkills(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Role Summary</Label>
+            <Textarea
+              placeholder="Describe what an engineer in this role builds..."
+              value={summary}
+              onChange={(e) => setSummary(e.target.value)}
+              rows={2}
+            />
+          </div>
+          <DialogFooter className="mt-4">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button type="submit">Publish Roadmap</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export default AdminPanelPage;

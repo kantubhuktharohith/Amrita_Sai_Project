@@ -27,6 +27,7 @@ import SignupPage from "./pages/SignupPage";
 import TechNewsPage from "./pages/TechNewsPage";
 import AdminPanelPage from "./pages/AdminPanelPage";
 import CoursesPage from "./pages/CoursesPage";
+import LibraryPage from "./pages/LibraryPage";
 import AnalysisPage from "./pages/AnalysisPage";
 import NotFound from "./pages/NotFound";
 const queryClient = new QueryClient({
@@ -85,6 +86,7 @@ const AppContent = () => {
             <Routes>
               <Route path="/" element={<HomePage />}/>
               <Route path="/browse" element={<BrowsePage />}/>
+              <Route path="/library" element={<LibraryPage />}/>
               <Route path="/exam-papers" element={<BrowseExamPapersPage />}/>
               <Route path="/courses" element={<CoursesPage />}/>
               <Route path="/analysis" element={<AnalysisPage />}/>

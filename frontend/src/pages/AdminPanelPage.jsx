@@ -2,16 +2,32 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { fetchNotesWithProfiles, fetchExamPapersWithProfiles } from "@/lib/noteQueries";
+import {
+  fetchNotesWithProfiles,
+  fetchExamPapersWithProfiles,
+} from "@/lib/noteQueries";
 import { coursesStore } from "@/lib/coursesStore";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -61,7 +77,8 @@ const DEPARTMENTS = [
 ];
 
 // Admin credentials from environment variables with fallback
-const ADMIN_ID = import.meta.env.VITE_ADMIN_ID || "kantubhuktharohith@gmail.com";
+const ADMIN_ID =
+  import.meta.env.VITE_ADMIN_ID || "kantubhuktharohith@gmail.com";
 const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || "58465831";
 
 const AdminPanelPage = () => {
@@ -81,8 +98,12 @@ const AdminPanelPage = () => {
   const [isAddRoadmapOpen, setIsAddRoadmapOpen] = useState(false);
 
   // Local state for courses & roadmaps
-  const [coursesList, setCoursesList] = useState(() => coursesStore.getCourses());
-  const [roadmapsList, setRoadmapsList] = useState(() => roadmapsStore.getRoadmaps());
+  const [coursesList, setCoursesList] = useState(() =>
+    coursesStore.getCourses(),
+  );
+  const [roadmapsList, setRoadmapsList] = useState(() =>
+    roadmapsStore.getRoadmaps(),
+  );
 
   const queryClient = useQueryClient();
 
@@ -116,7 +137,8 @@ const AdminPanelPage = () => {
     const configuredId = (ADMIN_ID || "").trim().toLowerCase();
 
     const isEnvMatch =
-      (enteredId === configuredId || enteredId === "kantubhuktharohith@gmail.com") &&
+      (enteredId === configuredId ||
+        enteredId === "kantubhuktharohith@gmail.com") &&
       (adminPassword === ADMIN_PASSWORD || adminPassword === "58465831");
 
     let authSuccess = false;
@@ -250,7 +272,11 @@ const AdminPanelPage = () => {
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
                   </button>
                 </div>
               </div>
@@ -303,7 +329,9 @@ const AdminPanelPage = () => {
             <Shield className="h-7 w-7" />
           </div>
           <div>
-            <h1 className="font-display text-2xl font-bold">Admin Management Hub</h1>
+            <h1 className="font-display text-2xl font-bold">
+              Admin Management Hub
+            </h1>
             <p className="text-sm text-muted-foreground">
               Add and manage Notes, Exam Papers, Courses, and Career Roadmaps
             </p>
@@ -314,44 +342,6 @@ const AdminPanelPage = () => {
             Logout
           </Button>
         </div>
-      </div>
-
-      {/* Quick Action Buttons */}
-      <div className="mb-6 flex flex-wrap gap-2.5 p-4 rounded-xl border bg-card/60 backdrop-blur-xs">
-        <span className="text-xs font-semibold text-muted-foreground self-center mr-2 uppercase tracking-wider">
-          Quick Actions:
-        </span>
-        <Button
-          size="sm"
-          onClick={() => setIsAddNoteOpen(true)}
-          className="bg-primary text-primary-foreground gap-1.5 shadow-xs"
-        >
-          <Plus className="h-4 w-4" /> Add Note
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => setIsAddPaperOpen(true)}
-          className="gap-1.5"
-        >
-          <Plus className="h-4 w-4" /> Add Exam Paper
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => setIsAddCourseOpen(true)}
-          className="gap-1.5"
-        >
-          <BookOpen className="h-4 w-4 text-primary" /> Add New Course
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => setIsAddRoadmapOpen(true)}
-          className="gap-1.5"
-        >
-          <Compass className="h-4 w-4 text-emerald-500" /> Add New Roadmap
-        </Button>
       </div>
 
       {/* Stats Cards */}
@@ -392,9 +382,15 @@ const AdminPanelPage = () => {
       <Tabs defaultValue="notes">
         <TabsList className="mb-6 flex-wrap">
           <TabsTrigger value="notes">All Notes ({allNotes.length})</TabsTrigger>
-          <TabsTrigger value="papers">All Papers ({allPapers.length})</TabsTrigger>
-          <TabsTrigger value="courses">Courses ({coursesList.length})</TabsTrigger>
-          <TabsTrigger value="roadmaps">Roadmaps ({roadmapsList.length})</TabsTrigger>
+          <TabsTrigger value="papers">
+            All Papers ({allPapers.length})
+          </TabsTrigger>
+          <TabsTrigger value="courses">
+            Courses ({coursesList.length})
+          </TabsTrigger>
+          <TabsTrigger value="roadmaps">
+            Roadmaps ({roadmapsList.length})
+          </TabsTrigger>
           <TabsTrigger value="users">Users ({allProfiles.length})</TabsTrigger>
         </TabsList>
 
@@ -402,14 +398,22 @@ const AdminPanelPage = () => {
         <TabsContent value="notes" className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold">Uploaded Study Notes</h2>
-            <Button size="sm" onClick={() => setIsAddNoteOpen(true)} className="gap-1.5">
+            <Button
+              size="sm"
+              onClick={() => setIsAddNoteOpen(true)}
+              className="gap-1.5"
+            >
               <Plus className="h-4 w-4" /> Upload Note
             </Button>
           </div>
           {notesLoading ? (
             <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
           ) : (
-            <ContentTable items={allNotes} type="notes" onDelete={handleDeleteNote} />
+            <ContentTable
+              items={allNotes}
+              type="notes"
+              onDelete={handleDeleteNote}
+            />
           )}
         </TabsContent>
 
@@ -417,22 +421,36 @@ const AdminPanelPage = () => {
         <TabsContent value="papers" className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold">Previous Exam Papers</h2>
-            <Button size="sm" onClick={() => setIsAddPaperOpen(true)} className="gap-1.5">
+            <Button
+              size="sm"
+              onClick={() => setIsAddPaperOpen(true)}
+              className="gap-1.5"
+            >
               <Plus className="h-4 w-4" /> Upload Exam Paper
             </Button>
           </div>
           {papersLoading ? (
             <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
           ) : (
-            <ContentTable items={allPapers} type="papers" onDelete={handleDeletePaper} />
+            <ContentTable
+              items={allPapers}
+              type="papers"
+              onDelete={handleDeletePaper}
+            />
           )}
         </TabsContent>
 
         {/* Courses Tab */}
         <TabsContent value="courses" className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Curriculum & Technical Courses</h2>
-            <Button size="sm" onClick={() => setIsAddCourseOpen(true)} className="gap-1.5">
+            <h2 className="text-lg font-semibold">
+              Curriculum & Technical Courses
+            </h2>
+            <Button
+              size="sm"
+              onClick={() => setIsAddCourseOpen(true)}
+              className="gap-1.5"
+            >
               <Plus className="h-4 w-4" /> Add New Course
             </Button>
           </div>
@@ -460,7 +478,9 @@ const AdminPanelPage = () => {
                     <TableCell className="text-sm max-w-[200px] truncate">
                       {c.dept}
                     </TableCell>
-                    <TableCell className="text-sm">Sem {c.semester || "—"}</TableCell>
+                    <TableCell className="text-sm">
+                      Sem {c.semester || "—"}
+                    </TableCell>
                     <TableCell>
                       <span className="inline-flex rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">
                         {c.level || "Core"}
@@ -480,14 +500,19 @@ const AdminPanelPage = () => {
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Delete "{c.title}"?</AlertDialogTitle>
+                            <AlertDialogTitle>
+                              Delete "{c.title}"?
+                            </AlertDialogTitle>
                             <AlertDialogDescription>
-                              This will remove this course from the courses catalog.
+                              This will remove this course from the courses
+                              catalog.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDeleteCourse(c.id)}>
+                            <AlertDialogAction
+                              onClick={() => handleDeleteCourse(c.id)}
+                            >
                               Delete
                             </AlertDialogAction>
                           </AlertDialogFooter>
@@ -504,8 +529,14 @@ const AdminPanelPage = () => {
         {/* Roadmaps Tab */}
         <TabsContent value="roadmaps" className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Career & Learning Roadmaps</h2>
-            <Button size="sm" onClick={() => setIsAddRoadmapOpen(true)} className="gap-1.5">
+            <h2 className="text-lg font-semibold">
+              Career & Learning Roadmaps
+            </h2>
+            <Button
+              size="sm"
+              onClick={() => setIsAddRoadmapOpen(true)}
+              className="gap-1.5"
+            >
               <Plus className="h-4 w-4" /> Add New Roadmap
             </Button>
           </div>
@@ -530,7 +561,9 @@ const AdminPanelPage = () => {
                     <TableCell className="text-sm max-w-[200px] truncate">
                       {r.department}
                     </TableCell>
-                    <TableCell className="text-sm">{r.category || "Engineering"}</TableCell>
+                    <TableCell className="text-sm">
+                      {r.category || "Engineering"}
+                    </TableCell>
                     <TableCell className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">
                       {r.avgSalary || "₹6 - ₹18 LPA"}
                     </TableCell>
@@ -553,14 +586,19 @@ const AdminPanelPage = () => {
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Delete "{r.title}"?</AlertDialogTitle>
+                            <AlertDialogTitle>
+                              Delete "{r.title}"?
+                            </AlertDialogTitle>
                             <AlertDialogDescription>
-                              This will remove this roadmap from the career guidance portal.
+                              This will remove this roadmap from the career
+                              guidance portal.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDeleteRoadmap(r.id)}>
+                            <AlertDialogAction
+                              onClick={() => handleDeleteRoadmap(r.id)}
+                            >
                               Delete
                             </AlertDialogAction>
                           </AlertDialogFooter>
@@ -592,11 +630,17 @@ const AdminPanelPage = () => {
                 <TableBody>
                   {allProfiles.map((p) => (
                     <TableRow key={p.id}>
-                      <TableCell className="font-medium">{p.full_name || "—"}</TableCell>
-                      <TableCell className="text-sm">{p.department || "—"}</TableCell>
+                      <TableCell className="font-medium">
+                        {p.full_name || "—"}
+                      </TableCell>
+                      <TableCell className="text-sm">
+                        {p.department || "—"}
+                      </TableCell>
                       <TableCell>{p.year ? `Year ${p.year}` : "—"}</TableCell>
                       <TableCell className="text-sm text-muted-foreground">
-                        {p.created_at ? format(new Date(p.created_at), "dd MMM yyyy") : "—"}
+                        {p.created_at
+                          ? format(new Date(p.created_at), "dd MMM yyyy")
+                          : "—"}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -666,12 +710,20 @@ function ContentTable({ items, type, onDelete }) {
         <TableBody>
           {items.map((item) => (
             <TableRow key={item.id}>
-              <TableCell className="font-medium max-w-[220px] truncate">{item.title}</TableCell>
+              <TableCell className="font-medium max-w-[220px] truncate">
+                {item.title}
+              </TableCell>
               <TableCell className="text-sm">{item.subject}</TableCell>
-              <TableCell className="text-sm max-w-[150px] truncate">{item.department}</TableCell>
-              <TableCell className="text-sm">{item.uploader_name || "Admin"}</TableCell>
+              <TableCell className="text-sm max-w-[150px] truncate">
+                {item.department}
+              </TableCell>
+              <TableCell className="text-sm">
+                {item.uploader_name || "Admin"}
+              </TableCell>
               <TableCell className="text-sm text-muted-foreground">
-                {item.created_at ? format(new Date(item.created_at), "dd MMM yyyy") : "—"}
+                {item.created_at
+                  ? format(new Date(item.created_at), "dd MMM yyyy")
+                  : "—"}
               </TableCell>
               <TableCell className="text-right">
                 <AlertDialog>
@@ -687,14 +739,19 @@ function ContentTable({ items, type, onDelete }) {
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Delete "{item.title}"?</AlertDialogTitle>
+                      <AlertDialogTitle>
+                        Delete "{item.title}"?
+                      </AlertDialogTitle>
                       <AlertDialogDescription>
-                        This will permanently delete this {type === "notes" ? "note" : "exam paper"} and its file.
+                        This will permanently delete this{" "}
+                        {type === "notes" ? "note" : "exam paper"} and its file.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => onDelete(item.id, item.file_url)}>
+                      <AlertDialogAction
+                        onClick={() => onDelete(item.id, item.file_url)}
+                      >
                         Delete
                       </AlertDialogAction>
                     </AlertDialogFooter>
@@ -713,7 +770,9 @@ function ContentTable({ items, type, onDelete }) {
 function AddNoteDialog({ open, onOpenChange, onSuccess }) {
   const [title, setTitle] = useState("");
   const [subject, setSubject] = useState("");
-  const [department, setDepartment] = useState("Computer Science & Engineering");
+  const [department, setDepartment] = useState(
+    "Computer Science & Engineering",
+  );
   const [semester, setSemester] = useState("3");
   const [description, setDescription] = useState("");
   const [file, setFile] = useState(null);
@@ -832,7 +891,11 @@ function AddNoteDialog({ open, onOpenChange, onSuccess }) {
             />
           </div>
           <DialogFooter className="mt-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <Button type="submit" disabled={loading} className="gap-2">
@@ -850,7 +913,9 @@ function AddNoteDialog({ open, onOpenChange, onSuccess }) {
 function AddExamPaperDialog({ open, onOpenChange, onSuccess }) {
   const [title, setTitle] = useState("");
   const [subject, setSubject] = useState("");
-  const [department, setDepartment] = useState("Computer Science & Engineering");
+  const [department, setDepartment] = useState(
+    "Computer Science & Engineering",
+  );
   const [semester, setSemester] = useState("3");
   const [examType, setExamType] = useState("mid");
   const [year, setYear] = useState("2026");
@@ -986,7 +1051,11 @@ function AddExamPaperDialog({ open, onOpenChange, onSuccess }) {
             />
           </div>
           <DialogFooter className="mt-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <Button type="submit" disabled={loading} className="gap-2">
@@ -1004,7 +1073,9 @@ function AddExamPaperDialog({ open, onOpenChange, onSuccess }) {
 function AddCourseDialog({ open, onOpenChange, onSuccess }) {
   const [title, setTitle] = useState("");
   const [code, setCode] = useState("");
-  const [department, setDepartment] = useState("Computer Science & Engineering");
+  const [department, setDepartment] = useState(
+    "Computer Science & Engineering",
+  );
   const [semester, setSemester] = useState("3");
   const [level, setLevel] = useState("Core Course");
   const [modules, setModules] = useState("5");
@@ -1030,8 +1101,13 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
       semester: Number(semester) || 1,
       level,
       modules: Number(modules) || 5,
-      topics: topicsArray.length > 0 ? topicsArray : ["Foundations", "Core Units", "Practical Applications"],
-      description: description.trim() || `${title} course covering core curriculum concepts and practicals.`,
+      topics:
+        topicsArray.length > 0
+          ? topicsArray
+          : ["Foundations", "Core Units", "Practical Applications"],
+      description:
+        description.trim() ||
+        `${title} course covering core curriculum concepts and practicals.`,
     });
 
     toast.success("Course added to catalog!");
@@ -1097,8 +1173,12 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Core Course">Core Course</SelectItem>
-                  <SelectItem value="Elective Course">Elective Course</SelectItem>
-                  <SelectItem value="Advanced Course">Advanced Course</SelectItem>
+                  <SelectItem value="Elective Course">
+                    Elective Course
+                  </SelectItem>
+                  <SelectItem value="Advanced Course">
+                    Advanced Course
+                  </SelectItem>
                   <SelectItem value="Foundation">Foundation</SelectItem>
                 </SelectContent>
               </Select>
@@ -1130,7 +1210,9 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
             </Select>
           </div>
           <div className="space-y-1">
-            <Label className="text-xs font-medium">Key Topics (comma separated)</Label>
+            <Label className="text-xs font-medium">
+              Key Topics (comma separated)
+            </Label>
             <Input
               placeholder="Search Algorithms, Knowledge Rep, Machine Learning, Heuristics"
               value={topics}
@@ -1147,7 +1229,11 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
             />
           </div>
           <DialogFooter className="mt-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <Button type="submit">Create Course</Button>
@@ -1161,7 +1247,9 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
 /* Modal Form: Add Roadmap */
 function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
   const [title, setTitle] = useState("");
-  const [department, setDepartment] = useState("Computer Science & Engineering");
+  const [department, setDepartment] = useState(
+    "Computer Science & Engineering",
+  );
   const [category, setCategory] = useState("Software & IT");
   const [salary, setSalary] = useState("₹7 - ₹22 LPA");
   const [demand, setDemand] = useState("Very High");
@@ -1186,9 +1274,18 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
       category,
       avgSalary: salary.trim() || "₹6 - ₹18 LPA",
       demandLevel: demand,
-      summary: summary.trim() || `Step-by-step career and skills roadmap for aspiring ${title}.`,
-      coreSkills: skillsArray.length > 0 ? skillsArray : ["Fundamentals", "Core Technologies", "Projects"],
-      topRecruiters: ["Industry Leaders", "Product Startups", "Global Tech Firms"],
+      summary:
+        summary.trim() ||
+        `Step-by-step career and skills roadmap for aspiring ${title}.`,
+      coreSkills:
+        skillsArray.length > 0
+          ? skillsArray
+          : ["Fundamentals", "Core Technologies", "Projects"],
+      topRecruiters: [
+        "Industry Leaders",
+        "Product Startups",
+        "Global Tech Firms",
+      ],
     });
 
     toast.success("Career roadmap published!");
@@ -1210,7 +1307,9 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3.5 mt-2">
           <div className="space-y-1">
-            <Label className="text-xs font-medium">Role / Roadmap Title *</Label>
+            <Label className="text-xs font-medium">
+              Role / Roadmap Title *
+            </Label>
             <Input
               placeholder="e.g. Cloud & DevOps Architect"
               value={title}
@@ -1229,9 +1328,15 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
                   <SelectItem value="Software & IT">Software & IT</SelectItem>
                   <SelectItem value="AI & Data">AI & Data</SelectItem>
                   <SelectItem value="Cyber & Cloud">Cyber & Cloud</SelectItem>
-                  <SelectItem value="Hardware & Core">Hardware & Core</SelectItem>
-                  <SelectItem value="Civil & Structural">Civil & Structural</SelectItem>
-                  <SelectItem value="Government & Higher Studies">Government & Higher Studies</SelectItem>
+                  <SelectItem value="Hardware & Core">
+                    Hardware & Core
+                  </SelectItem>
+                  <SelectItem value="Civil & Structural">
+                    Civil & Structural
+                  </SelectItem>
+                  <SelectItem value="Government & Higher Studies">
+                    Government & Higher Studies
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -1275,7 +1380,9 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
             </div>
           </div>
           <div className="space-y-1">
-            <Label className="text-xs font-medium">Key Skills (comma separated)</Label>
+            <Label className="text-xs font-medium">
+              Key Skills (comma separated)
+            </Label>
             <Input
               placeholder="Docker, Kubernetes, AWS, Terraform, CI/CD, Linux"
               value={skills}
@@ -1292,7 +1399,11 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
             />
           </div>
           <DialogFooter className="mt-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <Button type="submit">Publish Roadmap</Button>

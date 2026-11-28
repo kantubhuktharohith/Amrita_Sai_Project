@@ -1,7 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import ReactInspector from "vite-plugin-react-inspector";
 import { VitePWA } from "vite-plugin-pwa";
 
 // https://vitejs.dev/config/
@@ -20,7 +19,6 @@ export default defineConfig(({ mode }) => ({
     },
   },
   plugins: [
-    mode === "development" && ReactInspector(),
     react(),
     VitePWA({
       registerType: "autoUpdate",

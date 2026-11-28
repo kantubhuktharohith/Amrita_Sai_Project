@@ -32,6 +32,59 @@ function cleanHtml(html) {
         .replace(/\s+/g, ' ')
         .trim();
 }
+
+async function fetchTheVergeFeed() {
+    try {
+        const feed = await parser.parseURL('https://www.theverge.com/rss/index.xml');
+        if (!feed.items || feed.items.length === 0) return [];
+        return feed.items.slice(0, 10).map((item, index) => {
+            const rawTitle = item.title || 'Tech Story';
+            const summary = cleanHtml(item.summary || item.contentSnippet || rawTitle);
+            let img = null;
+            if (item.content) {
+                const match = item.content.match(/src="([^">]+)"/);
+                if (match && match[1]) {
+                    img = match[1].replace(/&#038;/g, '&');
+                }
+            }
+            const pubDate = item.pubDate || item.isoDate;
+            const relativeTime = formatRelativeTime(pubDate);
+            return {
+                id: `verge-${index}-${Date.now().toString(36)}`,
+                title: rawTitle,
+                summary: summary.slice(0, 240) + (summary.length > 240 ? '...' : ''),
+                fullContent: [
+                    summary,
+                    `Reported by The Verge tech desk. Covering hardware developments, mobile ecosystems, developer announcements, and consumer tech.`,
+                    `Visit the original coverage on The Verge for hands-on reviews, product benchmarks, and full investigative reporting.`
+                ],
+                keyPoints: [
+                    `Dispatch reported by The Verge.`,
+                    `Real-time consumer tech & industry movements.`,
+                    `Read full coverage on The Verge.`
+                ],
+                studentTakeaway: 'Tech Insight: Tracking product launches and system architecture shifts helps you articulate modern computing trends in campus interviews.',
+                category: 'software',
+                source: 'The Verge',
+                sourceBadgeText: 'VERGE',
+                sourceBadgeBg: 'bg-pink-600',
+                sourceBadgeColor: 'text-white',
+                url: item.link || 'https://theverge.com',
+                publishedAt: relativeTime,
+                readTime: '3 min read',
+                tags: ['TheVerge', 'Gadgets', 'TechNews'],
+                isHot: index < 2,
+                imageUrl: img || CATEGORY_IMAGES.software,
+                author: item.author || 'The Verge',
+                likesCount: Math.floor(Math.random() * 200) + 110,
+                origin: 'the-verge',
+            };
+        });
+    } catch (err) {
+        console.warn('[NewsService] Failed to fetch The Verge RSS:', err?.message);
+        return [];
+    }
+}
 // Format relative time
 function formatRelativeTime(dateString) {
     if (!dateString)
@@ -397,9 +450,10 @@ async function aggregateLiveNews(forceRefresh = false) {
         return cachedNews;
     }
     console.log('[NewsService] Refreshing live news feeds from external sources...');
-    const [newsApiItems, gnewsItems, techFeed, aiFeed, placementsFeed, cyberFeed, devToItems, hnItems] = await Promise.all([
+    const [newsApiItems, gnewsItems, vergeItems, techFeed, aiFeed, placementsFeed, cyberFeed, devToItems, hnItems] = await Promise.all([
         fetchFromNewsApi(),
         fetchFromGNews(),
+        fetchTheVergeFeed(),
         fetchGoogleNewsRSS('https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-IN&gl=IN&ceid=IN:en', 'software', 'Technology'),
         fetchGoogleNewsRSS('https://news.google.com/rss/search?q=Artificial+Intelligence+technology+news&hl=en-IN&gl=IN&ceid=IN:en', 'ai', 'ArtificialIntelligence'),
         fetchGoogleNewsRSS('https://news.google.com/rss/search?q=campus+placements+engineering+hiring+IT+jobs+India&hl=en-IN&gl=IN&ceid=IN:en', 'placements', 'Placements'),
@@ -414,6 +468,7 @@ async function aggregateLiveNews(forceRefresh = false) {
     const allStream = [
         ...newsApiItems,
         ...gnewsItems,
+        ...vergeItems,
         ...techFeed,
         ...aiFeed,
         ...placementsFeed,

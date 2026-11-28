@@ -18,6 +18,7 @@ import {
   Sparkles,
   BarChart3,
   BookMarked,
+  Library,
 } from "lucide-react";
 import collegeLogo from "@/assets/college-logo.jpg";
 import { Button } from "@/components/ui/button";
@@ -66,19 +67,17 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
     {
       title: "LEARNING",
       items: [
+        { to: "/library", label: "Library", icon: Library },
         { to: "/courses", label: "Courses", icon: BookMarked },
         {
           to: "/career-guidance",
           label: "Career Guide",
           icon: Compass,
-          badge: "AI",
-          isSpecial: true,
         },
         {
           to: "/tech-news",
           label: "Tech News",
           icon: Newspaper,
-          badge: "Daily",
         },
         { to: "/community", label: "Community", icon: MessageSquare },
       ],

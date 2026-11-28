@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "server": "nodemon src/server.js",
+    "dev": "nodemon src/server.js",
     "test:db": "node src/test-db.js",
-    "build": "node -e \"console.log('No build needed for server')\"",
-    "start": "node src/server.js"
+    "build": "node -e \"console.log('No build needed for server')\""
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.98.0",
@@ -16,5 +17,8 @@
     "express": "^4.21.2",
     "multer": "^2.4.0",
     "rss-parser": "^3.13.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }

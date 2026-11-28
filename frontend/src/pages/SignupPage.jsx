@@ -43,7 +43,7 @@ const SignupPage = () => {
 
     setLoading(true);
     try {
-      await api.auth.signup({
+      const res = await api.auth.signup({
         email: cleanEmail,
         password: cleanPassword,
         fullName: cleanFullName,
@@ -51,9 +51,14 @@ const SignupPage = () => {
         year: year ? Number(year) : null,
       });
 
-      await refreshSession();
-      toast.success("Account created successfully!");
-      navigate("/");
+      if (res.session) {
+        await refreshSession();
+        toast.success("Account created successfully!");
+        navigate("/profile");
+      } else {
+        toast.info(res.message || "Account created! Please verify your email or log in.");
+        navigate("/login");
+      }
     } catch (err) {
       toast.error(err.message || "Failed to create account");
     } finally {

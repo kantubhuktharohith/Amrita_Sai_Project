@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
+import ReactInspector from "vite-plugin-react-inspector";
 import { VitePWA } from "vite-plugin-pwa";
 
 // https://vitejs.dev/config/
@@ -20,8 +20,8 @@ export default defineConfig(({ mode }) => ({
     },
   },
   plugins: [
+    mode === "development" && ReactInspector(),
     react(),
-    mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "robots.txt"],
@@ -33,7 +33,8 @@ export default defineConfig(({ mode }) => ({
       manifest: {
         name: "CampusOrbit - Student Learning & Career Ecosystem",
         short_name: "CampusOrbit",
-        description: "A collaborative notes-sharing and career guidance platform for Amrita Sai Institute students",
+        description:
+          "A collaborative notes-sharing and career guidance platform for Amrita Sai Institute students",
         theme_color: "#f97316",
         background_color: "#0c0a09",
         display: "standalone",
@@ -43,7 +44,12 @@ export default defineConfig(({ mode }) => ({
         icons: [
           { src: "/pwa-192x192.png", sizes: "192x192", type: "image/png" },
           { src: "/pwa-512x512.png", sizes: "512x512", type: "image/png" },
-          { src: "/pwa-512x512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
+          {
+            src: "/pwa-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any maskable",
+          },
         ],
       },
     }),

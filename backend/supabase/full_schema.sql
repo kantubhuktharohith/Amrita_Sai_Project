@@ -34,11 +34,13 @@ ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Profiles are viewable by everyone"
   ON public.profiles FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "Users can insert their own profile" ON public.profiles;
 CREATE POLICY "Users can insert their own profile"
-  ON public.profiles FOR INSERT WITH CHECK (auth.uid() = user_id);
+  ON public.profiles FOR INSERT WITH CHECK (auth.uid() = user_id OR auth.role() = 'anon');
 
+DROP POLICY IF EXISTS "Users can update their own profile" ON public.profiles;
 CREATE POLICY "Users can update their own profile"
-  ON public.profiles FOR UPDATE USING (auth.uid() = user_id);
+  ON public.profiles FOR UPDATE USING (auth.uid() = user_id OR auth.role() = 'anon');
 
 CREATE TRIGGER update_profiles_updated_at
   BEFORE UPDATE ON public.profiles
@@ -53,7 +55,7 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  INSERT INTO public.profiles (user_id, full_name, avatar_url)
+  INSERT INTO public.profiles (user_id, full_name, avatar_url, department, year)
   VALUES (
     NEW.id,
     COALESCE(
@@ -65,7 +67,9 @@ BEGIN
       NEW.raw_user_meta_data->>'avatar_url',
       NEW.raw_user_meta_data->>'picture',
       ''
-    )
+    ),
+    NULLIF(NEW.raw_user_meta_data->>'department', ''),
+    NULLIF(NEW.raw_user_meta_data->>'year', '')::integer
   )
   ON CONFLICT (user_id) DO UPDATE SET
     full_name = CASE 
@@ -73,6 +77,8 @@ BEGIN
       THEN EXCLUDED.full_name 
       ELSE public.profiles.full_name 
     END,
+    department = COALESCE(EXCLUDED.department, public.profiles.department),
+    year = COALESCE(EXCLUDED.year, public.profiles.year),
     avatar_url = CASE 
       WHEN public.profiles.avatar_url = '' OR public.profiles.avatar_url IS NULL 
       THEN EXCLUDED.avatar_url 

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { supabase } from '../services/supabase.js';
+import { supabase, getSupabaseClient } from '../services/supabase.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 
 const router = Router();
@@ -13,14 +13,19 @@ router.post('/signup', async (req, res) => {
       return res.status(400).json({ success: false, error: 'Email and password are required' });
     }
 
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanFullName = fullName?.trim() || cleanEmail.split('@')[0];
+    const cleanDept = department?.trim() || null;
+    const cleanYear = year ? Number(year) : null;
+
     const { data, error } = await supabase.auth.signUp({
-      email: email.trim().toLowerCase(),
+      email: cleanEmail,
       password,
       options: {
         data: {
-          full_name: fullName?.trim() || '',
-          department: department || '',
-          year: year || '',
+          full_name: cleanFullName,
+          department: cleanDept || '',
+          year: cleanYear ? String(cleanYear) : '',
         },
       },
     });
@@ -29,16 +34,42 @@ router.post('/signup', async (req, res) => {
       return res.status(400).json({ success: false, error: error.message });
     }
 
-    // Auto-create/upsert profile in public.profiles table
-    if (data.user) {
+    let user = data.user;
+    let session = data.session;
+
+    // If session is null, attempt instant sign in (works if auto-confirm is enabled)
+    if (!session && user) {
       try {
-        await supabase.from('profiles').upsert({
-          user_id: data.user.id,
-          full_name: fullName?.trim() || '',
-          department: department || null,
-          year: year || null,
-          updated_at: new Date().toISOString(),
+        const signInRes = await supabase.auth.signInWithPassword({
+          email: cleanEmail,
+          password,
         });
+        if (signInRes.data?.session) {
+          session = signInRes.data.session;
+          user = signInRes.data.user;
+        }
+      } catch (signInErr) {
+        console.warn('Auto sign-in after signup skipped:', signInErr.message);
+      }
+    }
+
+    // Upsert profile in public.profiles table
+    if (user) {
+      const client = session?.access_token
+        ? getSupabaseClient(session.access_token)
+        : supabase;
+
+      try {
+        await client.from('profiles').upsert(
+          {
+            user_id: user.id,
+            full_name: cleanFullName,
+            department: cleanDept,
+            year: cleanYear,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'user_id' }
+        );
       } catch (profileErr) {
         console.error('Profile creation error during signup:', profileErr);
       }
@@ -46,8 +77,12 @@ router.post('/signup', async (req, res) => {
 
     res.json({
       success: true,
-      user: data.user,
-      session: data.session,
+      user,
+      session,
+      requiresEmailConfirmation: !session,
+      message: session
+        ? 'Account created and logged in successfully!'
+        : 'Account created! Please check your email to confirm your account.',
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });

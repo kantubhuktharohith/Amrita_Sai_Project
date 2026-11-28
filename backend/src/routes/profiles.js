@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { supabase } from '../services/supabase.js';
+import { supabase, getSupabaseClient } from '../services/supabase.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 const router = Router();
 
@@ -65,36 +65,19 @@ router.put('/:userId', requireAuth, async (req, res) => {
             updatePayload.website_url = website_url || null;
         if (skills !== undefined)
             updatePayload.skills = skills || [];
-        // Check if profile exists
-        const { data: existing } = await supabase
+        // Use authenticated client so RLS (auth.uid() = user_id) is satisfied
+        const client = getSupabaseClient(req.headers.authorization);
+
+        const { data: result, error } = await client
             .from('profiles')
-            .select('id')
-            .eq('user_id', userId)
-            .maybeSingle();
-        let result;
-        if (existing) {
-            // Update existing
-            const { data, error } = await supabase
-                .from('profiles')
-                .update(updatePayload)
-                .eq('user_id', userId)
-                .select()
-                .single();
-            if (error)
-                throw error;
-            result = data;
-        }
-        else {
-            // Insert new
-            const { data, error } = await supabase
-                .from('profiles')
-                .insert({ user_id: userId, ...updatePayload })
-                .select()
-                .single();
-            if (error)
-                throw error;
-            result = data;
-        }
+            .upsert(
+                { user_id: userId, ...updatePayload },
+                { onConflict: 'user_id' }
+            )
+            .select()
+            .single();
+
+        if (error) throw error;
         res.json({ success: true, data: result });
     }
     catch (error) {

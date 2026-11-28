@@ -48,7 +48,15 @@ const ProfilePage = () => {
         enabled: !!targetUserId,
     });
     // Fetch community activity (questions & answers) for targetUserId
-    const activity = getUserCommunityActivity(targetUserId);
+    const { data: activity } = useQuery({
+        queryKey: ["user-activity", targetUserId],
+        queryFn: async () => {
+            if (!targetUserId) return { questions: [], answers: [], totalContributions: 0 };
+            return await getUserCommunityActivity(targetUserId);
+        },
+        enabled: !!targetUserId,
+        initialData: { questions: [], answers: [], totalContributions: 0 },
+    });
     // Synchronize form when own profile is loaded
     useEffect(() => {
         if (profile && isOwnProfile) {
@@ -242,16 +250,16 @@ const ProfilePage = () => {
               <MessageSquare className="h-4 w-4 text-primary"/> Community Contributions
             </h3>
             <span className="text-xs text-muted-foreground">
-              {activity.totalContributions} total discussions & solutions
+              {activity?.totalContributions || 0} total discussions & solutions
             </span>
           </div>
 
           {/* Activity Cards */}
-          {activity.totalContributions === 0 ? (<div className="rounded-xl border bg-card p-6 text-center text-muted-foreground text-xs">
+          {(activity?.totalContributions || 0) === 0 ? (<div className="rounded-xl border bg-card p-6 text-center text-muted-foreground text-xs">
               No questions or solutions posted in the Community yet.
             </div>) : (<div className="space-y-3">
               {/* Questions asked by this user */}
-              {activity.questions.map((q) => (<Link key={q.id} to={`/community/${q.id}`} className="block rounded-xl border bg-card p-4 hover:border-primary/40 transition-colors shadow-2xs">
+              {(activity?.questions || []).map((q) => (<Link key={q.id} to={`/community/${q.id}`} className="block rounded-xl border bg-card p-4 hover:border-primary/40 transition-colors shadow-2xs">
                   <div className="flex items-center gap-2 text-[11px] text-muted-foreground mb-1">
                     <Badge variant="outline" className="text-[10px] py-0 h-4">
                       Question
@@ -267,7 +275,7 @@ const ProfilePage = () => {
                 </Link>))}
 
               {/* Answers shared by this user */}
-              {activity.answers.map((item, idx) => (<Link key={`${item.questionId}-${idx}`} to={`/community/${item.questionId}`} className="block rounded-xl border bg-card p-4 hover:border-primary/40 transition-colors shadow-2xs">
+              {(activity?.answers || []).map((item, idx) => (<Link key={`${item.questionId}-${idx}`} to={`/community/${item.questionId}`} className="block rounded-xl border bg-card p-4 hover:border-primary/40 transition-colors shadow-2xs">
                   <div className="flex items-center gap-2 text-[11px] text-muted-foreground mb-1">
                     <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] py-0 h-4">
                       Solution Shared

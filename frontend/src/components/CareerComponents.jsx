@@ -1003,7 +1003,7 @@ export const CourseMindMapRoadmap = ({ career }) => {
                   <Badge className="bg-hero-gradient text-white text-[10px] uppercase tracking-wider mb-2 font-bold px-2 py-0.5 border-0">
                     Target Role Roadmap
                   </Badge>
-                  <h3 className="font-display text-base sm:text-lg font-extrabold text-foreground leading-snug">
+                  <h3 className="font-display text-base sm:text-lg font-bold text-foreground leading-snug">
                     {career.title}
                   </h3>
                   <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-1 line-clamp-2">

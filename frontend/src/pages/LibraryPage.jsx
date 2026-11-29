@@ -169,7 +169,7 @@ export const LibraryPage = () => {
             <Library className="h-3.5 w-3.5" />
             <span>Digital Library & Research Center</span>
           </div>
-          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground">
+          <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-foreground">
             Academic Digital Library
           </h1>
           <p className="text-muted-foreground text-sm md:text-base leading-relaxed">

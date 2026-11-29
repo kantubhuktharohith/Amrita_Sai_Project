@@ -1,9 +1,11 @@
 import React, { useState, useMemo } from "react";
 import { roadmapsStore } from "@/lib/roadmapsStore";
-import { CareerPathCard } from "@/components/career/CareerPathCard";
-import { CareerDetailModal } from "@/components/career/CareerDetailModal";
-import { CareerQuizModal } from "@/components/career/CareerQuizModal";
-import { BranchInterviewPrepView } from "@/components/career/BranchInterviewPrepView";
+import {
+  CareerPathCard,
+  CareerDetailModal,
+  CareerQuizModal,
+  BranchInterviewPrepView,
+} from "@/components/CareerComponents";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Sparkles, Compass, HelpCircle } from "lucide-react";

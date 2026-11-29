@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { getQuestionById, fetchQuestionById, createAnswer, voteOnQuestion, voteOnAnswer, acceptAnswer, incrementQuestionViews } from "@/lib/communityQueries";
-import { AnswerItem } from "@/components/community/AnswerItem";
+import { AnswerItem } from "@/components/CommunityComponents";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";

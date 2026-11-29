@@ -4,9 +4,11 @@ import {
   getLikedNewsIds,
   fetchRealtimeNewsFeed,
 } from "@/data/techNewsData";
-import { TechNewsCard } from "@/components/news/TechNewsCard";
-import { TechNewsDetailModal } from "@/components/news/TechNewsDetailModal";
-import { BreakingNewsTicker } from "@/components/news/BreakingNewsTicker";
+import {
+  TechNewsCard,
+  TechNewsDetailModal,
+  BreakingNewsTicker,
+} from "@/components/NewsComponents";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";

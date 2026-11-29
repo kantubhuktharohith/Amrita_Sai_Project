@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { getCommunityQuestions, fetchCommunityQuestions, voteOnQuestion } from "@/lib/communityQueries";
-import { QuestionCard } from "@/components/community/QuestionCard";
-import { AskQuestionModal } from "@/components/community/AskQuestionModal";
+import { QuestionCard, AskQuestionModal } from "@/components/CommunityComponents";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";

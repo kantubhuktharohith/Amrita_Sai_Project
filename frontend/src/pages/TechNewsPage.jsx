@@ -121,13 +121,10 @@ export const TechNewsPage = () => {
       <div className="container mx-auto px-4 py-6 sm:py-8 max-w-7xl">
         {/* Header with Refresh Control */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 border-b pb-5">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
+          <div className="mb-3">
+            <h1 className="font-display text-3xl font-bold mb-1">
               CampusOrbit Real-Time News Radar
             </h1>
-            <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-              Live real-time tech updates aggregated from verified sources including The Verge, Google News, DEV Community & Hacker News.
-            </p>
           </div>
         </div>
 

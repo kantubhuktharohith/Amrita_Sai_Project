@@ -68,10 +68,10 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
       title: "LEARNING",
       items: [
         { to: "/library", label: "Library", icon: Library },
-        { to: "/courses", label: "Courses", icon: BookMarked },
+        { to: "/courses", label: "Free Courses", icon: BookMarked },
         {
           to: "/career-guidance",
-          label: "Career Guide",
+          label: "Course Roadmaps",
           icon: Compass,
         },
         {

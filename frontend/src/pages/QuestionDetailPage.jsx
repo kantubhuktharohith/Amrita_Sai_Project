@@ -118,7 +118,7 @@ const QuestionDetailPage = () => {
                 authorDepartment: profile?.department || question.department,
                 authorYear: Number(authorYear),
                 authorFlair: Number(authorYear) >= 3
-                    ? "Senior Mentor ⭐"
+                    ? ""
                     : `${(profile?.department || question.department).slice(0, 4)} Year ${authorYear}`,
                 authorId: user.id,
             });

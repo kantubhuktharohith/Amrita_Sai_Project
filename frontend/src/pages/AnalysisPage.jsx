@@ -1,97 +1,134 @@
+import { useState, useMemo } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import { coursesStore } from "@/lib/coursesStore";
+import { toast } from "sonner";
 import {
   TrendingUp,
   BookOpen,
   GraduationCap,
-  Clock,
-  Award,
   CheckCircle2,
-  ExternalLink,
-  Code2,
   BarChart3,
-  Calendar,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 
+const ENROLLED_KEY = "amrita_enrolled_courses";
+
 const AnalysisPage = () => {
   const { user } = useAuth();
-  const studentName = user?.name || (user?.email ? user.email.split("@")[0] : "Rohith");
+  const studentName =
+    user?.name ||
+    user?.user_metadata?.full_name ||
+    (user?.email ? user.email.split("@")[0] : "Student");
+
+  // Fetch real statistics from server
+  const { data: statsData } = useQuery({
+    queryKey: ["app-stats"],
+    queryFn: () => api.getStats(),
+    staleTime: 60 * 1000,
+  });
+  const stats = statsData?.data || { totalNotes: 0, totalExamPapers: 0, totalDownloads: 0 };
+
+  // Fetch real courses from coursesStore
+  const allCourses = useMemo(() => coursesStore.getCourses(), []);
+
+  // Real enrolled courses from localStorage
+  const [enrolledCourses, setEnrolledCourses] = useState(() => {
+    try {
+      const raw = localStorage.getItem(ENROLLED_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const handleEnrollToggle = (course) => {
+    const isEnrolled = enrolledCourses.some((c) => c.id === course.id);
+    let updated;
+    if (isEnrolled) {
+      updated = enrolledCourses.filter((c) => c.id !== course.id);
+      toast.info(`Removed ${course.title} from enrolled courses`);
+    } else {
+      updated = [
+        ...enrolledCourses,
+        {
+          id: course.id,
+          title: course.title,
+          dept: course.dept,
+          code: course.code,
+          modules: course.modules,
+          enrolledAt: new Date().toISOString(),
+        },
+      ];
+      toast.success(`Enrolled in ${course.title}`);
+    }
+    setEnrolledCourses(updated);
+    localStorage.setItem(ENROLLED_KEY, JSON.stringify(updated));
+  };
+
+  // Real department distribution computed dynamically
+  const departmentCounts = useMemo(() => {
+    const counts = {};
+    allCourses.forEach((c) => {
+      counts[c.dept] = (counts[c.dept] || 0) + 1;
+    });
+    return Object.entries(counts).map(([name, count]) => ({
+      name: name.replace("Engineering", "Eng."),
+      count,
+      percentage: Math.round((count / (allCourses.length || 1)) * 100),
+    }));
+  }, [allCourses]);
+
+  const recommendedCourses = useMemo(() => {
+    return allCourses.slice(0, 3);
+  }, [allCourses]);
 
   const statCards = [
     {
-      title: "COURSES IN PROGRESS",
-      value: "3 Active",
-      subtext: "2 on track, 1 pending review",
+      title: "CURRICULUM COURSES",
+      value: `${allCourses.length} Available`,
+      subtext: "Across engineering disciplines",
       icon: BookOpen,
       color: "text-emerald-600 dark:text-emerald-400",
       bg: "bg-emerald-500/10",
     },
     {
-      title: "NOTES ACCESSED",
-      value: "28 Docs",
-      subtext: "+6 accessed this week",
+      title: "NOTES REPOSITORY",
+      value: `${stats.totalNotes || 0} Docs`,
+      subtext:
+        stats.totalNotes > 0
+          ? "Published lecture materials"
+          : "Verified notes across branches",
       icon: GraduationCap,
       color: "text-blue-600 dark:text-blue-400",
       bg: "bg-blue-500/10",
     },
     {
-      title: "EXAM PAPERS REVIEWED",
-      value: "14 Papers",
-      subtext: "Mid & Semester exams",
+      title: "EXAM PAPERS",
+      value: `${stats.totalExamPapers || 0} Papers`,
+      subtext:
+        stats.totalExamPapers > 0
+          ? "Mid & semester question papers"
+          : "Previous year question archives",
       icon: CheckCircle2,
       color: "text-amber-600 dark:text-amber-400",
       bg: "bg-amber-500/10",
     },
     {
-      title: "TOTAL STUDY TIME",
-      value: "146 Mins",
-      subtext: "Active learning this week",
-      icon: Clock,
+      title: "RESOURCE DOWNLOADS",
+      value: `${stats.totalDownloads || 0}`,
+      subtext:
+        stats.totalDownloads > 0
+          ? "Downloaded by students"
+          : "Total learning resource downloads",
+      icon: TrendingUp,
       color: "text-purple-600 dark:text-purple-400",
       bg: "bg-purple-500/10",
     },
-  ];
-
-  const inProgressCourses = [
-    {
-      id: "cs-py",
-      title: "TSI_Python Programming Course",
-      dept: "Computer Science & Engineering",
-      progress: 75,
-      modulesCompleted: 9,
-      totalModules: 12,
-      lastActive: "Today",
-    },
-    {
-      id: "cs-dsa",
-      title: "Data Structures & Algorithms in Java",
-      dept: "Programming & Tech",
-      progress: 50,
-      modulesCompleted: 6,
-      totalModules: 12,
-      lastActive: "Yesterday",
-    },
-    {
-      id: "web-dev",
-      title: "Full-Stack Web Development (React & Node)",
-      dept: "Skill Development",
-      progress: 35,
-      modulesCompleted: 4,
-      totalModules: 11,
-      lastActive: "3 days ago",
-    },
-  ];
-
-  const weeklyActivity = [
-    { day: "Mon", hours: 2.5, height: "65%" },
-    { day: "Tue", hours: 3.2, height: "85%" },
-    { day: "Wed", hours: 1.8, height: "45%" },
-    { day: "Thu", hours: 4.0, height: "100%" },
-    { day: "Fri", hours: 2.0, height: "55%" },
-    { day: "Sat", hours: 3.5, height: "90%" },
-    { day: "Sun", hours: 1.5, height: "40%" },
   ];
 
   return (
@@ -104,25 +141,21 @@ const AnalysisPage = () => {
         className="rounded-2xl border border-border/80 bg-card p-6 md:p-8 shadow-xs relative overflow-hidden"
       >
         <div className="relative z-10 max-w-2xl space-y-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-            <BarChart3 className="h-3.5 w-3.5" />
-            <span>Academic Performance Dashboard</span>
-          </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Welcome back, {studentName}!
+            Welcome back, {studentName}
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Pick up your courses, review study materials, and track your overall semester progress.
+            Track your semester courses, explore curriculum modules, and monitor your academic resources.
           </p>
           <div className="pt-2 flex flex-wrap gap-2.5">
             <Link to="/courses">
               <Button size="sm" className="bg-hero-gradient text-white text-xs font-semibold">
-                Resume Learning
+                Browse Courses
               </Button>
             </Link>
             <Link to="/browse">
               <Button size="sm" variant="outline" className="text-xs">
-                Browse New Notes
+                Browse Notes
               </Button>
             </Link>
           </div>
@@ -157,7 +190,7 @@ const AnalysisPage = () => {
 
       {/* ================= TWO COLUMN LAYOUT: COURSES & ACTIVITY ================= */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Courses in Progress + Study Activity (lg:col-span-8) */}
+        {/* Left: Courses in Progress + Curriculum Distribution (lg:col-span-8) */}
         <div className="lg:col-span-8 space-y-6">
           {/* Courses in Progress Card */}
           <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
@@ -167,158 +200,203 @@ const AnalysisPage = () => {
                   Courses in Progress
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  Continue your modules and technical milestones.
+                  Your active semester courses and learning tracks.
                 </p>
               </div>
-              <Link to="/courses">
-                <Button variant="ghost" size="sm" className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
-                  View All Courses
-                </Button>
-              </Link>
             </div>
 
-            <div className="space-y-3.5 divide-y divide-border/60">
-              {inProgressCourses.map((c, idx) => (
-                <div key={c.id} className={idx > 0 ? "pt-3.5" : ""}>
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                    <div>
-                      <h3 className="text-sm font-bold text-foreground">
-                        {c.title}
-                      </h3>
-                      <p className="text-[11px] text-muted-foreground">
-                        {c.dept} • {c.modulesCompleted}/{c.totalModules} modules completed
-                      </p>
+            {enrolledCourses.length > 0 ? (
+              <div className="space-y-3.5 divide-y divide-border/60">
+                {enrolledCourses.map((c, idx) => (
+                  <div key={c.id} className={idx > 0 ? "pt-3.5" : ""}>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                            {c.code || "COURSE"}
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-medium">
+                            {c.modules || 5} modules
+                          </span>
+                        </div>
+                        <h3 className="text-sm font-bold text-foreground">
+                          {c.title}
+                        </h3>
+                        <p className="text-[11px] text-muted-foreground">
+                          {c.dept}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Link to="/courses">
+                          <Button size="sm" variant="outline" className="text-xs h-8">
+                            Study Modules
+                          </Button>
+                        </Link>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleEnrollToggle(c)}
+                          className="text-xs text-muted-foreground hover:text-destructive h-8 px-2"
+                        >
+                          Drop
+                        </Button>
+                      </div>
                     </div>
-                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 shrink-0">
-                      {c.progress}%
-                    </span>
                   </div>
-
-                  {/* Progress Bar */}
-                  <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
-                    <div
-                      className="bg-emerald-600 h-2 rounded-full transition-all duration-500"
-                      style={{ width: `${c.progress}%` }}
-                    />
-                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-border/80 p-8 text-center space-y-3">
+                <div className="mx-auto w-12 h-12 rounded-full bg-muted/60 flex items-center justify-center text-muted-foreground">
+                  <BookOpen className="h-6 w-6" />
                 </div>
-              ))}
-            </div>
+                <div className="space-y-1">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    No Courses Enrolled Yet
+                  </h3>
+                  <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+                    You haven&apos;t enrolled in any curriculum courses. Browse our subjects to start learning and track your milestones.
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Weekly Study Activity Bar Chart */}
+          {/* Department Curriculum Breakdown (Real data from coursesStore) */}
           <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="font-display text-lg font-bold text-foreground">
-                  Weekly Study Activity
+                  Curriculum Distribution
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  Hours dedicated to reading materials and question papers.
+                  Available subjects and modules mapped across engineering departments.
                 </p>
               </div>
               <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5 text-primary" /> This Week
+                <BarChart3 className="h-3.5 w-3.5 text-primary" /> {departmentCounts.length} Departments
               </span>
             </div>
 
-            {/* Simple visual bar chart */}
-            <div className="flex items-end justify-between gap-3 h-44 pt-6 px-4">
-              {weeklyActivity.map((d) => (
-                <div key={d.day} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                  <span className="text-[10px] font-bold text-muted-foreground">
-                    {d.hours}h
-                  </span>
-                  <div className="w-full max-w-[36px] bg-muted rounded-t-lg h-full flex items-end">
+            <div className="space-y-3.5 pt-2">
+              {departmentCounts.map((dept) => (
+                <div key={dept.name} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-foreground">{dept.name}</span>
+                    <span className="text-muted-foreground font-semibold">
+                      {dept.count} {dept.count === 1 ? "Course" : "Courses"} ({dept.percentage}%)
+                    </span>
+                  </div>
+                  <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
                     <div
-                      className="w-full bg-emerald-500/80 hover:bg-emerald-600 rounded-t-lg transition-all duration-300"
-                      style={{ height: d.height }}
+                      className="bg-emerald-600 h-2 rounded-full transition-all duration-500"
+                      style={{ width: `${dept.percentage}%` }}
                     />
                   </div>
-                  <span className="text-xs font-medium text-muted-foreground mt-1">
-                    {d.day}
-                  </span>
                 </div>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Right: Coding Platform Profiles & Milestones (lg:col-span-4) */}
+        {/* Right: Recommended Courses & Learning Goal (lg:col-span-4) */}
         <div className="lg:col-span-4 space-y-6">
-          {/* Coding & Platform Profiles */}
+          {/* Recommended Courses Card */}
           <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
-            <div>
-              <h3 className="font-display text-base font-bold text-foreground">
-                Global Platform Profiles
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                Connect your external development platforms.
-              </p>
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-display text-base font-bold text-foreground">
+                  Recommended Courses
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Curriculum & semester picks
+                </p>
+              </div>
+              <Link to="/courses">
+                <Button variant="ghost" size="sm" className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold p-0 h-auto hover:bg-transparent">
+                  View All
+                </Button>
+              </Link>
             </div>
 
             <div className="space-y-3">
-              {/* LeetCode Box */}
-              <div className="rounded-xl border border-border/70 p-3.5 flex items-center justify-between bg-muted/30">
-                <div className="flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-lg bg-amber-500/15 text-amber-600 flex items-center justify-center font-bold text-xs">
-                    <Code2 className="h-4.5 w-4.5" />
+              {recommendedCourses.map((course) => {
+                const isEnrolled = enrolledCourses.some((c) => c.id === course.id);
+                return (
+                  <div
+                    key={course.id}
+                    className="group rounded-xl border border-border/70 p-3.5 bg-muted/20 hover:bg-muted/40 hover:border-emerald-500/30 transition-all flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                          {course.code}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground font-medium">
+                          {course.modules} Modules
+                        </span>
+                      </div>
+                      <h4 className="text-xs font-bold text-foreground truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                        {course.title}
+                      </h4>
+                      <p className="text-[11px] text-muted-foreground truncate">{course.dept}</p>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant={isEnrolled ? "outline" : "default"}
+                      onClick={() => handleEnrollToggle(course)}
+                      className={`h-8 px-2.5 text-xs font-semibold shrink-0 ${
+                        !isEnrolled ? "bg-emerald-600 hover:bg-emerald-700 text-white" : ""
+                      }`}
+                    >
+                      {isEnrolled ? "Enrolled" : "Enroll"}
+                    </Button>
                   </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-foreground">LeetCode</h4>
-                    <p className="text-[10px] text-muted-foreground">Problem Solving</p>
-                  </div>
-                </div>
-                <a
-                  href="https://leetcode.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
-                >
-                  <span>Connect</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
-
-              {/* HackerRank Box */}
-              <div className="rounded-xl border border-border/70 p-3.5 flex items-center justify-between bg-muted/30">
-                <div className="flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-lg bg-emerald-500/15 text-emerald-600 flex items-center justify-center font-bold text-xs">
-                    <Award className="h-4.5 w-4.5" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-foreground">HackerRank</h4>
-                    <p className="text-[10px] text-muted-foreground">Certifications</p>
-                  </div>
-                </div>
-                <a
-                  href="https://hackerrank.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
-                >
-                  <span>Connect</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
+                );
+              })}
             </div>
+
+            <Link to="/courses" className="block pt-1">
+              <Button variant="outline" size="sm" className="w-full text-xs font-semibold gap-1.5 border-dashed border-border/80 hover:border-emerald-500/50">
+                <BookOpen className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                Explore All Courses
+              </Button>
+            </Link>
           </div>
 
-          {/* Quick Learning Tip */}
-          <div className="rounded-2xl border border-emerald-200/70 dark:border-emerald-800/40 bg-emerald-50/60 dark:bg-emerald-950/20 p-5 space-y-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-              Exam Preparation Tip
-            </span>
+          {/* Semester Course Milestones */}
+          <div className="rounded-2xl border border-emerald-200/70 dark:border-emerald-800/40 bg-emerald-50/60 dark:bg-emerald-950/20 p-5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+                <Sparkles className="h-3.5 w-3.5" />
+                Course Milestones
+              </span>
+              <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                {enrolledCourses.length} / {allCourses.length} Enrolled
+              </span>
+            </div>
             <h4 className="text-sm font-bold text-foreground">
-              Revise past 3 years papers
+              {enrolledCourses.length > 0
+                ? "Active Learning Track"
+                : "No Active Courses"}
             </h4>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Practicing previous mid-term and semester papers improves score predictability by over 40%.
+              {enrolledCourses.length > 0
+                ? `You are currently enrolled in ${enrolledCourses.length} course${enrolledCourses.length > 1 ? "s" : ""}. Track your modules to complete your semester goals.`
+                : "Enroll in department courses to track your curriculum milestones and progress here."}
             </p>
-            <Link to="/exam-papers" className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline pt-1">
-              <span>View Exam Papers</span>
-              <TrendingUp className="h-3 w-3" />
-            </Link>
+            <div className="w-full bg-emerald-200/50 dark:bg-emerald-900/40 rounded-full h-1.5 overflow-hidden">
+              <div
+                className="bg-emerald-600 h-1.5 rounded-full transition-all duration-500"
+                style={{
+                  width: `${
+                    allCourses.length > 0
+                      ? Math.round((enrolledCourses.length / allCourses.length) * 100)
+                      : 0
+                  }%`,
+                }}
+              />
+            </div>
           </div>
         </div>
       </div>

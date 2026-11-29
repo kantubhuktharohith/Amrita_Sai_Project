@@ -161,25 +161,15 @@ export const LibraryPage = () => {
   };
 
   return (
-    <div className="container max-w-7xl mx-auto px-4 py-8 space-y-8 animate-fade-in">
+    <div className="container max-w-7xl mx-auto px-4 py-5 space-y-8 animate-fade-in">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-primary/15 via-primary/5 to-transparent border border-primary/20 p-6 md:p-10">
-        <div className="relative z-10 max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
-            <Library className="h-3.5 w-3.5" />
-            <span>Digital Library & Research Center</span>
-          </div>
-          <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-foreground">
-            Academic Digital Library
-          </h1>
-          <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
-            Search millions of verified textbooks, monographs, and research publications via the Open Library live index, access official national digital repositories, and browse approved campus study materials.
-          </p>
-        </div>
 
-        {/* Decorative background glow */}
-        <div className="absolute right-0 top-0 -mt-12 -mr-12 h-64 w-64 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-      </div>
+        <div className="mb-6">
+          <h1 className="font-display text-3xl font-bold">
+            Academic Library
+          </h1>
+        </div>
+      
 
       {/* Navigation Tabs */}
       <div className="flex border-b gap-2 pb-px overflow-x-auto scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
@@ -192,7 +182,6 @@ export const LibraryPage = () => {
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          <BookOpen className="h-4 w-4" />
           <span>Real Books & Textbooks ({books.length})</span>
         </button>
 
@@ -205,7 +194,6 @@ export const LibraryPage = () => {
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          <Building2 className="h-4 w-4" />
           <span>Campus Approved Materials ({campusNotes.length})</span>
         </button>
 
@@ -218,7 +206,6 @@ export const LibraryPage = () => {
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          <Sparkles className="h-4 w-4" />
           <span>National & Global Repositories ({DIGITAL_PORTALS.length})</span>
         </button>
       </div>
@@ -234,7 +221,7 @@ export const LibraryPage = () => {
             <div className="relative flex-1">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search real books by title, author, topic, or ISBN (e.g. Algorithms, Silberschatz, Calculus)..."
+                placeholder="Search real books by title"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9 bg-background/60"
@@ -252,17 +239,10 @@ export const LibraryPage = () => {
                 </button>
               )}
             </div>
-            <Button type="submit" disabled={isBooksLoading} className="rounded-xl px-5">
-              {isBooksLoading ? <RefreshCw className="h-4 w-4 animate-spin mr-1.5" /> : null}
-              <span>Search Library</span>
-            </Button>
           </form>
 
           {/* Quick Academic Topics Pills */}
           <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-            <span className="text-xs font-semibold text-muted-foreground shrink-0 mr-1">
-              Popular Topics:
-            </span>
             {ACADEMIC_TOPICS.map((topic) => (
               <button
                 key={topic.id}

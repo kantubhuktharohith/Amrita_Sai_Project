@@ -32,96 +32,17 @@ const CareerGuidancePage = () => {
         });
     }, [selectedDept, allRoadmaps]);
     return (<div className="min-h-screen pb-16">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden py-12 md:py-16 bg-card border-b">
-        <div className="absolute inset-0 bg-hero-gradient opacity-5 pointer-events-none"/>
-        <div className="container relative">
-          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="max-w-3xl mx-auto text-center">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary">
-              <Sparkles className="h-3.5 w-3.5"/> CampusOrbit Course Roadmaps & Career Prep
-            </div>
-            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground">
-              Step-by-Step <span className="text-gradient">Course Roadmaps</span>
-            </h1>
-            <p className="mt-3 text-sm sm:text-base text-muted-foreground max-w-xl mx-auto">
-              Master the exact technologies, practical frameworks, and projects for your desired engineering field.
-            </p>
-
-            {/* Actions */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Button onClick={() => setIsQuizModalOpen(true)} className="bg-hero-gradient text-white text-xs sm:text-sm font-semibold shadow-md hover:opacity-90 transition-opacity gap-2">
-                <Compass className="h-4 w-4"/> Take Career Quiz
-              </Button>
-            </div>
-
-            {/* Key stats */}
-            <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t">
-              <div className="p-2">
-                <div className="text-xl sm:text-2xl font-bold text-foreground">
-                  9+
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  Branches Covered
-                </div>
-              </div>
-              <div className="p-2">
-                <div className="text-xl sm:text-2xl font-bold text-primary">
-                  12+
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  Course Roadmaps
-                </div>
-              </div>
-              <div className="p-2">
-                <div className="text-xl sm:text-2xl font-bold text-foreground">
-                  Step-by-Step
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  Phased Curriculum
-                </div>
-              </div>
-              <div className="p-2">
-                <div className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                  100% Free
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  Learning Resources
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
 
       {/* Main Content Area */}
       <div className="container mt-8">
+        <div className="mb-6">
+          <h1 className="font-display text-3xl font-bold mb-1">Career Roadmaps</h1>
+        </div>
         <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val)} className="w-full">
-          {/* Main Top Navigation Switcher */}
-          <div className="flex justify-center mb-8">
-            <TabsList className="grid w-full max-w-sm grid-cols-2">
-              <TabsTrigger value="roles" className="text-xs sm:text-sm font-medium">
-                Course Roadmaps
-              </TabsTrigger>
-              <TabsTrigger value="interview" className="text-xs sm:text-sm font-medium">
-                Interview Prep
-              </TabsTrigger>
-            </TabsList>
-          </div>
-
+          
           {/* TAB 1: Role Explorer & Pathways */}
           <TabsContent value="roles" className="space-y-6">
-            {/* Branch Selector (Clean layout matching 4-Year Roadmap and Interview Prep) */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-4">
-              <div>
-                <h3 className="text-xl font-bold font-display text-foreground">
-                  Career Pathways by Branch
-                </h3>
-                <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-                  Select your branch to view relevant career pathways and course
-                  names
-                </p>
-              </div>
-            </div>
+            
 
             {/* Results Header */}
             <div className="flex items-center justify-between text-xs text-muted-foreground px-1">

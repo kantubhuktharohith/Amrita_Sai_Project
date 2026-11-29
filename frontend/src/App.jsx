@@ -24,6 +24,7 @@ import CommunityPage from "./pages/CommunityPage";
 import QuestionDetailPage from "./pages/QuestionDetailPage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
+import AuthCallbackPage from "./pages/AuthCallbackPage";
 import TechNewsPage from "./pages/TechNewsPage";
 import AdminPanelPage from "./pages/AdminPanelPage";
 import CoursesPage from "./pages/CoursesPage";
@@ -107,6 +108,7 @@ const AppContent = () => {
               <Route path="/admin" element={<AdminPanelPage />}/>
               <Route path="/login" element={<LoginPage />}/>
               <Route path="/signup" element={<SignupPage />}/>
+              <Route path="/auth/callback" element={<AuthCallbackPage />}/>
               <Route path="*" element={<NotFound />}/>
             </Routes>
           </main>

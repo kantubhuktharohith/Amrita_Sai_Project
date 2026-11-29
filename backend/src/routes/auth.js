@@ -117,6 +117,84 @@ router.post('/login', async (req, res) => {
   }
 });
 
+// GET /api/auth/google - Generate Google OAuth login URL
+router.get('/google', async (req, res) => {
+  try {
+    const origin = req.headers.origin || req.headers.referer || process.env.CLIENT_URL || 'http://localhost:8081';
+    let cleanOrigin = 'http://localhost:8081';
+    try {
+      const parsed = new URL(origin);
+      cleanOrigin = `${parsed.protocol}//${parsed.host}`;
+    } catch {
+      cleanOrigin = process.env.CLIENT_URL || 'http://localhost:8081';
+    }
+
+    const redirectTo = req.query.redirectTo || `${cleanOrigin}/auth/callback`;
+
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo,
+        queryParams: {
+          access_type: 'offline',
+          prompt: 'consent',
+        },
+      },
+    });
+
+    if (error) {
+      return res.status(400).json({ success: false, error: error.message });
+    }
+
+    res.json({ success: true, url: data.url });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// POST /api/auth/callback - Exchange OAuth code for session (PKCE flow)
+router.post('/callback', async (req, res) => {
+  try {
+    const { code } = req.body;
+    if (!code) {
+      return res.status(400).json({ success: false, error: 'Code is required' });
+    }
+
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) {
+      return res.status(400).json({ success: false, error: error.message });
+    }
+
+    if (data.user) {
+      const metadata = data.user.user_metadata || {};
+      const fullName = metadata.full_name || metadata.name || data.user.email?.split('@')[0];
+      const avatarUrl = metadata.avatar_url || metadata.picture || null;
+
+      try {
+        await supabase.from('profiles').upsert(
+          {
+            user_id: data.user.id,
+            full_name: fullName,
+            avatar_url: avatarUrl,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'user_id' }
+        );
+      } catch (profileErr) {
+        console.warn('Profile upsert on OAuth callback:', profileErr.message);
+      }
+    }
+
+    res.json({
+      success: true,
+      user: data.user,
+      session: data.session,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 // POST /api/auth/logout - Logout user
 router.post('/logout', (_req, res) => {
   res.json({ success: true, message: 'Logged out successfully' });

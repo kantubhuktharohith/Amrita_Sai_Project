@@ -90,6 +90,20 @@ export const api = {
       return res;
     },
 
+    async getGoogleOAuthUrl(redirectTo) {
+      const query = redirectTo ? `?redirectTo=${encodeURIComponent(redirectTo)}` : '';
+      return request(`/auth/google${query}`);
+    },
+
+    async exchangeOAuthCode(code) {
+      const res = await request('/auth/callback', {
+        method: 'POST',
+        body: JSON.stringify({ code }),
+      });
+      if (res.session) setStoredSession(res.session);
+      return res;
+    },
+
     async logout() {
       try {
         await request('/auth/logout', { method: 'POST' });

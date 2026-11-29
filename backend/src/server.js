@@ -93,12 +93,9 @@ app.use((err, _req, res, _next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`=========================================`);
-  console.log(`🚀 Amrita Sai Study Hub Backend Server running`);
-  console.log(`📡 Port: ${PORT}`);
-  console.log(`🔗 Health: http://localhost:${PORT}/api/health`);
-  console.log(`🌐 Allowed Client: ${CLIENT_URL}`);
-  console.log(`=========================================`);
+  console.log(`Amrita Sai Study Hub Backend Server running`);
+  console.log(`Port: ${PORT}`);
+  console.log(`Health: http://localhost:${PORT}/api/health`);
 });
 
 export default app;

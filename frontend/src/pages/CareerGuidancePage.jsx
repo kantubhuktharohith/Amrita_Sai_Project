@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import {
   CareerPathCard,
@@ -21,8 +22,13 @@ const CareerGuidancePage = () => {
         setSelectedCareer(career);
         setIsDetailModalOpen(true);
     };
-    // Filter career paths based on selected branch
-    const allRoadmaps = useMemo(() => roadmapsStore.getRoadmaps(), []);
+    // Fetch career roadmaps from database
+    const { data: allRoadmaps = [] } = useQuery({
+      queryKey: ["database-roadmaps"],
+      queryFn: () => roadmapsStore.fetchRoadmaps(),
+      initialData: () => roadmapsStore.getRoadmaps(),
+    });
+
     const filteredCareers = useMemo(() => {
         return allRoadmaps.filter((path) => {
             const matchesBranch = selectedDept === ALL_DEPARTMENTS_FILTER ||

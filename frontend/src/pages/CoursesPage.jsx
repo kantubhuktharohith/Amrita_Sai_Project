@@ -32,9 +32,15 @@ const CoursesPage = () => {
     queryFn: () => fetchExamPapersWithProfiles({ status: "approved" }),
   });
 
+  const { data: dbCourses = [], isLoading: dbCoursesLoading } = useQuery({
+    queryKey: ["database-courses"],
+    queryFn: () => coursesStore.fetchCourses(),
+    initialData: () => coursesStore.getCourses(),
+  });
+
   const allCourses = useMemo(() => {
-    // 1. Custom courses created by administrators
-    const customCourses = coursesStore.getCourses();
+    // 1. Courses stored in database
+    const customCourses = dbCourses && dbCourses.length > 0 ? dbCourses : coursesStore.getCourses();
     const existingTitles = new Set(
       customCourses.map((c) => c.title.toLowerCase().trim())
     );
@@ -109,7 +115,7 @@ const CoursesPage = () => {
     return matchesDept && matchesSearch;
   });
 
-  const isLoading = (notesLoading || papersLoading) && allCourses.length === 0;
+  const isLoading = (notesLoading || papersLoading || dbCoursesLoading) && allCourses.length === 0;
 
   return (
     <div className="min-h-full py-8 px-4 md:px-8 max-w-7xl mx-auto space-y-6">

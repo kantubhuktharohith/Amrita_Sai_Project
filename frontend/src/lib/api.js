@@ -247,12 +247,63 @@ export const api = {
     updatePaperStatus: (id, status) => request(`/admin/exam-papers/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) }),
   },
 
-  // Career API
+  // Career & Roadmaps API
   career: {
     getCategories: () => request('/career/categories'),
     getCategoryById: (id) => request(`/career/categories/${id}`),
-    getRoadmaps: () => request('/career/roadmaps'),
+    getRoadmaps: (params = {}) => {
+      const query = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '') query.append(k, v);
+      });
+      const q = query.toString();
+      return request(`/career/roadmaps${q ? `?${q}` : ''}`);
+    },
+    createRoadmap: (data) => request('/career/roadmaps', { method: 'POST', body: JSON.stringify(data) }),
+    deleteRoadmap: (id) => request(`/career/roadmaps/${id}`, { method: 'DELETE' }),
     getInterviewPrep: () => request('/career/interview-prep'),
+  },
+
+  // Roadmaps shortcut
+  roadmaps: {
+    list: (params = {}) => {
+      const query = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '') query.append(k, v);
+      });
+      const q = query.toString();
+      return request(`/career/roadmaps${q ? `?${q}` : ''}`);
+    },
+    create: (data) => request('/career/roadmaps', { method: 'POST', body: JSON.stringify(data) }),
+    delete: (id) => request(`/career/roadmaps/${id}`, { method: 'DELETE' }),
+  },
+
+  // Courses API
+  courses: {
+    list: (params = {}) => {
+      const query = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '') query.append(k, v);
+      });
+      const q = query.toString();
+      return request(`/courses${q ? `?${q}` : ''}`);
+    },
+    create: (data) => request('/courses', { method: 'POST', body: JSON.stringify(data) }),
+    delete: (id) => request(`/courses/${id}`, { method: 'DELETE' }),
+  },
+
+  // Library API
+  library: {
+    list: (params = {}) => {
+      const query = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '') query.append(k, v);
+      });
+      const q = query.toString();
+      return request(`/library${q ? `?${q}` : ''}`);
+    },
+    create: (data) => request('/library', { method: 'POST', body: JSON.stringify(data) }),
+    delete: (id) => request(`/library/${id}`, { method: 'DELETE' }),
   },
 
   // News API

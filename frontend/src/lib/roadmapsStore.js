@@ -1,59 +1,97 @@
 import { CAREER_PATHS } from "@/data/careerData";
+import { api } from "@/lib/api";
 
 const STORAGE_KEY = "campusorbit_custom_roadmaps";
-const DELETED_KEY = "campusorbit_deleted_roadmaps";
+
+let inMemoryRoadmaps = CAREER_PATHS;
+try {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored) {
+    inMemoryRoadmaps = JSON.parse(stored);
+  }
+} catch {
+  inMemoryRoadmaps = CAREER_PATHS;
+}
+
+// Background initial sync with database
+(async () => {
+  try {
+    const res = await api.career.getRoadmaps();
+    if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+      inMemoryRoadmaps = res.data;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(res.data));
+    }
+  } catch (err) {
+    console.debug("[roadmapsStore] Initial background fetch:", err.message);
+  }
+})();
 
 export const roadmapsStore = {
+  // Synchronous read (returns cached database roadmaps)
   getRoadmaps: () => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      const custom = stored ? JSON.parse(stored) : [];
-      const deleted = JSON.parse(localStorage.getItem(DELETED_KEY) || "[]");
-
-      const activeBase = CAREER_PATHS.filter((r) => !deleted.includes(r.id));
-      const activeCustom = custom.filter((r) => !deleted.includes(r.id));
-
-      return [...activeCustom, ...activeBase];
-    } catch {
-      return CAREER_PATHS;
-    }
+      if (stored) {
+        return JSON.parse(stored);
+      }
+    } catch {}
+    return inMemoryRoadmaps || CAREER_PATHS;
   },
 
-  addRoadmap: (roadmap) => {
+  // Async read directly from database
+  fetchRoadmaps: async (params = {}) => {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      const custom = stored ? JSON.parse(stored) : [];
-      const newRoadmap = {
+      const res = await api.career.getRoadmaps(params);
+      if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+        inMemoryRoadmaps = res.data;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(res.data));
+        return res.data;
+      }
+    } catch (err) {
+      console.warn("[roadmapsStore] Fetch failed, falling back to cache:", err);
+    }
+    return roadmapsStore.getRoadmaps();
+  },
+
+  // Add roadmap to database
+  addRoadmap: async (roadmap) => {
+    try {
+      const res = await api.career.createRoadmap(roadmap);
+      const created = res?.data || {
+        ...roadmap,
+        id: roadmap.id || `roadmap-${Date.now()}`,
+        created_at: new Date().toISOString(),
+      };
+
+      inMemoryRoadmaps = [created, ...inMemoryRoadmaps.filter((r) => r.id !== created.id)];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryRoadmaps));
+      return created;
+    } catch (e) {
+      console.error("[roadmapsStore] Failed to add roadmap to database:", e);
+      // Local fallback
+      const fallback = {
         ...roadmap,
         id: roadmap.id || `custom-roadmap-${Date.now()}`,
-        isCustom: true,
-        createdAt: new Date().toISOString(),
+        created_at: new Date().toISOString(),
       };
-      custom.unshift(newRoadmap);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(custom));
-      return newRoadmap;
-    } catch (e) {
-      console.error("Failed to add roadmap:", e);
-      return null;
+      inMemoryRoadmaps = [fallback, ...inMemoryRoadmaps];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryRoadmaps));
+      return fallback;
     }
   },
 
-  deleteRoadmap: (id) => {
+  // Delete roadmap from database
+  deleteRoadmap: async (id) => {
     try {
-      const deleted = JSON.parse(localStorage.getItem(DELETED_KEY) || "[]");
-      if (!deleted.includes(id)) {
-        deleted.push(id);
-        localStorage.setItem(DELETED_KEY, JSON.stringify(deleted));
-      }
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const custom = JSON.parse(stored).filter((r) => r.id !== id);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(custom));
-      }
-      return true;
+      await api.career.deleteRoadmap(id);
     } catch (e) {
-      console.error("Failed to delete roadmap:", e);
-      return false;
+      console.warn("[roadmapsStore] Backend delete warning:", e.message);
     }
+
+    inMemoryRoadmaps = inMemoryRoadmaps.filter((r) => r.id !== id);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryRoadmaps));
+    } catch {}
+    return true;
   },
 };

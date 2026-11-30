@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { fetchNotesWithProfiles } from "@/lib/noteQueries";
+import { libraryStore } from "@/lib/libraryStore";
 
 // Verified National & Global Digital Repositories
 const DIGITAL_PORTALS = [
@@ -94,6 +95,16 @@ export const LibraryPage = () => {
     queryFn: () => fetchNotesWithProfiles({ status: "approved", limit: 30 }),
     staleTime: 5 * 60 * 1000,
   });
+
+  // Fetch verified digital repositories & textbooks from database
+  const { data: dbLibraryItems = [] } = useQuery({
+    queryKey: ["database-library-items"],
+    queryFn: () => libraryStore.fetchLibraryItems(),
+    initialData: () => libraryStore.getLibraryItems(),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const displayPortals = dbLibraryItems && dbLibraryItems.length > 0 ? dbLibraryItems : DIGITAL_PORTALS;
 
   // Fetch real books live from Open Library public API
   const fetchRealBooks = useCallback(async (queryText) => {
@@ -206,7 +217,7 @@ export const LibraryPage = () => {
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          <span>National & Global Repositories ({DIGITAL_PORTALS.length})</span>
+          <span>National & Global Repositories ({displayPortals.length})</span>
         </button>
       </div>
 
@@ -465,33 +476,43 @@ export const LibraryPage = () => {
       {/* TAB 3: National & Global Digital Repositories */}
       {activeTab === "portals" && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {DIGITAL_PORTALS.map((portal) => (
-            <a
-              key={portal.name}
-              href={portal.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group p-5 rounded-2xl border bg-card/60 hover:bg-card hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <Badge variant="secondary" className="text-[10px] font-semibold">
-                    {portal.badge}
-                  </Badge>
-                  <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+          {displayPortals.map((portal) => {
+            const title = portal.title || portal.name;
+            const desc = portal.description || portal.desc;
+            const badge = portal.badge || portal.category || "Academic Resource";
+            return (
+              <a
+                key={portal.id || portal.name || portal.title}
+                href={portal.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group p-5 rounded-2xl border bg-card/60 hover:bg-card hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <Badge variant="secondary" className="text-[10px] font-semibold">
+                      {badge}
+                    </Badge>
+                    <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                  <h3 className="font-bold text-sm text-foreground group-hover:text-primary transition-colors mb-1">
+                    {title}
+                  </h3>
+                  {portal.author && (
+                    <p className="text-[11px] text-muted-foreground font-medium mb-1.5">
+                      By {portal.author}
+                    </p>
+                  )}
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {desc}
+                  </p>
                 </div>
-                <h3 className="font-bold text-sm text-foreground group-hover:text-primary transition-colors mb-1.5">
-                  {portal.name}
-                </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  {portal.desc}
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t text-[11px] font-semibold text-primary flex items-center gap-1">
-                Open Official Repository <ExternalLink className="h-3 w-3" />
-              </div>
-            </a>
-          ))}
+                <div className="mt-4 pt-3 border-t text-[11px] font-semibold text-primary flex items-center gap-1">
+                  Open Repository / Book <ExternalLink className="h-3 w-3" />
+                </div>
+              </a>
+            );
+          })}
         </div>
       )}
     </div>

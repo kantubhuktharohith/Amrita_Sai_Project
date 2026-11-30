@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
@@ -8,6 +8,7 @@ import {
 } from "@/lib/noteQueries";
 import { coursesStore } from "@/lib/coursesStore";
 import { roadmapsStore } from "@/lib/roadmapsStore";
+import { libraryStore } from "@/lib/libraryStore";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -60,6 +61,7 @@ import {
   Plus,
   BookOpen,
   Compass,
+  Library,
   Upload,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -96,16 +98,28 @@ const AdminPanelPage = () => {
   const [isAddPaperOpen, setIsAddPaperOpen] = useState(false);
   const [isAddCourseOpen, setIsAddCourseOpen] = useState(false);
   const [isAddRoadmapOpen, setIsAddRoadmapOpen] = useState(false);
+  const [isAddLibraryOpen, setIsAddLibraryOpen] = useState(false);
 
-  // Local state for courses & roadmaps
+  // Database lists for courses, roadmaps & library
   const [coursesList, setCoursesList] = useState(() =>
     coursesStore.getCourses(),
   );
   const [roadmapsList, setRoadmapsList] = useState(() =>
     roadmapsStore.getRoadmaps(),
   );
+  const [libraryList, setLibraryList] = useState(() =>
+    libraryStore.getLibraryItems(),
+  );
 
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      coursesStore.fetchCourses().then(setCoursesList);
+      roadmapsStore.fetchRoadmaps().then(setRoadmapsList);
+      libraryStore.fetchLibraryItems().then(setLibraryList);
+    }
+  }, [isAuthenticated]);
 
   const { data: allNotes = [], isLoading: notesLoading } = useQuery({
     queryKey: ["admin-all-notes"],
@@ -206,16 +220,28 @@ const AdminPanelPage = () => {
     }
   };
 
-  const handleDeleteCourse = (courseId) => {
-    coursesStore.deleteCourse(courseId);
-    setCoursesList(coursesStore.getCourses());
+  const handleDeleteCourse = async (courseId) => {
+    await coursesStore.deleteCourse(courseId);
+    const updated = await coursesStore.fetchCourses();
+    setCoursesList(updated);
+    queryClient.invalidateQueries({ queryKey: ["database-courses"] });
     toast.success("Course deleted successfully.");
   };
 
-  const handleDeleteRoadmap = (roadmapId) => {
-    roadmapsStore.deleteRoadmap(roadmapId);
-    setRoadmapsList(roadmapsStore.getRoadmaps());
+  const handleDeleteRoadmap = async (roadmapId) => {
+    await roadmapsStore.deleteRoadmap(roadmapId);
+    const updated = await roadmapsStore.fetchRoadmaps();
+    setRoadmapsList(updated);
+    queryClient.invalidateQueries({ queryKey: ["database-roadmaps"] });
     toast.success("Roadmap deleted successfully.");
+  };
+
+  const handleDeleteLibraryItem = async (itemId) => {
+    await libraryStore.deleteLibraryItem(itemId);
+    const updated = await libraryStore.fetchLibraryItems();
+    setLibraryList(updated);
+    queryClient.invalidateQueries({ queryKey: ["database-library-items"] });
+    toast.success("Library item deleted successfully.");
   };
 
   // Show login gate if not authenticated
@@ -345,7 +371,7 @@ const AdminPanelPage = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-5">
+      <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         <div className="rounded-lg border bg-card p-4">
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
             <FileText className="h-4 w-4" /> Notes
@@ -372,6 +398,12 @@ const AdminPanelPage = () => {
         </div>
         <div className="rounded-lg border bg-card p-4">
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
+            <Library className="h-4 w-4 text-indigo-500" /> Library
+          </div>
+          <p className="mt-1 text-2xl font-bold">{libraryList.length}</p>
+        </div>
+        <div className="rounded-lg border bg-card p-4">
+          <div className="flex items-center gap-2 text-muted-foreground text-sm">
             <Users className="h-4 w-4" /> Users
           </div>
           <p className="mt-1 text-2xl font-bold">{allProfiles.length}</p>
@@ -390,6 +422,9 @@ const AdminPanelPage = () => {
           </TabsTrigger>
           <TabsTrigger value="roadmaps">
             Roadmaps ({roadmapsList.length})
+          </TabsTrigger>
+          <TabsTrigger value="library">
+            Library ({libraryList.length})
           </TabsTrigger>
           <TabsTrigger value="users">Users ({allProfiles.length})</TabsTrigger>
         </TabsList>
@@ -612,6 +647,105 @@ const AdminPanelPage = () => {
           </div>
         </TabsContent>
 
+        {/* Library Tab */}
+        <TabsContent value="library" className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">
+              Academic Library & Digital Resources
+            </h2>
+            <Button
+              size="sm"
+              onClick={() => setIsAddLibraryOpen(true)}
+              className="gap-1.5"
+            >
+              <Plus className="h-4 w-4" /> Add Library Resource
+            </Button>
+          </div>
+          <div className="overflow-x-auto rounded-lg border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Title</TableHead>
+                  <TableHead>Author / Org</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Department</TableHead>
+                  <TableHead>Category / Badge</TableHead>
+                  <TableHead>URL</TableHead>
+                  <TableHead className="w-[80px]">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {libraryList.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                      No library resources in database yet.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  libraryList.map((item) => (
+                    <TableRow key={item.id}>
+                      <TableCell className="font-medium max-w-[220px] truncate">
+                        {item.title}
+                      </TableCell>
+                      <TableCell className="text-sm max-w-[160px] truncate">
+                        {item.author || "—"}
+                      </TableCell>
+                      <TableCell>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-muted">
+                          {item.resource_type || item.resourceType || "book"}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-sm max-w-[160px] truncate">
+                        {item.department || "All Departments"}
+                      </TableCell>
+                      <TableCell className="text-sm">
+                        {item.badge || item.category || "—"}
+                      </TableCell>
+                      <TableCell className="text-xs text-primary max-w-[150px] truncate">
+                        <a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                          {item.url}
+                        </a>
+                      </TableCell>
+                      <TableCell>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="text-destructive hover:bg-destructive/10"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>
+                                Delete Library Resource?
+                              </AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This will remove &ldquo;{item.title}&rdquo; from the database library catalog.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                onClick={() => handleDeleteLibraryItem(item.id)}
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </TabsContent>
+
         {/* Users Tab */}
         <TabsContent value="users">
           {profilesLoading ? (
@@ -675,8 +809,10 @@ const AdminPanelPage = () => {
       <AddCourseDialog
         open={isAddCourseOpen}
         onOpenChange={setIsAddCourseOpen}
-        onSuccess={() => {
-          setCoursesList(coursesStore.getCourses());
+        onSuccess={async () => {
+          const updated = await coursesStore.fetchCourses();
+          setCoursesList(updated);
+          queryClient.invalidateQueries({ queryKey: ["database-courses"] });
         }}
       />
 
@@ -684,8 +820,21 @@ const AdminPanelPage = () => {
       <AddRoadmapDialog
         open={isAddRoadmapOpen}
         onOpenChange={setIsAddRoadmapOpen}
-        onSuccess={() => {
-          setRoadmapsList(roadmapsStore.getRoadmaps());
+        onSuccess={async () => {
+          const updated = await roadmapsStore.fetchRoadmaps();
+          setRoadmapsList(updated);
+          queryClient.invalidateQueries({ queryKey: ["database-roadmaps"] });
+        }}
+      />
+
+      {/* ================= MODAL: ADD LIBRARY ================= */}
+      <AddLibraryDialog
+        open={isAddLibraryOpen}
+        onOpenChange={setIsAddLibraryOpen}
+        onSuccess={async () => {
+          const updated = await libraryStore.fetchLibraryItems();
+          setLibraryList(updated);
+          queryClient.invalidateQueries({ queryKey: ["database-library-items"] });
         }}
       />
     </div>
@@ -1082,41 +1231,50 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
   const [topics, setTopics] = useState("");
   const [description, setDescription] = useState("");
 
-  const handleSubmit = (e) => {
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title.trim() || !code.trim()) {
       toast.error("Please enter Course Title and Course Code.");
       return;
     }
 
-    const topicsArray = topics
-      .split(",")
-      .map((t) => t.trim())
-      .filter(Boolean);
+    setSubmitting(true);
+    try {
+      const topicsArray = topics
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
 
-    coursesStore.addCourse({
-      title: title.trim(),
-      code: code.trim().toUpperCase(),
-      dept: department,
-      semester: Number(semester) || 1,
-      level,
-      modules: Number(modules) || 5,
-      topics:
-        topicsArray.length > 0
-          ? topicsArray
-          : ["Foundations", "Core Units", "Practical Applications"],
-      description:
-        description.trim() ||
-        `${title} course covering core curriculum concepts and practicals.`,
-    });
+      await coursesStore.addCourse({
+        title: title.trim(),
+        code: code.trim().toUpperCase(),
+        dept: department,
+        semester: Number(semester) || 1,
+        level,
+        modules: Number(modules) || 5,
+        topics:
+          topicsArray.length > 0
+            ? topicsArray
+            : ["Foundations", "Core Units", "Practical Applications"],
+        description:
+          description.trim() ||
+          `${title} course covering core curriculum concepts and practicals.`,
+      });
 
-    toast.success("Course added to catalog!");
-    onOpenChange(false);
-    setTitle("");
-    setCode("");
-    setTopics("");
-    setDescription("");
-    onSuccess?.();
+      toast.success("Course saved to database catalog!");
+      onOpenChange(false);
+      setTitle("");
+      setCode("");
+      setTopics("");
+      setDescription("");
+      onSuccess?.();
+    } catch (err) {
+      toast.error(err.message || "Failed to add course");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -1256,44 +1414,53 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
   const [skills, setSkills] = useState("");
   const [summary, setSummary] = useState("");
 
-  const handleSubmit = (e) => {
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title.trim()) {
       toast.error("Please enter Roadmap / Role Title.");
       return;
     }
 
-    const skillsArray = skills
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
+    setSubmitting(true);
+    try {
+      const skillsArray = skills
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
 
-    roadmapsStore.addRoadmap({
-      title: title.trim(),
-      department,
-      category,
-      avgSalary: salary.trim() || "₹6 - ₹18 LPA",
-      demandLevel: demand,
-      summary:
-        summary.trim() ||
-        `Step-by-step career and skills roadmap for aspiring ${title}.`,
-      coreSkills:
-        skillsArray.length > 0
-          ? skillsArray
-          : ["Fundamentals", "Core Technologies", "Projects"],
-      topRecruiters: [
-        "Industry Leaders",
-        "Product Startups",
-        "Global Tech Firms",
-      ],
-    });
+      await roadmapsStore.addRoadmap({
+        title: title.trim(),
+        department,
+        category,
+        avgSalary: salary.trim() || "₹6 - ₹18 LPA",
+        demandLevel: demand,
+        summary:
+          summary.trim() ||
+          `Step-by-step career and skills roadmap for aspiring ${title}.`,
+        coreSkills:
+          skillsArray.length > 0
+            ? skillsArray
+            : ["Fundamentals", "Core Technologies", "Projects"],
+        topRecruiters: [
+          "Industry Leaders",
+          "Product Startups",
+          "Global Tech Firms",
+        ],
+      });
 
-    toast.success("Career roadmap published!");
-    onOpenChange(false);
-    setTitle("");
-    setSkills("");
-    setSummary("");
-    onSuccess?.();
+      toast.success("Career roadmap saved to database!");
+      onOpenChange(false);
+      setTitle("");
+      setSkills("");
+      setSummary("");
+      onSuccess?.();
+    } catch (err) {
+      toast.error(err.message || "Failed to publish roadmap");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -1407,6 +1574,158 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
               Cancel
             </Button>
             <Button type="submit">Publish Roadmap</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* Modal Form: Add Library Resource */
+function AddLibraryDialog({ open, onOpenChange, onSuccess }) {
+  const [title, setTitle] = useState("");
+  const [author, setAuthor] = useState("");
+  const [resourceType, setResourceType] = useState("book");
+  const [department, setDepartment] = useState("All Departments");
+  const [category, setCategory] = useState("General");
+  const [badge, setBadge] = useState("Standard Textbook");
+  const [url, setUrl] = useState("");
+  const [description, setDescription] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!title.trim() || !url.trim()) {
+      toast.error("Please enter Resource Title and Access URL.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await libraryStore.addLibraryItem({
+        title: title.trim(),
+        author: author.trim(),
+        resource_type: resourceType,
+        department,
+        category: category.trim() || "General",
+        badge: badge.trim(),
+        url: url.trim(),
+        description: description.trim() || `${title} educational reference resource.`,
+      });
+
+      toast.success("Library resource saved to database!");
+      onOpenChange(false);
+      setTitle("");
+      setAuthor("");
+      setUrl("");
+      setDescription("");
+      onSuccess?.();
+    } catch (err) {
+      toast.error(err.message || "Failed to add library resource");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Add Library Resource</DialogTitle>
+          <DialogDescription>
+            Add an academic book, national digital portal, or open research repository to the database.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-3.5 mt-2">
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Resource Title *</Label>
+            <Input
+              placeholder="e.g. Introduction to Algorithms (CLRS)"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Author / Institution</Label>
+              <Input
+                placeholder="e.g. Cormen, Leiserson or IIT Kharagpur"
+                value={author}
+                onChange={(e) => setAuthor(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Resource Type</Label>
+              <Select value={resourceType} onValueChange={setResourceType}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="book">Textbook / Book</SelectItem>
+                  <SelectItem value="portal">National / Global Portal</SelectItem>
+                  <SelectItem value="paper">Research Paper / Journal</SelectItem>
+                  <SelectItem value="syllabus">Curriculum Handout</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Department</Label>
+              <Select value={department} onValueChange={setDepartment}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="All Departments">All Departments</SelectItem>
+                  {DEPARTMENTS.map((dept) => (
+                    <SelectItem key={dept} value={dept}>
+                      {dept}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Badge / Tag</Label>
+              <Input
+                placeholder="e.g. Govt of India, Recommended"
+                value={badge}
+                onChange={(e) => setBadge(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Access / Reading URL *</Label>
+            <Input
+              type="url"
+              placeholder="https://..."
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Description</Label>
+            <Textarea
+              placeholder="Brief description of the textbook or digital repository..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={2}
+            />
+          </div>
+          <DialogFooter className="mt-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={submitting}>
+              {submitting ? "Saving..." : "Save to Database"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

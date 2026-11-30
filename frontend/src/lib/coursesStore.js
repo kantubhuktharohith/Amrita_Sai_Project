@@ -1,63 +1,96 @@
-import { Code2, Layers, Cpu, BookOpen } from "lucide-react";
-
-export const BASE_COURSES = [];
+import { api } from "@/lib/api";
 
 const STORAGE_KEY = "campusorbit_custom_courses";
-const DELETED_KEY = "campusorbit_deleted_courses";
+
+let inMemoryCourses = [];
+try {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored) {
+    inMemoryCourses = JSON.parse(stored);
+  }
+} catch {
+  inMemoryCourses = [];
+}
+
+// Background initial sync with database
+(async () => {
+  try {
+    const res = await api.courses.list();
+    if (res?.data && Array.isArray(res.data)) {
+      inMemoryCourses = res.data;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(res.data));
+    }
+  } catch (err) {
+    console.debug("[coursesStore] Initial background fetch:", err.message);
+  }
+})();
 
 export const coursesStore = {
+  // Synchronous read (returns cached database courses)
   getCourses: () => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      const custom = stored ? JSON.parse(stored) : [];
-      const deleted = JSON.parse(localStorage.getItem(DELETED_KEY) || "[]");
-      
-      const activeBase = BASE_COURSES.filter((c) => !deleted.includes(c.id));
-      const activeCustom = custom.filter((c) => !deleted.includes(c.id));
-      
-      return [...activeCustom, ...activeBase];
-    } catch {
-      return BASE_COURSES;
-    }
+      if (stored) {
+        return JSON.parse(stored);
+      }
+    } catch {}
+    return inMemoryCourses;
   },
 
-  addCourse: (course) => {
+  // Async read directly from database
+  fetchCourses: async (params = {}) => {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      const custom = stored ? JSON.parse(stored) : [];
-      const newCourse = {
+      const res = await api.courses.list(params);
+      if (res?.data && Array.isArray(res.data)) {
+        inMemoryCourses = res.data;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(res.data));
+        return res.data;
+      }
+    } catch (err) {
+      console.warn("[coursesStore] Fetch failed, falling back to cache:", err);
+    }
+    return coursesStore.getCourses();
+  },
+
+  // Add course to database
+  addCourse: async (course) => {
+    try {
+      const res = await api.courses.create(course);
+      const created = res?.data || {
+        ...course,
+        id: course.id || `course-${Date.now()}`,
+        created_at: new Date().toISOString(),
+      };
+
+      inMemoryCourses = [created, ...inMemoryCourses.filter((c) => c.id !== created.id)];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryCourses));
+      return created;
+    } catch (e) {
+      console.error("[coursesStore] Failed to add course to database:", e);
+      // Local fallback
+      const fallback = {
         ...course,
         id: course.id || `custom-course-${Date.now()}`,
-        isCustom: true,
-        createdAt: new Date().toISOString(),
+        created_at: new Date().toISOString(),
       };
-      custom.unshift(newCourse);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(custom));
-      return newCourse;
-    } catch (e) {
-      console.error("Failed to add course:", e);
-      return null;
+      inMemoryCourses = [fallback, ...inMemoryCourses];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryCourses));
+      return fallback;
     }
   },
 
-  deleteCourse: (id) => {
+  // Delete course from database
+  deleteCourse: async (id) => {
     try {
-      // Add to deleted set
-      const deleted = JSON.parse(localStorage.getItem(DELETED_KEY) || "[]");
-      if (!deleted.includes(id)) {
-        deleted.push(id);
-        localStorage.setItem(DELETED_KEY, JSON.stringify(deleted));
-      }
-      // Remove from custom list
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const custom = JSON.parse(stored).filter((c) => c.id !== id);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(custom));
-      }
-      return true;
+      await api.courses.delete(id);
     } catch (e) {
-      console.error("Failed to delete course:", e);
-      return false;
+      console.warn("[coursesStore] Backend delete warning:", e.message);
     }
+
+    inMemoryCourses = inMemoryCourses.filter((c) => c.id !== id);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryCourses));
+    } catch {}
+    return true;
   },
 };

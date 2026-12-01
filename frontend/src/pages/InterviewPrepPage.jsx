@@ -80,14 +80,7 @@ const InterviewPrepPage = () => {
             
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <Link to="/roadmaps">
-              <Button variant="outline" size="sm" className="text-xs gap-1.5 h-9">
-                <Compass className="h-4 w-4 text-primary" />
-                Explore Roadmaps
-              </Button>
-            </Link>
-          </div>
+          
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-6">

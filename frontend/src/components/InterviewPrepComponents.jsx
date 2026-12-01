@@ -1,20 +1,6 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  GraduationCap,
-  Briefcase,
-  CheckCircle2,
-  FileCheck,
-  Building2,
-  HelpCircle,
-  Sparkles,
-  Lightbulb,
-  ShieldCheck,
-  ChevronRight,
-  BookOpen,
-} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BRANCH_INTERVIEW_PREP } from "@/data/careerData";
 
@@ -50,8 +36,6 @@ export const BranchInterviewPrepView = () => {
     <div className="space-y-8">
       {/* Header with Branch Selector */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-4">
-        
-
         {/* Branch Buttons */}
         <div className="flex flex-wrap gap-1.5 sm:gap-2">
           {BRANCHES.map((b) => (
@@ -83,12 +67,9 @@ export const BranchInterviewPrepView = () => {
         >
           {/* Top Info Banner */}
           <div className="rounded-xl border bg-card p-5 sm:p-6 shadow-card">
-            
-
             {/* Top Recruiters */}
             <div>
               <div className="text-xs font-semibold text-foreground mb-2 flex items-center gap-1.5">
-                
                 Top Campus Recruiters for {prep.shortName}:
               </div>
               <div className="flex flex-wrap gap-2">
@@ -108,7 +89,6 @@ export const BranchInterviewPrepView = () => {
           {/* Recruitment Process & Selection Rounds */}
           <div>
             <h4 className="text-base font-bold font-display text-foreground mb-3 flex items-center gap-2">
-              
               Standard Recruitment Process Stages
             </h4>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -136,7 +116,6 @@ export const BranchInterviewPrepView = () => {
           {/* Technical Core Topics Checklist */}
           <div>
             <h4 className="text-base font-bold font-display text-foreground mb-3 flex items-center gap-2">
-              
               Technical Assessment & Core Topics to Revise
             </h4>
             <div className="grid gap-4 md:grid-cols-2">
@@ -146,7 +125,6 @@ export const BranchInterviewPrepView = () => {
                   className="rounded-xl border bg-card p-5 shadow-card space-y-3"
                 >
                   <h5 className="font-bold text-sm text-foreground flex items-center gap-2 border-b pb-2">
-                    
                     {sec.title}
                   </h5>
                   <ul className="space-y-2 text-xs text-muted-foreground">
@@ -165,7 +143,6 @@ export const BranchInterviewPrepView = () => {
           {/* Frequently Asked Technical Interview Questions */}
           <div>
             <h4 className="text-base font-bold font-display text-foreground mb-3 flex items-center gap-2">
-              
               Frequently Asked Technical Interview Questions
             </h4>
             <div className="space-y-3">
@@ -182,7 +159,7 @@ export const BranchInterviewPrepView = () => {
                       <h5 className="font-semibold text-sm text-foreground">
                         {q.question}
                       </h5>
-                      <div className="rounded-lg bg-muted/40 p-2.5 text-xs text-muted-foreground flex items-start gap-2">     
+                      <div className="rounded-lg bg-muted/40 p-2.5 text-xs text-muted-foreground flex items-start gap-2">
                         <div>
                           <strong className="text-foreground">
                             Key Answer Focus:{" "}

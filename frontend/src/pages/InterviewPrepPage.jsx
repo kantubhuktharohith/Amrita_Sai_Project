@@ -1,18 +1,13 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Link } from "react-router-dom";
 import { BranchInterviewPrepView } from "@/components/InterviewPrepComponents";
 import { INTERVIEW_PREP_CHECKLIST } from "@/data/careerData";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Briefcase,
   CheckCircle2,
   Circle,
-  Compass,
-  ListChecks,
   RotateCcw,
-  Sparkles,
 } from "lucide-react";
 
 const CHECKLIST_STORAGE_KEY = "campusorbit_interview_checklist_v1";
@@ -72,20 +67,12 @@ const InterviewPrepPage = () => {
       <div className="container mt-8 max-w-7xl mx-auto px-4 space-y-6">
         {/* Page Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            
-            <h1 className="font-display text-2xl md:text-3xl font-extrabold text-foreground mt-1">
-              Interview Preparation Hub
-            </h1>
-            
-          </div>
-
-          
+          <h1 className="font-display text-2xl md:text-3xl font-extrabold text-foreground mt-1">
+            Interview Preparation Hub
+          </h1>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-6">
-          
-
           {/* Tab 1: Branch-Wise Interview Prep */}
           <TabsContent value="branch-prep" className="space-y-6">
             <BranchInterviewPrepView />

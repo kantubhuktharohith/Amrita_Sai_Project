@@ -1,26 +1,24 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import {
   getCommunityQuestions,
   fetchCommunityQuestions,
   voteOnQuestion,
+  createQuestion,
 } from "@/lib/communityQueries";
-import {
-  QuestionCard,
-  AskQuestionModal,
-} from "@/components/CommunityComponents";
+import { QuestionCard } from "@/components/CommunityComponents";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   Search,
-  Plus,
-  Flame,
+  Send,
   Sparkles,
-  Award,
   HelpCircle,
-  Users,
   MessageSquare,
 } from "lucide-react";
+import { toast } from "sonner";
 import { AnimatePresence } from "framer-motion";
 
 const CommunityPage = () => {
@@ -28,7 +26,9 @@ const CommunityPage = () => {
   const [questions, setQuestions] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortTab, setSortTab] = useState("hot");
-  const [isAskModalOpen, setIsAskModalOpen] = useState(false);
+  const [messageInput, setMessageInput] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const messageInputRef = useRef(null);
 
   const loadQuestions = async () => {
     // 1. Instant local render
@@ -50,6 +50,40 @@ const CommunityPage = () => {
     e.stopPropagation();
     voteOnQuestion(id, dir);
     loadQuestions();
+  };
+
+  const handleSendMessage = async (e) => {
+    e.preventDefault();
+    const trimmed = messageInput.trim();
+    if (!trimmed || isSending) return;
+    if (!user) {
+      toast.error("Please sign in to share a message");
+      return;
+    }
+
+    setIsSending(true);
+    try {
+      const title = trimmed.split("\n")[0].slice(0, 100);
+      const res = await createQuestion({
+        title,
+        content: trimmed,
+        subCommunity: "r/all",
+        tags: ["general"],
+      });
+
+      if (!res.success) {
+        toast.error(res.error || "Failed to share message");
+        return;
+      }
+
+      setMessageInput("");
+      toast.success("Message shared!");
+      await loadQuestions();
+    } catch (err) {
+      toast.error(err.message || "Failed to share message");
+    } finally {
+      setIsSending(false);
+    }
   };
 
   // Filter & Sort
@@ -126,25 +160,63 @@ const CommunityPage = () => {
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Main 2-Column Feed */}
           <div className="lg:col-span-2 space-y-3.5 sm:space-y-4">
-            {/* Quick Prompt Box */}
-            <div className="rounded-xl border bg-card p-3 sm:p-4 shadow-xs flex items-center gap-2.5 sm:gap-3">
-              <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-primary/15 text-primary flex items-center justify-center font-bold text-xs sm:text-sm shrink-0">
-                {user?.email ? user.email.charAt(0).toUpperCase() : "U"}
+            {/* Message Share Composer */}
+            <form
+              onSubmit={handleSendMessage}
+              className="rounded-xl border bg-card p-3 sm:p-4 shadow-xs space-y-2.5"
+            >
+              <div className="flex items-start gap-2.5 sm:gap-3">
+                <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-primary/15 text-primary flex items-center justify-center font-bold text-xs sm:text-sm shrink-0 mt-0.5">
+                  {user?.email ? user.email.charAt(0).toUpperCase() : "U"}
+                </div>
+                <Textarea
+                  ref={messageInputRef}
+                  value={messageInput}
+                  onChange={(e) => setMessageInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSendMessage(e);
+                    }
+                  }}
+                  placeholder={
+                    user
+                      ? "Share a message, doubt, or update with the community... (Enter to send)"
+                      : "Sign in to share a message with the community..."
+                  }
+                  rows={2}
+                  disabled={isSending}
+                  className="flex-1 min-h-[44px] max-h-36 resize-none bg-muted/40 border rounded-lg px-3 py-2 text-xs sm:text-sm"
+                />
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={isSending || !messageInput.trim()}
+                  className="bg-hero-gradient text-white h-9 px-3 sm:px-4 text-xs gap-1.5 shrink-0 self-end"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">
+                    {isSending ? "Sending..." : "Send"}
+                  </span>
+                </Button>
               </div>
-              <input
-                type="text"
-                placeholder="Have a doubt? Ask the community or start a discussion..."
-                onClick={() => setIsAskModalOpen(true)}
-                readOnly
-                className="flex-1 bg-muted/50 hover:bg-muted/80 border rounded-lg px-3 sm:px-4 py-2 text-xs sm:text-sm cursor-pointer transition-colors text-muted-foreground focus:outline-none truncate"
-              />
-            </div>
+              {!user && (
+                <div className="flex items-center justify-between text-[11px] text-muted-foreground pl-11">
+                  <span>Sign in to post messages to the community.</span>
+                  <Link
+                    to="/login"
+                    className="text-primary font-medium hover:underline"
+                  >
+                    Sign In
+                  </Link>
+                </div>
+              )}
+            </form>
 
             {/* Sorting & Search Control Bar */}
             <div className="rounded-xl border bg-card p-2.5 sm:p-3 shadow-xs space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3">
               {/* Sort Buttons */}
               <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 scrollbar-none -mx-1 px-1">
-                
                 <Button
                   size="sm"
                   variant={sortTab === "new" ? "secondary" : "ghost"}
@@ -219,10 +291,10 @@ const CommunityPage = () => {
                     : "Be the first student to ask a doubt or start a discussion in the community!"}
                 </p>
                 <Button
-                  onClick={() => setIsAskModalOpen(true)}
+                  onClick={() => messageInputRef.current?.focus()}
                   className="bg-hero-gradient text-white text-xs gap-1.5"
                 >
-                  <Plus className="h-3.5 w-3.5" /> Ask First Question
+                  <Send className="h-3.5 w-3.5" /> Share First Message
                 </Button>
               </div>
             )}
@@ -277,13 +349,6 @@ const CommunityPage = () => {
           </div>
         </div>
       </div>
-
-      {/* Ask Question Modal */}
-      <AskQuestionModal
-        isOpen={isAskModalOpen}
-        onClose={() => setIsAskModalOpen(false)}
-        onQuestionCreated={loadQuestions}
-      />
     </div>
   );
 };

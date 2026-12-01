@@ -3,7 +3,6 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import RoadmapShFlowchart, { resolveRoadmapSteps } from "@/components/RoadmapShFlowchart";
-import { COURSE_MIND_MAPS } from "@/components/CareerComponents";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -78,6 +77,11 @@ const RoadmapDetailPage = () => {
     }
   };
 
+  const resolvedSteps = useMemo(
+    () => (career ? resolveRoadmapSteps(career) : []),
+    [career]
+  );
+
   if (isLoading) {
     return (
       <div className="container min-h-[60vh] py-20 flex flex-col items-center justify-center gap-3">
@@ -97,7 +101,7 @@ const RoadmapDetailPage = () => {
         <p className="text-xs text-muted-foreground mb-6">
           The career pathway you are looking for does not exist or may have been updated.
         </p>
-        <Link to="/career-guidance">
+        <Link to="/roadmaps">
           <Button variant="outline" className="gap-2 text-xs">
             <ArrowLeft className="h-4 w-4" /> Back to Roadmaps
           </Button>
@@ -110,10 +114,6 @@ const RoadmapDetailPage = () => {
   const recruiters = career.topRecruiters || [];
   const primarySkills = career.primarySkills || career.coreSkills || [];
   const tools = career.toolsAndFrameworks || [];
-  const resolvedSteps = useMemo(
-    () => resolveRoadmapSteps(career, COURSE_MIND_MAPS[career.id] || null),
-    [career]
-  );
   const validImageUrl = imageUrl && !imageError ? imageUrl : null;
 
   return (
@@ -125,7 +125,7 @@ const RoadmapDetailPage = () => {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => navigate("/career-guidance")}
+              onClick={() => navigate("/roadmaps")}
               className="text-xs gap-1.5 h-7 px-2 text-muted-foreground hover:text-foreground font-medium"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -382,7 +382,7 @@ const RoadmapDetailPage = () => {
                   Other {career.department || "Engineering"} Roadmaps
                 </h3>
               </div>
-              <Link to="/career-guidance">
+              <Link to="/roadmaps">
                 <Button variant="ghost" size="sm" className="text-xs text-primary">
                   View all roadmaps →
                 </Button>

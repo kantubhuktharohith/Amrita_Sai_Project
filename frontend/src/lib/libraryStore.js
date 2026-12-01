@@ -33,7 +33,7 @@ export const libraryStore = {
       if (stored) {
         return JSON.parse(stored);
       }
-    } catch {}
+    } catch { /* ignore storage errors */ }
     return inMemoryLibrary;
   },
 
@@ -89,7 +89,7 @@ export const libraryStore = {
     inMemoryLibrary = inMemoryLibrary.filter((i) => i.id !== id);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryLibrary));
-    } catch {}
+    } catch { /* ignore storage errors */ }
     return true;
   },
 };

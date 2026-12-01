@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { BranchInterviewPrepView } from "@/components/CareerComponents";
+import { BranchInterviewPrepView } from "@/components/InterviewPrepComponents";
 import { INTERVIEW_PREP_CHECKLIST } from "@/data/careerData";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";

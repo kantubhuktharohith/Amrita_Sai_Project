@@ -1,15 +1,11 @@
 import React, { useState, useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { roadmapsStore } from "@/lib/roadmapsStore";
-import {
-  CareerPathCard,
-  CareerDetailModal,
-  CareerQuizModal,
-} from "@/components/CareerComponents";
+import { CareerPathCard } from "@/components/CareerComponents";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Briefcase, HelpCircle, Search } from "lucide-react";
+import { HelpCircle, Search } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 
 const ALL_DEPARTMENTS_FILTER = "All Branches";
@@ -19,9 +15,6 @@ const CareerGuidancePage = () => {
     const [selectedDept, setSelectedDept] = useState(ALL_DEPARTMENTS_FILTER);
     const [selectedCategory, setSelectedCategory] = useState("All Roadmaps");
     const [search, setSearch] = useState("");
-    const [selectedCareer, setSelectedCareer] = useState(null);
-    const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-    const [isQuizModalOpen, setIsQuizModalOpen] = useState(false);
 
     const handleOpenDetail = (career) => {
         navigate(`/roadmap/${career.id}`);
@@ -192,20 +185,6 @@ const CareerGuidancePage = () => {
             )}
         </div>
       </div>
-
-      {/* Detail Modal */}
-      <CareerDetailModal
-        career={selectedCareer}
-        isOpen={isDetailModalOpen}
-        onClose={() => setIsDetailModalOpen(false)}
-      />
-
-      {/* Quiz Modal */}
-      <CareerQuizModal
-        isOpen={isQuizModalOpen}
-        onClose={() => setIsQuizModalOpen(false)}
-        onSelectCareer={handleOpenDetail}
-      />
     </div>
   );
 };

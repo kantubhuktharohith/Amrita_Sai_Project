@@ -13,6 +13,7 @@ import {
 } from '../services/roadmapAnalyzer.js';
 
 const router = Router();
+const roadmapsRouter = Router();
 const imageUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 20 * 1024 * 1024 },
@@ -33,21 +34,12 @@ router.get('/categories', (_req, res) => {
   res.json({ success: true, data: CAREER_CATEGORIES });
 });
 
-// GET /api/career/roadmap-summary
-router.get('/roadmap-summary', (_req, res) => {
-  res.json({
-    success: true,
-    data: [
-      { year: 1, title: 'Foundation & Discovery', focus: 'Programming basics, problem solving, mathematics, communication' },
-      { year: 2, title: 'Core Engineering & Skill Building', focus: 'DSA, DBMS, OS, computer networks, first full projects' },
-      { year: 3, title: 'Specialization & Internships', focus: 'Advanced domain stack, internships, competitive coding, mock interviews' },
-      { year: 4, title: 'Placements & Final Year Capstone', focus: 'Campus drives, capstone project, system design, higher studies prep' },
-    ],
-  });
-});
+// =========================================================================
+// ROADMAPS SUB-ROUTER (mounted at /api/career/roadmaps AND /api/roadmaps)
+// =========================================================================
 
-// GET /api/career/roadmaps - Get all career roadmaps from database
-router.get('/roadmaps', async (req, res) => {
+// GET / (list all roadmaps)
+roadmapsRouter.get('/', async (req, res) => {
   try {
     const { department, category } = req.query;
     const roadmaps = await getRoadmapsFromDB({ department, category });
@@ -62,25 +54,15 @@ router.get('/roadmaps', async (req, res) => {
   }
 });
 
-// GET /api/career/ai-status - Check which AI providers are configured on the server
-router.get('/ai-status', (_req, res) => {
-  res.json({
-    success: true,
-    data: getAiStatus(),
-  });
-});
-
-// POST /api/career/roadmaps/generate - Generate a real-time skills roadmap using an AI model API
-router.post('/roadmaps/generate', async (req, res) => {
+// POST /generate - Generate a real-time skills roadmap using configured AI model API
+roadmapsRouter.post('/generate', async (req, res) => {
   try {
-    const { topic, category, experienceLevel, focusArea, provider, apiKey } = req.body || {};
+    const { topic, category, experienceLevel, focusArea } = req.body || {};
     const generated = await generateRealtimeRoadmap({
       topic,
       category,
       experienceLevel,
       focusArea,
-      provider,
-      apiKey,
     });
 
     res.json({
@@ -96,10 +78,10 @@ router.post('/roadmaps/generate', async (req, res) => {
   }
 });
 
-// POST /api/career/roadmaps/analyze-image - Analyze uploaded roadmap image with AI/OCR to generate roadmap structure
-router.post('/roadmaps/analyze-image', imageUpload.single('file'), async (req, res) => {
+// POST /analyze-image - Analyze uploaded roadmap image with AI/OCR to generate roadmap structure
+roadmapsRouter.post('/analyze-image', imageUpload.single('file'), async (req, res) => {
   try {
-    const { imageBase64, mimeType, imageUrl, fileName, hintTitle, hintCategory, provider, apiKey } = req.body || {};
+    const { imageBase64, mimeType, imageUrl, fileName, hintTitle, hintCategory } = req.body || {};
     const generated = await analyzeRoadmapImage({
       imageBase64,
       mimeType: req.file?.mimetype || mimeType,
@@ -108,8 +90,6 @@ router.post('/roadmaps/analyze-image', imageUpload.single('file'), async (req, r
       fileName: req.file?.originalname || fileName,
       hintTitle,
       hintCategory,
-      provider,
-      apiKey,
     });
 
     res.json({
@@ -125,8 +105,24 @@ router.post('/roadmaps/analyze-image', imageUpload.single('file'), async (req, r
   }
 });
 
-// POST /api/career/roadmaps - Add new career roadmap
-router.post('/roadmaps', async (req, res) => {
+// GET /:id - Get single roadmap by ID
+roadmapsRouter.get('/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const roadmaps = await getRoadmapsFromDB();
+    const found = roadmaps.find((r) => String(r.id) === String(id));
+    if (!found) {
+      return res.status(404).json({ success: false, error: 'Roadmap not found' });
+    }
+    res.json({ success: true, data: found });
+  } catch (error) {
+    console.error('Error fetching roadmap by ID:', error);
+    res.status(500).json({ success: false, error: 'Failed to fetch roadmap' });
+  }
+});
+
+// POST / - Add new career roadmap
+roadmapsRouter.post('/', async (req, res) => {
   try {
     const {
       title,
@@ -179,8 +175,8 @@ router.post('/roadmaps', async (req, res) => {
   }
 });
 
-// PUT /api/career/roadmaps/:id - Update career roadmap
-router.put('/roadmaps/:id', async (req, res) => {
+// PUT /:id - Update career roadmap
+roadmapsRouter.put('/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const updated = await updateRoadmapInDB(id, req.body);
@@ -195,8 +191,8 @@ router.put('/roadmaps/:id', async (req, res) => {
   }
 });
 
-// DELETE /api/career/roadmaps/:id - Delete career roadmap
-router.delete('/roadmaps/:id', async (req, res) => {
+// DELETE /:id - Delete career roadmap
+roadmapsRouter.delete('/:id', async (req, res) => {
   try {
     const { id } = req.params;
     await deleteRoadmapFromDB(id);
@@ -211,4 +207,16 @@ router.delete('/roadmaps/:id', async (req, res) => {
   }
 });
 
+// GET /api/career/ai-status - Check which AI providers are configured on the server
+router.get('/ai-status', (_req, res) => {
+  res.json({
+    success: true,
+    data: getAiStatus(),
+  });
+});
+
+// Mount roadmaps sub-router under /api/career/roadmaps
+router.use('/roadmaps', roadmapsRouter);
+
+export { roadmapsRouter };
 export default router;

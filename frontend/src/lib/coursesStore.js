@@ -33,7 +33,7 @@ export const coursesStore = {
       if (stored) {
         return JSON.parse(stored);
       }
-    } catch {}
+    } catch { /* ignore storage errors */ }
     return inMemoryCourses;
   },
 
@@ -90,7 +90,7 @@ export const coursesStore = {
     inMemoryCourses = inMemoryCourses.filter((c) => c.id !== id);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryCourses));
-    } catch {}
+    } catch { /* ignore storage errors */ }
     return true;
   },
 };

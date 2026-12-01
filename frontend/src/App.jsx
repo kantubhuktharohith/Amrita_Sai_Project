@@ -63,7 +63,7 @@ const AppContent = () => {
                 const next = !prev;
                 try {
                     localStorage.setItem("sidebar_collapsed", String(next));
-                } catch {}
+                } catch { /* ignore storage errors */ }
                 return next;
             });
         }
@@ -100,22 +100,12 @@ const AppContent = () => {
               <Route path="/my-uploads" element={<MyUploadsPage />}/>
               <Route path="/profile" element={<ProfilePage />}/>
               <Route path="/profile/:userId" element={<ProfilePage />}/>
-              <Route path="/career-guidance" element={<CareerGuidancePage />}/>
-              <Route path="/career-guidance/:id" element={<RoadmapDetailPage />}/>
-              <Route path="/career" element={<CareerGuidancePage />}/>
-              <Route path="/career/:id" element={<RoadmapDetailPage />}/>
               <Route path="/roadmaps" element={<CareerGuidancePage />}/>
-              <Route path="/roadmaps/:id" element={<RoadmapDetailPage />}/>
-              <Route path="/roadmap" element={<CareerGuidancePage />}/>
               <Route path="/roadmap/:id" element={<RoadmapDetailPage />}/>
-              <Route path="/career-roadmaps" element={<CareerGuidancePage />}/>
               <Route path="/interview-prep" element={<InterviewPrepPage />}/>
-              <Route path="/interview-preparation" element={<InterviewPrepPage />}/>
               <Route path="/tech-news" element={<TechNewsPage />}/>
-              <Route path="/news" element={<TechNewsPage />}/>
               <Route path="/community" element={<CommunityPage />}/>
               <Route path="/community/:id" element={<QuestionDetailPage />}/>
-              <Route path="/discuss" element={<CommunityPage />}/>
               <Route path="/admin" element={<AdminPanelPage />}/>
               <Route path="/login" element={<LoginPage />}/>
               <Route path="/signup" element={<SignupPage />}/>

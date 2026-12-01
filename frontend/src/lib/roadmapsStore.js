@@ -34,7 +34,7 @@ export const roadmapsStore = {
       if (stored) {
         return JSON.parse(stored);
       }
-    } catch {}
+    } catch { /* ignore storage errors */ }
     return inMemoryRoadmaps || CAREER_PATHS;
   },
 
@@ -66,7 +66,7 @@ export const roadmapsStore = {
       inMemoryRoadmaps = [created, ...inMemoryRoadmaps.filter((r) => r.id !== created.id)];
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryRoadmaps));
-      } catch {}
+      } catch { /* ignore storage errors */ }
       return created;
     } catch (e) {
       console.error("[roadmapsStore] Failed to add roadmap to database:", e);
@@ -79,7 +79,7 @@ export const roadmapsStore = {
       inMemoryRoadmaps = [fallback, ...inMemoryRoadmaps];
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryRoadmaps));
-      } catch {}
+      } catch { /* ignore storage errors */ }
       return fallback;
     }
   },
@@ -92,14 +92,14 @@ export const roadmapsStore = {
       inMemoryRoadmaps = inMemoryRoadmaps.map((r) => (r.id === id ? { ...r, ...updated } : r));
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryRoadmaps));
-      } catch {}
+      } catch { /* ignore storage errors */ }
       return updated;
     } catch (e) {
       console.warn("[roadmapsStore] Failed to update roadmap in database, using local fallback:", e);
       inMemoryRoadmaps = inMemoryRoadmaps.map((r) => (r.id === id ? { ...r, ...updates } : r));
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryRoadmaps));
-      } catch {}
+      } catch { /* ignore storage errors */ }
       return inMemoryRoadmaps.find((r) => r.id === id);
     }
   },
@@ -115,7 +115,7 @@ export const roadmapsStore = {
     inMemoryRoadmaps = inMemoryRoadmaps.filter((r) => r.id !== id);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryRoadmaps));
-    } catch {}
+    } catch { /* ignore storage errors */ }
     return true;
   },
 };

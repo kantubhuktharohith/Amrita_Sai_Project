@@ -27,7 +27,7 @@ const cards = [
     title: "Student services",
     desc: "The right support for your next step.",
     action: "Access student course studies",
-    to: "/career-guidance",
+    to: "/roadmaps",
     image:
       "https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=800&auto=format&fit=crop",
   },
@@ -59,7 +59,7 @@ const campusBoardUpdates = [
     tag: "CAREERS",
     title: "Take your next step",
     desc: "Discover career guidance, workshops and placement resources.",
-    to: "/career-guidance",
+    to: "/roadmaps",
   },
 ];
 

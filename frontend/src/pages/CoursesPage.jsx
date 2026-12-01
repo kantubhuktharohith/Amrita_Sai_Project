@@ -144,15 +144,9 @@ const CoursesPage = () => {
     <div className="min-h-full py-8 px-4 md:px-8 max-w-7xl mx-auto space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-primary">
-            Curriculum & Career Catalog
-          </span>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-0.5">
             Courses & Career Roadmaps
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-2xl">
-            Explore academic curriculum courses, syllabus breakdowns, and career skill roadmaps with downloadable resources.
-          </p>
         </div>
 
         {/* Search */}
@@ -172,14 +166,7 @@ const CoursesPage = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-6">
-        <TabsList className="grid w-full sm:w-auto grid-cols-2 max-w-md">
-          <TabsTrigger value="courses" className="flex items-center gap-1.5 text-xs">
-            <BookOpen className="h-4 w-4" /> Curriculum Courses ({allCourses.length})
-          </TabsTrigger>
-          <TabsTrigger value="roadmaps" className="flex items-center gap-1.5 text-xs">
-            <Compass className="h-4 w-4" /> Career Roadmaps ({allRoadmaps.length})
-          </TabsTrigger>
-        </TabsList>
+        
 
         {/* ================= TAB 1: CURRICULUM COURSES ================= */}
         <TabsContent value="courses" className="space-y-6">

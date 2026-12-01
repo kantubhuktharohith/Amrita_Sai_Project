@@ -161,7 +161,7 @@ export const LibraryPage = () => {
       const updated = exists ? prev.filter((item) => item !== key) : [...prev, key];
       try {
         localStorage.setItem("saved_library_books", JSON.stringify(updated));
-      } catch {}
+      } catch { /* ignore storage errors */ }
       if (exists) {
         toast.info(`Removed "${title}" from your shelf`);
       } else {

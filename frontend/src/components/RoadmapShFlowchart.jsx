@@ -468,7 +468,7 @@ export const RoadmapShFlowchart = ({
       const next = { ...prev, [topicKey]: !prev[topicKey] };
       try {
         localStorage.setItem(storageKey, JSON.stringify(next));
-      } catch {}
+      } catch { /* ignore storage errors */ }
       return next;
     });
     setSelectedTopic((prev) =>
@@ -480,7 +480,7 @@ export const RoadmapShFlowchart = ({
     setCompletedMap({});
     try {
       localStorage.removeItem(storageKey);
-    } catch {}
+    } catch { /* ignore storage errors */ }
   };
 
   const allTopicKeys = useMemo(() => {

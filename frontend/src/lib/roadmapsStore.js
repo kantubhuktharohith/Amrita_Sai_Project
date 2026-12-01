@@ -80,6 +80,22 @@ export const roadmapsStore = {
     }
   },
 
+  // Update existing roadmap in database
+  updateRoadmap: async (id, updates) => {
+    try {
+      const res = await api.career.updateRoadmap(id, updates);
+      const updated = res?.data || { ...updates, id };
+      inMemoryRoadmaps = inMemoryRoadmaps.map((r) => (r.id === id ? { ...r, ...updated } : r));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryRoadmaps));
+      return updated;
+    } catch (e) {
+      console.warn("[roadmapsStore] Failed to update roadmap in database, using local fallback:", e);
+      inMemoryRoadmaps = inMemoryRoadmaps.map((r) => (r.id === id ? { ...r, ...updates } : r));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryRoadmaps));
+      return inMemoryRoadmaps.find((r) => r.id === id);
+    }
+  },
+
   // Delete roadmap from database
   deleteRoadmap: async (id) => {
     try {

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   getRoadmapsFromDB,
   addRoadmapToDB,
+  updateRoadmapInDB,
   deleteRoadmapFromDB,
 } from '../services/dbStore.js';
 
@@ -54,20 +55,32 @@ router.get('/roadmaps', async (req, res) => {
 // POST /api/career/roadmaps - Add new career roadmap
 router.post('/roadmaps', async (req, res) => {
   try {
-    const { title, department, category, avgSalary, demandLevel, summary, primarySkills, coreSkills, topRecruiters } = req.body;
+    const {
+      title,
+      category,
+      summary,
+      primarySkills,
+      coreSkills,
+      topRecruiters,
+      file_url,
+      file_name,
+      file_type,
+      file_size,
+    } = req.body;
     if (!title) {
       return res.status(400).json({ success: false, error: 'Roadmap title is required' });
     }
 
     const created = await addRoadmapToDB({
       title,
-      department,
       category,
-      avgSalary,
-      demandLevel,
       summary,
       primarySkills: primarySkills || coreSkills,
       topRecruiters,
+      file_url,
+      file_name,
+      file_type,
+      file_size,
     });
 
     res.status(201).json({
@@ -78,6 +91,22 @@ router.post('/roadmaps', async (req, res) => {
   } catch (error) {
     console.error('Error adding career roadmap:', error);
     res.status(500).json({ success: false, error: 'Failed to create roadmap' });
+  }
+});
+
+// PUT /api/career/roadmaps/:id - Update career roadmap
+router.put('/roadmaps/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const updated = await updateRoadmapInDB(id, req.body);
+    res.json({
+      success: true,
+      message: 'Roadmap updated successfully',
+      data: updated,
+    });
+  } catch (error) {
+    console.error('Error updating career roadmap:', error);
+    res.status(500).json({ success: false, error: 'Failed to update roadmap' });
   }
 });
 

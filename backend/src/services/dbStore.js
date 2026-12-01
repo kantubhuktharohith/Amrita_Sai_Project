@@ -67,11 +67,8 @@ export async function getCoursesFromDB({ department, search } = {}) {
             memoryStore.courses.map((c) => ({
               id: c.id,
               title: c.title,
-              code: c.code,
               dept: c.dept || c.department,
-              semester: Number(c.semester) || 1,
               level: c.level || 'Core Course',
-              modules: Number(c.modules) || 5,
               topics: c.topics || [],
               description: c.description || '',
             }))
@@ -119,11 +116,8 @@ export async function addCourseToDB(courseData) {
   const newCourse = {
     id: courseData.id || `course-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
     title: courseData.title?.trim(),
-    code: (courseData.code || '').trim().toUpperCase(),
     dept: courseData.dept || courseData.department || 'General / All Branches',
-    semester: Number(courseData.semester) || 1,
     level: courseData.level || 'Core Course',
-    modules: Number(courseData.modules) || 5,
     topics: Array.isArray(courseData.topics) ? courseData.topics : [],
     description: courseData.description || '',
     created_at: new Date().toISOString(),
@@ -132,7 +126,14 @@ export async function addCourseToDB(courseData) {
 
   // Write to Supabase if available
   try {
-    await supabase.from('courses').insert([newCourse]);
+    await supabase.from('courses').insert([{
+      id: newCourse.id,
+      title: newCourse.title,
+      dept: newCourse.dept,
+      level: newCourse.level,
+      topics: newCourse.topics,
+      description: newCourse.description,
+    }]);
   } catch (err) {
     console.warn('[dbStore] Supabase courses insert skipped:', err.message);
   }
@@ -172,11 +173,12 @@ export async function getRoadmapsFromDB({ department, category } = {}) {
             memoryStore.roadmaps.map((r) => ({
               id: r.id,
               title: r.title,
-              department: r.department,
               category: r.category,
-              demand_level: r.demandLevel || r.demand_level || 'High',
-              avg_salary: r.avgSalary || r.avg_salary || '₹6 - ₹18 LPA',
               summary: r.summary || '',
+              file_url: r.file_url || r.fileUrl || null,
+              file_name: r.file_name || r.fileName || null,
+              file_type: r.file_type || r.fileType || null,
+              file_size: r.file_size || r.fileSize || null,
               primary_skills: r.primarySkills || r.primary_skills || [],
               secondary_skills: r.secondarySkills || r.secondary_skills || [],
               tools_and_frameworks: r.toolsAndFrameworks || r.tools_and_frameworks || [],
@@ -231,12 +233,7 @@ export async function addRoadmapToDB(roadmapData) {
   const newRoadmap = {
     id: roadmapData.id || `roadmap-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
     title: roadmapData.title?.trim(),
-    department: roadmapData.department || 'Computer Science & Engineering',
     category: roadmapData.category || 'Software & IT',
-    demandLevel: roadmapData.demandLevel || roadmapData.demand_level || 'High',
-    demand_level: roadmapData.demandLevel || roadmapData.demand_level || 'High',
-    avgSalary: roadmapData.avgSalary || roadmapData.avg_salary || '₹6 - ₹18 LPA',
-    avg_salary: roadmapData.avgSalary || roadmapData.avg_salary || '₹6 - ₹18 LPA',
     summary: roadmapData.summary || '',
     primarySkills: roadmapData.primarySkills || roadmapData.coreSkills || roadmapData.primary_skills || [],
     primary_skills: roadmapData.primarySkills || roadmapData.coreSkills || roadmapData.primary_skills || [],
@@ -250,6 +247,10 @@ export async function addRoadmapToDB(roadmapData) {
     certifications: roadmapData.keyCertifications || roadmapData.certifications || [],
     projectIdeas: roadmapData.projectIdeas || roadmapData.project_ideas || [],
     project_ideas: roadmapData.projectIdeas || roadmapData.project_ideas || [],
+    file_url: roadmapData.file_url || roadmapData.fileUrl || null,
+    file_name: roadmapData.file_name || roadmapData.fileName || null,
+    file_type: roadmapData.file_type || roadmapData.fileType || null,
+    file_size: roadmapData.file_size || roadmapData.fileSize || null,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   };
@@ -258,11 +259,12 @@ export async function addRoadmapToDB(roadmapData) {
     await supabase.from('roadmaps').insert([{
       id: newRoadmap.id,
       title: newRoadmap.title,
-      department: newRoadmap.department,
       category: newRoadmap.category,
-      demand_level: newRoadmap.demand_level,
-      avg_salary: newRoadmap.avg_salary,
       summary: newRoadmap.summary,
+      file_url: newRoadmap.file_url,
+      file_name: newRoadmap.file_name,
+      file_type: newRoadmap.file_type,
+      file_size: newRoadmap.file_size,
       primary_skills: newRoadmap.primary_skills,
       secondary_skills: newRoadmap.secondary_skills,
       tools_and_frameworks: newRoadmap.tools_and_frameworks,
@@ -277,6 +279,39 @@ export async function addRoadmapToDB(roadmapData) {
   memoryStore.roadmaps = [newRoadmap, ...memoryStore.roadmaps.filter((r) => r.id !== newRoadmap.id)];
   saveLocalStore(memoryStore);
   return newRoadmap;
+}
+
+export async function updateRoadmapInDB(id, updates = {}) {
+  const existing = memoryStore.roadmaps.find((r) => r.id === id) || {};
+  const updatedRoadmap = {
+    ...existing,
+    ...updates,
+    id,
+    updated_at: new Date().toISOString(),
+  };
+
+  try {
+    await supabase
+      .from('roadmaps')
+      .update({
+        ...(updates.title && { title: updates.title }),
+        ...(updates.category && { category: updates.category }),
+        ...(updates.summary !== undefined && { summary: updates.summary }),
+        ...(updates.file_url !== undefined && { file_url: updates.file_url }),
+        ...(updates.file_name !== undefined && { file_name: updates.file_name }),
+        ...(updates.file_type !== undefined && { file_type: updates.file_type }),
+        ...(updates.file_size !== undefined && { file_size: updates.file_size }),
+        ...(updates.primarySkills && { primary_skills: updates.primarySkills }),
+        ...(updates.topRecruiters && { top_recruiters: updates.topRecruiters }),
+      })
+      .eq('id', id);
+  } catch (err) {
+    console.warn('[dbStore] Supabase roadmap update skipped:', err.message);
+  }
+
+  memoryStore.roadmaps = memoryStore.roadmaps.map((r) => (r.id === id ? updatedRoadmap : r));
+  saveLocalStore(memoryStore);
+  return updatedRoadmap;
 }
 
 export async function deleteRoadmapFromDB(id) {

@@ -1,10 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
-import { Home, Compass, Users, Activity, Newspaper } from "lucide-react";
+import { Home, Compass, Users, Activity, BookOpen } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 const tabs = [
     { to: "/", icon: Home, label: "Home" },
-    { to: "/tech-news", icon: Newspaper, label: "Tech News" },
-    { to: "/courses", icon: Compass, label: "Courses" },
+    { to: "/courses", icon: BookOpen, label: "Courses" },
+    { to: "/roadmaps", icon: Compass, label: "Roadmaps" },
     { to: "/community", icon: Users, label: "Community" },
     { to: "/analysis", icon: Activity, label: "Analysis" },
 ];

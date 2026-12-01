@@ -20,6 +20,8 @@ import ExamPaperDetailPage from "./pages/ExamPaperDetailPage";
 import MyUploadsPage from "./pages/MyUploadsPage";
 import ProfilePage from "./pages/ProfilePage";
 import CareerGuidancePage from "./pages/CareerGuidancePage";
+import InterviewPrepPage from "./pages/InterviewPrepPage";
+import RoadmapDetailPage from "./pages/RoadmapDetailPage";
 import CommunityPage from "./pages/CommunityPage";
 import QuestionDetailPage from "./pages/QuestionDetailPage";
 import LoginPage from "./pages/LoginPage";
@@ -99,7 +101,16 @@ const AppContent = () => {
               <Route path="/profile" element={<ProfilePage />}/>
               <Route path="/profile/:userId" element={<ProfilePage />}/>
               <Route path="/career-guidance" element={<CareerGuidancePage />}/>
+              <Route path="/career-guidance/:id" element={<RoadmapDetailPage />}/>
               <Route path="/career" element={<CareerGuidancePage />}/>
+              <Route path="/career/:id" element={<RoadmapDetailPage />}/>
+              <Route path="/roadmaps" element={<CareerGuidancePage />}/>
+              <Route path="/roadmaps/:id" element={<RoadmapDetailPage />}/>
+              <Route path="/roadmap" element={<CareerGuidancePage />}/>
+              <Route path="/roadmap/:id" element={<RoadmapDetailPage />}/>
+              <Route path="/career-roadmaps" element={<CareerGuidancePage />}/>
+              <Route path="/interview-prep" element={<InterviewPrepPage />}/>
+              <Route path="/interview-preparation" element={<InterviewPrepPage />}/>
               <Route path="/tech-news" element={<TechNewsPage />}/>
               <Route path="/news" element={<TechNewsPage />}/>
               <Route path="/community" element={<CommunityPage />}/>

@@ -9,17 +9,8 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 import {
   ArrowRight,
   GraduationCap,
@@ -45,7 +36,21 @@ import {
   ExternalLink,
   Layers,
   Compass,
+  FileText,
+  Image as ImageIcon,
+  UploadCloud,
+  Download,
+  RotateCw,
+  ImagePlus,
+  RefreshCw,
+  FileWarning,
 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import { roadmapsStore } from "@/lib/roadmapsStore";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   BRANCH_INTERVIEW_PREP,
@@ -57,51 +62,92 @@ import {
    1. CareerPathCard
    ========================================================================= */
 export const CareerPathCard = ({ career, onSelect }) => {
+  const navigate = useNavigate();
+  const [imgError, setImgError] = useState(false);
+
+  const handleCardClick = () => {
+    if (onSelect) {
+      onSelect(career);
+    } else {
+      navigate(`/roadmap/${career.id}`);
+    }
+  };
+
+  const skills = career.primarySkills || career.coreSkills || [];
+  const rawImageUrl =
+    career.file_url ||
+    career.imageUrl ||
+    career.image_url ||
+    career.roadmap_image ||
+    null;
+  const imageUrl = rawImageUrl && !rawImageUrl.startsWith("blob:") ? rawImageUrl : null;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.3 }}
-      onClick={() => onSelect(career)}
-      className="group flex flex-col justify-between rounded-xl border bg-card p-5 shadow-card hover:shadow-card-hover transition-all duration-300 hover:border-primary/50 relative overflow-hidden cursor-pointer"
+      onClick={handleCardClick}
+      className="group flex flex-col justify-between rounded-xl border border-border/80 bg-card p-5 shadow-xs hover:shadow-lg transition-all duration-300 hover:border-primary/60 relative overflow-hidden cursor-pointer"
     >
       {/* Decorative top accent */}
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/40 via-primary to-orange-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+      <div className="absolute top-0 left-0 right-0 h-1 bg-hero-gradient opacity-0 group-hover:opacity-100 transition-opacity" />
 
       <div>
-        {/* Branch / Department */}
-        <div className="mb-3">
+        {/* Branch / Department / Category */}
+        <div className="mb-3 flex items-center justify-between gap-2">
           <Badge
             variant="outline"
-            className="text-xs font-medium border-primary/20 bg-primary/5 text-primary py-1 px-2.5"
+            className="text-[10px] font-mono uppercase tracking-wider font-bold border-primary/30 bg-primary/10 text-primary py-0.5 px-2"
           >
-            <GraduationCap className="h-3.5 w-3.5 mr-1.5 shrink-0" />
-            {career.department}
+            {career.category || "Role Roadmap"}
           </Badge>
+          {imageUrl && !imgError ? (
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <ImageIcon className="h-3 w-3" /> Image Diagram
+            </span>
+          ) : null}
         </div>
+        
 
-        {/* Course / Role Name */}
-        <div className="mb-5">
+        {/* Role Title */}
+        <div className="mb-2">
           <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-snug">
             {career.title}
           </h3>
         </div>
+
+        {/* Summary Description */}
+        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed mb-4">
+          {career.summary}
+        </p>
+
+        {/* Tech tags / skills preview */}
+        {skills.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-4">
+            {skills.slice(0, 3).map((s, idx) => (
+              <span
+                key={idx}
+                className="text-[10px] font-medium px-2 py-0.5 rounded bg-muted text-muted-foreground"
+              >
+                {s}
+              </span>
+            ))}
+            {skills.length > 3 && (
+              <span className="text-[10px] text-muted-foreground px-1 py-0.5">
+                +{skills.length - 3}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Action CTA */}
-      <Button
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelect(career);
-        }}
-        variant="outline"
-        size="sm"
-        className="w-full text-xs font-medium group-hover:bg-hero-gradient group-hover:text-primary-foreground group-hover:border-transparent transition-all duration-200"
-      >
-        View Course Roadmap
-        <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-      </Button>
+      <div className="pt-3 border-t border-border/60 flex items-center justify-between text-xs font-semibold text-primary group-hover:text-primary/80 transition-colors">
+        <span>Explore Roadmap</span>
+        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1.5" />
+      </div>
     </motion.div>
   );
 };
@@ -221,11 +267,7 @@ export const COURSE_MIND_MAPS = {
           },
           {
             name: "NoSQL & Caching",
-            items: [
-              "MongoDB",
-              "Redis In-Memory Cache",
-              "Supabase / Firebase",
-            ],
+            items: ["MongoDB", "Redis In-Memory Cache", "Supabase / Firebase"],
           },
         ],
       },
@@ -388,11 +430,7 @@ export const COURSE_MIND_MAPS = {
           },
           {
             name: "Accelerated Compute",
-            items: [
-              "CUDA / NVIDIA GPUs",
-              "TensorRT",
-              "Google Cloud TPUs",
-            ],
+            items: ["CUDA / NVIDIA GPUs", "TensorRT", "Google Cloud TPUs"],
           },
         ],
       },
@@ -693,10 +731,7 @@ function generateDynamicMindMap(career) {
             items:
               college.slice(0, 3).length > 0
                 ? college.slice(0, 3)
-                : [
-                    "Theory & Lab Practice",
-                    "Department Core Courses",
-                  ],
+                : ["Theory & Lab Practice", "Department Core Courses"],
           },
         ],
       },
@@ -712,10 +747,7 @@ function generateDynamicMindMap(career) {
             items:
               tools.slice(0, 4).length > 0
                 ? tools.slice(0, 4)
-                : [
-                    "Industry Standard Software",
-                    "Development Environments",
-                  ],
+                : ["Industry Standard Software", "Development Environments"],
           },
         ],
       },
@@ -730,10 +762,7 @@ function generateDynamicMindMap(career) {
         subBranches: [
           {
             name: "Technical Competencies",
-            items: primary
-              .slice(3)
-              .concat(secondary.slice(0, 2))
-              .slice(0, 4),
+            items: primary.slice(3).concat(secondary.slice(0, 2)).slice(0, 4),
           },
         ],
       },
@@ -746,11 +775,10 @@ function generateDynamicMindMap(career) {
         subBranches: [
           {
             name: "Projects & Production",
-            items:
-              career.projectIdeas?.map((p) => p.title).slice(0, 3) || [
-                "Capstone Industry Project",
-                "Practical Mini Project",
-              ],
+            items: career.projectIdeas?.map((p) => p.title).slice(0, 3) || [
+              "Capstone Industry Project",
+              "Practical Mini Project",
+            ],
           },
         ],
       },
@@ -763,11 +791,10 @@ function generateDynamicMindMap(career) {
         subBranches: [
           {
             name: "Certifications",
-            items:
-              career.keyCertifications?.map((c) => c.name).slice(0, 2) || [
-                "Professional Certificate",
-                "Industry Endorsement",
-              ],
+            items: career.keyCertifications?.map((c) => c.name).slice(0, 2) || [
+              "Professional Certificate",
+              "Industry Endorsement",
+            ],
           },
         ],
       },
@@ -775,373 +802,43 @@ function generateDynamicMindMap(career) {
   };
 }
 
-export const CourseMindMapRoadmap = ({ career }) => {
-  const navigate = useNavigate();
-  const [zoomLevel, setZoomLevel] = useState(1);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [activeBranch, setActiveBranch] = useState(null);
-  const [completedItems, setCompletedItems] = useState({});
+export const RoadmapImageViewer = ({ career }) => {
+  const [imgError, setImgError] = useState(false);
+  const rawUrl =
+    career?.file_url ||
+    career?.imageUrl ||
+    career?.image_url ||
+    career?.roadmap_image ||
+    null;
+  const imageUrl = rawUrl && !rawUrl.startsWith("blob:") ? rawUrl : null;
 
-  const toggleItemComplete = (item) => {
-    setCompletedItems((prev) => ({ ...prev, [item]: !prev[item] }));
-  };
-
-  const handleBrowseNotes = (item) => {
-    const searchTerm = item
-      .replace(/\s*\(.*?\)\s*/g, "")
-      .replace(/\s*\/\s*/g, " ")
-      .trim();
-    navigate(`/browse?search=${encodeURIComponent(searchTerm)}`);
-  };
-
-  const mindMapData = useMemo(() => {
-    return COURSE_MIND_MAPS[career.id] || generateDynamicMindMap(career);
-  }, [career]);
-
-  const handleZoom = (delta) => {
-    setZoomLevel((prev) =>
-      Math.min(1.4, Math.max(0.65, Number((prev + delta).toFixed(2))))
+  if (!imageUrl || imgError) {
+    return (
+      <div className="rounded-xl border border-dashed border-border/80 bg-card/60 p-10 text-center flex flex-col items-center justify-center">
+        <ImageIcon className="h-10 w-10 text-muted-foreground/40 mb-3" />
+        <h4 className="font-semibold text-sm mb-1">Roadmap Diagram Coming Soon</h4>
+        <p className="text-xs text-muted-foreground max-w-sm">
+          The visual roadmap diagram is not available yet. Explore the semester subjects and skills below.
+        </p>
+      </div>
     );
-  };
-
-  const handleResetZoom = () => setZoomLevel(1);
+  }
 
   return (
-    <div
-      className={`relative w-full rounded-xl border bg-card/60 backdrop-blur-xs overflow-hidden flex flex-col transition-all duration-300 ${
-        isFullscreen
-          ? "fixed inset-2 sm:inset-6 z-50 bg-background/95 shadow-2xl border-primary/40 flex flex-col"
-          : "min-h-[550px]"
-      }`}
-    >
-      {/* Mind Map Canvas Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 p-3 sm:px-4 border-b bg-muted/30 shrink-0">
-        <div className="flex items-center gap-2">
-          <Badge
-            variant="outline"
-            className="text-xs bg-primary/10 border-primary/30 text-primary py-0.5 px-2 font-semibold flex items-center gap-1"
-          >
-            <ListTree className="h-3.5 w-3.5" /> Interactive Tree Mind Map
-          </Badge>
-          <span className="text-[11px] text-muted-foreground hidden sm:inline">
-            Hover branches or click concepts to track learning
-          </span>
-        </div>
-
-        {/* Zoom & View Controls */}
-        <div className="flex items-center gap-1 sm:gap-1.5">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handleZoom(-0.1)}
-            title="Zoom Out"
-            className="h-7 w-7 p-0"
-          >
-            <ZoomOut className="h-3.5 w-3.5" />
-          </Button>
-          <span className="text-xs font-mono px-1 text-muted-foreground min-w-[42px] text-center">
-            {Math.round(zoomLevel * 100)}%
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handleZoom(0.1)}
-            title="Zoom In"
-            className="h-7 w-7 p-0"
-          >
-            <ZoomIn className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleResetZoom}
-            title="Reset Zoom"
-            className="h-7 px-2 text-xs"
-          >
-            <RotateCcw className="h-3 w-3 sm:mr-1" />
-            <span className="hidden sm:inline">Reset</span>
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsFullscreen(!isFullscreen)}
-            title={isFullscreen ? "Exit Fullscreen" : "Fullscreen Mind Map"}
-            className="h-7 px-2 text-xs"
-          >
-            {isFullscreen ? (
-              <>
-                <Minimize2 className="h-3 w-3 sm:mr-1" />
-                <span className="hidden sm:inline">Exit</span>
-              </>
-            ) : (
-              <>
-                <Maximize2 className="h-3 w-3 sm:mr-1" />
-                <span className="hidden sm:inline">Expand</span>
-              </>
-            )}
-          </Button>
-        </div>
-      </div>
-
-      {/* Pannable / Scrollable SVG & HTML Mind Map Canvas */}
-      <div className="flex-1 overflow-auto p-4 sm:p-8 flex items-center justify-center min-h-[460px] relative select-none">
-        <motion.div
-          animate={{ scale: zoomLevel }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="origin-center w-full max-w-5xl py-6"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-11 items-center gap-4 lg:gap-2">
-            {/* LEFT SIDE BRANCHES */}
-            <div className="lg:col-span-4 flex flex-col gap-6 lg:items-end order-2 lg:order-1">
-              {mindMapData.left.map((branch) => (
-                <div
-                  key={branch.name}
-                  onMouseEnter={() => setActiveBranch(branch.name)}
-                  onMouseLeave={() => setActiveBranch(null)}
-                  className={`w-full max-w-sm rounded-xl border p-3.5 sm:p-4 transition-all duration-300 shadow-xs relative ${
-                    activeBranch === branch.name
-                      ? "ring-2 ring-primary/40 shadow-md scale-[1.01]"
-                      : ""
-                  } ${branch.color}`}
-                >
-                  <div className="flex items-center justify-between gap-2 mb-2.5 pb-1.5 border-b border-border/50">
-                    <span className="font-bold text-xs sm:text-sm tracking-tight flex items-center gap-1.5">
-                      <span
-                        className="h-2.5 w-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: branch.strokeColor }}
-                      />
-                      {branch.name}
-                    </span>
-                    <Badge
-                      variant="secondary"
-                      className="text-[10px] px-1.5 py-0 h-4"
-                    >
-                      {branch.subBranches.reduce(
-                        (acc, sb) => acc + sb.items.length,
-                        0
-                      )}
-                      {" "}items
-                    </Badge>
-                  </div>
-
-                  <div className="space-y-3">
-                    {branch.subBranches.map((sub) => (
-                      <div key={sub.name} className="space-y-1">
-                        <div className="text-[11px] font-semibold text-foreground/80 flex items-center gap-1">
-                          <span
-                            className="inline-block h-1 w-3 rounded-full"
-                            style={{ backgroundColor: branch.strokeColor }}
-                          />
-                          {sub.name}
-                        </div>
-                        <div className="flex flex-wrap gap-1.5 pl-3">
-                          {sub.items.map((item) => {
-                            const isDone = completedItems[item];
-                            return (
-                              <div
-                                key={item}
-                                className="flex items-center gap-0.5"
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => toggleItemComplete(item)}
-                                  className={`text-[11px] px-2 py-1 rounded-md border text-left transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${
-                                    isDone
-                                      ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 line-through"
-                                      : "bg-background/80 hover:bg-background text-foreground/90 hover:border-primary/50 shadow-xs"
-                                  }`}
-                                >
-                                  {isDone ? (
-                                    <CheckCircle2 className="h-3 w-3 text-emerald-500 shrink-0" />
-                                  ) : (
-                                    <span
-                                      className="h-1.5 w-1.5 rounded-full shrink-0 opacity-60"
-                                      style={{
-                                        backgroundColor: branch.strokeColor,
-                                      }}
-                                    />
-                                  )}
-                                  <span>{item}</span>
-                                </button>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleBrowseNotes(item);
-                                      }}
-                                      className="h-5 w-5 rounded-md flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors shrink-0"
-                                      aria-label={`Browse notes for ${item}`}
-                                    >
-                                      <BookOpen className="h-3 w-3" />
-                                    </button>
-                                  </TooltipTrigger>
-                                  <TooltipContent
-                                    side="top"
-                                    className="text-[11px]"
-                                  >
-                                    Browse notes for "{item}"
-                                  </TooltipContent>
-                                </Tooltip>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* CENTER ROOT NODE */}
-            <div className="lg:col-span-3 flex flex-col items-center justify-center p-2 order-1 lg:order-2">
-              <div className="relative group">
-                <div className="absolute -inset-1 bg-gradient-to-r from-amber-500 via-primary to-blue-500 rounded-2xl blur-xs opacity-75 group-hover:opacity-100 transition duration-300" />
-                <div className="relative bg-card border-2 border-primary/40 rounded-xl p-4 sm:p-5 text-center shadow-xl max-w-xs mx-auto">
-                  <Badge className="bg-hero-gradient text-white text-[10px] uppercase tracking-wider mb-2 font-bold px-2 py-0.5 border-0">
-                    Target Role Roadmap
-                  </Badge>
-                  <h3 className="font-display text-base sm:text-lg font-bold text-foreground leading-snug">
-                    {career.title}
-                  </h3>
-                  <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-1 line-clamp-2">
-                    {career.department} · {career.category}
-                  </p>
-                  <div className="mt-3 pt-2 border-t text-[10px] text-primary font-semibold flex items-center justify-center gap-1">
-                    <Sparkles className="h-3 w-3" /> Branching Concept Map
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* RIGHT SIDE BRANCHES */}
-            <div className="lg:col-span-4 flex flex-col gap-6 lg:items-start order-3">
-              {mindMapData.right.map((branch) => (
-                <div
-                  key={branch.name}
-                  onMouseEnter={() => setActiveBranch(branch.name)}
-                  onMouseLeave={() => setActiveBranch(null)}
-                  className={`w-full max-w-sm rounded-xl border p-3.5 sm:p-4 transition-all duration-300 shadow-xs relative ${
-                    activeBranch === branch.name
-                      ? "ring-2 ring-primary/40 shadow-md scale-[1.01]"
-                      : ""
-                  } ${branch.color}`}
-                >
-                  <div className="flex items-center justify-between gap-2 mb-2.5 pb-1.5 border-b border-border/50">
-                    <span className="font-bold text-xs sm:text-sm tracking-tight flex items-center gap-1.5">
-                      <span
-                        className="h-2.5 w-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: branch.strokeColor }}
-                      />
-                      {branch.name}
-                    </span>
-                    <Badge
-                      variant="secondary"
-                      className="text-[10px] px-1.5 py-0 h-4"
-                    >
-                      {branch.subBranches.reduce(
-                        (acc, sb) => acc + sb.items.length,
-                        0
-                      )}
-                      {" "}items
-                    </Badge>
-                  </div>
-
-                  <div className="space-y-3">
-                    {branch.subBranches.map((sub) => (
-                      <div key={sub.name} className="space-y-1">
-                        <div className="text-[11px] font-semibold text-foreground/80 flex items-center gap-1">
-                          <span
-                            className="inline-block h-1 w-3 rounded-full"
-                            style={{ backgroundColor: branch.strokeColor }}
-                          />
-                          {sub.name}
-                        </div>
-                        <div className="flex flex-wrap gap-1.5 pl-3">
-                          {sub.items.map((item) => {
-                            const isDone = completedItems[item];
-                            return (
-                              <div
-                                key={item}
-                                className="flex items-center gap-0.5"
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => toggleItemComplete(item)}
-                                  className={`text-[11px] px-2 py-1 rounded-md border text-left transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${
-                                    isDone
-                                      ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 line-through"
-                                      : "bg-background/80 hover:bg-background text-foreground/90 hover:border-primary/50 shadow-xs"
-                                  }`}
-                                >
-                                  {isDone ? (
-                                    <CheckCircle2 className="h-3 w-3 text-emerald-500 shrink-0" />
-                                  ) : (
-                                    <span
-                                      className="h-1.5 w-1.5 rounded-full shrink-0 opacity-60"
-                                      style={{
-                                        backgroundColor: branch.strokeColor,
-                                      }}
-                                    />
-                                  )}
-                                  <span>{item}</span>
-                                </button>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleBrowseNotes(item);
-                                      }}
-                                      className="h-5 w-5 rounded-md flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors shrink-0"
-                                      aria-label={`Browse notes for ${item}`}
-                                    >
-                                      <BookOpen className="h-3 w-3" />
-                                    </button>
-                                  </TooltipTrigger>
-                                  <TooltipContent
-                                    side="top"
-                                    className="text-[11px]"
-                                  >
-                                    Browse notes for "{item}"
-                                  </TooltipContent>
-                                </Tooltip>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Footer Instructions / Progress Tracking status */}
-      <div className="p-2.5 sm:px-4 border-t bg-muted/20 flex flex-wrap items-center justify-between text-xs text-muted-foreground gap-2 shrink-0">
-        <div className="flex items-center gap-1.5">
-          <BookOpen className="h-3.5 w-3.5 text-primary" />
-          <span>
-            Learned:{" "}
-            <strong className="text-foreground">
-              {Object.values(completedItems).filter(Boolean).length}
-            </strong>{" "}
-            topics
-          </span>
-        </div>
-        <div className="text-[11px]">
-          Tip: Click any concept to mark as learned · Click the 📖 icon to browse related notes!
-        </div>
-      </div>
+    <div className="w-full rounded-xl border bg-card/80 overflow-hidden shadow-xs">
+      <img
+        src={imageUrl}
+        alt={`${career?.title || "Career"} Roadmap`}
+        onError={() => setImgError(true)}
+        className="w-full h-auto object-contain max-h-[85vh] mx-auto block select-none"
+        loading="lazy"
+      />
     </div>
   );
 };
+
+export const CourseMindMapRoadmap = RoadmapImageViewer;
+
 
 /* =========================================================================
    3. CareerDetailModal
@@ -1157,21 +854,40 @@ export const CareerDetailModal = ({ career, isOpen, onClose }) => {
         {/* Header with gradient accent */}
         <div className="bg-hero-gradient p-5 sm:p-6 text-primary-foreground shrink-0 relative">
           <div className="flex flex-wrap items-center gap-2 mb-2">
-            <Badge
-              variant="secondary"
-              className="bg-white/20 hover:bg-white/30 text-white border-0 text-xs backdrop-blur-sm"
-            >
-              {career.department}
-            </Badge>
-            <Badge
-              variant="secondary"
-              className="bg-white/20 hover:bg-white/30 text-white border-0 text-xs backdrop-blur-sm"
-            >
-              {career.category}
-            </Badge>
-            <Badge className="bg-emerald-500/90 text-white border-0 text-xs flex items-center gap-1">
-              <TrendingUp className="h-3 w-3" /> Demand: {career.demandLevel}
-            </Badge>
+            {career.department && career.department !== "All Departments" && (
+              <Badge
+                variant="secondary"
+                className="bg-white/20 hover:bg-white/30 text-white border-0 text-xs backdrop-blur-sm"
+              >
+                {career.department}
+              </Badge>
+            )}
+            {career.category && (
+              <Badge
+                variant="secondary"
+                className="bg-white/20 hover:bg-white/30 text-white border-0 text-xs backdrop-blur-sm"
+              >
+                {career.category}
+              </Badge>
+            )}
+            {career.demandLevel && (
+              <Badge className="bg-emerald-500/90 text-white border-0 text-xs flex items-center gap-1">
+                <TrendingUp className="h-3 w-3" /> Demand: {career.demandLevel}
+              </Badge>
+            )}
+            {career.file_url && (
+              <a
+                href={career.file_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white text-primary hover:bg-white/90 text-xs font-semibold shadow-sm transition-colors"
+              >
+                <ImageIcon className="h-3.5 w-3.5" />
+                <span>Roadmap File</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
           </div>
           <DialogTitle className="text-xl sm:text-2xl font-bold tracking-tight text-white mb-1.5">
             {career.title}
@@ -1180,20 +896,28 @@ export const CareerDetailModal = ({ career, isOpen, onClose }) => {
             {career.summary}
           </DialogDescription>
 
-          <div className="mt-3 flex flex-wrap items-center gap-4 pt-2.5 border-t border-white/20 text-xs">
-            <div className="flex items-center gap-1.5 font-medium">
-              <Briefcase className="h-3.5 w-3.5" /> Average Package:{" "}
-              <span className="font-bold text-white text-xs sm:text-sm">
-                {career.avgSalary}
-              </span>
+          {(career.avgSalary ||
+            (career.topRecruiters && career.topRecruiters.length > 0)) && (
+            <div className="mt-3 flex flex-wrap items-center gap-4 pt-2.5 border-t border-white/20 text-xs">
+              {career.avgSalary && (
+                <div className="flex items-center gap-1.5 font-medium">
+                  <Briefcase className="h-3.5 w-3.5" /> Average Package:{" "}
+                  <span className="font-bold text-white text-xs sm:text-sm">
+                    {career.avgSalary}
+                  </span>
+                </div>
+              )}
+              {career.topRecruiters && career.topRecruiters.length > 0 && (
+                <div className="flex items-center gap-1.5 truncate max-w-md">
+                  <Building2 className="h-3.5 w-3.5 shrink-0" />{" "}
+                  <span className="truncate">
+                    Recruiters: {career.topRecruiters.slice(0, 4).join(", ")} +
+                    more
+                  </span>
+                </div>
+              )}
             </div>
-            <div className="flex items-center gap-1.5 truncate max-w-md">
-              <Building2 className="h-3.5 w-3.5 shrink-0" />{" "}
-              <span className="truncate">
-                Recruiters: {career.topRecruiters.slice(0, 4).join(", ")} + more
-              </span>
-            </div>
-          </div>
+          )}
         </div>
 
         {/* Tabs and Scrollable Content */}
@@ -1209,8 +933,8 @@ export const CareerDetailModal = ({ career, isOpen, onClose }) => {
                 value="roadmap"
                 className="text-xs sm:text-sm flex items-center gap-1"
               >
-                <ListTree className="h-3.5 w-3.5 hidden sm:inline" /> Course
-                Roadmap
+                <ImageIcon className="h-3.5 w-3.5 hidden sm:inline" /> Roadmap
+                Diagram
               </TabsTrigger>
               <TabsTrigger
                 value="skills"
@@ -1223,8 +947,8 @@ export const CareerDetailModal = ({ career, isOpen, onClose }) => {
                 value="projects"
                 className="text-xs sm:text-sm flex items-center gap-1"
               >
-                <Lightbulb className="h-3.5 w-3.5 hidden sm:inline" /> Projects &
-                Certs
+                <Lightbulb className="h-3.5 w-3.5 hidden sm:inline" /> Projects
+                & Certs
               </TabsTrigger>
               <TabsTrigger
                 value="resources"
@@ -1245,30 +969,39 @@ export const CareerDetailModal = ({ career, isOpen, onClose }) => {
               <CourseMindMapRoadmap career={career} />
 
               {/* Key College Subjects to Master */}
-              <div className="rounded-lg border p-4 bg-card/60">
-                <h5 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
-                  <BookOpen className="h-3.5 w-3.5 text-primary" /> Key College
-                  Subjects Connected to this Roadmap
-                </h5>
-                <div className="flex flex-wrap gap-1.5">
-                  {career.recommendedCoursesInCollege.map((subject, idx) => (
-                    <Badge key={idx} variant="outline" className="text-xs py-1">
-                      {subject}
-                    </Badge>
-                  ))}
-                </div>
-                <div className="mt-2.5">
-                  <Link to="/browse" onClick={onClose}>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 text-xs text-primary px-1 hover:bg-primary/10"
-                    >
-                      Find study notes for these subjects →
-                    </Button>
-                  </Link>
-                </div>
-              </div>
+              {career.recommendedCoursesInCollege &&
+                career.recommendedCoursesInCollege.length > 0 && (
+                  <div className="rounded-lg border p-4 bg-card/60">
+                    <h5 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
+                      <BookOpen className="h-3.5 w-3.5 text-primary" /> Key
+                      College Subjects Connected to this Roadmap
+                    </h5>
+                    <div className="flex flex-wrap gap-1.5">
+                      {career.recommendedCoursesInCollege.map(
+                        (subject, idx) => (
+                          <Badge
+                            key={idx}
+                            variant="outline"
+                            className="text-xs py-1"
+                          >
+                            {subject}
+                          </Badge>
+                        ),
+                      )}
+                    </div>
+                    <div className="mt-2.5">
+                      <Link to="/browse" onClick={onClose}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 text-xs text-primary px-1 hover:bg-primary/10"
+                        >
+                          Find study notes for these subjects →
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                )}
             </div>
             <div className="h-6" />
           </TabsContent>
@@ -1283,7 +1016,10 @@ export const CareerDetailModal = ({ career, isOpen, onClose }) => {
                 Primary Technical Skills (Must-Have)
               </h4>
               <div className="flex flex-wrap gap-2">
-                {career.primarySkills.map((skill, idx) => (
+                {(
+                  career.primarySkills ||
+                  career.coreSkills || ["Fundamentals", "Core Technologies"]
+                ).map((skill, idx) => (
                   <Badge
                     key={idx}
                     className="bg-primary/15 text-primary border border-primary/20 hover:bg-primary/25 px-2.5 py-1 text-xs"
@@ -1294,51 +1030,62 @@ export const CareerDetailModal = ({ career, isOpen, onClose }) => {
               </div>
             </div>
 
-            <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
-                Secondary & Good-to-Have Skills
-              </h4>
-              <div className="flex flex-wrap gap-2">
-                {career.secondarySkills.map((skill, idx) => (
-                  <Badge key={idx} variant="secondary" className="px-2.5 py-1 text-xs">
-                    {skill}
-                  </Badge>
-                ))}
+            {career.secondarySkills && career.secondarySkills.length > 0 && (
+              <div>
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
+                  Secondary & Good-to-Have Skills
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {career.secondarySkills.map((skill, idx) => (
+                    <Badge
+                      key={idx}
+                      variant="secondary"
+                      className="px-2.5 py-1 text-xs"
+                    >
+                      {skill}
+                    </Badge>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
-            <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
-                Industry Tools & Frameworks
-              </h4>
-              <div className="flex flex-wrap gap-2">
-                {career.toolsAndFrameworks.map((tool, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1.5 text-xs font-medium"
-                  >
-                    <Layers className="h-3 w-3 text-primary" /> {tool}
+            {career.toolsAndFrameworks &&
+              career.toolsAndFrameworks.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
+                    Industry Tools & Frameworks
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {career.toolsAndFrameworks.map((tool, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1.5 text-xs font-medium"
+                      >
+                        <Layers className="h-3 w-3 text-primary" /> {tool}
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
+                </div>
+              )}
 
-            <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
-                Top Hiring Companies for this Profile
-              </h4>
-              <div className="flex flex-wrap gap-2">
-                {career.topRecruiters.map((company, idx) => (
-                  <Badge
-                    key={idx}
-                    variant="outline"
-                    className="px-2.5 py-1 text-xs bg-muted/40"
-                  >
-                    {company}
-                  </Badge>
-                ))}
+            {career.topRecruiters && career.topRecruiters.length > 0 && (
+              <div>
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
+                  Top Hiring Companies for this Profile
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {career.topRecruiters.map((company, idx) => (
+                    <Badge
+                      key={idx}
+                      variant="outline"
+                      className="px-2.5 py-1 text-xs bg-muted/40"
+                    >
+                      {company}
+                    </Badge>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
             <div className="h-6" />
           </TabsContent>
 
@@ -1347,70 +1094,84 @@ export const CareerDetailModal = ({ career, isOpen, onClose }) => {
             value="projects"
             className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 min-h-0 focus-visible:outline-none"
           >
-            <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-1.5">
-                <Lightbulb className="h-3.5 w-3.5 text-amber-500" /> Resume-Worthy
-                Project Ideas
-              </h4>
-              <div className="space-y-3">
-                {career.projectIdeas.map((project, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-lg border bg-card p-4 hover:border-primary/40 transition-colors"
-                  >
-                    <div className="flex items-start justify-between gap-2 mb-1.5">
-                      <h5 className="font-semibold text-sm text-foreground">
-                        {project.title}
-                      </h5>
-                      <Badge
-                        variant="secondary"
-                        className={`text-[10px] uppercase shrink-0 ${
-                          project.difficulty === "Advanced"
-                            ? "bg-red-500/10 text-red-600 dark:text-red-400"
-                            : project.difficulty === "Intermediate"
-                            ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                            : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        }`}
-                      >
-                        {project.difficulty}
-                      </Badge>
+            {career.projectIdeas && career.projectIdeas.length > 0 && (
+              <div>
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-1.5">
+                  <Lightbulb className="h-3.5 w-3.5 text-amber-500" />{" "}
+                  Resume-Worthy Project Ideas
+                </h4>
+                <div className="space-y-3">
+                  {career.projectIdeas.map((project, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-lg border bg-card p-4 hover:border-primary/40 transition-colors"
+                    >
+                      <div className="flex items-start justify-between gap-2 mb-1.5">
+                        <h5 className="font-semibold text-sm text-foreground">
+                          {project.title}
+                        </h5>
+                        <Badge
+                          variant="secondary"
+                          className={`text-[10px] uppercase shrink-0 ${
+                            project.difficulty === "Advanced"
+                              ? "bg-red-500/10 text-red-600 dark:text-red-400"
+                              : project.difficulty === "Intermediate"
+                                ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                                : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                          }`}
+                        >
+                          {project.difficulty}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        {project.description}
+                      </p>
                     </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      {project.description}
-                    </p>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
-            <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-1.5">
-                <Award className="h-3.5 w-3.5 text-primary" /> Recognized
-                Industry Certifications
-              </h4>
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                {career.keyCertifications.map((cert, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-lg border bg-muted/20 p-3 flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="font-medium text-xs text-foreground mb-0.5">
-                        {cert.name}
+            {career.keyCertifications &&
+              career.keyCertifications.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-1.5">
+                    <Award className="h-3.5 w-3.5 text-primary" /> Recognized
+                    Industry Certifications
+                  </h4>
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    {career.keyCertifications.map((cert, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-lg border bg-muted/20 p-3 flex flex-col justify-between"
+                      >
+                        <div>
+                          <div className="font-medium text-xs text-foreground mb-0.5">
+                            {cert.name}
+                          </div>
+                          <div className="text-[11px] text-muted-foreground">
+                            Issued by: {cert.issuer}
+                          </div>
+                        </div>
+                        {cert.isFree && (
+                          <span className="mt-2 inline-block text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                            ✓ Free / NPTEL Supported
+                          </span>
+                        )}
                       </div>
-                      <div className="text-[11px] text-muted-foreground">
-                        Issued by: {cert.issuer}
-                      </div>
-                    </div>
-                    {cert.isFree && (
-                      <span className="mt-2 inline-block text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                        ✓ Free / NPTEL Supported
-                      </span>
-                    )}
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
+                </div>
+              )}
+
+            {(!career.projectIdeas || career.projectIdeas.length === 0) &&
+              (!career.keyCertifications ||
+                career.keyCertifications.length === 0) && (
+                <div className="py-12 text-center text-xs text-muted-foreground">
+                  Custom project recommendations and certifications will be
+                  listed here as coursework develops.
+                </div>
+              )}
             <div className="h-6" />
           </TabsContent>
 
@@ -1420,37 +1181,44 @@ export const CareerDetailModal = ({ career, isOpen, onClose }) => {
             className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 min-h-0 focus-visible:outline-none"
           >
             <div className="rounded-lg border bg-primary/5 p-3 text-xs text-muted-foreground">
-              Curated high-quality free roadmaps, video tutorials, and interactive
-              repositories to learn without paywalls.
+              Curated high-quality free roadmaps, video tutorials, and
+              interactive repositories to learn without paywalls.
             </div>
 
-            <div className="space-y-2.5">
-              {career.freeResources.map((res, idx) => (
-                <a
-                  key={idx}
-                  href={res.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-lg border bg-card p-3.5 hover:bg-muted/50 hover:border-primary/50 transition-all group"
-                >
-                  <div>
-                    <div className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors flex items-center gap-1.5">
-                      {res.title}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5">
-                      Platform: {res.platform}
-                    </div>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 group-hover:text-primary shrink-0"
+            {career.freeResources && career.freeResources.length > 0 ? (
+              <div className="space-y-2.5">
+                {career.freeResources.map((res, idx) => (
+                  <a
+                    key={idx}
+                    href={res.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between rounded-lg border bg-card p-3.5 hover:bg-muted/50 hover:border-primary/50 transition-all group"
                   >
-                    <ExternalLink className="h-4 w-4" />
-                  </Button>
-                </a>
-              ))}
-            </div>
+                    <div>
+                      <div className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors flex items-center gap-1.5">
+                        {res.title}
+                      </div>
+                      <div className="text-[11px] text-muted-foreground mt-0.5">
+                        Platform: {res.platform}
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 group-hover:text-primary shrink-0"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                    </Button>
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <div className="py-8 text-center text-xs text-muted-foreground">
+                Official learning links and curated syllabus guides can be
+                explored through study notes and course curriculum.
+              </div>
+            )}
             <div className="h-6" />
           </TabsContent>
         </Tabs>
@@ -1765,8 +1533,8 @@ export const BranchInterviewPrepView = () => {
             Engineering Campus Placement & Interview Prep
           </h3>
           <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-            Technical assessment topics, interview rounds, and frequent questions
-            tailored for each branch
+            Technical assessment topics, interview rounds, and frequent
+            questions tailored for each branch
           </p>
         </div>
 
@@ -1955,8 +1723,8 @@ export const BranchInterviewPrepView = () => {
                 Need Semester Notes & Previous Year Question Papers?
               </h4>
               <p className="text-xs sm:text-sm text-white/90">
-                Revise semester-end subjects and mid-exams with verified peer notes
-                and question papers.
+                Revise semester-end subjects and mid-exams with verified peer
+                notes and question papers.
               </p>
             </div>
             <div className="flex gap-2 shrink-0">

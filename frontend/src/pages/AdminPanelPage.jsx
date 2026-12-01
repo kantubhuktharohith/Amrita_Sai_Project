@@ -63,6 +63,10 @@ import {
   Compass,
   Library,
   Upload,
+  Image as ImageIcon,
+  ImagePlus,
+  UploadCloud,
+  ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -99,6 +103,7 @@ const AdminPanelPage = () => {
   const [isAddCourseOpen, setIsAddCourseOpen] = useState(false);
   const [isAddRoadmapOpen, setIsAddRoadmapOpen] = useState(false);
   const [isAddLibraryOpen, setIsAddLibraryOpen] = useState(false);
+  const [roadmapForImageUpload, setRoadmapForImageUpload] = useState(null);
 
   // Database lists for courses, roadmaps & library
   const [coursesList, setCoursesList] = useState(() =>
@@ -514,7 +519,7 @@ const AdminPanelPage = () => {
                       {c.dept}
                     </TableCell>
                     <TableCell className="text-sm">
-                      Sem {c.semester || "—"}
+                      {c.semester ? `Sem ${c.semester}` : "—"}
                     </TableCell>
                     <TableCell>
                       <span className="inline-flex rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">
@@ -580,10 +585,8 @@ const AdminPanelPage = () => {
               <TableHeader>
                 <TableRow>
                   <TableHead>Role Title</TableHead>
-                  <TableHead>Department</TableHead>
                   <TableHead>Category</TableHead>
-                  <TableHead>Avg Package</TableHead>
-                  <TableHead>Demand</TableHead>
+                  <TableHead>Roadmap Image</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -593,52 +596,103 @@ const AdminPanelPage = () => {
                     <TableCell className="font-medium max-w-[220px] truncate">
                       {r.title}
                     </TableCell>
-                    <TableCell className="text-sm max-w-[200px] truncate">
-                      {r.department}
-                    </TableCell>
                     <TableCell className="text-sm">
-                      {r.category || "Engineering"}
-                    </TableCell>
-                    <TableCell className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">
-                      {r.avgSalary || "₹6 - ₹18 LPA"}
-                    </TableCell>
-                    <TableCell>
-                      <span className="inline-flex rounded-full bg-primary/10 text-primary px-2.5 py-0.5 text-xs font-semibold">
-                        {r.demandLevel || "High"}
+                      <span className="inline-flex rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">
+                        {r.category || "Engineering"}
                       </span>
                     </TableCell>
-                    <TableCell className="text-right">
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                            title="Delete Roadmap"
+                    <TableCell className="text-sm">
+                      {r.file_url ? (
+                        <div className="flex items-center gap-2.5">
+                          <a
+                            href={r.file_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="group relative h-9 w-12 shrink-0 rounded border bg-muted overflow-hidden flex items-center justify-center hover:ring-2 hover:ring-primary shadow-xs"
+                            title="Click to view full image"
                           >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>
-                              Delete "{r.title}"?
-                            </AlertDialogTitle>
-                            <AlertDialogDescription>
-                              This will remove this roadmap from the career
-                              guidance portal.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                              onClick={() => handleDeleteRoadmap(r.id)}
+                            <img
+                              src={r.file_url}
+                              alt={r.title}
+                              onError={(e) => {
+                                e.target.style.display = "none";
+                                if (e.target.nextSibling) {
+                                  e.target.nextSibling.style.display = "flex";
+                                }
+                              }}
+                              className="h-full w-full object-cover"
+                            />
+                            <div className="hidden h-full w-full items-center justify-center bg-muted text-[10px] text-muted-foreground font-medium">
+                              <FileText className="h-4 w-4" />
+                            </div>
+                          </a>
+                          <div className="flex flex-col min-w-0">
+                            <span className="text-xs font-medium max-w-[150px] truncate">
+                              {r.file_name || "Roadmap Image"}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setRoadmapForImageUpload(r)}
+                              className="text-[11px] text-primary hover:underline text-left font-medium"
                             >
-                              Delete
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
+                              Change Image
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setRoadmapForImageUpload(r)}
+                          className="h-7 text-xs gap-1 border-dashed text-primary hover:bg-primary/5"
+                        >
+                          <ImagePlus className="h-3.5 w-3.5" /> Upload Image
+                        </Button>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-primary hover:bg-primary/10"
+                          title="Upload or Change Roadmap Image"
+                          onClick={() => setRoadmapForImageUpload(r)}
+                        >
+                          <ImagePlus className="h-4 w-4" />
+                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                              title="Delete Roadmap"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>
+                                Delete "{r.title}"?
+                              </AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This will remove this roadmap from the career
+                                guidance portal.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => handleDeleteRoadmap(r.id)}
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -820,6 +874,18 @@ const AdminPanelPage = () => {
       <AddRoadmapDialog
         open={isAddRoadmapOpen}
         onOpenChange={setIsAddRoadmapOpen}
+        onSuccess={async () => {
+          const updated = await roadmapsStore.fetchRoadmaps();
+          setRoadmapsList(updated);
+          queryClient.invalidateQueries({ queryKey: ["database-roadmaps"] });
+        }}
+      />
+
+      {/* ================= MODAL: UPLOAD ROADMAP IMAGE ================= */}
+      <UploadRoadmapImageDialog
+        roadmap={roadmapForImageUpload}
+        open={Boolean(roadmapForImageUpload)}
+        onOpenChange={(open) => !open && setRoadmapForImageUpload(null)}
         onSuccess={async () => {
           const updated = await roadmapsStore.fetchRoadmaps();
           setRoadmapsList(updated);
@@ -1221,13 +1287,10 @@ function AddExamPaperDialog({ open, onOpenChange, onSuccess }) {
 /* Modal Form: Add Course */
 function AddCourseDialog({ open, onOpenChange, onSuccess }) {
   const [title, setTitle] = useState("");
-  const [code, setCode] = useState("");
   const [department, setDepartment] = useState(
     "Computer Science & Engineering",
   );
-  const [semester, setSemester] = useState("3");
   const [level, setLevel] = useState("Core Course");
-  const [modules, setModules] = useState("5");
   const [topics, setTopics] = useState("");
   const [description, setDescription] = useState("");
 
@@ -1235,8 +1298,8 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!title.trim() || !code.trim()) {
-      toast.error("Please enter Course Title and Course Code.");
+    if (!title.trim()) {
+      toast.error("Please enter Course Title.");
       return;
     }
 
@@ -1249,11 +1312,8 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
 
       await coursesStore.addCourse({
         title: title.trim(),
-        code: code.trim().toUpperCase(),
         dept: department,
-        semester: Number(semester) || 1,
         level,
-        modules: Number(modules) || 5,
         topics:
           topicsArray.length > 0
             ? topicsArray
@@ -1266,7 +1326,6 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
       toast.success("Course saved to database catalog!");
       onOpenChange(false);
       setTitle("");
-      setCode("");
       setTopics("");
       setDescription("");
       onSuccess?.();
@@ -1298,31 +1357,20 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label className="text-xs font-medium">Course Code *</Label>
-              <Input
-                placeholder="e.g. CS401"
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs font-medium">Semester</Label>
-              <Select value={semester} onValueChange={setSemester}>
+              <Label className="text-xs font-medium">Department</Label>
+              <Select value={department} onValueChange={setDepartment}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                    <SelectItem key={s} value={String(s)}>
-                      Semester {s}
+                  {DEPARTMENTS.map((d) => (
+                    <SelectItem key={d} value={d}>
+                      {d}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <Label className="text-xs font-medium">Level</Label>
               <Select value={level} onValueChange={setLevel}>
@@ -1341,31 +1389,6 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1">
-              <Label className="text-xs font-medium">Modules</Label>
-              <Input
-                type="number"
-                value={modules}
-                onChange={(e) => setModules(e.target.value)}
-                min="1"
-                max="10"
-              />
-            </div>
-          </div>
-          <div className="space-y-1">
-            <Label className="text-xs font-medium">Department</Label>
-            <Select value={department} onValueChange={setDepartment}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {DEPARTMENTS.map((d) => (
-                  <SelectItem key={d} value={d}>
-                    {d}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </div>
           <div className="space-y-1">
             <Label className="text-xs font-medium">
@@ -1394,7 +1417,9 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
             >
               Cancel
             </Button>
-            <Button type="submit">Create Course</Button>
+            <Button type="submit" disabled={submitting}>
+              {submitting ? "Creating..." : "Create Course"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -1402,19 +1427,36 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
   );
 }
 
+const readFileAsDataUrl = (file) =>
+  new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  });
+
 /* Modal Form: Add Roadmap */
 function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
   const [title, setTitle] = useState("");
-  const [department, setDepartment] = useState(
-    "Computer Science & Engineering",
-  );
   const [category, setCategory] = useState("Software & IT");
-  const [salary, setSalary] = useState("₹7 - ₹22 LPA");
-  const [demand, setDemand] = useState("Very High");
   const [skills, setSkills] = useState("");
   const [summary, setSummary] = useState("");
+  const [file, setFile] = useState(null);
+  const [filePreview, setFilePreview] = useState(null);
+  const [imageUrlInput, setImageUrlInput] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
+
+  const handleFileChange = async (e) => {
+    const f = e.target.files?.[0] || null;
+    setFile(f);
+    if (f) {
+      const dataUrl = await readFileAsDataUrl(f);
+      setFilePreview(dataUrl);
+    } else {
+      setFilePreview(null);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -1425,6 +1467,28 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
 
     setSubmitting(true);
     try {
+      let fileUrl = imageUrlInput.trim() || null;
+      let fileName = imageUrlInput.trim() ? `${title} Roadmap` : null;
+      let fileType = "image";
+      let fileSize = null;
+
+      if (file) {
+        try {
+          const uploadRes = await api.upload.uploadFile(file, "notes");
+          if (uploadRes?.url) {
+            fileUrl = uploadRes.url;
+          }
+        } catch (uploadErr) {
+          console.warn("File upload fallback to data URL:", uploadErr.message);
+        }
+        if (!fileUrl || fileUrl.startsWith("blob:")) {
+          fileUrl = filePreview || (await readFileAsDataUrl(file));
+        }
+        fileName = file.name;
+        fileType = file.type.startsWith("image/") ? "image" : file.name.split(".").pop();
+        fileSize = file.size;
+      }
+
       const skillsArray = skills
         .split(",")
         .map((s) => s.trim())
@@ -1432,10 +1496,7 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
 
       await roadmapsStore.addRoadmap({
         title: title.trim(),
-        department,
         category,
-        avgSalary: salary.trim() || "₹6 - ₹18 LPA",
-        demandLevel: demand,
         summary:
           summary.trim() ||
           `Step-by-step career and skills roadmap for aspiring ${title}.`,
@@ -1448,6 +1509,10 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
           "Product Startups",
           "Global Tech Firms",
         ],
+        file_url: fileUrl,
+        file_name: fileName,
+        file_type: fileType,
+        file_size: fileSize,
       });
 
       toast.success("Career roadmap saved to database!");
@@ -1455,6 +1520,9 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
       setTitle("");
       setSkills("");
       setSummary("");
+      setFile(null);
+      setFilePreview(null);
+      setImageUrlInput("");
       onSuccess?.();
     } catch (err) {
       toast.error(err.message || "Failed to publish roadmap");
@@ -1465,11 +1533,11 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add Career Roadmap</DialogTitle>
           <DialogDescription>
-            Publish a step-by-step career path and skills curriculum.
+            Publish a step-by-step career path and upload its official roadmap diagram image.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3.5 mt-2">
@@ -1484,67 +1552,59 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
               required
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label className="text-xs font-medium">Category</Label>
-              <Select value={category} onValueChange={setCategory}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Software & IT">Software & IT</SelectItem>
-                  <SelectItem value="AI & Data">AI & Data</SelectItem>
-                  <SelectItem value="Cyber & Cloud">Cyber & Cloud</SelectItem>
-                  <SelectItem value="Hardware & Core">
-                    Hardware & Core
-                  </SelectItem>
-                  <SelectItem value="Civil & Structural">
-                    Civil & Structural
-                  </SelectItem>
-                  <SelectItem value="Government & Higher Studies">
-                    Government & Higher Studies
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs font-medium">Market Demand</Label>
-              <Select value={demand} onValueChange={setDemand}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Very High">Very High</SelectItem>
-                  <SelectItem value="High">High</SelectItem>
-                  <SelectItem value="Moderate">Moderate</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Category</Label>
+            <Select value={category} onValueChange={setCategory}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Software & IT">Software & IT</SelectItem>
+                <SelectItem value="AI & Data">AI & Data</SelectItem>
+                <SelectItem value="Cyber & Cloud">Cyber & Cloud</SelectItem>
+                <SelectItem value="Hardware & Core">
+                  Hardware & Core
+                </SelectItem>
+                <SelectItem value="Civil & Structural">
+                  Civil & Structural
+                </SelectItem>
+                <SelectItem value="Government & Higher Studies">
+                  Government & Higher Studies
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label className="text-xs font-medium">Department</Label>
-              <Select value={department} onValueChange={setDepartment}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {DEPARTMENTS.map((d) => (
-                    <SelectItem key={d} value={d}>
-                      {d}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs font-medium">Average Package</Label>
-              <Input
-                placeholder="e.g. ₹8 - ₹25 LPA"
-                value={salary}
-                onChange={(e) => setSalary(e.target.value)}
-              />
-            </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">
+              Roadmap Image (Upload Diagram)
+            </Label>
+            <Input
+              type="file"
+              accept="image/*,.pdf"
+              onChange={handleFileChange}
+              className="text-xs cursor-pointer"
+            />
+            {filePreview && (
+              <div className="mt-2 rounded-lg border bg-muted/30 p-2 flex flex-col items-center">
+                <img
+                  src={filePreview}
+                  alt="Roadmap Preview"
+                  className="max-h-36 object-contain rounded border bg-background"
+                />
+                <span className="text-[10px] text-muted-foreground mt-1">
+                  Selected Image Preview
+                </span>
+              </div>
+            )}
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">Or Image URL (Optional)</Label>
+            <Input
+              placeholder="https://example.com/roadmap.png"
+              value={imageUrlInput}
+              onChange={(e) => setImageUrlInput(e.target.value)}
+              className="text-xs"
+            />
           </div>
           <div className="space-y-1">
             <Label className="text-xs font-medium">
@@ -1573,7 +1633,164 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
             >
               Cancel
             </Button>
-            <Button type="submit">Publish Roadmap</Button>
+            <Button type="submit" disabled={submitting}>
+              {submitting ? "Publishing..." : "Publish Roadmap"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* Modal Form: Upload / Change Roadmap Image */
+function UploadRoadmapImageDialog({ roadmap, open, onOpenChange, onSuccess }) {
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(roadmap?.file_url || null);
+  const [imageUrlInput, setImageUrlInput] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (roadmap) {
+      setPreview(roadmap.file_url || null);
+      setImageUrlInput(roadmap.file_url || "");
+      setFile(null);
+    }
+  }, [roadmap]);
+
+  const handleFileChange = async (e) => {
+    const f = e.target.files?.[0];
+    if (f) {
+      setFile(f);
+      const dataUrl = await readFileAsDataUrl(f);
+      setPreview(dataUrl);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!roadmap) return;
+    setSubmitting(true);
+    try {
+      let finalUrl = imageUrlInput.trim() || roadmap.file_url || null;
+      let fileName = roadmap.file_name || `${roadmap.title} Roadmap`;
+      let fileType = "image";
+      let fileSize = roadmap.file_size || null;
+
+      if (file) {
+        try {
+          const uploadRes = await api.upload.uploadFile(file, "notes");
+          if (uploadRes?.url) {
+            finalUrl = uploadRes.url;
+            fileName = file.name;
+            fileType = file.type.startsWith("image/") ? "image" : file.name.split(".").pop();
+            fileSize = file.size;
+          }
+        } catch (err) {
+          console.warn("Upload fallback to local preview:", err.message);
+          finalUrl = preview;
+        }
+      }
+
+      if (!finalUrl) {
+        toast.error("Please choose an image file or paste an image URL.");
+        setSubmitting(false);
+        return;
+      }
+
+      await roadmapsStore.updateRoadmap(roadmap.id, {
+        file_url: finalUrl,
+        file_name: fileName,
+        file_type: fileType,
+        file_size: fileSize,
+      });
+
+      toast.success(`Roadmap image updated for "${roadmap.title}"!`);
+      onOpenChange(false);
+      onSuccess?.();
+    } catch (err) {
+      toast.error(err.message || "Failed to update roadmap image");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (!roadmap) return null;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <ImageIcon className="h-5 w-5 text-primary" /> Roadmap Image
+          </DialogTitle>
+          <DialogDescription>
+            Upload or replace the roadmap diagram image for{" "}
+            <strong className="text-foreground">{roadmap.title}</strong>.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4 mt-2">
+          {preview && (
+            <div className="relative rounded-lg border bg-muted/30 p-2 flex flex-col items-center justify-center overflow-hidden">
+              <img
+                src={preview}
+                alt="Preview"
+                className="max-h-48 max-w-full rounded object-contain shadow-xs border bg-background"
+                onError={() => {}}
+              />
+              <span className="text-[11px] text-muted-foreground mt-1.5">
+                Current Image Preview
+              </span>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">Choose Image File</Label>
+            <Input
+              type="file"
+              accept="image/*,.pdf"
+              onChange={handleFileChange}
+              className="text-xs cursor-pointer"
+            />
+            <p className="text-[10px] text-muted-foreground">
+              PNG, JPG, JPEG, WebP, SVG high-resolution diagrams
+            </p>
+          </div>
+
+          <div className="relative flex py-1 items-center">
+            <div className="flex-grow border-t border-border"></div>
+            <span className="flex-shrink mx-2 text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+              Or Image URL
+            </span>
+            <div className="flex-grow border-t border-border"></div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">Direct Image URL</Label>
+            <Input
+              placeholder="https://example.com/roadmap-diagram.png"
+              value={imageUrlInput}
+              onChange={(e) => {
+                setImageUrlInput(e.target.value);
+                if (e.target.value.trim().startsWith("http")) {
+                  setPreview(e.target.value.trim());
+                }
+              }}
+              className="text-xs"
+            />
+          </div>
+
+          <DialogFooter className="mt-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={submitting}>
+              {submitting ? "Saving..." : "Save Image"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

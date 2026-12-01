@@ -260,6 +260,7 @@ export const api = {
       return request(`/career/roadmaps${q ? `?${q}` : ''}`);
     },
     createRoadmap: (data) => request('/career/roadmaps', { method: 'POST', body: JSON.stringify(data) }),
+    updateRoadmap: (id, data) => request(`/career/roadmaps/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     deleteRoadmap: (id) => request(`/career/roadmaps/${id}`, { method: 'DELETE' }),
     getInterviewPrep: () => request('/career/interview-prep'),
   },
@@ -275,6 +276,7 @@ export const api = {
       return request(`/career/roadmaps${q ? `?${q}` : ''}`);
     },
     create: (data) => request('/career/roadmaps', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id, data) => request(`/career/roadmaps/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     delete: (id) => request(`/career/roadmaps/${id}`, { method: 'DELETE' }),
   },
 

@@ -26,18 +26,15 @@ router.get('/', async (req, res) => {
 // POST /api/courses - Add new course (Admins / Authenticated)
 router.post('/', async (req, res) => {
   try {
-    const { title, code, dept, department, semester, level, modules, topics, description } = req.body;
+    const { title, dept, department, level, topics, description } = req.body;
     if (!title) {
       return res.status(400).json({ success: false, error: 'Course title is required' });
     }
 
     const created = await addCourseToDB({
       title,
-      code,
       dept: dept || department,
-      semester,
       level,
-      modules,
       topics,
       description,
     });

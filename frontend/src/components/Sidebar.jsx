@@ -19,6 +19,7 @@ import {
   BarChart3,
   BookMarked,
   Library,
+  Briefcase,
 } from "lucide-react";
 import collegeLogo from "@/assets/college-logo.jpg";
 import { Button } from "@/components/ui/button";
@@ -70,9 +71,14 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
         { to: "/library", label: "Library", icon: Library },
         { to: "/courses", label: "Free Courses", icon: BookMarked },
         {
-          to: "/career-guidance",
+          to: "/roadmaps",
           label: "Course Roadmaps",
           icon: Compass,
+        },
+        {
+          to: "/interview-prep",
+          label: "Interview Prep",
+          icon: Briefcase,
         },
         {
           to: "/tech-news",

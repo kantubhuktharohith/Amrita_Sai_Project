@@ -1,37 +1,39 @@
 import { useState, useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   BookOpen,
-  ArrowRight,
   Search,
   CheckCircle2,
   Loader2,
-  Compass,
+  Play,
+  ExternalLink,
+  Youtube,
+  Clock,
+  GraduationCap,
+  Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { motion, AnimatePresence } from "framer-motion";
+import { Badge } from "@/components/ui/badge";
+import { motion } from "framer-motion";
 import { coursesStore } from "@/lib/coursesStore";
-import { roadmapsStore } from "@/lib/roadmapsStore";
-import { fetchNotesWithProfiles, fetchExamPapersWithProfiles } from "@/lib/noteQueries";
-import { CareerPathCard } from "@/components/CareerComponents";
+import { YOUTUBE_COURSES, getYouTubeInfo } from "@/data/youtubeCourses";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  getAllCourseProgress,
+  getCourseProgress,
+  enrollInCourse,
+} from "@/lib/courseProgress";
+import { toast } from "sonner";
 
 const CoursesPage = () => {
-  const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("courses");
+  const { user } = useAuth();
   const [search, setSearch] = useState("");
-
-  const { data: notes = [], isLoading: notesLoading } = useQuery({
-    queryKey: ["notes"],
-    queryFn: () => fetchNotesWithProfiles({ status: "approved" }),
-  });
-
-  const { data: papers = [], isLoading: papersLoading } = useQuery({
-    queryKey: ["exam-papers"],
-    queryFn: () => fetchExamPapersWithProfiles({ status: "approved" }),
-  });
+  const [selectedDept, setSelectedDept] = useState("All");
+  const [progressMap, setProgressMap] = useState(() =>
+    getAllCourseProgress(user?.id)
+  );
 
   const { data: dbCourses = [], isLoading: dbCoursesLoading } = useQuery({
     queryKey: ["database-courses"],
@@ -39,277 +41,310 @@ const CoursesPage = () => {
     initialData: () => coursesStore.getCourses(),
   });
 
-  const { data: allRoadmaps = [], isLoading: roadmapsLoading } = useQuery({
-    queryKey: ["database-roadmaps"],
-    queryFn: () => roadmapsStore.fetchRoadmaps(),
-    initialData: () => roadmapsStore.getRoadmaps(),
-  });
-
   const allCourses = useMemo(() => {
-    // 1. Courses stored in database
-    const customCourses = dbCourses && dbCourses.length > 0 ? dbCourses : coursesStore.getCourses();
-    const existingTitles = new Set(
-      customCourses.map((c) => c.title.toLowerCase().trim())
-    );
+    const seenTitles = new Set();
+    const merged = [];
 
-    // 2. Real courses mapped dynamically from approved study notes & exam papers
-    const realCourseMap = new Map();
+    for (const course of [...(dbCourses || []), ...YOUTUBE_COURSES]) {
+      const key = (course.title || "").trim().toLowerCase();
+      if (!key || seenTitles.has(key)) continue;
+      seenTitles.add(key);
+      merged.push(course);
+    }
 
-    const processItem = (item) => {
-      const subject = item.subject?.trim();
-      if (!subject) return;
+    return merged;
+  }, [dbCourses]);
 
-      const key = subject.toLowerCase();
-      if (existingTitles.has(key)) return;
+  const enrolledCount = useMemo(() => {
+    return allCourses.filter((c) => progressMap[c.id]?.enrolled).length;
+  }, [allCourses, progressMap]);
 
-      if (!realCourseMap.has(key)) {
-        // Generate an appropriate acronym course code e.g. CS301 / DAA201
-        const words = subject
-          .replace(/[^a-zA-Z0-9\s]/g, "")
-          .split(/\s+/)
-          .filter(Boolean);
-        const codePrefix =
-          words.length === 1
-            ? words[0].slice(0, 4).toUpperCase()
-            : words
-                .map((w) => w[0])
-                .join("")
-                .toUpperCase()
-                .slice(0, 4);
-        const sem = item.semester || 1;
-        const code = `${codePrefix || "SUB"}${sem}01`;
+  const departments = useMemo(() => {
+    const set = new Set(["All", "Enrolled"]);
+    allCourses.forEach((c) => {
+      if (c.dept) set.add(c.dept);
+    });
+    return Array.from(set);
+  }, [allCourses]);
 
-        realCourseMap.set(key, {
-          id: `real-${key.replace(/[^a-z0-9]+/g, "-")}`,
-          title: subject,
-          dept: item.department || "General / All Branches",
-          code,
-          semester: sem,
-          level: sem >= 5 ? "Advanced Course" : "Core Course",
-          modules: 1,
-          description:
-            item.description ||
-            `Curriculum courses, lecture notes, and question banks for ${subject}.`,
-          topics: [subject, item.department || "Curriculum"].filter(Boolean),
-        });
-      } else {
-        const existing = realCourseMap.get(key);
-        existing.modules += 1;
-        if (
-          item.title &&
-          !existing.topics.includes(item.title) &&
-          existing.topics.length < 4
-        ) {
-          existing.topics.push(item.title);
-        }
-      }
-    };
-
-    notes.forEach(processItem);
-    papers.forEach(processItem);
-
-    return [...customCourses, ...Array.from(realCourseMap.values())];
-  }, [notes, papers, dbCourses]);
-
-  const filteredCourses = allCourses.filter((course) => {
-    const matchesSearch =
-      search === "" ||
-      course.title.toLowerCase().includes(search.toLowerCase()) ||
-      (course.code && course.code.toLowerCase().includes(search.toLowerCase())) ||
-      (course.dept && course.dept.toLowerCase().includes(search.toLowerCase()));
-    return matchesSearch;
-  });
-
-  const filteredRoadmaps = allRoadmaps.filter((r) => {
+  const filteredCourses = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      r.title?.toLowerCase().includes(q) ||
-      r.category?.toLowerCase().includes(q) ||
-      (r.coreSkills || r.primarySkills || []).some((s) => s.toLowerCase().includes(q))
-    );
-  });
+    return allCourses.filter((course) => {
+      const isEnrolled = Boolean(progressMap[course.id]?.enrolled);
+      const matchesDept =
+        selectedDept === "All" ||
+        (selectedDept === "Enrolled" && isEnrolled) ||
+        course.dept === selectedDept;
+      const matchesSearch =
+        !q ||
+        course.title?.toLowerCase().includes(q) ||
+        course.provider?.toLowerCase().includes(q) ||
+        course.dept?.toLowerCase().includes(q) ||
+        course.description?.toLowerCase().includes(q) ||
+        (course.topics || []).some((t) => t.toLowerCase().includes(q));
+      return matchesDept && matchesSearch;
+    });
+  }, [allCourses, search, selectedDept, progressMap]);
 
-  const handleOpenRoadmapDetail = (career) => {
-    navigate(`/roadmap/${career.id}`);
+  const handleEnroll = (course) => {
+    const nextMap = enrollInCourse(user?.id, course.id);
+    setProgressMap({ ...nextMap });
+    toast.success(`Enrolled in "${course.title}"!`);
   };
 
-  const isLoading = (notesLoading || papersLoading || dbCoursesLoading) && allCourses.length === 0;
+  const isLoading = dbCoursesLoading && allCourses.length === 0;
 
   return (
     <div className="min-h-full py-8 px-4 md:px-8 max-w-7xl mx-auto space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-0.5">
-            Courses & Career Roadmaps
+      {/* Coursera-style Header */}
+      <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+            <GraduationCap className="h-4 w-4" />
+            <span>Free Video Learning Catalog</span>
+          </div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Free YouTube Courses
           </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            Enroll in free courses, watch in full mode, and track your topic-by-topic completion.
+          </p>
         </div>
 
         {/* Search */}
-        <div className="relative w-full md:w-80">
+        <div className="relative w-full lg:w-80">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder={
-              activeTab === "courses"
-                ? "Search course title or code..."
-                : "Search career roadmaps or skills..."
-            }
+            placeholder="Search courses, skills, or channels..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 h-9 text-xs bg-card"
+            className="pl-9 h-10 text-xs bg-background"
           />
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-6">
-        
+      {/* Category Filter Bar */}
+      {departments.length > 1 && (
+        <div className="flex flex-wrap gap-1.5">
+          {departments.map((dept) => (
+            <Button
+              key={dept}
+              size="sm"
+              variant={selectedDept === dept ? "default" : "outline"}
+              onClick={() => setSelectedDept(dept)}
+              className="h-7 text-xs rounded-full"
+            >
+              {dept === "Enrolled" ? `My Enrolled (${enrolledCount})` : dept}
+            </Button>
+          ))}
+        </div>
+      )}
 
-        {/* ================= TAB 1: CURRICULUM COURSES ================= */}
-        <TabsContent value="courses" className="space-y-6">
-          {isLoading ? (
-            <div className="py-20 flex flex-col items-center justify-center space-y-3">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <p className="text-xs text-muted-foreground">Loading academic courses...</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filteredCourses.map((c, i) => (
-                <motion.div
-                  key={c.id}
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: i * 0.04 }}
-                  className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs flex flex-col justify-between hover:shadow-md hover:border-emerald-300 transition-all duration-200"
-                >
-                  <div className="space-y-3">
-                    {/* Badge & Code */}
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 px-2 py-0.5 rounded-md">
-                        {c.semester ? `Sem ${c.semester}` : "All Sem"} {c.code ? `• ${c.code}` : ""}
+      {/* Course Grid */}
+      {isLoading ? (
+        <div className="py-20 flex flex-col items-center justify-center space-y-3">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-xs text-muted-foreground">Loading courses...</p>
+        </div>
+      ) : filteredCourses.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredCourses.map((c, i) => {
+            const yt = getYouTubeInfo(c.youtube_url);
+            const prog = getCourseProgress(user?.id, c.id, c.topics || []);
+
+            return (
+              <motion.div
+                key={c.id}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, delay: i * 0.03 }}
+                className="rounded-2xl border border-border/80 bg-card overflow-hidden shadow-xs flex flex-col justify-between hover:shadow-md hover:border-primary/40 transition-all duration-200"
+              >
+                <div>
+                  {/* 16:9 YouTube Thumbnail -> Opens Full-Mode Course Player */}
+                  {yt ? (
+                    <Link
+                      to={`/watch/${c.id}`}
+                      className="group relative block aspect-video w-full bg-neutral-950 overflow-hidden"
+                      aria-label={`Watch ${c.title}`}
+                    >
+                      {yt.thumbnailUrl ? (
+                        <img
+                          src={yt.thumbnailUrl}
+                          alt={c.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-neutral-900 to-neutral-800 text-neutral-200 p-4">
+                          <Youtube className="h-10 w-10 text-red-500" />
+                          <span className="text-xs font-medium text-neutral-300">
+                            YouTube Course Playlist
+                          </span>
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-black/25 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 text-white shadow-lg group-hover:scale-110 transition-transform">
+                          <Play className="h-5 w-5 fill-current ml-0.5" />
+                        </div>
+                      </div>
+                      {prog.completed ? (
+                        <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-semibold text-white shadow">
+                          <Check className="h-3 w-3" /> Completed
+                        </span>
+                      ) : prog.enrolled ? (
+                        <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-semibold text-white shadow">
+                          Enrolled • {prog.progressPercent}%
+                        </span>
+                      ) : null}
+                      {c.duration && (
+                        <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded bg-black/75 px-2 py-0.5 text-[10px] font-medium text-white">
+                          <Clock className="h-2.5 w-2.5" />
+                          {c.duration}
+                        </span>
+                      )}
+                    </Link>
+                  ) : (
+                    <div className="aspect-video w-full bg-muted flex items-center justify-center">
+                      <BookOpen className="h-10 w-10 text-muted-foreground/40" />
+                    </div>
+                  )}
+
+                  {/* Coursera-style Course Metadata */}
+                  <div className="p-5 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-foreground/80 truncate">
+                        <Youtube className="h-3.5 w-3.5 text-red-500 shrink-0" />
+                        <span className="truncate">{c.provider || c.dept || "YouTube"}</span>
                       </span>
-                      <span className="text-[11px] font-medium text-muted-foreground">
-                        {c.modules || 1} {c.modules === 1 ? "Module" : "Modules"}
-                      </span>
+                      {c.level && (
+                        <Badge variant="secondary" className="text-[10px] shrink-0">
+                          {c.level}
+                        </Badge>
+                      )}
                     </div>
 
-                    {/* Title & Description */}
                     <div>
-                      <h3 className="font-display text-base font-bold text-foreground leading-tight">
+                      <h3 className="font-display text-base font-bold text-foreground leading-snug">
                         {c.title}
                       </h3>
-                      <p className="text-xs text-muted-foreground/90 mt-2 leading-relaxed">
-                        {c.description}
-                      </p>
+                      {c.description && (
+                        <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 leading-relaxed">
+                          {c.description}
+                        </p>
+                      )}
                     </div>
 
-                    {/* Topics chips */}
                     {c.topics && c.topics.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 pt-1">
-                        {c.topics.map((t) => (
-                          <span
-                            key={t}
-                            className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[10px] text-muted-foreground font-medium"
-                          >
-                            <CheckCircle2 className="h-2.5 w-2.5 text-primary" />
-                            <span>{t}</span>
+                        {c.topics.slice(0, 4).map((t) => {
+                          const topicDone = prog.completedTopics.includes(t);
+                          return (
+                            <span
+                              key={t}
+                              className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium ${
+                                topicDone
+                                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                  : "bg-muted text-muted-foreground"
+                              }`}
+                            >
+                              <CheckCircle2
+                                className={`h-2.5 w-2.5 ${
+                                  topicDone ? "text-emerald-500" : "text-primary"
+                                }`}
+                              />
+                              <span>{t}</span>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Progress bar for enrolled courses */}
+                    {prog.enrolled && (
+                      <div className="pt-1 space-y-1">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="text-muted-foreground font-medium">
+                            Progress
                           </span>
-                        ))}
+                          <span className="font-semibold text-foreground">
+                            {prog.progressPercent}%
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                          <div
+                            className="h-full bg-primary transition-all duration-300"
+                            style={{ width: `${prog.progressPercent}%` }}
+                          />
+                        </div>
                       </div>
                     )}
                   </div>
+                </div>
 
-                  {/* Actions */}
-                  <div className="pt-5 mt-4 border-t border-border/60 flex items-center justify-between gap-2">
-                    <Link
-                      to={`/browse?search=${encodeURIComponent(c.title)}`}
-                      className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
-                    >
-                      <span>Study Notes</span>
-                      <ArrowRight className="h-3 w-3" />
-                    </Link>
-                    <Link
-                      to={`/exam-papers?search=${encodeURIComponent(c.title)}`}
-                      className="text-xs font-medium text-muted-foreground hover:text-foreground"
-                    >
-                      Past Papers
-                    </Link>
+                {/* Footer Links */}
+                <div className="px-5 py-3.5 border-t border-border/60 flex items-center justify-between gap-2 bg-muted/20">
+                  <div className="flex items-center gap-2">
+                    {!prog.enrolled ? (
+                      <Button
+                        size="sm"
+                        className="h-7 text-xs px-3"
+                        onClick={() => handleEnroll(c)}
+                      >
+                        Enroll Free
+                      </Button>
+                    ) : (
+                      <Link to={`/watch/${c.id}`}>
+                        <Button size="sm" variant="secondary" className="h-7 text-xs px-3 gap-1">
+                          <Play className="h-3 w-3" />
+                          <span>{prog.completed ? "Rewatch" : "Continue"}</span>
+                        </Button>
+                      </Link>
+                    )}
                   </div>
-                </motion.div>
-              ))}
-            </div>
-          )}
 
-          {!isLoading && filteredCourses.length === 0 && (
-            <div className="py-16 text-center rounded-2xl border border-dashed border-border/70 p-8 space-y-3">
-              <BookOpen className="h-10 w-10 text-muted-foreground/40 mx-auto" />
-              <h3 className="text-base font-semibold text-foreground">
-                {search ? "No matching courses found" : "No courses published yet"}
-              </h3>
-              <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                {search
-                  ? `No courses found matching "${search}". Try adjusting your search term.`
-                  : "Courses added by administrators or uploaded as study notes will appear here."}
-              </p>
-              {search && (
-                <div className="pt-2 flex items-center justify-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setSearch("")}
-                  >
-                    Clear Filters
-                  </Button>
+                  {c.youtube_url && (
+                    <a
+                      href={c.youtube_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+                    >
+                      <span>YouTube</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
                 </div>
-              )}
-            </div>
-          )}
-        </TabsContent>
-
-        {/* ================= TAB 2: CAREER ROADMAPS ================= */}
-        <TabsContent value="roadmaps" className="space-y-6">
-          {roadmapsLoading && allRoadmaps.length === 0 ? (
-            <div className="py-20 flex flex-col items-center justify-center space-y-3">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <p className="text-xs text-muted-foreground">Loading career roadmaps...</p>
-            </div>
-          ) : filteredRoadmaps.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <AnimatePresence>
-                {filteredRoadmaps.map((career) => (
-                  <CareerPathCard
-                    key={career.id}
-                    career={career}
-                    onSelect={handleOpenRoadmapDetail}
-                  />
-                ))}
-              </AnimatePresence>
-            </div>
-          ) : (
-            <div className="py-16 text-center rounded-2xl border border-dashed border-border/70 p-8 space-y-3">
-              <Compass className="h-10 w-10 text-muted-foreground/40 mx-auto" />
-              <h3 className="text-base font-semibold text-foreground">
-                {search ? "No matching roadmaps found" : "No roadmaps published yet"}
-              </h3>
-              <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                {search
-                  ? `No roadmaps found matching "${search}". Try searching for another term.`
-                  : "Roadmaps created by administrators will appear here."}
-              </p>
-              {search && (
-                <div className="pt-2 flex items-center justify-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setSearch("")}
-                  >
-                    Clear Filters
-                  </Button>
-                </div>
-              )}
-            </div>
-          )}
-        </TabsContent>
-      </Tabs>
+              </motion.div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="py-16 text-center rounded-2xl border border-dashed border-border/70 p-8 space-y-3">
+          <BookOpen className="h-10 w-10 text-muted-foreground/40 mx-auto" />
+          <h3 className="text-base font-semibold text-foreground">
+            {selectedDept === "Enrolled"
+              ? "No enrolled courses yet"
+              : "No matching courses found"}
+          </h3>
+          <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+            {selectedDept === "Enrolled"
+              ? "Click Enroll Free on any course to start tracking your progress."
+              : "Try adjusting your search or branch filter."}
+          </p>
+          <div className="pt-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setSearch("");
+                setSelectedDept("All");
+              }}
+            >
+              Show All Courses
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1375,6 +1375,7 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
   );
   const [level, setLevel] = useState("Core Course");
   const [topics, setTopics] = useState("");
+  const [youtubeUrl, setYoutubeUrl] = useState("");
   const [description, setDescription] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
@@ -1401,6 +1402,7 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
           topicsArray.length > 0
             ? topicsArray
             : ["Foundations", "Core Units", "Practical Applications"],
+        youtube_url: youtubeUrl.trim(),
         description:
           description.trim() ||
           `${title} course covering core curriculum concepts and practicals.`,
@@ -1410,6 +1412,7 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
       onOpenChange(false);
       setTitle("");
       setTopics("");
+      setYoutubeUrl("");
       setDescription("");
       onSuccess?.();
     } catch (err) {
@@ -1472,6 +1475,17 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
                 </SelectContent>
               </Select>
             </div>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-medium">
+              YouTube Video / Playlist URL
+            </Label>
+            <Input
+              type="url"
+              placeholder="https://www.youtube.com/watch?v=... or playlist URL"
+              value={youtubeUrl}
+              onChange={(e) => setYoutubeUrl(e.target.value)}
+            />
           </div>
           <div className="space-y-1">
             <Label className="text-xs font-medium">

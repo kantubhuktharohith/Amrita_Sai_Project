@@ -32,6 +32,7 @@ import AuthCallbackPage from "./pages/AuthCallbackPage";
 import TechNewsPage from "./pages/TechNewsPage";
 import AdminPanelPage from "./pages/AdminPanelPage";
 import CoursesPage from "./pages/CoursesPage";
+import CourseViewerPage from "./pages/CourseViewerPage";
 import LibraryPage from "./pages/LibraryPage";
 import AnalysisPage from "./pages/AnalysisPage";
 import NotFound from "./pages/NotFound";
@@ -48,7 +49,7 @@ const queryClient = new QueryClient({
 const AppContent = () => {
     const location = useLocation();
     const isAdminRoute = location.pathname.startsWith('/admin');
-    const hideShell = isAdminRoute || location.pathname.startsWith('/view/');
+    const hideShell = isAdminRoute || location.pathname.startsWith('/view/') || location.pathname.startsWith('/watch/');
     const { isAdmin, isLoading: adminLoading } = useIsAdmin();
     const [collapsed, setCollapsed] = useState(() => {
         try {
@@ -100,6 +101,7 @@ const AppContent = () => {
               <Route path="/library" element={<LibraryPage />}/>
               <Route path="/exam-papers" element={<BrowseExamPapersPage />}/>
               <Route path="/courses" element={<CoursesPage />}/>
+              <Route path="/watch/:id" element={<CourseViewerPage />}/>
               <Route path="/analysis" element={<AnalysisPage />}/>
               <Route path="/upload" element={<UploadPage />}/>
               <Route path="/upload-exam-paper" element={<UploadExamPaperPage />}/>

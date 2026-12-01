@@ -1,22 +1,31 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { coursesStore } from "@/lib/coursesStore";
+import { YOUTUBE_COURSES } from "@/data/youtubeCourses";
+import {
+  getAllCourseProgress,
+  getCourseProgress,
+  enrollInCourse,
+  dropCourse,
+  getTotalStudySeconds,
+  formatStudyHours,
+  formatStudyMinutesLabel,
+} from "@/lib/courseProgress";
 import { toast } from "sonner";
 import {
-  TrendingUp,
+  Clock,
   BookOpen,
   GraduationCap,
   CheckCircle2,
   BarChart3,
   Sparkles,
+  Play,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-
-const ENROLLED_KEY = "amrita_enrolled_courses";
 
 const AnalysisPage = () => {
   const { user } = useAuth();
@@ -25,56 +34,76 @@ const AnalysisPage = () => {
     user?.user_metadata?.full_name ||
     (user?.email ? user.email.split("@")[0] : "Student");
 
-  // Fetch real statistics from server
   const { data: statsData } = useQuery({
     queryKey: ["app-stats"],
     queryFn: () => api.getStats(),
     staleTime: 60 * 1000,
   });
-  const stats = statsData?.data || { totalNotes: 0, totalExamPapers: 0, totalDownloads: 0 };
+  const stats = statsData?.data || { totalNotes: 0, totalExamPapers: 0 };
 
-  // Fetch real courses from coursesStore
-  const allCourses = useMemo(() => coursesStore.getCourses(), []);
-
-  // Real enrolled courses from localStorage
-  const [enrolledCourses, setEnrolledCourses] = useState(() => {
-    try {
-      const raw = localStorage.getItem(ENROLLED_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
+  const { data: dbCourses = [] } = useQuery({
+    queryKey: ["database-courses"],
+    queryFn: () => coursesStore.fetchCourses(),
+    initialData: () => coursesStore.getCourses(),
   });
 
-  const handleEnrollToggle = (course) => {
-    const isEnrolled = enrolledCourses.some((c) => c.id === course.id);
-    let updated;
-    if (isEnrolled) {
-      updated = enrolledCourses.filter((c) => c.id !== course.id);
-      toast.info(`Removed ${course.title} from enrolled courses`);
-    } else {
-      updated = [
-        ...enrolledCourses,
-        {
-          id: course.id,
-          title: course.title,
-          dept: course.dept,
-          code: course.code,
-          modules: course.modules,
-          enrolledAt: new Date().toISOString(),
-        },
-      ];
-      toast.success(`Enrolled in ${course.title}`);
+  const allCourses = useMemo(() => {
+    const seenTitles = new Set();
+    const merged = [];
+    for (const course of [...(dbCourses || []), ...YOUTUBE_COURSES]) {
+      const key = (course.title || "").trim().toLowerCase();
+      if (!key || seenTitles.has(key)) continue;
+      seenTitles.add(key);
+      merged.push(course);
     }
-    setEnrolledCourses(updated);
-    localStorage.setItem(ENROLLED_KEY, JSON.stringify(updated));
+    return merged;
+  }, [dbCourses]);
+
+  const [progressMap, setProgressMap] = useState(() =>
+    getAllCourseProgress(user?.id)
+  );
+
+  useEffect(() => {
+    setProgressMap(getAllCourseProgress(user?.id));
+  }, [user?.id]);
+
+  const enrolledCourses = useMemo(() => {
+    return allCourses
+      .filter((c) => progressMap[c.id]?.enrolled)
+      .map((c) => ({
+        ...c,
+        progress: getCourseProgress(user?.id, c.id, c.topics || []),
+      }));
+  }, [allCourses, progressMap, user?.id]);
+
+  const totalStudySeconds = useMemo(
+    () => getTotalStudySeconds(progressMap),
+    [progressMap]
+  );
+
+  const completedCoursesCount = useMemo(
+    () => enrolledCourses.filter((c) => c.progress.completed).length,
+    [enrolledCourses]
+  );
+
+  const handleEnrollToggle = (course) => {
+    const isEnrolled = Boolean(progressMap[course.id]?.enrolled);
+    if (isEnrolled) {
+      const next = dropCourse(user?.id, course.id);
+      setProgressMap({ ...next });
+      toast.info(`Removed "${course.title}" from enrolled courses`);
+    } else {
+      const next = enrollInCourse(user?.id, course.id);
+      setProgressMap({ ...next });
+      toast.success(`Enrolled in "${course.title}"`);
+    }
   };
 
-  // Real department distribution computed dynamically
   const departmentCounts = useMemo(() => {
     const counts = {};
     allCourses.forEach((c) => {
-      counts[c.dept] = (counts[c.dept] || 0) + 1;
+      const dept = c.dept || "General";
+      counts[dept] = (counts[dept] || 0) + 1;
     });
     return Object.entries(counts).map(([name, count]) => ({
       name: name.replace("Engineering", "Eng."),
@@ -89,9 +118,9 @@ const AnalysisPage = () => {
 
   const statCards = [
     {
-      title: "CURRICULUM COURSES",
+      title: "FREE COURSES",
       value: `${allCourses.length} Available`,
-      subtext: "Across engineering disciplines",
+      subtext: `${enrolledCourses.length} enrolled • ${completedCoursesCount} completed`,
       icon: BookOpen,
       color: "text-emerald-600 dark:text-emerald-400",
       bg: "bg-emerald-500/10",
@@ -119,13 +148,13 @@ const AnalysisPage = () => {
       bg: "bg-amber-500/10",
     },
     {
-      title: "RESOURCE DOWNLOADS",
-      value: `${stats.totalDownloads || 0}`,
+      title: "COURSE STUDY TIME",
+      value: formatStudyHours(totalStudySeconds),
       subtext:
-        stats.totalDownloads > 0
-          ? "Downloaded by students"
-          : "Total learning resource downloads",
-      icon: TrendingUp,
+        totalStudySeconds > 0
+          ? formatStudyMinutesLabel(totalStudySeconds)
+          : "Time spent watching courses",
+      icon: Clock,
       color: "text-purple-600 dark:text-purple-400",
       bg: "bg-purple-500/10",
     },
@@ -145,7 +174,7 @@ const AnalysisPage = () => {
             Welcome back, {studentName}
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Track your semester courses, explore curriculum modules, and monitor your academic resources.
+            Track your enrolled YouTube courses, study hours, and topic completion progress.
           </p>
           <div className="pt-2 flex flex-wrap gap-2.5">
             <Link to="/courses">
@@ -190,9 +219,8 @@ const AnalysisPage = () => {
 
       {/* ================= TWO COLUMN LAYOUT: COURSES & ACTIVITY ================= */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Courses in Progress + Curriculum Distribution (lg:col-span-8) */}
+        {/* Left: Courses in Progress + Curriculum Distribution */}
         <div className="lg:col-span-8 space-y-6">
-          {/* Courses in Progress Card */}
           <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
@@ -200,36 +228,46 @@ const AnalysisPage = () => {
                   Courses in Progress
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  Your active semester courses and learning tracks.
+                  Your enrolled YouTube courses, completion status, and study hours.
                 </p>
               </div>
             </div>
 
             {enrolledCourses.length > 0 ? (
-              <div className="space-y-3.5 divide-y divide-border/60">
+              <div className="space-y-4 divide-y divide-border/60">
                 {enrolledCourses.map((c, idx) => (
-                  <div key={c.id} className={idx > 0 ? "pt-3.5" : ""}>
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
+                  <div key={c.id} className={idx > 0 ? "pt-4" : ""}>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex-1 min-w-0 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                            {c.code || "COURSE"}
+                            {c.completed
+                              ? "Completed"
+                              : `${c.progress.progressPercent}% Complete`}
                           </span>
-                          <span className="text-[10px] text-muted-foreground font-medium">
-                            {c.modules || 5} modules
+                          <span className="text-[11px] text-muted-foreground font-medium inline-flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {formatStudyHours(c.progress.studySeconds)}
                           </span>
                         </div>
-                        <h3 className="text-sm font-bold text-foreground">
+                        <h3 className="text-sm font-bold text-foreground truncate">
                           {c.title}
                         </h3>
                         <p className="text-[11px] text-muted-foreground">
-                          {c.dept}
+                          {c.provider || c.dept}
                         </p>
+                        <div className="h-1.5 w-full max-w-md rounded-full bg-muted overflow-hidden">
+                          <div
+                            className="h-full bg-emerald-600 transition-all duration-300"
+                            style={{ width: `${c.progress.progressPercent}%` }}
+                          />
+                        </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <Link to="/courses">
-                          <Button size="sm" variant="outline" className="text-xs h-8">
-                            Study Modules
+                        <Link to={`/watch/${c.id}`}>
+                          <Button size="sm" variant="outline" className="text-xs h-8 gap-1">
+                            <Play className="h-3 w-3" />
+                            <span>{c.completed ? "Rewatch" : "Continue"}</span>
                           </Button>
                         </Link>
                         <Button
@@ -255,14 +293,14 @@ const AnalysisPage = () => {
                     No Courses Enrolled Yet
                   </h3>
                   <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                    You haven&apos;t enrolled in any curriculum courses. Browse our subjects to start learning and track your milestones.
+                    Enroll in any free YouTube course to start tracking your study hours and topic completion.
                   </p>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Department Curriculum Breakdown (Real data from coursesStore) */}
+          {/* Curriculum Distribution */}
           <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
@@ -270,11 +308,11 @@ const AnalysisPage = () => {
                   Curriculum Distribution
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  Available subjects and modules mapped across engineering departments.
+                  Available YouTube courses mapped across engineering departments.
                 </p>
               </div>
               <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
-                <BarChart3 className="h-3.5 w-3.5 text-primary" /> {departmentCounts.length} Departments
+                <BarChart3 className="h-3.5 w-3.5 text-primary" /> {departmentCounts.length} Categories
               </span>
             </div>
 
@@ -299,9 +337,8 @@ const AnalysisPage = () => {
           </div>
         </div>
 
-        {/* Right: Recommended Courses & Learning Goal (lg:col-span-4) */}
+        {/* Right: Recommended Courses & Learning Milestones */}
         <div className="lg:col-span-4 space-y-6">
-          {/* Recommended Courses Card */}
           <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
@@ -309,7 +346,7 @@ const AnalysisPage = () => {
                   Recommended Courses
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  Curriculum & semester picks
+                  Popular free YouTube courses
                 </p>
               </div>
               <Link to="/courses">
@@ -321,7 +358,7 @@ const AnalysisPage = () => {
 
             <div className="space-y-3">
               {recommendedCourses.map((course) => {
-                const isEnrolled = enrolledCourses.some((c) => c.id === course.id);
+                const isEnrolled = Boolean(progressMap[course.id]?.enrolled);
                 return (
                   <div
                     key={course.id}
@@ -330,16 +367,20 @@ const AnalysisPage = () => {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                          {course.code}
+                          {course.level || "Free"}
                         </span>
-                        <span className="text-[10px] text-muted-foreground font-medium">
-                          {course.modules} Modules
-                        </span>
+                        {course.duration && (
+                          <span className="text-[10px] text-muted-foreground font-medium">
+                            {course.duration}
+                          </span>
+                        )}
                       </div>
                       <h4 className="text-xs font-bold text-foreground truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                         {course.title}
                       </h4>
-                      <p className="text-[11px] text-muted-foreground truncate">{course.dept}</p>
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        {course.provider || course.dept}
+                      </p>
                     </div>
                     <Button
                       size="sm"
@@ -364,7 +405,6 @@ const AnalysisPage = () => {
             </Link>
           </div>
 
-          {/* Semester Course Milestones */}
           <div className="rounded-2xl border border-emerald-200/70 dark:border-emerald-800/40 bg-emerald-50/60 dark:bg-emerald-950/20 p-5 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
@@ -377,13 +417,13 @@ const AnalysisPage = () => {
             </div>
             <h4 className="text-sm font-bold text-foreground">
               {enrolledCourses.length > 0
-                ? "Active Learning Track"
+                ? `${formatStudyHours(totalStudySeconds)} Studied`
                 : "No Active Courses"}
             </h4>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {enrolledCourses.length > 0
-                ? `You are currently enrolled in ${enrolledCourses.length} course${enrolledCourses.length > 1 ? "s" : ""}. Track your modules to complete your semester goals.`
-                : "Enroll in department courses to track your curriculum milestones and progress here."}
+                ? `Enrolled in ${enrolledCourses.length} course${enrolledCourses.length > 1 ? "s" : ""} with ${completedCoursesCount} completed.`
+                : "Enroll in courses to track your study hours and completion milestones here."}
             </p>
             <div className="w-full bg-emerald-200/50 dark:bg-emerald-900/40 rounded-full h-1.5 overflow-hidden">
               <div

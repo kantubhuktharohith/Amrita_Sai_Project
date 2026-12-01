@@ -1,0 +1,315 @@
+import { useState, useRef, useMemo, useEffect } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import {
+  ArrowLeft,
+  ExternalLink,
+  Loader2,
+  Maximize2,
+  Minimize2,
+  Youtube,
+  CheckCircle2,
+  Circle,
+  Check,
+  ListChecks,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { coursesStore } from "@/lib/coursesStore";
+import { YOUTUBE_COURSES, getYouTubeInfo } from "@/data/youtubeCourses";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  getCourseProgress,
+  enrollInCourse,
+  toggleTopicCompletion,
+  setCourseCompleted,
+  addCourseStudyTime,
+  formatStudyMinutesLabel,
+} from "@/lib/courseProgress";
+import { toast } from "sonner";
+
+const CourseViewerPage = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showTracker, setShowTracker] = useState(true);
+  const [, setProgressTick] = useState(0);
+  const viewerRef = useRef(null);
+
+  const { data: dbCourses = [], isLoading } = useQuery({
+    queryKey: ["database-courses"],
+    queryFn: () => coursesStore.fetchCourses(),
+    initialData: () => coursesStore.getCourses(),
+  });
+
+  const course = useMemo(() => {
+    const all = [...(dbCourses || []), ...YOUTUBE_COURSES];
+    return all.find((c) => c.id === id) || null;
+  }, [dbCourses, id]);
+
+  const yt = getYouTubeInfo(course?.youtube_url);
+  const topics = useMemo(() => course?.topics || [], [course]);
+  const progress = course
+    ? getCourseProgress(user?.id, course.id, topics)
+    : { enrolled: false, completedTopics: [], progressPercent: 0, completed: false, studySeconds: 0 };
+
+  useEffect(() => {
+    if (!course?.id) return;
+    const interval = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        addCourseStudyTime(user?.id, course.id, 10);
+        setProgressTick((t) => t + 1);
+      }
+    }, 10000);
+    return () => clearInterval(interval);
+  }, [course?.id, user?.id]);
+
+  const handleEnroll = () => {
+    if (!course) return;
+    enrollInCourse(user?.id, course.id);
+    setProgressTick((t) => t + 1);
+    toast.success(`Enrolled in "${course.title}"!`);
+  };
+
+  const handleToggleTopic = (topic) => {
+    if (!course) return;
+    toggleTopicCompletion(user?.id, course.id, topic, topics);
+    setProgressTick((t) => t + 1);
+  };
+
+  const handleToggleComplete = () => {
+    if (!course) return;
+    const nextDone = !progress.completed;
+    setCourseCompleted(user?.id, course.id, nextDone, topics);
+    setProgressTick((t) => t + 1);
+    toast.success(nextDone ? "Course marked as completed!" : "Course progress reset.");
+  };
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      viewerRef.current?.requestFullscreen().catch(() => {});
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen().catch(() => {});
+      setIsFullscreen(false);
+    }
+  };
+
+  if (isLoading && !course) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-neutral-950 text-white">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!course) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-6 text-center">
+        <p className="text-muted-foreground mb-4">Course not found.</p>
+        <Link to="/courses">
+          <Button variant="outline">Back to Courses</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={viewerRef}
+      className="h-screen w-full bg-neutral-950 text-white flex flex-col overflow-hidden"
+    >
+      {/* Top Full-Mode Course Bar */}
+      <div className="shrink-0 flex items-center justify-between gap-2 px-3 py-2 bg-neutral-900 border-b border-neutral-800 shadow-sm">
+        <div className="flex items-center gap-2 min-w-0">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-white hover:bg-neutral-800 hover:text-white rounded-full h-9 w-9 shrink-0"
+            onClick={() => navigate(-1)}
+            aria-label="Back"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div className="min-w-0">
+            <h1 className="text-sm sm:text-base font-semibold text-neutral-100 truncate">
+              {course.title}
+            </h1>
+            <p className="text-[11px] text-neutral-400 truncate flex items-center gap-1.5">
+              <Youtube className="h-3 w-3 text-red-500 shrink-0" />
+              <span>{course.provider || course.dept || "YouTube Course"}</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          {!progress.enrolled ? (
+            <Button size="sm" className="h-8 text-xs" onClick={handleEnroll}>
+              Enroll Free
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant={progress.completed ? "default" : "outline"}
+              className={`h-8 text-xs gap-1 ${
+                progress.completed
+                  ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                  : "border-neutral-700 text-neutral-100 hover:bg-neutral-800"
+              }`}
+              onClick={handleToggleComplete}
+            >
+              <Check className="h-3.5 w-3.5" />
+              <span>
+                {progress.completed
+                  ? "Completed"
+                  : `Complete (${progress.progressPercent}%)`}
+              </span>
+            </Button>
+          )}
+
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-neutral-200 hover:bg-neutral-800 hover:text-white border border-neutral-700 h-8 gap-1.5"
+            onClick={() => setShowTracker((s) => !s)}
+            title="Toggle Course Progress Tracker"
+          >
+            <ListChecks className="h-3.5 w-3.5" />
+            <span className="hidden md:inline text-xs">
+              {showTracker ? "Hide Tracker" : "Track Progress"}
+            </span>
+          </Button>
+
+          {course.youtube_url && (
+            <a
+              href={course.youtube_url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-neutral-200 hover:bg-neutral-800 hover:text-white border border-neutral-700 h-8 w-8"
+                title="Open on YouTube"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Button>
+            </a>
+          )}
+
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-white hover:bg-neutral-800 rounded-md h-8 w-8"
+            onClick={toggleFullscreen}
+            title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+          >
+            {isFullscreen ? (
+              <Minimize2 className="h-4 w-4" />
+            ) : (
+              <Maximize2 className="h-4 w-4" />
+            )}
+          </Button>
+        </div>
+      </div>
+
+      {/* Main Content: Full-Height Video + Progress Tracker Sidebar */}
+      <div className="flex-1 min-h-0 w-full flex flex-col lg:flex-row overflow-hidden">
+        <div className="flex-1 min-h-0 bg-black flex flex-col">
+          {yt ? (
+            <iframe
+              src={yt.embedUrl}
+              title={course.title}
+              className="w-full flex-1 border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          ) : (
+            <div className="flex-1 flex flex-col items-center justify-center text-neutral-400 p-6 text-center">
+              <Youtube className="h-12 w-12 text-red-500 mb-3" />
+              <p className="text-sm">No video stream available for this course.</p>
+            </div>
+          )}
+        </div>
+
+        {/* Interactive Course Progress Tracker Panel */}
+        {showTracker && (
+          <aside className="w-full lg:w-80 shrink-0 bg-neutral-900 border-t lg:border-t-0 lg:border-l border-neutral-800 p-4 overflow-y-auto space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
+                  Course Progress
+                </span>
+                <Badge
+                  variant={progress.completed ? "default" : "secondary"}
+                  className={
+                    progress.completed ? "bg-emerald-600 text-white text-[10px]" : "text-[10px]"
+                  }
+                >
+                  {progress.progressPercent}% Complete
+                </Badge>
+              </div>
+              <div className="h-2 w-full rounded-full bg-neutral-800 overflow-hidden">
+                <div
+                  className="h-full bg-emerald-500 transition-all duration-300"
+                  style={{ width: `${progress.progressPercent}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-neutral-400">
+                <span>
+                  {topics.length > 0
+                    ? `${progress.completedTopics.length} of ${topics.length} topics`
+                    : "Active course"}
+                </span>
+                <span>{formatStudyMinutesLabel(progress.studySeconds)}</span>
+              </div>
+            </div>
+
+            {course.description && (
+              <p className="text-xs text-neutral-300 leading-relaxed">
+                {course.description}
+              </p>
+            )}
+
+            {topics.length > 0 && (
+              <div className="space-y-2">
+                <h2 className="text-xs font-semibold text-neutral-200">
+                  Modules / Topics Checklist
+                </h2>
+                <div className="space-y-1.5">
+                  {topics.map((topic) => {
+                    const done = progress.completedTopics.includes(topic);
+                    return (
+                      <button
+                        key={topic}
+                        type="button"
+                        onClick={() => handleToggleTopic(topic)}
+                        className={`w-full flex items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
+                          done
+                            ? "border-emerald-600/50 bg-emerald-950/30 text-emerald-200"
+                            : "border-neutral-800 bg-neutral-950/60 text-neutral-300 hover:border-neutral-700"
+                        }`}
+                      >
+                        {done ? (
+                          <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                        ) : (
+                          <Circle className="h-4 w-4 text-neutral-500 shrink-0" />
+                        )}
+                        <span className={done ? "line-through opacity-85" : ""}>
+                          {topic}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </aside>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default CourseViewerPage;

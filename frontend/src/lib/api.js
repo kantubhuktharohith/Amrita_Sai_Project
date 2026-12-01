@@ -222,24 +222,6 @@ export const api = {
     vote: (targetId, targetType, delta = 1) => request('/community/vote', { method: 'POST', body: JSON.stringify({ targetId, targetType, delta }) }),
   },
 
-  // Comments API
-  comments: {
-    list: (contentId, contentType = 'note') => request(`/comments?content_id=${contentId}&content_type=${contentType}`),
-    create: (contentId, contentType, body) => request('/comments', { method: 'POST', body: JSON.stringify({ content_id: contentId, content_type: contentType, body }) }),
-    delete: (id) => request(`/comments/${id}`, { method: 'DELETE' }),
-  },
-
-  // Ratings API
-  ratings: {
-    getSummary: (contentType = 'note') => request(`/ratings/summary?content_type=${contentType}`),
-    get: (contentId, contentType = 'note', userId) => {
-      let q = `/ratings?content_id=${contentId}&content_type=${contentType}`;
-      if (userId) q += `&user_id=${userId}`;
-      return request(q);
-    },
-    set: (contentId, contentType, rating) => request('/ratings', { method: 'POST', body: JSON.stringify({ content_id: contentId, content_type: contentType, rating }) }),
-  },
-
   // Admin API
   admin: {
     allUploads: () => request('/admin/all-uploads'),

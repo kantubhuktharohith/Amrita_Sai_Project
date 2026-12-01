@@ -8,8 +8,6 @@ import uploadRouter from './routes/upload.js';
 import notesRouter from './routes/notes.js';
 import examPapersRouter from './routes/examPapers.js';
 import communityRouter from './routes/community.js';
-import commentsRouter from './routes/comments.js';
-import ratingsRouter from './routes/ratings.js';
 import adminRouter from './routes/admin.js';
 import careerRouter from './routes/career.js';
 import profilesRouter from './routes/profiles.js';
@@ -48,8 +46,6 @@ app.use('/api/upload', uploadRouter);
 app.use('/api/notes', notesRouter);
 app.use('/api/exam-papers', examPapersRouter);
 app.use('/api/community', communityRouter);
-app.use('/api/comments', commentsRouter);
-app.use('/api/ratings', ratingsRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/career', careerRouter);
 app.use('/api/roadmaps', careerRouter);
@@ -70,8 +66,6 @@ app.get('/', (_req, res) => {
       notes: '/api/notes',
       examPapers: '/api/exam-papers',
       community: '/api/community',
-      comments: '/api/comments',
-      ratings: '/api/ratings',
       admin: '/api/admin',
       career: '/api/career',
       roadmaps: '/api/career/roadmaps',

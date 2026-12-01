@@ -223,39 +223,7 @@ CREATE TRIGGER update_exam_papers_updated_at
   FOR EACH ROW
   EXECUTE FUNCTION public.update_updated_at_column();
 
--- 7. RATINGS TABLE (POLYMORPHIC: NOTE OR EXAM_PAPER)
-CREATE TABLE IF NOT EXISTS public.ratings (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL,
-  content_type text NOT NULL CHECK (content_type IN ('note', 'exam_paper')),
-  content_id uuid NOT NULL,
-  rating integer NOT NULL CHECK (rating >= 1 AND rating <= 5),
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (user_id, content_type, content_id)
-);
-
-ALTER TABLE public.ratings ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Anyone can view ratings" ON public.ratings FOR SELECT USING (true);
-CREATE POLICY "Authenticated users can insert ratings" ON public.ratings FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Users can update their own ratings" ON public.ratings FOR UPDATE TO authenticated USING (auth.uid() = user_id);
-CREATE POLICY "Users can delete their own ratings" ON public.ratings FOR DELETE TO authenticated USING (auth.uid() = user_id);
-
-CREATE OR REPLACE FUNCTION public.get_average_rating(_content_type text, _content_id uuid)
-RETURNS TABLE(average_rating numeric, total_ratings bigint)
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path = public
-AS $$
-  SELECT COALESCE(ROUND(AVG(rating)::numeric, 1), 0) as average_rating,
-         COUNT(*) as total_ratings
-  FROM public.ratings
-  WHERE content_type = _content_type AND content_id = _content_id;
-$$;
-
--- 8. COMMENTS TABLE (POLYMORPHIC)
+-- 7. COMMENTS TABLE (POLYMORPHIC)
 CREATE TABLE IF NOT EXISTS public.comments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL,

@@ -45,26 +45,6 @@ router.get('/', async (req, res) => {
 
     if (error) throw error;
 
-    // Fetch uploader profiles
-    if (data && data.length > 0) {
-      const userIds = [...new Set(data.map((p) => p.user_id).filter(Boolean))];
-      if (userIds.length > 0) {
-        const { data: profiles } = await supabase
-          .from('profiles')
-          .select('user_id, full_name, avatar_url')
-          .in('user_id', userIds);
-
-        const profileMap = new Map();
-        profiles?.forEach((p) => profileMap.set(p.user_id, p));
-
-        data.forEach((paper) => {
-          const profile = profileMap.get(paper.user_id);
-          paper.uploader_name = profile?.full_name || 'Anonymous Student';
-          paper.uploader_avatar = profile?.avatar_url || null;
-        });
-      }
-    }
-
     res.json({
       success: true,
       count,
@@ -89,19 +69,9 @@ router.get('/:id', async (req, res) => {
       return res.status(404).json({ success: false, error: 'Exam paper not found' });
     }
 
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('full_name, avatar_url')
-      .eq('user_id', paper.user_id)
-      .maybeSingle();
-
     res.json({
       success: true,
-      data: {
-        ...paper,
-        uploader_name: profile?.full_name || 'Anonymous Student',
-        uploader_avatar: profile?.avatar_url || null,
-      },
+      data: paper,
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });

@@ -58,26 +58,6 @@ router.get("/", async (req, res) => {
 
     if (error) throw error;
 
-    // Fetch uploader profiles
-    if (data && data.length > 0) {
-      const userIds = [...new Set(data.map((n) => n.user_id).filter(Boolean))];
-      if (userIds.length > 0) {
-        const { data: profiles } = await supabase
-          .from("profiles")
-          .select("user_id, full_name, avatar_url")
-          .in("user_id", userIds);
-
-        const profileMap = new Map();
-        profiles?.forEach((p) => profileMap.set(p.user_id, p));
-
-        data.forEach((note) => {
-          const profile = profileMap.get(note.user_id);
-          note.uploader_name = profile?.full_name || "Anonymous Student";
-          note.uploader_avatar = profile?.avatar_url || null;
-        });
-      }
-    }
-
     res.json({
       success: true,
       count,
@@ -102,20 +82,9 @@ router.get("/:id", async (req, res) => {
       return res.status(404).json({ success: false, error: "Note not found" });
     }
 
-    // Fetch uploader profile
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("full_name, avatar_url")
-      .eq("user_id", note.user_id)
-      .maybeSingle();
-
     res.json({
       success: true,
-      data: {
-        ...note,
-        uploader_name: profile?.full_name || "Anonymous Student",
-        uploader_avatar: profile?.avatar_url || null,
-      },
+      data: note,
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });

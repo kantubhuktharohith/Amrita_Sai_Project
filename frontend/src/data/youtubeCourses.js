@@ -15,21 +15,23 @@ export function getYouTubeInfo(url) {
         videoId = parsed.pathname.split("/embed/")[1]?.split("/")[0] || null;
       } else if (parsed.pathname.startsWith("/shorts/")) {
         videoId = parsed.pathname.split("/shorts/")[1]?.split("/")[0] || null;
+      } else if (parsed.pathname.startsWith("/live/")) {
+        videoId = parsed.pathname.split("/live/")[1]?.split("/")[0] || null;
       }
     }
 
     if (videoId) {
       return {
         embedUrl: listId
-          ? `https://www.youtube.com/embed/${videoId}?list=${encodeURIComponent(listId)}&autoplay=1`
-          : `https://www.youtube.com/embed/${videoId}?autoplay=1`,
+          ? `https://www.youtube.com/embed/${videoId}?list=${encodeURIComponent(listId)}&rel=0`
+          : `https://www.youtube.com/embed/${videoId}?rel=0`,
         thumbnailUrl: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
       };
     }
 
     if (listId) {
       return {
-        embedUrl: `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&autoplay=1`,
+        embedUrl: `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&rel=0`,
         thumbnailUrl: null,
       };
     }

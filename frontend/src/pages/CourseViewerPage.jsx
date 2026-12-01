@@ -218,13 +218,30 @@ const CourseViewerPage = () => {
       <div className="flex-1 min-h-0 w-full flex flex-col lg:flex-row overflow-hidden">
         <div className="flex-1 min-h-0 bg-black flex flex-col">
           {yt ? (
-            <iframe
-              src={yt.embedUrl}
-              title={course.title}
-              className="w-full flex-1 border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
+            <>
+              <iframe
+                src={yt.embedUrl}
+                title={course.title}
+                className="w-full flex-1 border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+              {course.youtube_url && (
+                <div className="shrink-0 bg-neutral-900/90 border-t border-neutral-800 px-3 py-1.5 flex items-center justify-between text-[11px] text-neutral-400">
+                  <span>Video not playing inside the embed (e.g. embedding disabled by creator)?</span>
+                  <a
+                    href={course.youtube_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary hover:underline font-medium inline-flex items-center gap-1 shrink-0"
+                  >
+                    <span>Watch on YouTube</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+              )}
+            </>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-neutral-400 p-6 text-center">
               <Youtube className="h-12 w-12 text-red-500 mb-3" />

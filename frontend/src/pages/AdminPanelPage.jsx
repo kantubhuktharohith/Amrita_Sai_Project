@@ -1379,6 +1379,38 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
   const [description, setDescription] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
+  const [generating, setGenerating] = useState(false);
+
+  const handleGenerateModules = async () => {
+    if (!youtubeUrl.trim() && !title.trim()) {
+      toast.error("Enter a YouTube URL or Course Title first.");
+      return;
+    }
+    setGenerating(true);
+    try {
+      const res = await api.courses.generateModules({
+        youtube_url: youtubeUrl.trim(),
+        title: title.trim(),
+        description: description.trim(),
+        level,
+      });
+      const data = res?.data;
+      if (data) {
+        if (!title.trim() && data.title) setTitle(data.title);
+        if (Array.isArray(data.topics) && data.topics.length > 0) {
+          setTopics(data.topics.join(", "));
+        }
+        if (!description.trim() && data.description) {
+          setDescription(data.description);
+        }
+        toast.success(`Generated ${data.topics?.length || 0} modules from video!`);
+      }
+    } catch (err) {
+      toast.error(err.message || "Failed to generate modules");
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -1476,10 +1508,32 @@ function AddCourseDialog({ open, onOpenChange, onSuccess }) {
               </Select>
             </div>
           </div>
-          <div className="space-y-1">
-            <Label className="text-xs font-medium">
-              YouTube Video / Playlist URL
-            </Label>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <Label className="text-xs font-medium">
+                YouTube Video / Playlist URL
+              </Label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleGenerateModules}
+                disabled={generating}
+                className="h-7 text-[11px] gap-1 text-primary border-primary/40 hover:bg-primary/10"
+              >
+                {generating ? (
+                  <>
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-3 w-3" />
+                    Generate Modules (AI)
+                  </>
+                )}
+              </Button>
+            </div>
             <Input
               type="url"
               placeholder="https://www.youtube.com/watch?v=... or playlist URL"

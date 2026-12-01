@@ -1,14 +1,38 @@
-import { Router } from 'express';
+import { Router } from "express";
 import {
   getCoursesFromDB,
   addCourseToDB,
   deleteCourseFromDB,
-} from '../services/dbStore.js';
+} from "../services/dbStore.js";
+import { generateCourseModulesFromVideo } from "../services/roadmapAnalyzer.js";
 
 const router = Router();
 
+// POST /api/courses/generate-modules - AI-generate course modules from a YouTube link/title
+router.post("/generate-modules", async (req, res) => {
+  try {
+    const { youtube_url, title, description, level } = req.body || {};
+    const generated = await generateCourseModulesFromVideo({
+      youtubeUrl: youtube_url,
+      title,
+      description,
+      level,
+    });
+    res.json({
+      success: true,
+      data: generated,
+    });
+  } catch (error) {
+    console.error("Error generating course modules:", error);
+    res.status(400).json({
+      success: false,
+      error: error.message || "Failed to generate course modules",
+    });
+  }
+});
+
 // GET /api/courses - List courses with optional department and search filters
-router.get('/', async (req, res) => {
+router.get("/", async (req, res) => {
   try {
     const { department, search } = req.query;
     const courses = await getCoursesFromDB({ department, search });
@@ -18,17 +42,19 @@ router.get('/', async (req, res) => {
       data: courses,
     });
   } catch (error) {
-    console.error('Error fetching courses:', error);
-    res.status(500).json({ success: false, error: 'Failed to fetch courses' });
+    console.error("Error fetching courses:", error);
+    res.status(500).json({ success: false, error: "Failed to fetch courses" });
   }
 });
 
 // POST /api/courses - Add new course (Admins / Authenticated)
-router.post('/', async (req, res) => {
+router.post("/", async (req, res) => {
   try {
-    const { title, dept, department, level, topics, description } = req.body;
+    const { title, dept, department, level, topics, description, youtube_url } = req.body;
     if (!title) {
-      return res.status(400).json({ success: false, error: 'Course title is required' });
+      return res
+        .status(400)
+        .json({ success: false, error: "Course title is required" });
     }
 
     const created = await addCourseToDB({
@@ -37,32 +63,33 @@ router.post('/', async (req, res) => {
       level,
       topics,
       description,
+      youtube_url,
     });
 
     res.status(201).json({
       success: true,
-      message: 'Course created successfully',
+      message: "Course created successfully",
       data: created,
     });
   } catch (error) {
-    console.error('Error adding course:', error);
-    res.status(500).json({ success: false, error: 'Failed to create course' });
+    console.error("Error adding course:", error);
+    res.status(500).json({ success: false, error: "Failed to create course" });
   }
 });
 
 // DELETE /api/courses/:id - Delete course
-router.delete('/:id', async (req, res) => {
+router.delete("/:id", async (req, res) => {
   try {
     const { id } = req.params;
     await deleteCourseFromDB(id);
     res.json({
       success: true,
-      message: 'Course deleted successfully',
+      message: "Course deleted successfully",
       id,
     });
   } catch (error) {
-    console.error('Error deleting course:', error);
-    res.status(500).json({ success: false, error: 'Failed to delete course' });
+    console.error("Error deleting course:", error);
+    res.status(500).json({ success: false, error: "Failed to delete course" });
   }
 });
 

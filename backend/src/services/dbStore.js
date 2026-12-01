@@ -59,37 +59,24 @@ export async function getCoursesFromDB({ department, search } = {}) {
       .select('*')
       .order('created_at', { ascending: false });
 
-    if (!error && Array.isArray(data)) {
-      if (data.length === 0 && memoryStore.courses.length > 0) {
-        // Table exists but is empty - seed from initial memoryStore
-        try {
-          await supabase.from('courses').upsert(
-            memoryStore.courses.map((c) => ({
-              id: c.id,
-              title: c.title,
-              dept: c.dept || c.department,
-              level: c.level || 'Core Course',
-              topics: c.topics || [],
-              description: c.description || '',
-            }))
-          );
-        } catch {}
-      } else if (data.length > 0) {
-        let results = data;
-        if (department && department !== 'All Departments') {
-          results = results.filter((c) => c.dept === department);
-        }
-        if (search) {
-          const s = search.toLowerCase();
-          results = results.filter(
-            (c) =>
-              c.title?.toLowerCase().includes(s) ||
-              c.code?.toLowerCase().includes(s) ||
-              c.dept?.toLowerCase().includes(s)
-          );
-        }
-        return results;
+    if (!error && Array.isArray(data) && data.length > 0) {
+      const localById = new Map((memoryStore.courses || []).map((c) => [c.id, c]));
+      let results = data.map((c) => ({
+        ...c,
+        youtube_url: c.youtube_url || localById.get(c.id)?.youtube_url || '',
+      }));
+      if (department && department !== 'All Departments') {
+        results = results.filter((c) => c.dept === department);
       }
+      if (search) {
+        const s = search.toLowerCase();
+        results = results.filter(
+          (c) =>
+            c.title?.toLowerCase().includes(s) ||
+            c.dept?.toLowerCase().includes(s)
+        );
+      }
+      return results;
     }
   } catch {
     // Supabase unavailable or table missing - fallback to local store
@@ -120,20 +107,28 @@ export async function addCourseToDB(courseData) {
     level: courseData.level || 'Core Course',
     topics: Array.isArray(courseData.topics) ? courseData.topics : [],
     description: courseData.description || '',
+    youtube_url: courseData.youtube_url?.trim() || '',
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   };
 
   // Write to Supabase if available
   try {
-    await supabase.from('courses').insert([{
+    const basePayload = {
       id: newCourse.id,
       title: newCourse.title,
       dept: newCourse.dept,
       level: newCourse.level,
       topics: newCourse.topics,
       description: newCourse.description,
+    };
+    const { error } = await supabase.from('courses').insert([{
+      ...basePayload,
+      ...(newCourse.youtube_url ? { youtube_url: newCourse.youtube_url } : {}),
     }]);
+    if (error && newCourse.youtube_url) {
+      await supabase.from('courses').insert([basePayload]);
+    }
   } catch (err) {
     console.warn('[dbStore] Supabase courses insert skipped:', err.message);
   }

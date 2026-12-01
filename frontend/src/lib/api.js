@@ -295,6 +295,7 @@ export const api = {
       return request(`/courses${q ? `?${q}` : ''}`);
     },
     create: (data) => request('/courses', { method: 'POST', body: JSON.stringify(data) }),
+    generateModules: (data) => request('/courses/generate-modules', { method: 'POST', body: JSON.stringify(data) }),
     delete: (id) => request(`/courses/${id}`, { method: 'DELETE' }),
   },
 

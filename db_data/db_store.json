@@ -1,6 +1,50 @@
 {
   "courses": [
     {
+      "id": "course-1796144373011-qkeve",
+      "title": "html",
+      "dept": "Computer Science & Engineering",
+      "level": "Core Course",
+      "topics": [
+        "Module 1: Introduction to HTML and Web Basics",
+        "Module 2: Setting Up Your Development Environment",
+        "Module 3: Understanding HTML Document Structure and Tags",
+        "Module 4: Working with Text: Headings",
+        "Paragraphs",
+        "and Formatting",
+        "Module 5: Adding Images",
+        "Links",
+        "and Lists",
+        "Module 6: Building Basic Forms and Tables",
+        "Module 7: Semantic HTML and Best Practices",
+        "Module 8: Introduction to CSS for Styling (Basic Overview)"
+      ],
+      "description": "This core course introduces beginners to HTML, the foundational language for building web pages. Learn to structure content, add text, images, links, and create basic layouts to launch your web development journey.",
+      "youtube_url": "https://youtu.be/lGKGDxwvrEQ",
+      "created_at": "2026-12-01T16:59:33.011Z",
+      "updated_at": "2026-12-01T16:59:33.011Z"
+    },
+    {
+      "id": "course-1796143942834-9tsj0",
+      "title": "html",
+      "dept": "Computer Science & Engineering",
+      "level": "Core Course",
+      "topics": [
+        "Module 1: Introduction to HTML and Web Structure",
+        "Module 2: Setting Up Your Development Environment",
+        "Module 3: Basic HTML Document Structure and Essential Tags",
+        "Module 4: Text Formatting and Semantic HTML",
+        "Module 5: Working with Links and Images",
+        "Module 6: Creating Lists and Tables",
+        "Module 7: Introduction to Forms and Input Elements",
+        "Module 8: Basic Styling with Inline and Internal CSS"
+      ],
+      "description": "This course provides a foundational understanding of HTML, covering essential tags, document structure, and basic styling to build the backbone of any webpage. It's designed for absolute beginners to quickly grasp core HTML principles.",
+      "youtube_url": "https://youtu.be/lGKGDxwvrEQ",
+      "created_at": "2026-12-01T16:52:22.834Z",
+      "updated_at": "2026-12-01T16:52:22.834Z"
+    },
+    {
       "id": "course-1796124798383-lxmu8",
       "title": "web developer",
       "dept": "Computer Science & Engineering",
@@ -997,5 +1041,5 @@
       "description": "Comprehensive guide to Boolean algebra, combinatorial circuits, sequential circuits, and register transfer logic."
     }
   ],
-  "updated_at": "2026-12-01T11:33:18.778Z"
+  "updated_at": "2026-12-01T16:59:33.422Z"
 }

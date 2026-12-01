@@ -4,7 +4,7 @@ import {
   addCourseToDB,
   deleteCourseFromDB,
 } from "../services/dbStore.js";
-import { generateCourseModulesFromVideo } from "../services/roadmapAnalyzer.js";
+import { generateCourseModulesFromVideo } from "../services/courseModuleGenerator.js";
 
 const router = Router();
 

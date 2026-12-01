@@ -28,7 +28,7 @@ export const saveCommunityQuestions = (questions) => {
 export const fetchCommunityQuestions = async (subCommunity) => {
   try {
     const res = await api.community.getPosts(subCommunity);
-    if (res.data && res.data.length > 0) {
+    if (Array.isArray(res.data)) {
       saveCommunityQuestions(res.data);
       return res.data;
     }

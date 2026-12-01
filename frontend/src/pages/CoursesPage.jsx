@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { useState, useMemo, useEffect } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   BookOpen,
@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 import { coursesStore } from "@/lib/coursesStore";
-import { YOUTUBE_COURSES, getYouTubeInfo } from "@/data/youtubeCourses";
+import { getYouTubeInfo } from "@/data/youtubeCourses";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   getAllCourseProgress,
@@ -29,8 +29,17 @@ import { toast } from "sonner";
 
 const CoursesPage = () => {
   const { user } = useAuth();
-  const [search, setSearch] = useState("");
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get("search") || "");
   const [selectedDept, setSelectedDept] = useState("All");
+
+  useEffect(() => {
+    const urlSearch = searchParams.get("search");
+    if (urlSearch !== null) {
+      setSearch(urlSearch);
+    }
+  }, [searchParams]);
   const [progressMap, setProgressMap] = useState(() =>
     getAllCourseProgress(user?.id)
   );
@@ -41,19 +50,7 @@ const CoursesPage = () => {
     initialData: () => coursesStore.getCourses(),
   });
 
-  const allCourses = useMemo(() => {
-    const seenTitles = new Set();
-    const merged = [];
-
-    for (const course of [...(dbCourses || []), ...YOUTUBE_COURSES]) {
-      const key = (course.title || "").trim().toLowerCase();
-      if (!key || seenTitles.has(key)) continue;
-      seenTitles.add(key);
-      merged.push(course);
-    }
-
-    return merged;
-  }, [dbCourses]);
+  const allCourses = useMemo(() => dbCourses || [], [dbCourses]);
 
   const enrolledCount = useMemo(() => {
     return allCourses.filter((c) => progressMap[c.id]?.enrolled).length;
@@ -75,19 +72,56 @@ const CoursesPage = () => {
         selectedDept === "All" ||
         (selectedDept === "Enrolled" && isEnrolled) ||
         course.dept === selectedDept;
-      const matchesSearch =
-        !q ||
-        course.title?.toLowerCase().includes(q) ||
-        course.provider?.toLowerCase().includes(q) ||
-        course.dept?.toLowerCase().includes(q) ||
-        course.description?.toLowerCase().includes(q) ||
-        (course.topics || []).some((t) => t.toLowerCase().includes(q));
+      const content = [
+        course.title,
+        course.provider,
+        course.dept,
+        course.description,
+        ...(course.topics || []),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      let matchesSearch = !q || content.includes(q);
+      if (!matchesSearch && q) {
+        const stopWords = new Set([
+          "and",
+          "the",
+          "for",
+          "with",
+          "learn",
+          "basic",
+          "basics",
+          "master",
+          "use",
+          "intro",
+          "introduction",
+        ]);
+        const qTokens = q
+          .split(/[\s,/&()-]+/)
+          .filter((w) => w.length > 2 && !stopWords.has(w));
+        if (qTokens.length > 0) {
+          matchesSearch = qTokens.some((token) => {
+            const cleanToken = token.replace(/[0-9]+$/, ""); // e.g. html5 -> html, css3 -> css
+            return (
+              content.includes(token) ||
+              (cleanToken.length > 2 && content.includes(cleanToken))
+            );
+          });
+        }
+      }
       return matchesDept && matchesSearch;
     });
   }, [allCourses, search, selectedDept, progressMap]);
 
   const handleEnroll = (course) => {
-    const nextMap = enrollInCourse(user?.id, course.id);
+    if (!user) {
+      toast.warning("Please log in to enroll in courses.");
+      navigate("/login");
+      return;
+    }
+    const nextMap = enrollInCourse(user.id, course.id);
     setProgressMap({ ...nextMap });
     toast.success(`Enrolled in "${course.title}"!`);
   };
@@ -99,16 +133,11 @@ const CoursesPage = () => {
       {/* Coursera-style Header */}
       <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
-            <GraduationCap className="h-4 w-4" />
-            <span>Free Video Learning Catalog</span>
-          </div>
+          
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Free YouTube Courses
+            Free Courses
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            Enroll in free courses, watch in full mode, and track your topic-by-topic completion.
-          </p>
+          
         </div>
 
         {/* Search */}
@@ -123,22 +152,6 @@ const CoursesPage = () => {
         </div>
       </div>
 
-      {/* Category Filter Bar */}
-      {departments.length > 1 && (
-        <div className="flex flex-wrap gap-1.5">
-          {departments.map((dept) => (
-            <Button
-              key={dept}
-              size="sm"
-              variant={selectedDept === dept ? "default" : "outline"}
-              onClick={() => setSelectedDept(dept)}
-              className="h-7 text-xs rounded-full"
-            >
-              {dept === "Enrolled" ? `My Enrolled (${enrolledCount})` : dept}
-            </Button>
-          ))}
-        </div>
-      )}
 
       {/* Course Grid */}
       {isLoading ? (

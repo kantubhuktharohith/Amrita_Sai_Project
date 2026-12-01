@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { coursesStore } from "@/lib/coursesStore";
-import { YOUTUBE_COURSES, getYouTubeInfo } from "@/data/youtubeCourses";
+import { getYouTubeInfo } from "@/data/youtubeCourses";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   getCourseProgress,
@@ -44,8 +44,7 @@ const CourseViewerPage = () => {
   });
 
   const course = useMemo(() => {
-    const all = [...(dbCourses || []), ...YOUTUBE_COURSES];
-    return all.find((c) => c.id === id) || null;
+    return (dbCourses || []).find((c) => c.id === id) || null;
   }, [dbCourses, id]);
 
   const yt = getYouTubeInfo(course?.youtube_url);
@@ -55,10 +54,10 @@ const CourseViewerPage = () => {
     : { enrolled: false, completedTopics: [], progressPercent: 0, completed: false, studySeconds: 0 };
 
   useEffect(() => {
-    if (!course?.id) return;
+    if (!course?.id || !user?.id) return;
     const interval = setInterval(() => {
       if (document.visibilityState === "visible") {
-        addCourseStudyTime(user?.id, course.id, 10);
+        addCourseStudyTime(user.id, course.id, 10);
         setProgressTick((t) => t + 1);
       }
     }, 10000);
@@ -67,21 +66,36 @@ const CourseViewerPage = () => {
 
   const handleEnroll = () => {
     if (!course) return;
-    enrollInCourse(user?.id, course.id);
+    if (!user) {
+      toast.warning("Please log in to enroll in courses.");
+      navigate("/login");
+      return;
+    }
+    enrollInCourse(user.id, course.id);
     setProgressTick((t) => t + 1);
     toast.success(`Enrolled in "${course.title}"!`);
   };
 
   const handleToggleTopic = (topic) => {
     if (!course) return;
-    toggleTopicCompletion(user?.id, course.id, topic, topics);
+    if (!user) {
+      toast.warning("Please log in to track course progress.");
+      navigate("/login");
+      return;
+    }
+    toggleTopicCompletion(user.id, course.id, topic, topics);
     setProgressTick((t) => t + 1);
   };
 
   const handleToggleComplete = () => {
     if (!course) return;
+    if (!user) {
+      toast.warning("Please log in to track course completion.");
+      navigate("/login");
+      return;
+    }
     const nextDone = !progress.completed;
-    setCourseCompleted(user?.id, course.id, nextDone, topics);
+    setCourseCompleted(user.id, course.id, nextDone, topics);
     setProgressTick((t) => t + 1);
     toast.success(nextDone ? "Course marked as completed!" : "Course progress reset.");
   };

@@ -1,10 +1,9 @@
 import { useState, useMemo, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { coursesStore } from "@/lib/coursesStore";
-import { YOUTUBE_COURSES } from "@/data/youtubeCourses";
 import {
   getAllCourseProgress,
   getCourseProgress,
@@ -29,6 +28,7 @@ import { motion } from "framer-motion";
 
 const AnalysisPage = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const studentName =
     user?.name ||
     user?.user_metadata?.full_name ||
@@ -47,17 +47,7 @@ const AnalysisPage = () => {
     initialData: () => coursesStore.getCourses(),
   });
 
-  const allCourses = useMemo(() => {
-    const seenTitles = new Set();
-    const merged = [];
-    for (const course of [...(dbCourses || []), ...YOUTUBE_COURSES]) {
-      const key = (course.title || "").trim().toLowerCase();
-      if (!key || seenTitles.has(key)) continue;
-      seenTitles.add(key);
-      merged.push(course);
-    }
-    return merged;
-  }, [dbCourses]);
+  const allCourses = useMemo(() => dbCourses || [], [dbCourses]);
 
   const [progressMap, setProgressMap] = useState(() =>
     getAllCourseProgress(user?.id)
@@ -87,13 +77,18 @@ const AnalysisPage = () => {
   );
 
   const handleEnrollToggle = (course) => {
+    if (!user) {
+      toast.warning("Please log in to enroll in courses.");
+      navigate("/login");
+      return;
+    }
     const isEnrolled = Boolean(progressMap[course.id]?.enrolled);
     if (isEnrolled) {
-      const next = dropCourse(user?.id, course.id);
+      const next = dropCourse(user.id, course.id);
       setProgressMap({ ...next });
       toast.info(`Removed "${course.title}" from enrolled courses`);
     } else {
-      const next = enrollInCourse(user?.id, course.id);
+      const next = enrollInCourse(user.id, course.id);
       setProgressMap({ ...next });
       toast.success(`Enrolled in "${course.title}"`);
     }

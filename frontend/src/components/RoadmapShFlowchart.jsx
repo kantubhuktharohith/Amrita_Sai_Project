@@ -674,11 +674,11 @@ export const RoadmapShFlowchart = ({
 
               <div className="flex items-center justify-between gap-2 pt-3 border-t">
                 <Link
-                  to={`/browse?search=${encodeURIComponent(selectedTopic.name)}`}
+                  to={`/courses?search=${encodeURIComponent(selectedTopic.name)}`}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
                 >
                   <BookOpen className="h-3.5 w-3.5" />
-                  Search Notes for "{selectedTopic.name}"
+                  Find Free Courses for "{selectedTopic.name}"
                   <ExternalLink className="h-3 w-3" />
                 </Link>
 

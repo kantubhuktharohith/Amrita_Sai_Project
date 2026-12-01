@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { supabase } from '../services/supabase.js';
+import { supabase, getSupabaseClient } from '../services/supabase.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 
 const router = Router();
@@ -50,13 +50,13 @@ router.get('/posts', async (req, res) => {
     const { subCommunity } = req.query;
     let mapped = [];
 
-    // Try fetching from dedicated public.community_posts table
+    // Fetch from dedicated public.community_posts table
     const { data: dedicatedPosts, error: dedicatedError } = await supabase
       .from('community_posts')
       .select('*, community_answers(*)')
       .order('created_at', { ascending: false });
 
-    if (!dedicatedError && dedicatedPosts && dedicatedPosts.length > 0) {
+    if (!dedicatedError && Array.isArray(dedicatedPosts)) {
       mapped = dedicatedPosts.map((p) => ({
         id: p.id,
         authorId: p.user_id,
@@ -69,6 +69,8 @@ router.get('/posts', async (req, res) => {
         content: p.content,
         tags: p.tags || [],
         votes: p.votes || 0,
+        upvotes: p.votes || 0,
+        downvotes: 0,
         answerCount: p.community_answers?.length || 0,
         createdAt: p.created_at,
         pinned: p.pinned || false,
@@ -80,35 +82,71 @@ router.get('/posts', async (req, res) => {
           authorYear: a.author_year || '',
           content: a.content,
           votes: a.votes || 0,
+          upvotes: a.votes || 0,
           createdAt: a.created_at,
           isAccepted: a.is_accepted || false,
         })),
       }));
-    } else {
-      // Fallback to comments table
-      const { data: commentsData } = await supabase
-        .from('comments')
-        .select('*')
-        .eq('content_type', 'note')
-        .eq('content_id', COMMUNITY_QUESTIONS_ID)
-        .order('created_at', { ascending: false });
+    }
 
-      if (commentsData && commentsData.length > 0) {
-        commentsData.forEach((row) => {
-          try {
-            const parsed = JSON.parse(row.body);
-            mapped.push({
-              ...parsed,
-              id: parsed.id || row.id,
-              authorId: row.user_id || parsed.authorId,
-              createdAt: parsed.createdAt || row.created_at,
-              answers: parsed.answers || [],
-            });
-          } catch {
-            // ignore malformed row
-          }
-        });
-      }
+    // Also include any fallback posts/answers stored in comments table
+    const { data: commentsData } = await supabase
+      .from('comments')
+      .select('*')
+      .eq('content_type', 'note')
+      .in('content_id', [COMMUNITY_QUESTIONS_ID, COMMUNITY_ANSWERS_ID])
+      .order('created_at', { ascending: false });
+
+    if (commentsData && commentsData.length > 0) {
+      const fallbackAnswersByPost = new Map();
+      const existingIds = new Set(mapped.map((m) => m.id));
+
+      commentsData.forEach((row) => {
+        if (row.content_id !== COMMUNITY_ANSWERS_ID) return;
+        try {
+          const parsed = JSON.parse(row.body);
+          const qId = parsed.questionId || parsed.post_id;
+          if (!qId) return;
+          if (!fallbackAnswersByPost.has(qId)) fallbackAnswersByPost.set(qId, []);
+          fallbackAnswersByPost.get(qId).push({
+            ...parsed,
+            id: parsed.id || row.id,
+            authorId: row.user_id || parsed.authorId,
+            authorUsername: parsed.author_username || parsed.authorUsername || 'Student',
+            votes: parsed.votes || 0,
+            upvotes: parsed.votes || 0,
+            createdAt: parsed.createdAt || parsed.created_at || row.created_at,
+          });
+        } catch {
+          // ignore malformed row
+        }
+      });
+
+      commentsData.forEach((row) => {
+        if (row.content_id !== COMMUNITY_QUESTIONS_ID) return;
+        try {
+          const parsed = JSON.parse(row.body);
+          const id = parsed.id || row.id;
+          if (existingIds.has(id)) return;
+          const extraAnswers = fallbackAnswersByPost.get(id) || [];
+          const mergedAnswers = [...(parsed.answers || []), ...extraAnswers];
+          mapped.push({
+            ...parsed,
+            id,
+            authorId: row.user_id || parsed.authorId,
+            authorUsername: parsed.author_username || parsed.authorUsername || 'Student',
+            subCommunity: parsed.subCommunity || parsed.sub_community || 'r/all',
+            votes: parsed.votes || 0,
+            upvotes: parsed.votes || 0,
+            downvotes: 0,
+            answerCount: mergedAnswers.length,
+            createdAt: parsed.createdAt || parsed.created_at || row.created_at,
+            answers: mergedAnswers,
+          });
+        } catch {
+          // ignore malformed row
+        }
+      });
     }
 
     if (subCommunity && subCommunity !== 'r/all') {
@@ -151,15 +189,37 @@ router.post('/posts', requireAuth, async (req, res) => {
       created_at: new Date().toISOString(),
     };
 
+    const client = getSupabaseClient(req.headers.authorization);
+
+    const formatPost = (row, answers = []) => ({
+      id: row.id,
+      authorId: row.user_id || row.authorId,
+      authorUsername: row.author_username || row.authorUsername || 'Student',
+      authorDepartment: row.author_department || row.authorDepartment || 'General',
+      authorYear: row.author_year || row.authorYear || '',
+      authorFlair: row.author_flair || row.authorFlair || 'Student',
+      subCommunity: row.sub_community || row.subCommunity || 'r/all',
+      title: row.title,
+      content: row.content,
+      tags: row.tags || [],
+      votes: row.votes || 0,
+      upvotes: row.votes || 0,
+      downvotes: 0,
+      answerCount: answers.length,
+      createdAt: row.created_at || row.createdAt,
+      pinned: row.pinned || false,
+      answers,
+    });
+
     // Try insert into dedicated table
-    const { data, error } = await supabase
+    const { data, error } = await client
       .from('community_posts')
       .insert(postPayload)
       .select()
       .maybeSingle();
 
     if (!error && data) {
-      return res.json({ success: true, data });
+      return res.json({ success: true, data: formatPost(data, []) });
     }
 
     // Fallback to comments table
@@ -170,14 +230,16 @@ router.post('/posts', requireAuth, async (req, res) => {
       answers: [],
     };
 
-    await supabase.from('comments').insert({
+    const { error: fallbackErr } = await client.from('comments').insert({
       content_type: 'note',
       content_id: COMMUNITY_QUESTIONS_ID,
       user_id: req.user.id,
       body: JSON.stringify(fullPost),
     });
 
-    res.json({ success: true, data: fullPost });
+    if (fallbackErr) throw fallbackErr;
+
+    res.json({ success: true, data: formatPost(fullPost, []) });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
@@ -210,14 +272,29 @@ router.post('/posts/:id/answers', requireAuth, async (req, res) => {
       created_at: new Date().toISOString(),
     };
 
-    const { data, error } = await supabase
+    const formatAnswer = (row) => ({
+      id: row.id,
+      questionId: row.post_id || row.questionId || id,
+      authorId: row.user_id || row.authorId,
+      authorUsername: row.author_username || row.authorUsername || 'Student',
+      authorDepartment: row.author_department || row.authorDepartment || 'General',
+      authorYear: row.author_year || row.authorYear || '',
+      content: row.content,
+      votes: row.votes || 0,
+      upvotes: row.votes || 0,
+      createdAt: row.created_at || row.createdAt,
+      isAccepted: row.is_accepted || row.isAccepted || false,
+    });
+
+    const client = getSupabaseClient(req.headers.authorization);
+    const { data, error } = await client
       .from('community_answers')
       .insert(answerPayload)
       .select()
       .maybeSingle();
 
     if (!error && data) {
-      return res.json({ success: true, data });
+      return res.json({ success: true, data: formatAnswer(data) });
     }
 
     // Fallback
@@ -228,14 +305,16 @@ router.post('/posts/:id/answers', requireAuth, async (req, res) => {
       ...answerPayload,
     };
 
-    await supabase.from('comments').insert({
+    const { error: fallbackErr } = await client.from('comments').insert({
       content_type: 'note',
       content_id: COMMUNITY_ANSWERS_ID,
       user_id: req.user.id,
       body: JSON.stringify(fullAns),
     });
 
-    res.json({ success: true, data: fullAns });
+    if (fallbackErr) throw fallbackErr;
+
+    res.json({ success: true, data: formatAnswer(fullAns) });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
@@ -247,7 +326,8 @@ router.post('/vote', requireAuth, async (req, res) => {
     const { targetId, targetType, delta = 1 } = req.body;
     const table = targetType === 'answer' ? 'community_answers' : 'community_posts';
 
-    const { data: item } = await supabase
+    const client = getSupabaseClient(req.headers.authorization);
+    const { data: item } = await client
       .from(table)
       .select('votes')
       .eq('id', targetId)
@@ -255,7 +335,7 @@ router.post('/vote', requireAuth, async (req, res) => {
 
     if (item) {
       const newVotes = (item.votes || 0) + delta;
-      await supabase.from(table).update({ votes: newVotes }).eq('id', targetId);
+      await client.from(table).update({ votes: newVotes }).eq('id', targetId);
       return res.json({ success: true, votes: newVotes });
     }
 

@@ -118,10 +118,10 @@ export const AnswerItem = ({
             title="View student profile"
           >
             <div className="h-5 w-5 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-[10px] group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-              {answer.authorUsername.replace("u/", "").charAt(0).toUpperCase()}
+              {(answer.authorUsername || answer.author_username || "Student").replace(/^u\//, "").charAt(0).toUpperCase()}
             </div>
             <span className="font-semibold text-foreground group-hover:underline">
-              {answer.authorUsername}
+              {answer.authorUsername || answer.author_username || "Student"}
             </span>
           </Link>
           {answer.authorFlair && (

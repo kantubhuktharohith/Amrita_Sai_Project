@@ -1,12 +1,22 @@
 import { Router } from 'express';
+import multer from 'multer';
 import {
   getRoadmapsFromDB,
   addRoadmapToDB,
   updateRoadmapInDB,
   deleteRoadmapFromDB,
 } from '../services/dbStore.js';
+import {
+  analyzeRoadmapImage,
+  generateRealtimeRoadmap,
+  getAiStatus,
+} from '../services/roadmapAnalyzer.js';
 
 const router = Router();
+const imageUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 20 * 1024 * 1024 },
+});
 
 const CAREER_CATEGORIES = [
   'All Categories',
@@ -52,6 +62,69 @@ router.get('/roadmaps', async (req, res) => {
   }
 });
 
+// GET /api/career/ai-status - Check which AI providers are configured on the server
+router.get('/ai-status', (_req, res) => {
+  res.json({
+    success: true,
+    data: getAiStatus(),
+  });
+});
+
+// POST /api/career/roadmaps/generate - Generate a real-time skills roadmap using an AI model API
+router.post('/roadmaps/generate', async (req, res) => {
+  try {
+    const { topic, category, experienceLevel, focusArea, provider, apiKey } = req.body || {};
+    const generated = await generateRealtimeRoadmap({
+      topic,
+      category,
+      experienceLevel,
+      focusArea,
+      provider,
+      apiKey,
+    });
+
+    res.json({
+      success: true,
+      data: generated,
+    });
+  } catch (error) {
+    console.error('Error generating AI roadmap:', error);
+    res.status(400).json({
+      success: false,
+      error: error.message || 'Failed to generate roadmap',
+    });
+  }
+});
+
+// POST /api/career/roadmaps/analyze-image - Analyze uploaded roadmap image with AI/OCR to generate roadmap structure
+router.post('/roadmaps/analyze-image', imageUpload.single('file'), async (req, res) => {
+  try {
+    const { imageBase64, mimeType, imageUrl, fileName, hintTitle, hintCategory, provider, apiKey } = req.body || {};
+    const generated = await analyzeRoadmapImage({
+      imageBase64,
+      mimeType: req.file?.mimetype || mimeType,
+      imageUrl,
+      fileBuffer: req.file?.buffer,
+      fileName: req.file?.originalname || fileName,
+      hintTitle,
+      hintCategory,
+      provider,
+      apiKey,
+    });
+
+    res.json({
+      success: true,
+      data: generated,
+    });
+  } catch (error) {
+    console.error('Error analyzing roadmap image:', error);
+    res.status(400).json({
+      success: false,
+      error: error.message || 'Failed to analyze roadmap image',
+    });
+  }
+});
+
 // POST /api/career/roadmaps - Add new career roadmap
 router.post('/roadmaps', async (req, res) => {
   try {
@@ -61,7 +134,13 @@ router.post('/roadmaps', async (req, res) => {
       summary,
       primarySkills,
       coreSkills,
+      secondarySkills,
+      toolsAndFrameworks,
       topRecruiters,
+      recommendedCoursesInCollege,
+      projectIdeas,
+      roadmapSteps,
+      analysisMode,
       file_url,
       file_name,
       file_type,
@@ -76,7 +155,13 @@ router.post('/roadmaps', async (req, res) => {
       category,
       summary,
       primarySkills: primarySkills || coreSkills,
+      secondarySkills,
+      toolsAndFrameworks,
       topRecruiters,
+      recommendedCoursesInCollege,
+      projectIdeas,
+      roadmapSteps,
+      analysisMode,
       file_url,
       file_name,
       file_type,

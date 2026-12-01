@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { roadmapsStore } from "@/lib/roadmapsStore";
+import RoadmapShFlowchart, { resolveRoadmapSteps } from "@/components/RoadmapShFlowchart";
+import { COURSE_MIND_MAPS } from "@/components/CareerComponents";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -17,6 +19,9 @@ import {
   Image as ImageIcon,
   CheckCircle2,
   Wrench,
+  Sparkles,
+  ExternalLink,
+  Download,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -24,11 +29,13 @@ const RoadmapDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [imageError, setImageError] = useState(false);
+  const [viewMode, setViewMode] = useState("flowchart");
 
   const { data: allRoadmaps = [], isLoading } = useQuery({
     queryKey: ["database-roadmaps"],
     queryFn: () => roadmapsStore.fetchRoadmaps(),
     initialData: () => roadmapsStore.getRoadmaps(),
+    refetchOnMount: "always",
   });
 
   const career = allRoadmaps.find(
@@ -103,6 +110,11 @@ const RoadmapDetailPage = () => {
   const recruiters = career.topRecruiters || [];
   const primarySkills = career.primarySkills || career.coreSkills || [];
   const tools = career.toolsAndFrameworks || [];
+  const resolvedSteps = useMemo(
+    () => resolveRoadmapSteps(career, COURSE_MIND_MAPS[career.id] || null),
+    [career]
+  );
+  const validImageUrl = imageUrl && !imageError ? imageUrl : null;
 
   return (
     <div className="min-h-screen pb-20 bg-background">
@@ -125,15 +137,49 @@ const RoadmapDetailPage = () => {
             </span>
           </div>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleShare}
-            className="h-8 text-xs gap-1.5"
-          >
-            <Share2 className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Share</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            {validImageUrl && resolvedSteps.length > 0 && (
+              <div className="inline-flex rounded-lg border bg-muted/50 p-0.5">
+                <Button
+                  type="button"
+                  variant={viewMode === "flowchart" ? "secondary" : "ghost"}
+                  size="sm"
+                  onClick={() => setViewMode("flowchart")}
+                  className="h-7 px-2.5 text-xs gap-1"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-primary" />
+                  <span className="hidden sm:inline">Flowchart</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant={viewMode === "image" ? "secondary" : "ghost"}
+                  size="sm"
+                  onClick={() => setViewMode("image")}
+                  className="h-7 px-2.5 text-xs gap-1"
+                >
+                  <ImageIcon className="h-3.5 w-3.5 text-emerald-600" />
+                  <span className="hidden sm:inline">Uploaded Image</span>
+                </Button>
+              </div>
+            )}
+            {validImageUrl && (
+              <a href={validImageUrl} download={career.file_name || `${career.title}-roadmap`} target="_blank" rel="noreferrer">
+                <Button variant="outline" size="sm" className="h-8 text-xs gap-1.5">
+                  <Download className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Download</span>
+                </Button>
+              </a>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleShare}
+              className="h-8 text-xs gap-1.5"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Share</span>
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -188,33 +234,69 @@ const RoadmapDetailPage = () => {
         </div>
 
         {/* =========================================================================
-           ROADMAP IMAGE DISPLAY (Read-only view)
+           ROADMAP.SH INTERACTIVE FLOWCHART & UPLOADED IMAGE VIEW
            ========================================================================= */}
-        <div className="w-full">
-          {imageUrl && !imageError ? (
-            <div className="rounded-2xl border bg-card/60 overflow-hidden shadow-sm p-2 sm:p-4">
-              <img
-                src={imageUrl}
-                alt={`${career.title} Roadmap`}
-                onError={() => setImageError(true)}
-                className="w-full h-auto object-contain max-h-[85vh] mx-auto block rounded-xl select-none"
-                loading="eager"
-              />
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-dashed border-border/80 bg-card/60 p-10 sm:p-14 text-center flex flex-col items-center justify-center">
-              <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-3.5">
-                <ImageIcon className="h-7 w-7" />
+        {viewMode === "flowchart" && resolvedSteps.length > 0 ? (
+          <RoadmapShFlowchart
+            career={career}
+            steps={resolvedSteps}
+            imageUrl={validImageUrl}
+            onToggleViewImage={() => setViewMode("image")}
+          />
+        ) : (
+          <div className="w-full space-y-3">
+            {validImageUrl && resolvedSteps.length > 0 && (
+              <div className="flex items-center justify-between">
+                <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                  <ImageIcon className="h-4 w-4 text-primary" />
+                  Uploaded Roadmap Diagram
+                </h2>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setViewMode("flowchart")}
+                    className="h-7 text-xs gap-1"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-primary" /> Back to Interactive Flowchart
+                  </Button>
+                  <a
+                    href={validImageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                  >
+                    Open Full Image <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
               </div>
-              <h3 className="font-semibold text-base mb-1">
-                {imageError ? "Roadmap Diagram Unavailable" : "Roadmap Diagram Coming Soon"}
-              </h3>
-              <p className="text-xs text-muted-foreground max-w-md leading-relaxed">
-                The visual roadmap diagram for {career.title} is not available yet. Explore the semester subjects and skills below.
-              </p>
-            </div>
-          )}
-        </div>
+            )}
+            {validImageUrl ? (
+              <div className="rounded-2xl border bg-card/60 overflow-hidden shadow-sm p-2 sm:p-4">
+                <img
+                  src={validImageUrl}
+                  alt={`${career.title} Roadmap`}
+                  onError={() => setImageError(true)}
+                  className="w-full h-auto object-contain max-h-[85vh] mx-auto block rounded-xl select-none"
+                  loading="eager"
+                />
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-border/80 bg-card/60 p-10 sm:p-14 text-center flex flex-col items-center justify-center">
+                <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-3.5">
+                  <ImageIcon className="h-7 w-7" />
+                </div>
+                <h3 className="font-semibold text-base mb-1">
+                  {imageError ? "Roadmap Diagram Unavailable" : "Roadmap Diagram Coming Soon"}
+                </h3>
+                <p className="text-xs text-muted-foreground max-w-md leading-relaxed">
+                  The visual roadmap diagram for {career.title} is not available yet. Explore the semester subjects and skills below.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Semester Subjects Connected to this Roadmap */}
         {collegeCourses.length > 0 && (

@@ -32,7 +32,16 @@ const CareerGuidancePage = () => {
       queryKey: ["database-roadmaps"],
       queryFn: () => roadmapsStore.fetchRoadmaps(),
       initialData: () => roadmapsStore.getRoadmaps(),
+      refetchOnMount: "always",
     });
+
+    const categories = useMemo(() => {
+      const set = new Set(["All Roadmaps"]);
+      allRoadmaps.forEach((r) => {
+        if (r.category) set.add(r.category);
+      });
+      return Array.from(set);
+    }, [allRoadmaps]);
 
     const filteredCareers = useMemo(() => {
         return allRoadmaps.filter((path) => {
@@ -89,6 +98,27 @@ const CareerGuidancePage = () => {
         </div>
 
         <div className="space-y-6">
+            {/* Category Filter Pills */}
+            {categories.length > 1 && (
+              <div className="flex flex-wrap gap-1.5">
+                {categories.map((cat) => (
+                  <Button
+                    key={cat}
+                    size="sm"
+                    variant={selectedCategory === cat ? "default" : "outline"}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`h-7 text-xs ${
+                      selectedCategory === cat
+                        ? "bg-hero-gradient text-white border-transparent"
+                        : ""
+                    }`}
+                  >
+                    {cat}
+                  </Button>
+                ))}
+              </div>
+            )}
+
             {/* Results Header */}
             <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
               <span>

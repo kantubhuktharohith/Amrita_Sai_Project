@@ -74,6 +74,7 @@ export const CareerPathCard = ({ career, onSelect }) => {
   };
 
   const skills = career.primarySkills || career.coreSkills || [];
+  const stepsCount = Array.isArray(career.roadmapSteps) ? career.roadmapSteps.length : 0;
   const rawImageUrl =
     career.file_url ||
     career.imageUrl ||
@@ -103,13 +104,32 @@ export const CareerPathCard = ({ career, onSelect }) => {
           >
             {career.category || "Role Roadmap"}
           </Badge>
-          {imageUrl && !imgError ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-              <ImageIcon className="h-3 w-3" /> Image Diagram
-            </span>
-          ) : null}
+          <div className="flex items-center gap-2">
+            {stepsCount > 0 && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
+                <Sparkles className="h-3 w-3" /> {stepsCount} Steps
+              </span>
+            )}
+            {imageUrl && !imgError ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                <ImageIcon className="h-3 w-3" /> Diagram
+              </span>
+            ) : null}
+          </div>
         </div>
-        
+
+        {/* Uploaded Roadmap Image Thumbnail Preview */}
+        {imageUrl && !imgError && (
+          <div className="mb-3 h-36 w-full overflow-hidden rounded-lg border border-border/60 bg-muted/30">
+            <img
+              src={imageUrl}
+              alt={`${career.title} preview`}
+              onError={() => setImgError(true)}
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              loading="lazy"
+            />
+          </div>
+        )}
 
         {/* Role Title */}
         <div className="mb-2">

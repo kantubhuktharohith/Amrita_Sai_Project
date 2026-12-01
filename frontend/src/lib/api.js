@@ -262,6 +262,28 @@ export const api = {
     createRoadmap: (data) => request('/career/roadmaps', { method: 'POST', body: JSON.stringify(data) }),
     updateRoadmap: (id, data) => request(`/career/roadmaps/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     deleteRoadmap: (id) => request(`/career/roadmaps/${id}`, { method: 'DELETE' }),
+    getAiStatus: () => request('/career/ai-status'),
+    generateRoadmap: ({ topic, category, experienceLevel, focusArea } = {}) =>
+      request('/career/roadmaps/generate', {
+        method: 'POST',
+        body: JSON.stringify({ topic, category, experienceLevel, focusArea }),
+      }),
+    analyzeRoadmapImage: ({ file, imageBase64, mimeType, imageUrl, fileName, hintTitle, hintCategory } = {}) => {
+      if (file instanceof File) {
+        const formData = new FormData();
+        formData.append('file', file);
+        if (hintTitle) formData.append('hintTitle', hintTitle);
+        if (hintCategory) formData.append('hintCategory', hintCategory);
+        return request('/career/roadmaps/analyze-image', {
+          method: 'POST',
+          body: formData,
+        });
+      }
+      return request('/career/roadmaps/analyze-image', {
+        method: 'POST',
+        body: JSON.stringify({ imageBase64, mimeType, imageUrl, fileName, hintTitle, hintCategory }),
+      });
+    },
     getInterviewPrep: () => request('/career/interview-prep'),
   },
 

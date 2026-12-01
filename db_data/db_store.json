@@ -139,6 +139,794 @@
   ],
   "roadmaps": [
     {
+      "id": "roadmap-1796096873204-1gczz",
+      "title": "Full Stack Developer: Cloud-Native & AI-Enhanced",
+      "category": "Cyber & Cloud",
+      "summary": "This roadmap guides aspiring engineers to become proficient full stack developers capable of building, deploying, and maintaining modern web applications. It emphasizes cloud-native architectures, AI integration, and robust production engineering practices demanded by the industry in 2026.",
+      "primarySkills": [
+        "TypeScript/JavaScript",
+        "React/Next.js",
+        "Node.js/Express.js",
+        "Cloud Platforms (AWS/Azure/GCP)",
+        "Containerization (Docker/Kubernetes)",
+        "Database Management (SQL/NoSQL)",
+        "API Design (REST/GraphQL)",
+        "CI/CD Pipelines",
+        "Automated Testing (Unit/Integration/E2E)"
+      ],
+      "primary_skills": [
+        "TypeScript/JavaScript",
+        "React/Next.js",
+        "Node.js/Express.js",
+        "Cloud Platforms (AWS/Azure/GCP)",
+        "Containerization (Docker/Kubernetes)",
+        "Database Management (SQL/NoSQL)",
+        "API Design (REST/GraphQL)",
+        "CI/CD Pipelines",
+        "Automated Testing (Unit/Integration/E2E)"
+      ],
+      "secondarySkills": [
+        "Serverless Architectures",
+        "AI/ML API Integration",
+        "Observability & Monitoring",
+        "Infrastructure as Code (Terraform)",
+        "WebAssembly (Wasm)",
+        "Edge Computing Concepts"
+      ],
+      "secondary_skills": [
+        "Serverless Architectures",
+        "AI/ML API Integration",
+        "Observability & Monitoring",
+        "Infrastructure as Code (Terraform)",
+        "WebAssembly (Wasm)",
+        "Edge Computing Concepts"
+      ],
+      "toolsAndFrameworks": [
+        "VS Code",
+        "Git/GitHub Actions",
+        "AWS Amplify/Vercel",
+        "Postman/Insomnia",
+        "Jira/Trello",
+        "Docker Desktop",
+        "Next.js",
+        "Prisma ORM"
+      ],
+      "tools_and_frameworks": [
+        "VS Code",
+        "Git/GitHub Actions",
+        "AWS Amplify/Vercel",
+        "Postman/Insomnia",
+        "Jira/Trello",
+        "Docker Desktop",
+        "Next.js",
+        "Prisma ORM"
+      ],
+      "topRecruiters": [
+        "Amazon Web Services (AWS)",
+        "Microsoft Azure",
+        "Google Cloud",
+        "Netflix",
+        "Meta",
+        "Stripe"
+      ],
+      "top_recruiters": [
+        "Amazon Web Services (AWS)",
+        "Microsoft Azure",
+        "Google Cloud",
+        "Netflix",
+        "Meta",
+        "Stripe"
+      ],
+      "keyCertifications": [],
+      "certifications": [],
+      "projectIdeas": [
+        {
+          "title": "AI-Powered E-commerce Platform with Serverless Backend",
+          "difficulty": "Advanced",
+          "description": "Develop a full-stack e-commerce site featuring product recommendations via an AI API, user authentication, payment gateway integration, and a serverless backend on AWS Lambda/Azure Functions."
+        },
+        {
+          "title": "Real-time Collaborative Document Editor",
+          "difficulty": "Intermediate",
+          "description": "Build a web application allowing multiple users to edit a document simultaneously, utilizing WebSockets for real-time updates and a robust backend for version control."
+        },
+        {
+          "title": "Containerized Microservices Blog Platform",
+          "difficulty": "Intermediate",
+          "description": "Create a blog platform where frontend, user service, and post service are separate microservices, each containerized with Docker and deployed to a cloud platform."
+        }
+      ],
+      "project_ideas": [
+        {
+          "title": "AI-Powered E-commerce Platform with Serverless Backend",
+          "difficulty": "Advanced",
+          "description": "Develop a full-stack e-commerce site featuring product recommendations via an AI API, user authentication, payment gateway integration, and a serverless backend on AWS Lambda/Azure Functions."
+        },
+        {
+          "title": "Real-time Collaborative Document Editor",
+          "difficulty": "Intermediate",
+          "description": "Build a web application allowing multiple users to edit a document simultaneously, utilizing WebSockets for real-time updates and a robust backend for version control."
+        },
+        {
+          "title": "Containerized Microservices Blog Platform",
+          "difficulty": "Intermediate",
+          "description": "Create a blog platform where frontend, user service, and post service are separate microservices, each containerized with Docker and deployed to a cloud platform."
+        }
+      ],
+      "recommendedCoursesInCollege": [
+        "Data Structures and Algorithms",
+        "Database Management Systems",
+        "Operating Systems",
+        "Computer Networks",
+        "Software Engineering Principles"
+      ],
+      "recommended_courses": [
+        "Data Structures and Algorithms",
+        "Database Management Systems",
+        "Operating Systems",
+        "Computer Networks",
+        "Software Engineering Principles"
+      ],
+      "roadmapSteps": [
+        {
+          "stepNumber": 1,
+          "title": "Foundational Web Development & Core Languages",
+          "duration": "Weeks 1-4",
+          "description": "Master the absolute basics of web development and core programming languages essential for both frontend and backend.",
+          "topics": [
+            {
+              "name": "HTML5 & CSS3",
+              "level": "core",
+              "description": "Learn semantic HTML and modern CSS (Flexbox, Grid, Responsive Design) for structuring and styling web pages effectively."
+            },
+            {
+              "name": "JavaScript (ES6+)",
+              "level": "core",
+              "description": "Understand core JavaScript concepts, asynchronous programming (Promises, Async/Await), and modern syntax for interactive web experiences."
+            },
+            {
+              "name": "Git & GitHub",
+              "level": "core",
+              "description": "Master version control with Git and collaborative workflows using GitHub for efficient code management."
+            },
+            {
+              "name": "TypeScript Fundamentals",
+              "level": "recommended",
+              "description": "Learn static typing with TypeScript to write more robust, scalable, and maintainable JavaScript applications."
+            }
+          ]
+        },
+        {
+          "stepNumber": 2,
+          "title": "Modern Frontend Development with React/Next.js",
+          "duration": "Weeks 5-10",
+          "description": "Dive deep into a leading frontend framework, focusing on component-based architecture, state management, and performance.",
+          "topics": [
+            {
+              "name": "React.js Core Concepts",
+              "level": "core",
+              "description": "Understand JSX, components, props, state, hooks (useState, useEffect, useContext) for building dynamic UIs."
+            },
+            {
+              "name": "Next.js Framework",
+              "level": "core",
+              "description": "Learn server-side rendering (SSR), static site generation (SSG), routing, and API routes for production-ready React applications."
+            },
+            {
+              "name": "State Management (Zustand/Jotai)",
+              "level": "recommended",
+              "description": "Explore modern, lightweight state management libraries for complex application states."
+            },
+            {
+              "name": "UI Libraries (Tailwind CSS/Chakra UI)",
+              "level": "recommended",
+              "description": "Utilize utility-first CSS frameworks or component libraries for rapid and consistent UI development."
+            }
+          ]
+        },
+        {
+          "stepNumber": 3,
+          "title": "Backend Development with Node.js & Databases",
+          "duration": "Weeks 11-16",
+          "description": "Build robust backend services, manage data with databases, and design effective APIs.",
+          "topics": [
+            {
+              "name": "Node.js & Express.js",
+              "level": "core",
+              "description": "Develop RESTful APIs and server-side logic using Node.js and the Express.js framework."
+            },
+            {
+              "name": "Database Fundamentals (SQL/NoSQL)",
+              "level": "core",
+              "description": "Understand relational databases (PostgreSQL/MySQL) and NoSQL databases (MongoDB/DynamoDB), including schema design and querying."
+            },
+            {
+              "name": "ORM/ODM (Prisma/Mongoose)",
+              "level": "core",
+              "description": "Learn to interact with databases using Object-Relational Mappers or Object-Document Mappers for efficient data handling."
+            },
+            {
+              "name": "Authentication & Authorization",
+              "level": "recommended",
+              "description": "Implement secure user authentication (JWT, OAuth) and authorization mechanisms for backend APIs."
+            }
+          ]
+        },
+        {
+          "stepNumber": 4,
+          "title": "Cloud-Native Deployment & DevOps Essentials",
+          "duration": "Weeks 17-22",
+          "description": "Learn to deploy, scale, and manage applications in the cloud using modern DevOps practices.",
+          "topics": [
+            {
+              "name": "Cloud Platform Basics (AWS/Azure/GCP)",
+              "level": "core",
+              "description": "Understand core cloud services like EC2/VMs, S3/Blob Storage, RDS/Managed Databases, and IAM for deploying applications."
+            },
+            {
+              "name": "Containerization with Docker",
+              "level": "core",
+              "description": "Package applications and their dependencies into portable containers using Docker for consistent environments."
+            },
+            {
+              "name": "CI/CD Pipelines (GitHub Actions/GitLab CI)",
+              "level": "core",
+              "description": "Automate the build, test, and deployment process using continuous integration and continuous delivery pipelines."
+            },
+            {
+              "name": "Serverless Computing (Lambda/Functions)",
+              "level": "recommended",
+              "description": "Explore building and deploying event-driven serverless functions for cost-effective and scalable backend logic."
+            }
+          ]
+        },
+        {
+          "stepNumber": 5,
+          "title": "Advanced Topics, Testing & Production Engineering",
+          "duration": "Weeks 23-28",
+          "description": "Refine skills with advanced concepts, ensure code quality through testing, and understand production-grade practices.",
+          "topics": [
+            {
+              "name": "Automated Testing (Unit, Integration, E2E)",
+              "level": "core",
+              "description": "Implement comprehensive testing strategies using frameworks like Jest, React Testing Library, and Playwright/Cypress."
+            },
+            {
+              "name": "API Design (GraphQL/gRPC)",
+              "level": "recommended",
+              "description": "Explore alternative API paradigms like GraphQL for flexible data fetching or gRPC for high-performance microservices."
+            },
+            {
+              "name": "Observability & Monitoring",
+              "level": "core",
+              "description": "Set up logging, metrics, and tracing using tools like Prometheus, Grafana, and ELK stack for application health and performance."
+            },
+            {
+              "name": "Security Best Practices",
+              "level": "core",
+              "description": "Learn common web vulnerabilities (OWASP Top 10) and implement secure coding practices for both frontend and backend."
+            },
+            {
+              "name": "AI/ML API Integration",
+              "level": "recommended",
+              "description": "Integrate pre-trained AI/ML models or APIs (e.g., OpenAI, Hugging Face) into applications for intelligent features."
+            }
+          ]
+        },
+        {
+          "stepNumber": 6,
+          "title": "Portfolio Building & Interview Preparation",
+          "duration": "Weeks 29-32",
+          "description": "Consolidate learning by building impactful projects and preparing for technical interviews.",
+          "topics": [
+            {
+              "name": "Capstone Project Development",
+              "level": "core",
+              "description": "Build 1-2 complex, full-stack projects showcasing diverse skills and cloud deployment."
+            },
+            {
+              "name": "Data Structures & Algorithms Review",
+              "level": "core",
+              "description": "Refresh fundamental DSA concepts and practice problem-solving for coding interviews."
+            },
+            {
+              "name": "System Design Fundamentals",
+              "level": "recommended",
+              "description": "Understand how to design scalable, reliable, and maintainable systems for common interview questions."
+            },
+            {
+              "name": "Resume & Portfolio Optimization",
+              "level": "core",
+              "description": "Craft a compelling resume and online portfolio highlighting projects, skills, and contributions."
+            }
+          ]
+        }
+      ],
+      "roadmap_steps": [
+        {
+          "stepNumber": 1,
+          "title": "Foundational Web Development & Core Languages",
+          "duration": "Weeks 1-4",
+          "description": "Master the absolute basics of web development and core programming languages essential for both frontend and backend.",
+          "topics": [
+            {
+              "name": "HTML5 & CSS3",
+              "level": "core",
+              "description": "Learn semantic HTML and modern CSS (Flexbox, Grid, Responsive Design) for structuring and styling web pages effectively."
+            },
+            {
+              "name": "JavaScript (ES6+)",
+              "level": "core",
+              "description": "Understand core JavaScript concepts, asynchronous programming (Promises, Async/Await), and modern syntax for interactive web experiences."
+            },
+            {
+              "name": "Git & GitHub",
+              "level": "core",
+              "description": "Master version control with Git and collaborative workflows using GitHub for efficient code management."
+            },
+            {
+              "name": "TypeScript Fundamentals",
+              "level": "recommended",
+              "description": "Learn static typing with TypeScript to write more robust, scalable, and maintainable JavaScript applications."
+            }
+          ]
+        },
+        {
+          "stepNumber": 2,
+          "title": "Modern Frontend Development with React/Next.js",
+          "duration": "Weeks 5-10",
+          "description": "Dive deep into a leading frontend framework, focusing on component-based architecture, state management, and performance.",
+          "topics": [
+            {
+              "name": "React.js Core Concepts",
+              "level": "core",
+              "description": "Understand JSX, components, props, state, hooks (useState, useEffect, useContext) for building dynamic UIs."
+            },
+            {
+              "name": "Next.js Framework",
+              "level": "core",
+              "description": "Learn server-side rendering (SSR), static site generation (SSG), routing, and API routes for production-ready React applications."
+            },
+            {
+              "name": "State Management (Zustand/Jotai)",
+              "level": "recommended",
+              "description": "Explore modern, lightweight state management libraries for complex application states."
+            },
+            {
+              "name": "UI Libraries (Tailwind CSS/Chakra UI)",
+              "level": "recommended",
+              "description": "Utilize utility-first CSS frameworks or component libraries for rapid and consistent UI development."
+            }
+          ]
+        },
+        {
+          "stepNumber": 3,
+          "title": "Backend Development with Node.js & Databases",
+          "duration": "Weeks 11-16",
+          "description": "Build robust backend services, manage data with databases, and design effective APIs.",
+          "topics": [
+            {
+              "name": "Node.js & Express.js",
+              "level": "core",
+              "description": "Develop RESTful APIs and server-side logic using Node.js and the Express.js framework."
+            },
+            {
+              "name": "Database Fundamentals (SQL/NoSQL)",
+              "level": "core",
+              "description": "Understand relational databases (PostgreSQL/MySQL) and NoSQL databases (MongoDB/DynamoDB), including schema design and querying."
+            },
+            {
+              "name": "ORM/ODM (Prisma/Mongoose)",
+              "level": "core",
+              "description": "Learn to interact with databases using Object-Relational Mappers or Object-Document Mappers for efficient data handling."
+            },
+            {
+              "name": "Authentication & Authorization",
+              "level": "recommended",
+              "description": "Implement secure user authentication (JWT, OAuth) and authorization mechanisms for backend APIs."
+            }
+          ]
+        },
+        {
+          "stepNumber": 4,
+          "title": "Cloud-Native Deployment & DevOps Essentials",
+          "duration": "Weeks 17-22",
+          "description": "Learn to deploy, scale, and manage applications in the cloud using modern DevOps practices.",
+          "topics": [
+            {
+              "name": "Cloud Platform Basics (AWS/Azure/GCP)",
+              "level": "core",
+              "description": "Understand core cloud services like EC2/VMs, S3/Blob Storage, RDS/Managed Databases, and IAM for deploying applications."
+            },
+            {
+              "name": "Containerization with Docker",
+              "level": "core",
+              "description": "Package applications and their dependencies into portable containers using Docker for consistent environments."
+            },
+            {
+              "name": "CI/CD Pipelines (GitHub Actions/GitLab CI)",
+              "level": "core",
+              "description": "Automate the build, test, and deployment process using continuous integration and continuous delivery pipelines."
+            },
+            {
+              "name": "Serverless Computing (Lambda/Functions)",
+              "level": "recommended",
+              "description": "Explore building and deploying event-driven serverless functions for cost-effective and scalable backend logic."
+            }
+          ]
+        },
+        {
+          "stepNumber": 5,
+          "title": "Advanced Topics, Testing & Production Engineering",
+          "duration": "Weeks 23-28",
+          "description": "Refine skills with advanced concepts, ensure code quality through testing, and understand production-grade practices.",
+          "topics": [
+            {
+              "name": "Automated Testing (Unit, Integration, E2E)",
+              "level": "core",
+              "description": "Implement comprehensive testing strategies using frameworks like Jest, React Testing Library, and Playwright/Cypress."
+            },
+            {
+              "name": "API Design (GraphQL/gRPC)",
+              "level": "recommended",
+              "description": "Explore alternative API paradigms like GraphQL for flexible data fetching or gRPC for high-performance microservices."
+            },
+            {
+              "name": "Observability & Monitoring",
+              "level": "core",
+              "description": "Set up logging, metrics, and tracing using tools like Prometheus, Grafana, and ELK stack for application health and performance."
+            },
+            {
+              "name": "Security Best Practices",
+              "level": "core",
+              "description": "Learn common web vulnerabilities (OWASP Top 10) and implement secure coding practices for both frontend and backend."
+            },
+            {
+              "name": "AI/ML API Integration",
+              "level": "recommended",
+              "description": "Integrate pre-trained AI/ML models or APIs (e.g., OpenAI, Hugging Face) into applications for intelligent features."
+            }
+          ]
+        },
+        {
+          "stepNumber": 6,
+          "title": "Portfolio Building & Interview Preparation",
+          "duration": "Weeks 29-32",
+          "description": "Consolidate learning by building impactful projects and preparing for technical interviews.",
+          "topics": [
+            {
+              "name": "Capstone Project Development",
+              "level": "core",
+              "description": "Build 1-2 complex, full-stack projects showcasing diverse skills and cloud deployment."
+            },
+            {
+              "name": "Data Structures & Algorithms Review",
+              "level": "core",
+              "description": "Refresh fundamental DSA concepts and practice problem-solving for coding interviews."
+            },
+            {
+              "name": "System Design Fundamentals",
+              "level": "recommended",
+              "description": "Understand how to design scalable, reliable, and maintainable systems for common interview questions."
+            },
+            {
+              "name": "Resume & Portfolio Optimization",
+              "level": "core",
+              "description": "Craft a compelling resume and online portfolio highlighting projects, skills, and contributions."
+            }
+          ]
+        }
+      ],
+      "analysisMode": "gemini",
+      "file_url": null,
+      "file_name": null,
+      "file_type": "image",
+      "file_size": null,
+      "created_at": "2026-12-01T03:47:53.204Z",
+      "updated_at": "2026-12-01T03:47:53.204Z"
+    },
+    {
+      "id": "roadmap-1796094726174-lmutv",
+      "title": "Frontend Web Developer",
+      "category": "Software & IT",
+      "summary": "Step-by-step Frontend Web Developer roadmap generated from the uploaded diagram covering JavaScript, React, Node.js, Java.",
+      "primarySkills": [
+        "JavaScript",
+        "React",
+        "Node.js",
+        "Java",
+        "HTML",
+        "Java Css",
+        "React JavaScript",
+        "Front End"
+      ],
+      "primary_skills": [
+        "JavaScript",
+        "React",
+        "Node.js",
+        "Java",
+        "HTML",
+        "Java Css",
+        "React JavaScript",
+        "Front End"
+      ],
+      "secondarySkills": [
+        "Developer a",
+        "Problem-Solving - - DOM Manipulation",
+        "Skills",
+        "Ms Ce JSON",
+        "Node.js + MAX"
+      ],
+      "secondary_skills": [
+        "Developer a",
+        "Problem-Solving - - DOM Manipulation",
+        "Skills",
+        "Ms Ce JSON",
+        "Node.js + MAX"
+      ],
+      "toolsAndFrameworks": [
+        "JavaScript",
+        "React",
+        "Node.js",
+        "Java"
+      ],
+      "tools_and_frameworks": [
+        "JavaScript",
+        "React",
+        "Node.js",
+        "Java"
+      ],
+      "topRecruiters": [
+        "Google",
+        "Meta",
+        "Vercel",
+        "Swiggy",
+        "Zomato",
+        "Razorpay"
+      ],
+      "top_recruiters": [
+        "Google",
+        "Meta",
+        "Vercel",
+        "Swiggy",
+        "Zomato",
+        "Razorpay"
+      ],
+      "keyCertifications": [],
+      "certifications": [],
+      "projectIdeas": [
+        {
+          "title": "Frontend Web Developer Starter Portfolio Project",
+          "difficulty": "Intermediate",
+          "description": "Build and deploy an industry-style project applying JavaScript, React, Node.js."
+        }
+      ],
+      "project_ideas": [
+        {
+          "title": "Frontend Web Developer Starter Portfolio Project",
+          "difficulty": "Intermediate",
+          "description": "Build and deploy an industry-style project applying JavaScript, React, Node.js."
+        }
+      ],
+      "recommendedCoursesInCollege": [
+        "Web Technologies",
+        "Object Oriented Programming",
+        "Human Computer Interaction",
+        "Software Engineering"
+      ],
+      "recommended_courses": [
+        "Web Technologies",
+        "Object Oriented Programming",
+        "Human Computer Interaction",
+        "Software Engineering"
+      ],
+      "roadmapSteps": [
+        {
+          "stepNumber": 1,
+          "title": "Stage 1: Foundations & Core Basics",
+          "duration": "Weeks 1–3",
+          "description": "Topics extracted from the uploaded Frontend Web Developer diagram.",
+          "topics": [
+            {
+              "name": "JavaScript",
+              "level": "core",
+              "description": "Study & practice JavaScript as part of Frontend Web Developer."
+            },
+            {
+              "name": "React",
+              "level": "core",
+              "description": "Study & practice React as part of Frontend Web Developer."
+            },
+            {
+              "name": "Node.js",
+              "level": "core",
+              "description": "Study & practice Node.js as part of Frontend Web Developer."
+            },
+            {
+              "name": "Java",
+              "level": "core",
+              "description": "Study & practice Java as part of Frontend Web Developer."
+            }
+          ]
+        },
+        {
+          "stepNumber": 2,
+          "title": "Stage 2: Core Skills & Architecture",
+          "duration": "Weeks 4–7",
+          "description": "Topics extracted from the uploaded Frontend Web Developer diagram.",
+          "topics": [
+            {
+              "name": "HTML",
+              "level": "core",
+              "description": "Study & practice HTML as part of Frontend Web Developer."
+            },
+            {
+              "name": "Java Css",
+              "level": "core",
+              "description": "Study & practice Java Css as part of Frontend Web Developer."
+            },
+            {
+              "name": "React JavaScript",
+              "level": "core",
+              "description": "Study & practice React JavaScript as part of Frontend Web Developer."
+            },
+            {
+              "name": "Front End",
+              "level": "core",
+              "description": "Study & practice Front End as part of Frontend Web Developer."
+            }
+          ]
+        },
+        {
+          "stepNumber": 3,
+          "title": "Stage 3: Tools, Frameworks & Practice",
+          "duration": "Weeks 8–11",
+          "description": "Topics extracted from the uploaded Frontend Web Developer diagram.",
+          "topics": [
+            {
+              "name": "Developer a",
+              "level": "recommended",
+              "description": "Study & practice Developer a as part of Frontend Web Developer."
+            },
+            {
+              "name": "Problem-Solving - - DOM Manipulation",
+              "level": "recommended",
+              "description": "Study & practice Problem-Solving - - DOM Manipulation as part of Frontend Web Developer."
+            },
+            {
+              "name": "Skills",
+              "level": "recommended",
+              "description": "Study & practice Skills as part of Frontend Web Developer."
+            },
+            {
+              "name": "Ms Ce JSON",
+              "level": "recommended",
+              "description": "Study & practice Ms Ce JSON as part of Frontend Web Developer."
+            }
+          ]
+        },
+        {
+          "stepNumber": 4,
+          "title": "Stage 4: Advanced Topics & Deployment",
+          "duration": "Weeks 12–16",
+          "description": "Topics extracted from the uploaded Frontend Web Developer diagram.",
+          "topics": [
+            {
+              "name": "Node.js + MAX",
+              "level": "recommended",
+              "description": "Study & practice Node.js + MAX as part of Frontend Web Developer."
+            }
+          ]
+        }
+      ],
+      "roadmap_steps": [
+        {
+          "stepNumber": 1,
+          "title": "Stage 1: Foundations & Core Basics",
+          "duration": "Weeks 1–3",
+          "description": "Topics extracted from the uploaded Frontend Web Developer diagram.",
+          "topics": [
+            {
+              "name": "JavaScript",
+              "level": "core",
+              "description": "Study & practice JavaScript as part of Frontend Web Developer."
+            },
+            {
+              "name": "React",
+              "level": "core",
+              "description": "Study & practice React as part of Frontend Web Developer."
+            },
+            {
+              "name": "Node.js",
+              "level": "core",
+              "description": "Study & practice Node.js as part of Frontend Web Developer."
+            },
+            {
+              "name": "Java",
+              "level": "core",
+              "description": "Study & practice Java as part of Frontend Web Developer."
+            }
+          ]
+        },
+        {
+          "stepNumber": 2,
+          "title": "Stage 2: Core Skills & Architecture",
+          "duration": "Weeks 4–7",
+          "description": "Topics extracted from the uploaded Frontend Web Developer diagram.",
+          "topics": [
+            {
+              "name": "HTML",
+              "level": "core",
+              "description": "Study & practice HTML as part of Frontend Web Developer."
+            },
+            {
+              "name": "Java Css",
+              "level": "core",
+              "description": "Study & practice Java Css as part of Frontend Web Developer."
+            },
+            {
+              "name": "React JavaScript",
+              "level": "core",
+              "description": "Study & practice React JavaScript as part of Frontend Web Developer."
+            },
+            {
+              "name": "Front End",
+              "level": "core",
+              "description": "Study & practice Front End as part of Frontend Web Developer."
+            }
+          ]
+        },
+        {
+          "stepNumber": 3,
+          "title": "Stage 3: Tools, Frameworks & Practice",
+          "duration": "Weeks 8–11",
+          "description": "Topics extracted from the uploaded Frontend Web Developer diagram.",
+          "topics": [
+            {
+              "name": "Developer a",
+              "level": "recommended",
+              "description": "Study & practice Developer a as part of Frontend Web Developer."
+            },
+            {
+              "name": "Problem-Solving - - DOM Manipulation",
+              "level": "recommended",
+              "description": "Study & practice Problem-Solving - - DOM Manipulation as part of Frontend Web Developer."
+            },
+            {
+              "name": "Skills",
+              "level": "recommended",
+              "description": "Study & practice Skills as part of Frontend Web Developer."
+            },
+            {
+              "name": "Ms Ce JSON",
+              "level": "recommended",
+              "description": "Study & practice Ms Ce JSON as part of Frontend Web Developer."
+            }
+          ]
+        },
+        {
+          "stepNumber": 4,
+          "title": "Stage 4: Advanced Topics & Deployment",
+          "duration": "Weeks 12–16",
+          "description": "Topics extracted from the uploaded Frontend Web Developer diagram.",
+          "topics": [
+            {
+              "name": "Node.js + MAX",
+              "level": "recommended",
+              "description": "Study & practice Node.js + MAX as part of Frontend Web Developer."
+            }
+          ]
+        }
+      ],
+      "analysisMode": "ocr",
+      "file_url": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCALXA+gDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9U6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoorNj1G0vLiS2hnilnjHzxo43LWNStCm4xk0nLRa7+nf5Ds3saVFY/8AwkGmr5rNqFt+6+WT96vyfWov+Eo0X/oL2P8A4Ep/jXG8ywcfirRX/by/zL9lUe0X9xu0VlR6vay3X2ZbqB7nG/ylkG6prq+hs7fzLiZIY+7u22uhYmjKLmprlW7vou9+xPK7pW3L9FY8mtWMAhaS9gRbj/UlpVw/H8PrWxWlOtTqtqEk7dn32Bxa1aCiiitiQooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAK8y8Ff8lM8R/8AA/8A0OvTa8asdFuta8da/Ba6lLpjo7tvh7/PX5vxbUqUcXllSlDnkqrtFNJv3JdXZL5ntZfFTp11J2XLv80XvBmjWmv6n4utLxfMh+2K+P8AgctVfC/g/S9Q8Va7YTxNJb27/Im+tP4UQNa6n4ihd/OdJUR3/F6n8E/8j94n/wB7/wBnr4HL8uwmKwuTTxFGLlOrVjK6Tuk6zs+6T2PVq1qlOeJUJNJRi1/5Kc1rmoJ4f+JzXC/JHE8SP/uFErX+MWrDbZ6co5/4+GrJ8RaQNa+IGuW45b7PvT/fWFKyWEureH9V1S6/eG3WG2ir5XG4zF0aea5ZS+CvVqyT6JU3KVRfNKFvXzO+jTpSlh68nrGMU/8At63L+p0Hi/8A5BfgL/rlH/7Rr2GvHvF//IL8Bf8AXKP/ANo17DX7Bwj/AMjLMP8ADhv/AEyj57MP93o+s/8A0oKKKK/UDwgooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKzddvrzT9Kubiysze3SD5IAfv1xf/CdeMP+hLk/7/CgD0aivOf+E68Yf9CXJ/3+FH/CdeMP+hLk/wC/woA9Gorzn/hOvGH/AEJcn/f4Uf8ACdeMP+hLk/7/AAoA9GrgPC+h3tj4212+mgEdtc7/AC5M9fnzUH/CdeMP+hLk/wC/wo/4Trxh/wBCXJ/3+FeNjsrpY+vh69RtOjLmVurtbX+tzop1pUoTgl8St+Nyx4H0e90rVtelurcwpcSq0XP3/nc/4U/wvo17Y+MNfvLi3EdvcP8AupM/e+eqn/CdeMP+hLk/7/Cj/hOvGH/Qlyf9/hXl4bhvDYanhacZyaoTlOO2rnzXvpt7zt8jeeMnNzbS95Jfdb/Ils9CvV+JV1qTwH7E8eFm7fcQf41Z8WeF0TwlcadpNpgsysEjbFUf+E68Yf8AQlyf9/hR/wAJ14w/6EuT/v8ACp/1Ywf1fE4d3ftpVJN6Xj7X4lF9Fov1uP67U54TX2bfPl2uUvFXhzU7rS/C62loJrmwi+ZM/cfYn+FbGh6v4rudRiTUdMt7S0/jkTr93/fqp/wnXjD/AKEuT/v8KP8AhOvGH/Qlyf8Af4Vz0eFoYfGvGUMTUhzcnNFOPLLkiopO8W9UtderKljnUpeynBO17PW6u2+/mejUV5z/AMJ14w/6EuT/AL/Cj/hOvGH/AEJcn/f4V9ueaejUV5z/AMJ14w/6EuT/AL/Cj/hOvGH/AEJcn/f4UAejUV5z/wAJ14w/6EuT/v8ACj/hOvGH/Qlyf9/hQB6NRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQBz+neLLTVPEGo6PCkq3Njt8x3HyGugrznwj/AMlY8X/9c4a9GoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigDHsfDdhpurXuqRR7Ly7/wBa9bFcF4Y1m+u/iN4nsZrlpLW2RPJh/uV3tABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAVxEmu30fxETShL/oXkeZ5e1P5129edyf8lgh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4XJ2Gu1ikSaPerb0av0jCY7C4+Cq4Wopx7ppnkVsPWw7SrQcb900T0UUV3nOFFFFABXJeO/CM3jK1srT7V5FmlxvuY/+eielaPirxBF4Y0O61GbnyU+VP7z1V8C32q6l4ZtrzVyn2ub5/kTZ8lAG9BbpawpFEuyNF2olWKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACs7XdHh17SbrTrj/UXCbDWjRQBx3wz0/VtH0GXTtYQZtpnjt3/vw9q7GisXXPEtj4dt/MvZtmR8ifxtXPiMRSwtN1q8lGK3bdkNJs2q5/WvGGl+HV/0q5xJj/Up87/lXmviL4n6jqm+Ky/0G29f+WlcXzX43nPiLSpydLK4cz/mlt8lu/nb0Z0QpdZHeax8XL66DJpsCWqD+N/neuMvtUvNUm33VzLdv/tvVbmjmvx7MM6zDNJXxlZyXbZfctDojFR2InplWOaILG5m+5Exr47E4DEYutFYam5yfSKbf4H2GT4mEaMoVJWs/wAyvRWrD4duZPvbY6vR+E/7zt+VfRYPw94ixmqwzgu8mo/g3f8AA7amcYKnvUv6XZzlFdenhKGnx+Fbb/njX0tPwlzyfx1aUf8At6X6QOKXEGFW0ZP5HG0V23/CM2//ADxNRyeFbb/njWsvCPOVtXpffL/5AS4gw17csvw/zONorqX8Kw/7VVX8K/3Jq8fE+GHEVBXhTjP/AAyX/t3KdEM8wUt216owKbWo+g3Ef+3XNeMJJtK8P3TujRu6bEr43F8N5rl8lHF4ecLu13F2+9afiexhsRQxc4wozTb8zyvVr7+0tSurn++9afhnx94g8Htv0jVLi1j/AOeH30/74rD5o5r67DzqYRqVCTi1s02vyP0mdCnVp+yqRUo9mk1+J9C+D/2pyNkPiTTscf8AH1Zc/wDjle3eGfGWj+MLM3GkahDeoByIz8y/7y18Gc1Lp+qXekXiXlncS2tyn3ZoX2PX6PlnHWOwjUMYvax+6X37P56+Z8LmPBuCxN54V+zl98fu6fefojRXzJ8Pf2nri18uz8UwfakH/MRtR8//AANK+g9C1/TvEunJe6bdxXlrJ0kj5Ffs+V57gc4hzYaevWL0kvl+q0PynMsoxmVytiYadGtU/n+jszmfGnhvUfFnibSbN4h/wj8P764b++/YV3aJsp9FfQHjBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAHzv+0F4m8Taf4+8I6J4e1qTSjqp8n/gbvsFM8LeMPHHw9+KGkeE/GOqW+u2esJ/ot2gwc1mftKX02n/FXwDeWlo19c27pJHar/y2ZJvuVH4T1PVfjl8bLHVb7Tl0S28K8S2sk2+RZK+PqVJfXJxhJ8/Okld2tZN+Xfc8eUn7ZqLfNdfdbU+oqK+MdYtz8UvG/jmfWfFB0j+xZHGnQtMBjY77FX/61d14N1LxX8Rv2fdlhrdvY38Vy9rcanqEzr/o6d94FepTzT2kpRVPvbVa2dvkdUcVzSaUe9tuh9KUV8d6DDD8LPif4Pj8PeMV8R2urXCWupR29ykib3dEzxWx4k0C7+NHx48Q+G73V7jTdO0u3320cQ7qU5/M0lmjlGyp+/e1rrtff0F9abWkdb2tfyueyfG74i3fwx8Hpq9hbQ3U7XCQ+XMcDmut8M6k2seHdMvpUVJLu2indV/20Br5U+KvgHX/AA78IrKTxTffa9R06/8As1pJHcO6eS6V9EfBvwra+FfAGlxWrzyJdQpduZ33ne6JmnhsRWrYqUZxsuVOzeqHTqzlVakrKx31FFFe4dwUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABTKqalqNvpNo1zdS+TCnU1434v+IFz4hZ7a33Wmn/8Aj7/79fIZ9xLg8hp3q+9Ue0Vu/N9l5s0jBzdkdR4s+KSWoa30gLPJj/j5/wCWYrzG6upr6Z5riZ55n/5aSVDzRzX80Zxn2Nzyrz4qXuraK+FfLq/N3OyMVHYOaOaSON532InmV0OleEXn+e4p5Pw/mGdz5cJT93rJ6RXz/RXYSko6swYIHn+REeStix8MzTf62u403wykf3EretfD9fuGVeHmX4NKePftZ9to/ctX89PI5pVm9jh7HwqifwVtQaHXZQ6Hirq6ZGOtfpuHw1DCQ9nh4KEeySS/Axu3ucdHodTR6PXXLZIKk+yp6V03Ecp/Y9H9j113kp6UzyEpAcj/AGPUf9lV2X2VPSmfYUpgcVJpVVZNLruH06qsmlUXA4eTTaoz6UkiOjpXcz6bVKfTaNw6nkOufCvRNU3v9j+ySf8APS1+SvOtf+DOq6bvfT3S/j/74evpWfTay59Nr5TMeFcpzJNzpKMu8fdf+X4H0uB4izLANKFTmj2lqvx1/E+Qru1msZnhuIXgmT/lnIlM5r6f1/wjYa5DsvbZJ68l8VfB2803fNpT/a4P+eEn36/IM34Hx2X3qYV+1guy95eq6/LXyP07K+LsHjbU8R+7n5v3X8zzrmtnwn4z1fwTqP2vSLtrV/44/wCB/wDfSsWSN4GdHTy3Sl5r88p1KlCoqlNuMo7NaNH29SnTrwcKiUovpumfXnwt+OmmePdlhebNL1nGPs5+5L/uGvWq/OnmvfPhH+0U9rs0jxTNvtvuQ6p/8XX7Xw7xuq7WFzR2l0n0f+Ls/PbvY/Jc84RdFPEZcrrrHqvTuvLf1PpqiqkFwl3CksTK8bpuR1q3X7AnfVH5eFFFFMAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigDg/ixrF5o3hdbmyuGt5vPRN6V1mkyeZptrI332iXNcT8aP+RNP/XxH/WqnizRLzV7XSkl1iHS9DS3Tzt0ux3fFczk1N9dj6Cnh6dbB0FKSjeU9bX2S003fZHqNFeDaNFLN/wAJR4YtdQOp2K2f2iB0YfeRk+7S6hrs198L9Ds4XaS8muRbf98Zpe3Vr2Nv7ElzqMal02lt0aum/wDI94rG8Sawmg6FeX33/s8ZevPfFng97i/tYdR16HT9Bt4liijEux3qH4e+d4l0HxF4fuLv7VFEfLiuv8/QU3Ulflta5hDLqXslifac0U1zKz2btv1fddDO/tbxmug/8JL/AGnH9lzv+ye1et+HNWGvaJZ34XZ9oiD4ry+11rxD8NbRbHVNLS/0aP5FniPNXfidrz3WmeHrfTbloLbVH3eZH/c+T/4us4T5YuTb22PTxeFeMqU6UIRUZSfLONrcqV7NLqvM9aorzPw54H1TwfrEwhvvtOhNE+6ORvnrkfhp4Xu/Flu002qSwWNtcf6lP4nrT2srqPLqzzFltGUKlVV1yRtrZ9b6W76bHpvhnS9cs9U1OXVL9Lu1kYG2RW+4K62vD9CuH2/EU7m+RX/9Ceuek0C4XwJa+IP7UuNyy7FT+7WarWWi7vc9GeUe3q3qVVF3jFWju3FNaJ/f33PWPFXjS48P+KNF0yKGOSK/dUeR+2X213NeDeNNLj1DxV4YmmeTfqy232jH/AF+WvadPs002xgtU/1cSKi7q3pylKUk/wCtDysfh6NDD0HT+Jp39bvz+XyuaFFFFbHiBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFc74o8a6Z4PjhfUpGTzuE2JmsH/hd3hn/npcf9+aAPQKK8//AOF3eGf+elx/35o/4Xd4Z/56XH/fmgD0CivP/wDhd3hn/npcf9+aP+F3eGf+elx/35oA8y+PX/Jc/hd/19wf+lKUt8//AArb9qG1uOE03xRD5b/9dG/+zSu6u/ij4H1G6hubq3Nxc2/+qmktN7pS33xS8DarLDLe25uni/1Uk1nv2V488BKU5VFLVyUl8lb8TieH95zvrdP8LHzt5vhLwj8Q/Ho8caMdTlNy89hD86+YN71v/EW4W6/Z40u70jw43hnSrvU9zWiXDTExlH2vn3wPyr2LVPiF8PtedJNS06O+dfuyXVikn86v3Xxc8IX9m9tcCSe2b5Hhe23pXHHKpqM4KatJO2murvqzFYSylG+9+ivqfOt1deDJviJ8Mv8AhDrQpAmoWyXU4Rxul85K6v8A4Syy+Ev7R/i3UdeWeO0vrRvs0kaZD7ij4/SvTLfx58O7VbZYtLgjS0+e28vT0Tyv9z0/Cp9Y+JXgLX1QalYpqRX7purFZvypxyypT96Mkpcya0dvhtsNYVxV01e9/Lax5h8UPHGo/Fz4EXWtf2G2k29vqKYHnedvjH8f3PevZvgz4psfFvw90i4sC3lW0KWbb/76Imaqp8ZPCS2/2ZTN5G3Z5f2b5Ki034teCtHtvIsIntYP7sFpsSvQo4WpSre2lO7aSem9up0RpSjU53K91Y9Oorz/AP4Xd4Z/56XH/fmj/hd3hn/npcf9+a9M6j0CivP/APhd3hn/AJ6XH/fmj/hd3hn/AJ6XH/fmgD0CivP/APhd3hn/AJ6XH/fmrWifFfQfEGqQ2Fq9x9qm+55kOKAO2ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACsrXNbtPD9i93dv5cYp+saxb6HYS3l0+yJK8J8S+JbjxRqL3E/wDq/wDljB/cSvgeKeKKWRUeSn71aWy7f3n5durexpTi5Mf4o8WXfii83yjy4V/1MH9ysbmjmjmv5fxWKrY2tKviJc0pO7b/AK+7okdySSsg5rQ0rw/c6o//ADzStrwz4Lm1J45rhPkr1PR/DMNpHX69wzwJLEKOMzVNR6Q2b85dl5bvrY55VukTlND8HpBH8iV2VjoCW9a0cKw/dGKkr96o0aeHpqlRioxWyWiRykC2sUfQVJT6K2AKKKheZI/vPQBNRVFtTT+FSah/tCX0oA1KKyftc39+o/Mf/npQBtUVkeY/pUkcj0AadFZ6TPUiXT0AWWjV+tQyWKPRHdJUyUAZE+m1lz6bXV1DJapJTA4afTay7rTq7y602si6saYHkvjH4e2HiZHeVPIuv4LqOvC/E3hHUvCtxsu08yH+CaP7j19aXVjWBrGhw6lbPbXEKTwP9+N6+Hz7hTCZxF1IJQrd0tH/AIl19dz6/JeJMTlUlTm3Ol26r/D/AJbeh8p80c12vjz4bTeGWe8tN8+nf+Pw1xXNfzvmGX4nK67w2KjyyX3Nd0+qP3LBY7D5hRVfDSvF/en2a6M9V+DnxuufAsqabqhe68Pv0P8AHbV9Yabf22rWMN5aSpPbSpuR0+61fn1zXp/wX+ME3gO/Gnak7SaBcP6f8e7/AN5Pav0DhXit4KUcDjnem9pfy+T/ALv5eh8NxJw0sWnjMHG1Tqv5vT+9+frv9j0VTtLuG+tUuLd1kgddyOtXK/fU7q6PxfrZhRRRTAKKKKACiiigAooooAKKKKACiiigAooooAKKK4CT42eGI3ZGmuP+/NAHf1TvLyKxtpbiZsJEu564v/hd3hn/AJ6XH/fmj/hd3hn/AJ6XH/fmgfXU5Hx548sfG2m22l6VHPJczXIAGOnX/Gjx81rbeNPD0OsZ/sqKzVH+tblr8UfA9rcPc28Bhnf77paYen33xY8GakPLu4nuh/01tt1czpSldt9j6Slm1DDyhGlTaglLrreStdPpboY/w1axk+JOrtYR7LBrN/KX/Z3x1j+FNCl/4WQmknmz0+8muR/n/gCV2MXxc8GxTtOiyLM3/LRLbmnp8XPB63D3AV0n/v8A2b56PYaJPo7h/bWtRxj8UFHVp2aVr+urOZ8STaZH8U71vESn7AkKeRnp9yl+Hst1Dp/jSXR0C3SbHt4/f566G6+K/gy8ZZp4pJ5IvuSSWmaltfi54PtWdoFkjdvv+XbUvq75ua4SzinLDqjyPaK1fu+677edtdTmNa+JltrfgN9PnMj6vKFRl2d9/Wjxnpc+keFfBU0yttsz/pH+wW2NW8vxQ8DrefbPs5+1f89vsR31cm+M3hK6jdJpJpE/55vbmj2LafM9bWFHNqNGUPYUrRUnJq/dWstNFroSaR8SE8U65Np2n2TvaLCzNes4Uf8AfNUvgb/yL19/19GlsPiv4N02HybSOS1T/nnFZ7Kktfi54P08bLVZIP8Arnb4rVU5XU5Pa5xzxtD2NShQpuKly9b/AA31frf0OW0P7vxI/wB1/wD0N6xX8UWbfDSDRMt9u+0bsV12vfErwndaDq1tYI0dzdQug/0fZvrM8E+OfC2k+HbG21W3869t3fa32bfs+euT2T5lC/R/mfRU8youg8VODdpxsr9VCxP42VtGvPA1/OjeTarEX/4Bsr13TryHUrGG5gOYZUV0/wB2uEuvjJ4Suo9lx5zp/ckt6kj+NHhW3TYj3CIn9y2rshDkbd9z5bE4uOKpU4ONpRvrfdNt7fM9Gorz/wD4Xd4Z/wCelx/35o/4Xd4Z/wCelx/35rQ849AorL8P65beI9Lg1CzLG3m3Fd31rUoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAIXhST7yK9N+wwf88Y/++BViigCv9hg/54x/98Cj7DB/zxj/AO+BViigCv8AYYP+eMf/AHwKPsMH/PGP/vgVYooAr/YYP+eMf/fAo+wwf88Y/wDvgVYooAr/AGGD/njH/wB8Cj7DB/zxj/74FWKKAK/2GD/njH/3wKPsMH/PGP8A74FWKKAK/wBhg/54x/8AfAo+wwf88Y/++BViigCv9hg/54x/98Cj7DB/zxj/AO+BViigCv8AYYP+eMf/AHwKPsMH/PGP/vgVYooAr/YYP+eMf/fApVtYY/uxKKnooAr3EbyQuIm2S7flevNv7a8deDW/0+xTxJYf89rT/WflXqNFAHN+D/Glh40tppbVJY2hOyWOZMV0lQJGkbPtX73WuJ8TaD4sXVX1PQtaXGP+Qddf6ugDvaK8/wDDvj7VJNYg0jXdCuLG9l+5cJ/qXr0CgAooooAKKKKACiiigAooooAKz9U1Wz0Wxub6+mS1tbdN8s0n3VWrtfHf7S3xi/4SbUpPC+kSj+yrR/8ASZP+fib0rzsdjIYKk6kt+i8znr1o0IczMPx5+0Hqvijxl9stTs0K2+S3sX/jT++/+3XYeH/Edn4jsPtNk/8AvxyffSvnTmr+h65eeH79Lmyfy3r8JzzK1m0pYi9qvfo/J/p5HkYXMalGb9prFn0jzXoPgzwC90yXN2lQfCXwjLqml2etaxaNaSSpvW0k7V7BHGsK7V4r6Dg7g5YW2YZjH959mL+z5vz7dt93p9PKqpJOOxWsdNhsY9iJV2iiv2c5wooqtPdJa/eoAs1VnvUg/wBtqz5tReb/AKZpUMcLyUATPqMs3/TOoY6tR2qR1NQBVjgqTyEp9FADKKKKAGc0c0c0c0AJ5lH2io6KALEc6VMlZ9FAGvHPUySb6yI77+/VqOTzKALtUrqyzVpJqfQBzd1Y1iXVjXczWvmVkXVjTA8/vrH5HR68P+I3w3/sffqWmq/2X/ltB/cr6SurGudvrGvBzjJsNnOH9jXWq+GXWL7/AOa2Z7WVZrXymv7ai9HuujX9bM+Sea09D0CbWH/uWv8AHJXeeJvhZDZ6p9st/wB3pbffhqZI0gTYvyJX49lvBdaGJl/aOkIvRL7Xnft+Pc/dqObUsbQjWwz3/DyfmejfCHxrH4f8rQbshNPxi3cj/VN6V73XyDXuXwl8df27Y/2XesDqFsnyv/z1T1r9pwc4wiqKVktF/kfmHEeU8t8bRX+Jfr/memUUUV6p+fBRRRQAUUUUAFFFFABRRTKAH0V5i3jzxN4ldofDehNBD0+26hwPyrofBvh/WtHa5uNZ1p9Vmudv7vGI4f8AcoAh8W/Em38M6gNNhsbrUtTdN6W8CZzWdo7eN9c1a1vL37No2mI+57L78jpXfeWnnb9nz/36moAKr/YYP+eMf/fAqxRQBX+wwf8APGP/AL4FH2GD/njH/wB8CrFFAFf7DB/zxj/74FH2GD/njH/3wKsUUAV/sMH/ADxj/wC+BR9hg/54x/8AfAqxRQBX+wwf88Y/++BR9hg/54x/98CrFFAFf7DB/wA8Y/8AvgUfYYP+eMf/AHwKsUUAV/sMH/PGP/vgUfYYP+eMf/fAqxRQBX+wwf8APGP/AL4FH2GD/njH/wB8CrFFAFf7DB/zxj/74FH2GD/njH/3wKsUUAV/sMH/ADxj/wC+BR9hg/54x/8AfAqxRQAyONY12L0p9FFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAVznjHwu/iixjhh1K406aJ/NSSDrXR0UAeXfbvH3g0/6RbxeKNPH8cGRPXotjcvdWME0sXkO6K7Rv8Aw1cqreWaX1pNby8pKmx6AJ1dZFp9eXN8N9d8LfP4V11kj/58b7mOus8G6lrWp2cx1zTk065jfYPLfIf3oA6Wiqcd9azXD2yXCPcRffTf861coAKKKxPFHiC28M6NdX9w+xI030m0twPK/wBo74sHwV4cGlabNs1i+4z/AM8k9a+MOa6Dx34wufHHiq91W4d/nf5I/wC4lc/zX5fmWM+uV3JfCtF/XmfJ4qv7ed1stg5r3r9mr4K/8JNdp4o1mLfpdu3+iw/8939TXnHwn+Hdz8SvF1tpi/Jax/PeTf3Ya++9L0m10XTrexsoVgtbdPKhjT+Ba9DJcAsRP6xUXux283/wDqwOH9o/aS2Rdp9FFfoJ9EFFFYOqao7s9taN0/10/wDcoAtX2qeS7wwfvJ//AEGsz/yI9Mgg/gRK17WxSD/foAggsf45avc0c0c0AR0UUUAMooooAZRRRQAzmjmjmjmgCKiiigBtFFFADKSOR0paKANCC+SSrUclYXNXLG+/gloA16ZND5lFPoAwr6xrnb6xrvJ4fMWsK+taYHn+pWKSRuj15rrWlvpN5t/5Zt92vaL61rk9c0ZNQtZIHrnr0VUXme/k+ZSy+vq/3ct1+p5lVnS9Rm0fUILy1fZNE29ahnt3t5pUf760yvE+F3P2NqNaFt0/yZ9Q+FfENv4n0WG+t+j/AHk/ut6Vu18+fCPxZ/YOtfYJ3/0O+6Z/gevoOvbo1Paxv1PxbNsA8vxLpr4XqvT/AIAUUUVueMFFU4b+2uLma2iuI3mi+/GrfOlcv4uvvFf9ox2OgWFv5bpufULh/ufhQB2LSKnWsbxTrVzoOlvd2mnTarPu2+RB1rl9H+GFy2pWuqa/rVxqt/A3mIkfyRo1eiUAeXDRvHXjD/j/AL9PDdm3Hk2vMld/oWlDRdJtbFJpZ0hTZ5kx+c1pUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQBxPib4W6b4i1B9SSa403VP+fqB+ag8Nab4y0PV4bS/u7fV9I/5+pP8AXLXe0UAMkk2Jur5Y/ak+Iu6OPQLZ/wDj4+eb/cr6C8aa4mlaa+9/L+Te9fAfjHxG/i7xPqOpP/y2f5P9z+Cvnc8xTw+G9nHeeny6nm46r7OnyrdmLzT6ZzXr37NPw+Xxn46+33Sb9P0fZcv/ALU38CV8FQoyxFWNKG7PnqVN1ZqC6n0X8A/hqvw78FJ9oj26tfH7Td/X+FPyr1Wiiv1ijRhh6apw2R9fThGnFQjsgoorF8Qa3/ZUISL95dS/cStzQj1vVH8z7Dav+/f77/3EqhaweWiQxJUFja+RH87+ZO/zvJXQ6ba+Wm9/v0APtbX7L/v1Yp1NoAj5o5o5o5oAjooooAZRRRQAyiiigBnNHNHNHNAEVFFFADaKKKAGUUUUAM5o5o5o5oAuWN95fyPWpHXNVq6VdeYnkvQBp1DdQeZUyU+gDlb61rl761rv761rmtStaoDyXxlpX/Lyif79cnXreq2KSI6PXld9aPpt5JDXkYunaSmup+ncM5g6tJ4So9Y7en/AIK+j/h14oHirwzDcuR9piHlTZ/v184V3fwf8R/2P4n+xOcRX3y/8D/grLDVOSdu56PEOB+tYNzj8UNV6df68j6DrzKbwz408WXDpquqpo2nf88bH7716bRXtH5Acz4T8C6V4MV/sMbGaT780z5d66aiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKjmk8mNnqSsTxLe/Z7bZ60AeEftIeMX03wxPbI/z37+TXynzXp/7QXiD+1fGf2NH+SwT/AMfevMOa/NM4xDr4uS6R0+7f8bnyuNqOpWfZaBzX3f8As/eCB4H+G1hG6bL++/0y6/66PXyH8GPB/wDwm3xG0nTnTzLUS+fc/wC4lfoXXrcP4a7liH6L9Tty6jq6j9AooqC6uUtIWlbpX2p7pW1TVE0mzeZ/+AJXG6bv1K8e/uPvv9yqusajNrF9gdK24IPLRIVpgaOlWvnvvf7iVtUy1g+yw7KfSAKbTqbQB8mfGr/gpD8KvgT8TNV8DeJoPED6vpRi882lkjx/PGkwOcjsRXE/8Pfvgb/zx8Vf+CyP/wCKr5G/aa8I6X46/wCCuEvh/XLf7VpGqa7odrc2395H0+1GK/Qn/h3T+zt/0THT/wDwJuf8aAPpGiuB1D4+fDfR/HkXge98a6Ja+MZJkhTRXvE+1b3+dE2VNoHxm8C+KvHGoeD9F8V6Vqviaxie4vNLs7lJprdEdEff+JFAHa0V5R4o/ay+Dfg3xJJoOufEjw7purRvsktZL5Pkf/br0WHxBptxoP8AbkOo282kfZvtSXqTb4Xh+/v30AX6K8s0z9qb4SatourapafEnwzcaZpex766j1JNlvvrV8J/Hn4dePPCmr+JvDvjLR9V0HS0ebUb61uU2WiIm93moA7D+2bCS8+x/b7f7V/zw85N9W+a/Ffw/wDE/wAKR/8ABUqXx0/iLTY/Bx164uf7Y89fsvlfZiM59M8V+zOi61YeJNEstV0q8ivtLv7ZLm2uoX3pNC6b0dKAPF/2lP2xvAn7LNxodt4wTWHfWY3ltzpdsjjCED19TXiv/D3r4Hf88PFf/gvj/wAa8J/4LUf8jJ8MP+vO/wD/AENa+o/h7+wH8Atc8BeHb+8+G9nLdXOn28kkhurk5JHJ60Ae9fCD4qaP8bPhvo/jbw6lwmkaqjvbfak2TfI7pXZ15rLq3wz/AGXPAOkaXeanpngbwrbv9msVvrnYn8b7Ed6p69+1V8JPC9rpU2pfEbw5ax6snn2Je+T54/X9aAPU6Kr6bqVnrOnwX+n3MV9ZXKJPDdQPvSZH+46PXnGkftMfCrXvGX/CLab8QNAu/EW/yE0+O+Te8lAHEfs6/ttfDz9p3xNqmg+EU1pL6xtPtrnVLZEHWvoPmvyG/wCCMv8AyXHxv/2Lh/8ASmOv155oAipY5NlJRQBv2M/2qHfVmsLSrrybnZ/A9btABIvmLiue1K1rpKpXsORmgDgNSgrznxrpv7uO5T+D5Hr1rUrWuN1yx+1208Lfx1NWHtIOJ6GX4t4LFQrLZb+j0PK6fDO8E6TQtsdfnSmSJ5cjp/dor51qx+6aVF5H1L4b1hNe0Kyv06XEW+tmvKfgZrAuNLvdNf71s/mJ/uNXq1fQU5c8FI/C8ww31TFVKPRPT0eqCiiitDzwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAZXCeMdS8tHd3+RK7W+k8m2c14d8adY/s3wZrc3/AEx2f99/JWVWoqUJTeyTZEpKEXJ9D5L8Qaq+sa3qN+//AC8zO9Z/NHNHNfkEpOUnJ7s+Lbbd2fTn7G/hgKuueIH/ANiwh/D53/XFfUVeZ/s96Cnh74T6FHn57iP7Y/1fmvTK/UctpexwkI9bX+/U+twtP2dGMRjybK47xHrHnvsT7la+uaj+72JXDX01eodRa8PweZNJNXX6PB5lxv8A7lYOlQeRYJXXaXAIbNP9r56QFqmU+mUAFNp1NoA/Dz9tb4iSfCP/AIKdeIvGkdmmovoeo6Tf/ZT0bZp9rxX0v8Ff+CtOr/F34seEfBh+HVjpy65qcNibqPUzlcnHdfcV4x8bv+Uylp/2Mmgf+kVlX6+p4Y0q1mSWLSrGN1+5JHbJQB+JH7cnhrXfGH/BSzxRoXhljb6/qeoaTbWJzjEj6fagH8zX0t4t/Y6tv2AfgB8S/id4d8ZahqXi6Tw7/YO4KAq/ar61TenfjAryb42f8pmNP/7GTw//AOkVnX3F/wAFPv8Akxn4mf8AcM/9OdrQB+bv7N/7CulfGr9lvx58VL/xLcabqWhi9+w2UaZBNtbed+878+3pXvX/AAS18falq37O/wAcvCl5Pu0rQtO+0WOesZuYbrP5lc11X/BPv/lGr8U/pr3/AKbq8v8A+CS//JK/2l/+wPp//ovUqAPFf2B/2QtO/ay1fxfpureIb/RdM0m2t7kLYgN5krkjkHjjBrq/+Cf/AIDNn+1r48+FGpXbvomqaHrXhrUzGdn2iMZB/HivV/8Agit/yMvxT/68NO/9DauU/Yb/AOUm/jH/AK+fEH/oTUAeVaP+zj4Nuv8AgojJ8HWF1/wh66xNZHn95sS2eTr9RX7b+CfCGn/D/wAG6F4Z0kNHpmi2MOm2m997mGFNiV+THhv/AJTKSf8AYyXP/pE9fsHzQB+VH/Baj/kZPhh/153/AP6GtZHhr/grF8SfDvh7StJi+E9jLFYW62wbFyM1r/8ABaj/AJGT4Yf9ed//AOhrX6UfCv8A5Jb4Q/7A9l/6JSgD4M/4K3aw/iD9mH4X6q42Pf6rDdf992T18x+Kv2JbDR/2E7D46v4ovLzXClvI+nYH2cWz3X2ZEB619X/8FoP+SFeB/wDsZP8A21mrM+Iv/KF+1/7A+k/+naGgCl+yj4u1O1/4JZ/Et0vcPplpq1vYnvyoP9a+bf2GP2IbP9qTwv4v1u58S3nh3UNGkjt9PNqBn7QRkZPX06ete6/sn/8AKKX4yfTWP/SWOuo/4Iv/APJM/iN/2FLX+VAHjv8AwRl/5Lj43/7Fw/8ApTHX6881+Q3/AARl/wCS4+N/+xcP/pTHX6880ARUUUUAMrpbGf7VbI9c1Wpoc/zvDQBr0SL5i4op9AHN6lBXI6rBXf6lDXG6rBTQHjXiizFrqsn/AE0+asuuv8cWv7uGb+4+yuQrwcRHlqNH7Vkdf6xgKbe6Vvu0Oz+EeqCx8aWqfwXSNDX0XXyVpd82nalaXa/filR6+so5FkXevIrvwkm4tHxfFNHkxFOqvtK33f8ADj6KKK7j4kKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAMjX5vLhr5m/aT1VLXwxBbb/8Aj5vK+ifEc336+I/21tS+fwvZ/wDXzNXHjIOph5wTtfQ8/H1PZ4acjhOamtbV768gtovvzPsSvG4Lqa3/ANVNNH/1zevSfgLdalrHxj8G2D3LPG+qwu/+4j76+F/sepzJRmvxPj4VlOSjbd2P1D0zTk0nTra0h4S3iWJfw4p99deRDVp5Nlc9qt15lfoqVlZH6AYupT1if6+5RK0b6SqOlJ5mpJWgHUQR+Y6JXV1z2jrvu0NdDUAFMp9MoAKbTqbQB+Y/xQ/Ze+J2tf8ABTy1+Jmn+F7iXwZFr2k3T6spG0Rw2ttHJ39Qfy9q/TTmjmjmgD8yfij+y78Ttb/4Kc23xM0/wvcS+DItf0m6fVgRgRw21tG/6g/l7V95fHr4T2nxw+EfinwNd3P2VNasntkusZ8l/vo9egUUAfiKn7LP7YHwd0vXvhz4e0nVJvDGsf8AHymkzQvZ3QI5IJORkdelfc/7Gv7HGs/s6fs5+OrHWtl1438U2UgmtLc52hIZFhhz+J/M19oUUAfnl/wSx/Zz+IvwH8RfEF/HHhmXw9HqNraR27ORydzZ7+/55rmP2S/2Y/ib4A/bu8TePPEHha407wtc3GsOmo5G0iSQ4I+tfpjRQB+Wv7X37Evxl0/9pW7+LPwdSXUZL6VL9XtJ0S6sbjGCME9K/Rj4Q/8ACR/8Kn8F/wDCX7/+Et/sWz/tfzNnmfbPJTzvuf7ddfzRzQB+ef8AwVK/Zz+Ifx01/wAASeBvDM3iGPTrW7juGjxnO4e/+TivA7HwX+37plitrbHxXDa26/dGoWeB+Zr9g6KAPzd/ag+BPxt+NX7F/wAKdEv9C1HxH8RbHVZLnWo5LiHzf+XoAnke1eieNPgX441L/gmFB8MYdAdvHS6fp8baOPvfJqCSce+Afyr7cooA+Iv2O/2ZPFWk/sSeOfhf4z02Twxq3iCTUkXfjP761REc18c/Bz9k/wDa2+G3iTVPCHhm01LwdpusP9m1PVI7iE2RT1zn0OOK/aCigD81v+CYv7MPxM+CXxc8U6p448K3Xh/T7vRfsqGTALHzkPHPtX6Tc0c0c0ARUUUUAMqexk8u8R6gptAHW0+o4ZPMjDVJQBWuo/MhrlNUgrsX+ZK5jVY6YHmXjG08zSp684r1HxpBNJomqJb/ALud7Z0ST+4+yvzjvvH3iPUf+PjXdQz/ANfLolfP5nXVGUW1e/6H7HwJg55hh61OMkuSS/Ff8A+xbi8trFd9xKsCf7b19N/D/Vodd8GaTewTLMktunzp9AP6V+QU8zzvvld5H/6aV+kv7FeqrqHwA0Ne9pcXVt+U7t/7NWOW4v2tVwtbQ7eOcl+p5dTxKnzNTttbdPz8kfQNFFFfSn4eFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFMp9Mk+61AHHeI5Pv18Jftl3XmePNIh/uWH/ALO9fc2v18F/tif8lO07/sFJ/wCjpq5sT/DZ42bO2FfqvzPDq9m/Y7sxcftEeGCf+Wf2l/8AyVevGa97/YjRJPj1p/8AsWdzXmU/jR8fg1fEU15o/Ri9mwMVzd9JWvfSVg3Ve6j9JMi7o8P/APH47/7FMuqm8Of6yehgdfoP/Hw/+5W1WR4f+9PWvSAKZT6ZQAV82/8ABQ3xlrfw/wD2RfHniLw5qVxpGsWZ0822oWR2yR77+2Q4P0J/OvpKvlb/AIKhf8mLfEz/ALhn/pztaAPzn+Ed3+2f8XvAtx458E+NvFOvaXZXBUp/boMhI64hdua+zP8Agmz+2rr/AO0FDrfgvx263firSIPt0WogAfabckDBHqMj86v/APBH7/k1Sf8A7D93/wCgrXyp/wAEzP8AlID46/69NX/9LY6AP2Hor81f2uP+Cm3jLwl8WL74afCHQre/1LTbn7DcX81s109xc90hhHbr61q/sY/8FJPE3xK+KkPwy+K+iW2meIbtjHaahaxPbN9pHSG4hP8An1oA/RKivz6/ZZ/bk+J/jz9rXVvhL8RE0WMWp1GxEmn2rRuLq2PTrzwDTv2zf25viT8I/wBpTQfhb8OY9GMl9b2iN/adq8jfabmTAzzx2/OgD9AKK/Pz9t7/AIKLa98FPiH/AMK2+HOl2mqeJ41jXUNSul3Ykf7sMcXrg+vpXF/sw/8ABTfxzefFvTfh58Z9Bg06TUrlLMakLV9PubaVziPzkPbn2oAy/wBvr47fELwD+2t4Q8NeG/GetaLoN3baSZdOtLl44zvuXBz61+pHNfj9/wAFLP8AlIB4E/689I/9KpK+yv28/wBt3/hk/TdI03RNMt9X8X6yjyQLdf6m1gzjPvQB9ZUV+R3gr/gqr8Y/AvijSn+KPhW3u/DeoAEeXpr2Fx9n6b7c5r65/bt/a01/4C/BnwZ40+H76dfR+Ir9Pn1CJ5Ve2e2dxxmgD62or8fvEn/BVP46T+G9I1bS/DWl6Vpny291qcmlu8N9dgZJyTjt0Ffe3wD/AGuNL+Jn7LMnxa8RWy6QulW9z/bNrajPz2/p35/rQB9EUV+QPiD/AIKp/HHxhqmpap4L8KafZeGLD55Yv7Me/wADsbibPp9K+5P2Rv2yrf8Aag+Fev6m+nR6R4t0AbdQsFyQR/BIn8vrQB9L80c1+R/gr/grt8SWg1ZNZ8M6XrOq3KImjrY2rxos2cdM8193fsT/ABX+IPxh+Ed1rvxM0t9G8SJqs1r9l+wPZbIdibPkegD32iiigBlFFFAHSad89jD9KtVS0j/jxSrtABXP6xHXQVk6wlAHnmsR1+Xmq2v2HVb22/54zOlfqVrFfmF40jSDxnryJ9xL+b/0N6+Zz34ab9f0P27wxnati4d1F/dzGLzX6C/8E+7jzfg9q6f88dZcf+QYf8K/Prmvvn/gnj/yTPxJ/wBhj/2jHXl5O7YpejPtPEGKlkcn2lH8z6wooor7o/l0KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACqlxqVtZ/LPcRQn/berdfFf7Wnhi18aftH/AA70G+aSO01G2htneH/buXrOpLkjc5MTWeHp86V9UvvPtGORZF3ryKfXxx8OfDMv7Pv7UmleAtJ1O7vvDeu6c939nuiG2N5c3f13W/619At8ffh7Hp11fv4s037JaP5M0nmdH9KUZpr3tCaWKjJP2nutNq1+x6NVe5uobRN80qwr6u2K4vxZ8avA/gXUU0/XvEljpuoMOLeV/nrxH9u7UbfVfgh4dvLKdLq1m1uF0kT7jp9luacp8qb7FVsTGlTnOOrj0ufU6VBHdwyTPCkqecn30rzjwB8XfBeoJpPhe08R6fc67HYwqbOKTk/IK8j+Fv8AyfN8S/8AsE/+zWdJ1FpbqKWJinBR15nbfbS59W0V57qHx08A6R4gfQ73xVptvqqNse2km5R/StfxN8SvDHg2+sLPW9atNNub44to53x5v0q+Zdzf2tPX3lp5nV0V5zY/Hv4eahb6lNbeLdNlh075rlxOMLW94L8f+H/iFp733h3VLfVbRH2PJAchWo5le1xRrU5u0ZJv1OoplPr5S/bH1bUdY8UfDvwBBeTadpviW/SO+miHbzEQD9ampLkjcnEVlQpudr/5vY+pba6hu03wyrMvqjZqxXyB4b+A/iT4C/G/w4/gh9R1PwfqQ2av9qbO2voPxZ8avA/gXUU0/XvEljpuoMOLeV/npRm3fmVjOniLxbrLkadtX+T0O0nuobRd8sqRp6u1SpXzN+3BqVvq3wDsryzuFubaXVbZ0mjPH3H5r1fwR8QvDskWjeFv7Ut/+Egj063kOnZ/eY8lX/lVcy5uVlLEL2rpvS1te9+h30jpAju7bEognS6TfE6un99K82+IHjDwV4m0nxX4L1LxFDazrps39pJGf3ltBs+d/wAjWD8M9e+HnwZ+EOkJbeKo5/DLXE0dtqN03DuXdz2pc6vYbrxU7XVu91p8j26iuG0X4xeCvEXiKTw/pviOwvdYjGTaRSZNP8QfF7wb4U8QW2hav4isbDV7kfu7WaTBNVzLuX7aFubmVvU7aiuY8I+P/D/jpLp9A1W31RLOTyZvIOdj109O9zSMlJXi9AoooplBRRRQAUUUUAFFFFABRRRQAVDdf6l6mqG6/wBS9AHD65Xwd+2J/wAlO07/ALBSf+jpq+8dcr4f/bLtfL8YaDN/fs658V/DZ42bK+FfqvzPn2vdf2Jrry/j3p3+3Z3KV4VXrX7Jt9/Z37QHhT/beZP++4Xry6fxo+PwbtiKb80fpFdVi3Va93WPPXuo/STImq34d/181VJqn8P/ALu8f/coYHa+H/vT1r1i6D/x8P8A7lbVIAplPplABXyt/wAFQv8Akxb4mf8AcM/9OdrX1TXyt/wVC/5MW+Jn/cM/9OdrQBwX/BH7/k1Sf/sP3f8A6CtfKn/BMz/lIB49/wCvTV//AEtjrpv2Af25fhb+zd+zteeH/Ft/f/2+mp3F6mn2tlu6gYGenb8Kzv8Agkf4d1Hxl+0h48+I72/lactnONxPBuLm4BC/gA1AHinw9/aE0/8AZv8A26PH/j3WNLm12NNb1qIqpwSZppOef881e8PfGey/aC/4KV+DvH+m6a2k2mreJdJ2WshyfkWCDn3+Wtn4d+OdB/Zd/wCCjHjrUfiJbSLpSapqysQudv2iQyRP9MEfnX1L8M/+CiA+L37VWlfD34e/D3TNR8L3d8iJrEg2XYt0XdNcHjg9evpQB43+05Z/8M8/8FTvBnjII0ena5qGn6mxzxtm/wBGuf5Mfxp3wqhb9of/AIK2+ItYLFtM8O6rc3PTgx2KfZof1C16n/wWa+HfneBfA3jm1bEml30mmsPaXLD9VrG/4I2eA3urf4mfEnUMNdX1zHpSu3f/AJb3B/VaAPnL4vfFa0+C3/BTHxV471HT21e10TX3lNqhwT/o+Bj865n9oL9ozTP2oP2sPBvjHTdGm0e1MmmaebW5IJ/d3Pt9a9G+Muvaf+z/AP8ABUbU/FHi+B5PD66quosAM7ra4tcA/wDjx/KvoDUP+Ck+l+LvjzoHgr4U/D7SfE2k6pdW1rHqV5bvbTGRz6e3v6UAeN/8FLP+UgHgT/rz0j/0qkqP/grl/wAngeAP+xb0/wD9OF7Tf+Cpkn/CL/ts+DtcuxtsE0rTbr8I7mYn+VZ3/BT7xdpvjz4m/Cv4s+GnfU/Ceq6AI7G6KNHue2vZ8g578igD2H/gtN/yLXws/wCvrUv/AGWuY/b2/wCUdP7NH/XnpP8A6aa8/wD+Ckf7XPgL9p3SvAFv4Hk1C6fTGuLi7F5bbSu/HHv0Neo/8FFtJvfDH7Bf7P2i6j8mpaaum2lyM/xppmMUAdJ8Ref+CMViP7ulaZ/6dkrzf4J/8ohfi1/2Fn/9GWVc34q/bC8Baz/wTjtPhHAb/wD4TUW1rYkEcfub1J859MCu9/Zw8K33ij/gk18VLC0t8vJe3lz7nyfs0n8gfyoA8X/ZN/bb8P8A7Pn7P/jL4f6h4Vu9YvvENzdP9ptnAA8y2SHv9K9M/wCCP33vjb/2CbX+VzWN+wj+2L8Mf2e/gL4v0LxbaPceJv7TuNV02M2QkjuC1rHEiE9uQfzr61/Yw/am1z9qLwl8R9SvfBOleFdM0u1SJbrTc/6RO6Pxz/nmgD5S/wCCO/hnTNX+NHi7VbmFZtQ0vSlexB/vE4P6AV+vHNfk5/wRj/5KZ8Q/+wRbf+hNX6x80ARUUUUAMooooA6HSP8AjxSrtVdPG2zg/wByrVABWZrH3K06oap/q6APPNcr8wvGMn2rxhr039+/mf8A8fr9OfEEiRo7vX5ZX119uv57n/ns7vXzOe7U/n+h+3+GMf3uLn2UF9/MQ8198/8ABPH/AJJn4k/7DH/tGOvgbmv0L/YEtRZ/Be+kP/LxrMz/APjkK/0ry8nV8V8mfZeIMuXI5LvKP5n09RRRX3R/LwUUUUAFFFFABRRRQAUUUUAFFFFABRRRQBQTUrOSXyluIml/ubxmr9fnn8LvgHovx1+KnxVh1K+1DTn03U3e3ktTjDPNPzXf/Af4teJNM/Zv+IUl1fG71DwyZo7O6kHJABI/WvIp5g5u842TvZ3v8O/Q/QcbwpCinHC4jnnF01KLjy29rblad3ffXtufYP2qH7R5Hmp52PubvmpZ7qG1C+bMkf8AvtX55af8CRr37PFx8YX8Sat/wlh8y/3e6XLr6b9/41sftH+Kr7xp+zT8Kdc1Eb9RvJGad/fAH9BUf2i1BzlTtopLXdN2+RvHg+lVxNKhRxXMnUdKT5WuWaTel37y030P0AqpbXUN0G8qZJP9xq8DT46D/hlP/hPPPT+1P7P+z5xz9u/1X57ua4n/AIJ3f8ib4r/7CCfyNdf1yLq06UVfmVzwXw/WhgMVja0uX2M1C1t3ez1v006O/kfWV1eQ2sYeeVIB/ttVuvlD/goZ/wAkz8Of9hj/ANoyV0/hP47D/hlX/hN7hw+pWOmvbyZ/ivEzGo/4E+Pzo+txVadKStyq4o8P1qmW4fMKL5vazcLW2ey18/TQ99gu4brf5UyybfvbG6Vbr4z/AOCeru2m+N2f/n7tv/QTX0HpHx2+H/iLXv7D0zxXpt1quNq28c3L/wC63eqw+KjWpRqS93m6XMs2yOtluOrYSjeoqdrtRfVJ3dr23PSaZJIsa724FcX4h+LPhHwrri6Lq/iCx07UjD9pEFy4Q7PWstPHfg74peCvEQ0zxBb3emLbyw31xbt81ujowP6fyro9rC9k1ftdHkRwWI5VVlTkoO3vcrtrt/wO56Ba3UN3HuglSRP9hqt14L8F7r4dfBz4Syz6V4sS+8Nf2g+/VLpuPPfGRnFdlp/x48BatrVto9l4o0241S6jWS3t1k5k3dMVEK0XFObSb80deIyyvTq1I4eE5wi2ubkktt7rW1uqex6RUEjpAju7bErl4fiR4cm8ZTeFU1e2k8QxJ5j6fn94qbN2fpivP/ix4+8P+LvhD8TLPRtUt9QudM02eO6jgOfJfa3B/I/lTnWjGLfa/wCCMcPl9evVhTlBxUnHWz0UnZPpo+mtn3PaIJ0uk3xOrp/fSp6+fP2V9f07wz+y34W1HUr2HT9PtxdB7q5OAP8ATJq9E8I/GTwX42jvG0LxFZajJZxtNcJFJ86J/e29cUqdaM4xbdnJXtc1xmWV8LiK9KEXKNKTi5KLto7a7pX7XO8eTZVe1u4buPfBKkyf7DV8f/B347Dxd8WPiXomv+MFl8PX0lxBoi5xiPzHzs/7Z16v+zno/gX4d/DrVP8AhFvE41jQVvZLm41C4lUpE+xMjOOnSsaOKjWa5Vpr1XRno5hkNTLYSVdvn9yyUXytSXWWlmtrWd3fse6UV594T+Nfgfx3qT6doPiax1LUVGTbRP8APRq3xs8DaFqmo6fqXibT7LUNPTfcwTvteMYrp9tTcebmVvU8X6hjPaOj7GXNa9uV3t3tbY9BormvBvjbQvH2jpqmgapb6rYN8vnwHIrpa0TUknF3Ry1Kc6U3TqJprdPRhRRRTMwooooAKKKKACiiigAr4o/a4m1q1/aK+Hcnh63S61yO2R7GCX7jTfaX619r18sfHLwtrerftRfDHVLLR7+70yx+zfar2C3Z4YP9Jc/vH7cVjWV429PzPNzCLnRUV3X5lj4RfCfx/wCIviynxJ+Jn2Wyv7Gz+yWOnWeMD1NeS/sl/BTwv8T9a8a3/iaxOqrY3KJDbMzpGN+/3r75r5Y/Yr8Ka54WPj0a3ot/oxur+KSAX1u0JkGH6Z+orN00pxW61OWphYRrUo25leTd9dbI8x+H3gDRfiz8Qvjrd+JbVdSubCS5e0f/AJ4tvn6Vx2s30t1+xToiP9238X7E/C2mf+td1q2n/ED4FfET4lDR/BN94k0/xY7m2vbVHdIy7PwfzqDxp8GPFnh39k3w94e/sW8vtem8R/2pcadYwPdSW6PDMDx7cfnXNZ2dlrr+Z5DhLkmuV3SlfR9ZaDvG3wz8PfDf4q/AOXw7p/2B9RurJrn3/fQV2XhG5ex/bD+L9wg/eQ+HpZE+v+imuSjtfiN8UPi58L4NX8DXnh9PCkltJPdSK/kOqPGzvv8Awrtbjwn4l8L/ALWuu38nh261Dw14us/7MOrQ/ctlZE/qKtb3S0v+h00173NCL5eddH/Lb8z5f0DUfh/J8G/EltrFvcP8QZrvfp17h87Pk/8AtleofFCMeLfD/wCzpbaluu0vbZLaf/bTzoEqz4B1D4v/AAP8Pat8P9D8D3kuq3GpG5h1pLZpLfafLTr9ztXoHx28H+M9X8W/BSa+0+81vUNPdJNVu9OtHeCFvOg3n5Onf8qzjH3f+B5nNTov2T01sk1y2+166nJXXwT8HJ+2JZ+E00tU8Ovp5um0/e+PM8mtv9ldYfAvxb+M2m2CMNM0qSbybX/Yhnm2V2154X1l/wBtjT9d/svUP7ETSvKfUPs7fZfM8lxjf69qpfs4+Fdc0n4//FzUr/Rr+w03UL+5e1vLi3ZI7j/SXP7t/pW8Y2mn5v8AI7adHkrRcY29+XTpYzv+G9j/ANE51T/wJ/8AsK9C+IHwt039qH4b+G9XmNx4c1bykvbGf70ltvH3H9a92r5w/ae8L+OU1/wl408FpcaqdBkL3GjWv/LcVq4yjF82qPRqU6lOnJ1n7RdrW67nJ+CvHfxJ+DHxg8PeAvHGqp4o0nXPksr/AJaT8a4X4feANF+LPxC+Ot34ltV1K5sJLl7R/wDni2+fpXVeFk8d/tBfHLwp4t1rwfceEdD8N5IW7PJPXFc9q2n/ABA+BXxE+JQ0fwTfeJNP8WO5tr21R3SMuz8H865+zeqv+h5Mr2jKScoKTtdPblt+ehyU15LdfsN2wb7tv4pEa/hn/GvUviPanwP8cvgj4yUiO21KzttLuP8A0D/0G5P5Vn6p8APFlj+yAmgLpjv4i/tT+1pdPj+dz7fpW/8AFrQPEHxa/ZV8P6gnh7ULHxPpcyMmkorfaQyO9vj1zjmhRaW2tl+ARpzUdYu6jFr5P8zivBtqfGHh/wDaN+IX/LO9iurKzf8A2MF//QPIrjPGH/JmHgD/ALGC5/8Aa9e/+A/hrqvhX9jnWNG/su4/t3UtNvLh7H7O3nee+dibPyrx/wAV/D3xVdfsn+CdHj8MazLrNrrNxJNp8enym4RD5/b8qUovl9UZ1aM409Vq4P73K5veLvhv4f8Ahh+0N8GE8N2A01Lwwvc4+tTeH/AOhfFr9sn4j6d4msV1G2trZ3jRunyfZUrt/jD4V1vVPjv8G9QstFv7rTtPMP2q7jt3eO2+f/lo9cnr9r49+Ef7UXijxJ4f8F3fii31228i3IOIRu2P9/t86VTilLbS/wChvOnGE9Y+5zro9uU3/wBgWP7N4c8bQ/3NWX+Rr6zr5N/YC3/8I742837/APa39DX1lXRQ/ho9fL/91gFFFFbnohRRUE91DajdLKsY/wBtsUAT0Vm2WtWGqs62V/b3bp9/7PKj7KyPFHxA0fwfLHDqMjJM6b0REzQB1NFebf8AC7LS6/5B2iarqH/XOCu8vpJo7GdrVA90Efykfjc1AF2ivNFuPiVfLxbaXpw9yTXR+D7HxFZLdf2/qNvfM+3yvITGygDqKo6hfW1rDtluIo/+ujVzvi3wCniy+S4l1W9tYkTZ5Nq+BWZb/BTw3ZfO6XF26/8APaagCxrHavjr9tLTfk8L3/8AtzQ19maxHXzL+11o/wBu+GP2n/nwvIZv/ZKxr602edmMefCzXlf7j4trr/gzrH/CP/Ffwhf/APPHVbbf/ub/AJ65CiOR43jdPvpXjLRpn59CThJSXQ/Xa6rKnpfD+sp4m8MaXrEX3L+zhuk/4Gm+knr6BbH6impK6Myeo9Kfy9SSpJ6o/wCrm31QzvNLfZeJXQ1ykEn3HWurjk3puqACmU+mUAFcT8XPhT4c+NfgDVfBXiu1e98P6oYTc28czwltkyTJ86f7aA121NoA+QI/+CWH7Oa9PB90/wDv63d/419NeA/h94a+F3hyDQfCmiWegaNAcra2a7Ez610PNHNAHhvx1/Y1+FH7R0y6j4y8PM+rRjYuqWMj21yfY+o+tWfgP+yX8Mv2bftMngfw+bW/mHlz6pdyPc3LD0+n0r2Wqepana6JptzfXtxDaWVsjzXF1M+xIkT77u9AHK/GD4Q+F/jp4FvPCPjKxfUtDvHSR0id0fKPvQ70qt8G/gn4U+Afg1fCngzT307SFme68uSZ5z5j+9fK/ir/AIK8fBvQ9efTtP0/xH4htwPm1SwhiUfgCQTX1D8Ffjx4L/aF8HR+JfBWqLqFh9yaMjy57Z8fcmSgDF+O/wCy18N/2kLe3XxxoQvbm1GLfULeR4LmIelY3wN/Yt+Ev7O2ptqfhLw6V1sZxqepXL3NyM9cen4VzvwR/bz8BfH74tar8OdB0jxFZ61pqXLyPqNvbJat5L7DgpM9fStAHlvx0/Zt+Hv7RelW9h470Aap9iG60uopHgntx6I6VmS/sl/DS8+C2mfCzUtBGs+ENL/49kvpH86E/wDPRJq474r/ALeHgX4QfHDTvhVq+keIpPEeoNaKlzYwW7Wq/aTxy83H5HrSfG79vDwF8Avi5pnw417SPEd7rOox2zxvp1vbPap5z7E+/MlAEHwt/wCCdPwO+EviiDxBpnhya91S1Pm27apevcx259cdM14d/wAFoP8Akg/gb/sZP/bWavoD9pz9uXwL+yjr2k6V4t0rxHqL6pbvcwyaPb20nGcZ+eZKl/at/Zksv2xPhz4f0w+ILjwyltdLqiOlt9p6gg/zoA8F/Z9/YN+Dnx6/Zw+GXifxLoEsWsyaMhuLjT7p7b7T6Z96+2vA/gPQPhv4SsPDHhrTI9L0PT18q3s4Tkk+tY3wT+F6fBf4S+F/A8WpPqyaJZ/ZftTps86u5oA+VfGH/BNH4B+M/ER1mXwrLYNO297XS797a1/z9K988G/DHwv8OvBi+EvDWjQaRoEayKtnbHJJPeurooA8X+BX7I3wy/Zy1TU9R8DaXc6ddajD9luPMv5rrHNey80c0c0ARUUUUAMooqfTo/PvEoA6SNfLXFPplPoAKzNY+5WnWRrj/u6APH/i3qv9j+CfEN//AM+1hM//AI5X5m8198/tX+IP7K+Eur/37x0tUr4G5r43O53qwj2X5s/orw0w/Jl9fEfzTt9y/wA2w5r9M/2N9LGlfs9+HB/HObi5/Od6/Mzmv1v+D+gHwv8ACvwnpDDa1tpdqjf7/ljf+uaMkjetOfZfmw8TK/Ll1Ch/NO/3Jr9UdlJOlvEzyuqIn33eiC6hu13xSpInqjVFqWm2+sWE1ndJ5ltMmx464a4+CHh/79u97Yn/AKYzV9kfzqejUVgeE/DP/CK2Mtv9vuL/AHPv8y6bJrH8Sab4zk1JrjQ9VsoLPH/HrdJ/9hQB29Fedaff/ECC9tYr3TtNmtXlVJp425RPpvrsNc1VtF0q6vEs5bxoefJg++9AGrRXmyfGzSIzsvdO1Kwb/ppBXYeGfE1j4qsWu9Pdng3bfnTbQBs0VmN4g02K8a0k1G1jul+9C8yB/wAqvxyLIu5G3igCSiiigAooooA+Q/2O/wDks3xm/wCwh/7cz1578Iv+Ta/jp/181N4D1/4i/Bz4kfEe+0v4Z67rq61qTtbzta3CwEec+x87OmCK9Q+Cn7Pevaf+z/4w0HXjHY654p8xyn/Pv8mEDV8vRjKoo04p3XPf57H7nj69HB1K2LrVI8tWWG5bSTb5LOWibtbzsZXg/wD5R8Tf9g+8/wDS2SvIvi9/yaT8If8ArpcfzNatpe/FrR/hPJ8GU+G17yHgTVURvL2NMXzn7veup/aG+DviTR/gL8NvCmm6XqHiDUNIdhc/2Xbvc9qxqJ1KL5U/dgk9GtbruduFlSwWYQ9rVj+9xM6itJP3HCSTdnpv11PO28J6svxTf4D8/wDCPP4p/tPd/H9l2f8Axmvbv2Bfl0Pxz/2Fv6Gvd/8AhVOh/wDCzv8AhPPLf+3fsH2Hdn5Nmc7sf3u30rxr9i3wzrPhfSfGUes6TqGjvdaqZIYry3aEkY7fmK7qOFdDEwb/AL33aWPmMdn1LNslxEVo0qV9k5TcnzyS63stSh/wUM/5Jn4c/wCwx/7RkrwS88K6zZePp/gjCBHoWreILbU0b+5A6c/+OCvor9ubwvrPi34faDaaFpWoavdJqgkaHTrdpnA2P6V6zZfCfRJvHGk+Orm2k/4SC00xLBD/ALP+c1NbCyxGJnbT4fu6o0y3PKWUZHh4z95v21lo2ppxcJNdLO58v/s7aLpUngj446fqOoNoOiC52T3VscPBbJ53P+fWvI/ibqHwtsfBmlRfDyDVv7fsb4Z1q8jKG4Xvk557dhXrPg34U+LtQ+Fvxx0lNC1Cx1DU7+GbT0urd4ftKJM7/J/nvXG+Ko/iF4u+AfhzwdB8MdYtI9D1D55VtH33LBJuRBs/2v1FedUi/Yxg49Hrytv4np5b7n2ODrUv7SqV/b3TqQuvaRjFL2UVzSX2037tr2ve/n3/AMYPDmn+P/2w/BGla3ai7sL/AEmHz4D/ANtnql8N/Dtj4O+LXx80HSo/sul2/h+88m19K7bxN4S1u4/bB8B60mjalNpFrpaxT6jHbsYUk2TcO9UNF8Ia9b/Gb45ahLoeow2OqaJdxWV1JbP5dzIegjPeuz2T9o58uvO9bdOU+fjjIfUoYf2q5Vh46cytze29d7a97HlFj/yYpqX/AGMx/pVn4h/DTQPAvhn4Ca7o1mbDUtUNrc304kf528u1fn8c1Ne+G9T8L/sT3+n6zpl5o98PESyG3vbd4ZOox/I1Hn4g/FYfB/w6/gq4tNM0KOzki1ZQ7wXFtsh2zb/9wfzri5VyqLi3LljbTzPpadWXtZ1qdVKkq1Zy95JNez9fe17dT1Tw9/ykM8Sf9g9P/SKGuK+G/wDyLP7Vn/bT/wBDva3/AIm6b41+GH7VU/jfQvBt54rtNTt0RRaK3ykQpF+lVvgr8PfGWo+G/j1ZavoNzpWseIE22v2qN0S5l/0nlHfqOR+ddfLL2rp2d1KfR9VofPe1pQwEMU6keV0sNH4le8KkebS99PQg0bR/B2qfsaeBG8b69qGj6Nb3l1Io044kuJvtVzgfqa5DwjrHgW7/AGmPAL/DzSrrSNJuF+zXdrepnzt+9G++71U1jwT491b4CeHtIfwVqMU/g/U5t1rJbt5l3HKd+/Z7bv1r0KSTxx8Tv2hvhv4tvfAGp+HdJtUVDuRpPLX5zukfYNnasVeThaNmuTWzu++vSx6UvZ0YYmTrc0ZvEO3tIqMea7j7v2nJNO99NvIzfgn4X0T/AIXD8dkGl2OzSzf/ANnp9mT/AEb99MnyV5/o+qT2v7E+vRRfeuPGPkv9DbQv/SvVtL8L+Nvhj8e/iCV8I3usaD4w+07NRtlZ0gV974Nc54M+DPivxF+yb4k8PvoV9Ya/H4j/ALTt9OvoGtpLhFhgxx78/lS9nKzhGOtqnR9dhxxuHU44itVi4SlhmnzJ6RTUtL3Vpb3Xm7XI/Gvw90L4Y+Iv2etX8OWQ02/1SS2a7k9Ri1/+vW1b/D7Q/iR+23420rxDYR6lYpa+cIG6Z8uHrWboum/EH43eNvhfYal4KvfDWl+DGja6u7pHRJCgjD/f/wCuYr0jwR4V1ux/bS8Ya5c6PqEOjT2DRRajJbsLaQ7IeA/rwfyrWFP2ko2j7rlHo/5dTgxOMqYWjUjUrp140Kuqmm9aqcFzX35dkne2hT/YQtU02T4l2EX/AB622qoif+P19cV8v/sg+GNa8N6t8SW1jSb/AEsXWqrLbG6t2h8xMPz+tfUFe3gFy4eKfn+bPzbiupGtnFacXdPl1Wv2Y9UFFFFegfJBRRRQAUUUUAFFFFABXnl98UprW8nh/wCEZ1aXyXZPMjSvQ6KAPOf+Fu3H/Qpaz/35o/4W7cf9ClrP/fmvRqKAPOf+Fu3H/Qpaz/35o/4W7cf9ClrP/fmvRqKAPOf+Fu3H/Qpaz/35o/4W7cf9ClrP/fmvRqKAPOf+Fu3H/Qpaz/35o/4W7cf9ClrP/fmvRqKAPOf+Fu3H/Qpaz/35o/4W7cf9ClrP/fmvRqKAPOf+Fu3H/Qpaz/35o/4W7cf9ClrP/fmvRqKAPOf+Fu3H/Qpaz/35o/4W7cf9ClrP/fmvRqKAPOf+Fu3H/Qpaz/35o/4W7cf9ClrP/fmvRqKAPOf+Fu3H/Qpaz/35o/4W7cf9ClrP/fmvRqKAPOf+Fu3H/Qpaz/35r5/+It98YLX4kXPiXwNJrL6feQeXJo+pb3ht39UR/kr7GoqJR5lZmFaiq0eVtr00Pl39ljQ9V+E+gvpuq6RqM+qaxfLNczbP3cWa+oqKKcYqKSRVKlGjBU4bI5bxc3inzLVfDqWWxv8AXPdVzzeGviFeD/SPE1ra/wDXpD/9hXpVFUalT7O8lj5Mr73ZNjvXCQ/A/wAOx/PO97d/9dJq9GooA5/w74P0nwqJv7Ns/spm+/h3fP51qyWtvO6u8KO6/wAbpVuigAooooAKKKKACmSfdan0ygDlNYjryL4y+H/+Ej+HviGwT9472b7P99PnSvZ9VjritVjotcicVOLi+p+XFFdF8RvDn/CI+Ode0r/VpbXLon+5/BXO14DTTsz8wnFwk4vdH6Jfsk+Kv+Em+Bukf899Nd9Pf/2T/wAcdK9Tmr5B/YR8Y/ZfEPiHww/3LyFL22/30r7Cnr2qElKmmfoOX1vbYaEvl92hj3FZz1sTVnT10Hom3o8/n2Cf7HyV12jz+ZZ/7tcB4fn8i5eH+/XX6XN5Nx/v1AG7TKfTKACm06m0AR80c0c0c0AR18c/8FWPF154Y/ZL1eOwG1tY1C3025P+yckj/wAdr7Gryj9qH4E237R/wX8Q+Bbi4FtPfKklndNyILlCHTI9P8aAPi79gX9iP4T/ABW/ZT0bxR4u8PJrGs+IHuwbw5DWwjuZIV288HisX/gmz+zv8WvgD+0Z4rHiDwxqWk+ELvS5rYXV4oEdxIkyfZsfhmvE/Dvjj9p//gnHu02+0Nn8GG4yVu7Y3WlSE8/JcJyDX6Lfsa/traB+1roWpKunHw94o0weZfaSDkEdpEf/ACaAPgz/AIJof8pAPHP/AF7at/6VJX6deLP2kPhn4F8cWvg3XPGOmWHiq4MMcWjn552eb7lfkt+xh8T9M+C/7WnxZ8aayrLpuj6XrNwyLySftUexB9a9x/4JzfCrWv2hPjR4n/aS8fZYC+ddLyePtXcj/YhTAoA+o/i5pv7Mcnx60qfx9Joo+KnmWZsVurm5S56/6NXwx/wUq/5P+8Df9e2k/wDpU9Tftyf8pN/B3/Xz4f8A/QlqH/gpV/yf94G/69tJ/wDSp6ANf/gtF/yVL4ef9ga4/wDQhX6iWviTSfCPw+tdX1vUrTSdIs7CF7m+vpkhhhTZ/G71+Xf/AAWi/wCSpfDz/sDXH/oQrc/4K6eNNbtfBvwl8L58vw9e2j39xj+OdCBj8mJoA+6vAn7X3wb+JniSLQPDXxD0fUtWk/dx233Hm/3N9ewV+VviT/glbo3jTwX4V8R/AX4hW+o3BO6/1HWNT/0b/fhe3g45r9L/AId2uvab4D8P2/iy7t7vxPFp0CapdWru8MtyifvnSgDoKKKKAGc0c0c0c0ARUUUUAMrX0SH783rWRHH5ldRBD5EKJQA9KfTKfQAVz/iKSugrjvE119+gD4w/bZ8Tf8i9oP8Av3r/APoCV8rc16T+0L4q/wCEu+LWtzJ+8tbN/sUP/AP/ALOvNua/O8wq+2xM5rbb7tD+v+FcC8uybD0WrNrmfrL3v1Ok+G/hl/GnxC8PaF2vr+GF/wDcd/nr9gq/OL9hXwePEHxm/tRuY9Fs3uMf7b/IlfpBX0eS0+WjKfd/kfjniRjFWzGlhU9Kcfxk7/kkFFFFfQn5GFFFFABRRRQAyRVkG1uaitrWG0RlgiSJPRFxViigDlda+HPh/wARXb3d7Y77pvvyK7oTWZpfwf0XRtVtr+ylvYHhfeI/Oyld7RQBkeI7G91TSJrfT77+zrptuy6ArjP7E+I9lzFrmn3yf3J05/8AQK9KooAw/DLay2l/8TxLdLzd/wAup+TbWhfT/ZLOafY03lIz+Wn8ftVyigDzn/hbtx/0KWs/9+aP+Fu3H/Qpaz/35r0aigDzn/hbtx/0KWs/9+aP+Fu3H/Qpaz/35r0aigDzn/hbtx/0KWs/9+aP+Fu3H/Qpaz/35r0aigDzn/hbtx/0KWs/9+aP+Fu3H/Qpaz/35r0aigDzn/hbtx/0KWs/9+aP+Fu3H/Qpaz/35r0aigDzn/hbtx/0KWs/9+aP+Fu3H/Qpaz/35r0aigD5g/aUutc+LPwxuNA0jwvqi3slxBKBjpXZfDnxtf8AhX4e+GNEu/C+qfatN0y1tJuP40hRa9torFUoqq6q3asejPHVamChgHbkjJyXe7tf5aHnP/C3bj/oUtZ/780f8LduP+hS1n/vzXo1FbHnHnP/AAt24/6FLWf+/NH/AAt24/6FLWf+/NejUUAec/8AC3bj/oUtZ/780f8AC3bj/oUtZ/7816NRQB5z/wALduP+hS1n/vzR/wALduP+hS1n/vzXo1FAHG+GfH0viLVPsbaDqNh8m/z7pPkrsqKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigDF1WOuN1WCu/1BMx1x2qwU0B8Ofte+Ev7N8W6dryJ8l/D5L/76V4BX3p+0T4L/AOEw+G+qQxJ5l1Z/6bbf76V8F15GIjyzv3PhM2o+yxHMtpa/odR8K/Gr/D34haD4hX7lncp53+3D9x6/UDz0urZLm3dJIJk3pJ/fSvybtbWa+uUht4Xnnf7kcab6/RH9mXVdVuvhXp2m66nkappX+jf7fk/wV04ONSUZNRbS69EdeTYqMZuhJ/FqvluejTx1SnjrUnjqjJHXoH2Bl/6t9611lrdfarZHSuXkjq7od95E3kv9x6QHoVjdfarfNT1g2N19lmreqQCm06m0AR80c0c0c0AR141+1J+0xof7K/gOy8Va7peoaxZ3Woppvl6aQOXR3ByTjtXsteU/tN/ATSv2kvg/q3gnUrgWpuP3lnfYz9nuU+49AF74N/FLQv2kvg1pPjCz05xoOvwuh07UNj/8tHhdH9elfl5/wSzUaX+3F47sdOOzTE0rUhz/AM8UvYAKztP/AGT/ANtD4N2d54N8Ivq//CPXHP8AxIdZhS2Oe5ywINfY/wDwTv8A2I9U/Zj03V/Eni5oJPGGtIlt9mtWytjb59e5zQB+W3gn4E69+0Z+1Brfgnw4RHLd6teNc3J+5b26THfI304/GvuT/gk/8Yr3w9qXi74CeKAE1PTLiW60+GTnDKdl5bfoD9c1e/Yn/ZL+KXwe/a48WeNfFXhY6Z4bvrfU0hvBqFtJjzLkEdCe3sKT9qD9kL4uaP8Ati6V8ZPgj4cXWstHqdzH/aNtbBblMpMh8yRPkmT+ZoA8l/bk/wCUm/g7/r58P/8AoS1D/wAFKv8Ak/7wN/17aT/6VPXrv7TX7KPxZ+Kn7aXhD4k6J4MZ/C9vJo8lwzahaI8AhkBcde2OwP8Aht/8FHf2JvHnxs8faD8RPhsi6hqtvYx2F1YidLeUeW8jpNHyPX9KAPHv+C0X/JUvh5/2Brj/ANCFfb37Qvw5+Enxl+FGgeFPid4i0zRJBbJc6bdSajDbXVu/l/fTfXy5+0X+xr8Yv2kP2ffhZ4h1GNrz4r6Fa3VtrGm6lIiS3Ebz8EEcZGP1qp40/Yi+Lf7Q/wCy/wCEpfFhaD4ueGLq5torXV5UH2jT85Az9cUAeK/H79mX4m/8E59U0rx54K8fPNo95ffZY7m0D28m8BnRLqH7jjAPt7V+tHwO+JCfGD4R+DvGhhFrJrWlw3jwddjunzpX5bS/sh/tc/tIX+g+FviZcXOneFdKPy3etXts6Ww5/wCeJ3zP+dfrH4B8Gad8N/A+heFtJV00zRbGGwtzJ/rNkKbKANuiiigBnNHNHNHNAEVFFSQQPO+xKALWj2vmP51bVQwIkCIiVNQA+iiigCORtsbGvE/jp48TwP4J1fWP47aH9z/v/wAFewaxdfZ7Qmvz/wD21vipbX3iGy8GW9z89t/pV5/7JXNiakqVGc4JtpdPuPo+HcvWaZnRw0/hbvL0Wr+/ZebPmmSR53d3fzHemc0c1p+GdBvPFniDT9FsE33t9cpbQ/771+a6ydkf2JKUacXObskrv0R93/sI+Ax4f+GF3rtyQLrW7nd/2yiyo/ma+p65/wAIeGbPwf4X0vQ7Li1063S3j+iCugr9Lw9L2NGNNdEfxhnGPeaZhWxj+3J29Nl+FgoooroPHCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCGZPMhrl9WgrrqxdSgoA891K1r5A1n9m22tPGeqPcXmzSHm862tYP7lfaepWteeeNNH+1WfnJ9+GvQwNPDVcTCOJjeP6nz+d4edbCOVL4o6/5/15Hlfh/wrpXhW28nTLCG0/6aR/ff/gddt4H8Qf8ACOa8kz/8es3yTVhc0c1+oyw1KVF0FG0WrWR+SUa9ShVjWi/eTufRz1Skjrmvhl4m/tjSvsEz/wClWf8A4+ldZJHX5RiMPPC1ZUp7r+rn7fhMVDGUI16ez/B9V8jLkjqi9akkdUpI6wOw3tH1L7dDsf8A16V0Ok33/LF/+AV57BO9rNvSursbpL6HelSB1dNqjY33mfI9XqQEfNHNHNHNAEdFFFADKKKKAGUUUUAM5o5o5o5oAiooooAbRRRQAyiiigBnNHNHNRUAFbenWv2WP/beobGx8v53+/WhHQA9KfRRQAUUVBdzfZrd3oA85+M3j2w+H/hHVNb1B/LtrCF3Nfj14x8VXnjTxPqmvam+++v5nmevpr9vH42f8Jb4nj8E6Zc79O0199//ALdzXyXzXt4Wl7OPM92fqHDuA+rUHiJr3p/kaNjrFzY/cfzE/wCeclfZv/BPfwH/AMJh4t1LxrdW7C10Vfstvn+O4f8A+ITj8a+LtK0u81zVbXTdPtnu728mSG2gT77u/wAiJX7MfAn4V2/wa+F+ieFoMNJbQ77qYdZrh+Xf868zHYHCuUa3IlO++339z1c+z7E4PASwcJ/xFa3ZdfS+3o2ej0UUVzn40FFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAVTvoPMSrlMoA47UoK5fUrWu/1K1rl9StaoR4b4g0n+yr90/5YP8AcqhzXpfibQ/7Ss5E/jT50rzOSN4JHR/vpX6ZlOO+t0bSfvR3/wAz8fzvLvqGI5oL3J6r/ItaPrE2h6lBeW/30r3jStSh1zTYLy3+49fP3NdJ4D8Xf8I5f+Tcf8g65+//ALH+3WOb5f8AWqaqU178fxRvkOaLA1fY1X+7l+D7nsEkdUpI61Pknj3p+8R6qyR1+dH6yZckdFrdPps29KtSR1VkjoGdRa3yX0O+Ktu1vv4Ja85guprGbfFXUadqsOpJ/wA83/551IHUc0c1nWt08FXY5EekAUUUUAMooooAZRRRQAzmjmjmjmgCKiiigBtFFFADKKKfHavPQBDzWnY2Pl/O/wB+nwQJBRBcJM7pF/B9+SgC1HHT6fRQAUUUUAFfOf7X37QMPwZ8Aslo6SeItS+Swj/9nr1b4ofEjR/hN4M1HxLrlx5FhaJ2+/K/8CJ9a/H74vfFTVfjN461HxJrH35vktrX+C2h/gSu3DUfaSvLZH0uSZY8dV9pUX7uO/m+xyE91NfXM9zcO888z73kk++71DzRzXb/AAZ+E2qfGr4iaX4W0392Ll99zdf8+9sn33r2m0ldn6pUqRpQdSbskfTf/BPH4EDWNek+JGsW6i209vs2l5ON0/8AEf1r9Gq53wT4P0v4f+FdM8PaPD9n0zT4VhgjHoK6KvnqtR1ZuR+M5jjZY/ESrPbZLsgooorE8wKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooArXUHmJXNX1rXV1mX1rTA4O+ta858Y+H/8AWXkSf79eu31rXPX1rXbhcTPCVVVh0/FHn47B08dRdGp8n2ff+uh4rzRzW74n8Pvps3nRf8er/wDjlYXNfqeGxFPFUlVpvRn4xi8LUwdV0aq1R3fw98cf2bs0rUH/ANFf/Uyf3K9Qkjr505rvvAfxC+y7NN1N/wDRf4J/7lfL5vlXO3iKC16r9f8AM+xyLPFTSwmKenR9vJ+R6HJHVWSOtTy/MSqskdfEn6MZckdQfPH9ytSSOqskNAGjpviP+C7/AO/ldDBOkib4nrh5I6ILqaxffE/l1NgPQo7v+/U8ciSVyFj4mT7lwnl/9NI624LqG6/1TpJSA1KKqxyPT/tFAElFG+igBnNHNHNHNAEVFSeXT/IoArU+OB5KtRxpVW61izsf9dMm/wD550ATx2qUXV9DYpvldY65268VTT/JaJ5f/TSSodO0ubVbje7+Y/8AfemBppdXPiKbyYt0Fr/HJ/HXSW9ulrCkUS7I1pllaR2MPlRVapAFFFFABWL4k8Tab4R0K81nWLuKx0yyh864upPuInrUPi7xdo/gHw/ea5r17Dpul2ab5rqboK/K/wDai/as1T4+aqdOsi+leD7R99vZf8/P+3NW9GjKs7I9jLMsq5lUstIrd/5Gd+1D+0lqP7QPiw+XutPClidunaf6n/nvJXinNHNHNe/GKjFRjsj9eoUKeGpqlSVkiaxsbnVbyGztIXu7q5dIYYIE3u7vX6xfsk/s72/wD8BF9QSN/FeqDfqMuenXbCvsK8k/Yb/ZVPheG2+Iniu28vVrj59M0/8A59k/56t7mvt+vKxVdS9yOx+e5/mqrv6pQfurd93/AJfmFFFFecfFhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUyRfMXFPqpd+f9km+y7PtW35N/3N1AHLeMdYsPDNm9zev/ALkf8b1iWM/9saVBefZntPOT/VyVL4f+G9zfXv8AbXiqVb/U2HyWv/LOGunvrWmB5/qWmpOjo6eYj15f4g8Pvo829P3lq9e3X1jXPalpqTo6OnmJXq4DH1MBU5o6xe6PFzPLKeZUuSWklszx/mjmtrxB4ZfSpN8X7y1/9ArF5r9Mw+Ip4qmqlJ3TPyDE4WrhKjpVlZo63wb8QJvD+y2u98+nf+Pw161a3VtqVslzaTJPA/8Ay0jr545rT8P+Jr/w5cb7V/8Afgk+49eFmOTwxV6lHSf4M+kyrP54NKjiLyh+K/zPcZI6hkhrhvA/7QPgzx34huvD1vqS2niG2fY9jP8Ax/7j/wAdejSQ18HWo1MPPkqxaZ+m4fEUsVTVWjLmTMuSCoJIa1JIKh8msToMv7PUfl+XWp5FM+z0AMg1y/tf+W2//rpWhB4uf/lrbVn+RUfk0gOij8XWf8aTR1NH4msP+e3/AI5XKeRR5FKwHX/8JNpv/Pz/AOOPUf8Awk1h/ff/AL4rlPstP+yUWA6KTxdbfwQzSVVk8XXMn+qtkSsuO0qaO1osAT6lf3337l6Zb2NaMFjWpY6V5lMCjpuj+Y9dfY2KWMOxKLW1S1SrNIAooqOR1jVndtqetICSvOfjB8bfC3wT8OvqviW9CD/l3s48Pc3DeiJXgv7QH7fHh74e/aNG8E7fE3iHHNx/y52/1Pevzv8AGXjjXPiFr1xrPiPU59U1KcYaWYYAHpXbQwzqWlLRH0+UZK8wtWqStTv83/kd/wDH79pDxN8ftc83Un+w6Fbv/oOkQ/di9/8AbevJOaOakr2YxUVZbH6jRo08PBU6SskR819sfsS/sht4gktvH/jay/4lWPM0vSrrnz3/AOe71Y/ZF/YpbUja+MfiBaf6N9+10aTuf781foRHGkMYVRsRa87EYj7ED4bOs8VnhsK/WS/Jf57Elcz4x8YQ+DYbaa6trie1ml2PNCP9V9a6aq11aw39u9vOizwONro/evKPgCPTdSttWs0ubKZJ4H+46Vdrzez8Car4R8Qx3Phy4T+ybhv9JsbnonuK9IoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKZVTVNUs9GsZLu9mSC3T77vWdoOvWPjbRWubdXe1l3wskyUAcj4g8f3/AIi1J9C8IL59z/y21H/lnDXZeFdHn0DRYbO4v5dSmT708/WptD8O2Hhuz+zabbJaw+grVoAKq3Nt5lWqKAOYvrGsS6sa7ma18ysW6saYHBX1jXAeIPBzwO81l/34r2G6saxLqxrvwuMq4OfPSfqujPNx2X0cwp+zrL0fVen9WPDa89+NnxG/4QHwq/2d1/te/wDktv8A4uvojXPCMOpfOn7uf/npXwJ+0R4f8W6d48urnxLYvb2z/JYSJ88Hk1+j5fmVHHWSfLLs/wBO5+T5nlOJy67kuaH8y/VdDyvznjffvbzPv76+kPg9+234p8C+XpviRH8V6Qvr/wAfSV820V62JwtHFw5K0br+tjw8Jjq+Bn7ShKz/AD9e5+sfwz+OXgr4tW6f2Bq6vffx6bd/JdJ/wCu88ivxiguHt3R4naN0+46V7z8O/wBs74ieBNlveXaeJ9O/556sd7/9/q+JxXDc4vmwsr+T0/E/Q8DxbCXuYyFn3X+X/Dn6QeTUH2evn7wL+3b4A8TbE11L7wvdf+BMH/faV7v4Z8YeHvGlt9p8P63p+swf37G5SavlsRg8Rhv4sGj7TD4/DYtXoVFL56/dv+Ba+z0zyK1PIo8iuK53mX5FH2WtT7LR9louBnfZKkjta0I7Wp47Wi4GdHaVahsa0Y7GtCGyx1oApWum1qQ26QdKfXC+OvjZ4F+G6yDxH4r0zSZQOLeSbfN/36T5/wBKWvQVzvaK+K/iR/wUq8M6TvtvBehXXiG6/wCfrUP9Gtfzr5E+KH7VPxI+LXmW2ra69hpmADpmln7PbnHTJPJraNKT30MnVij9C/jH+2h8PfhH5lst7/wkmuf9A3SCCf8Agb9BXwP8bP2vvHfxsM9pcXf9jeHD/wAwfTv/AGd/468TorojTUTnlUctAqPmpK9c+DP7Mvi34xOlzFD/AGToP/QVuv8A2RP466adRU3qfT8P5r/Z9d06j/dy38n3PL/DnhzUvFWrWulaPYTalqNz8iQQJX6E/su/sU2XgdrXxJ4u26nr+OFH+ptPpXr3wM/Zu8NfCPS/L0yz/eSf66+n/wBdNXuMcawrtXiuetinNcsNEermmfTxadHD+7D8X/kMghS3hCIuxFqeiiuA+RCiiigArkfHWg6vqsNtc6LqLWl5afOsP8Ev1rrqKAOF8G/EVNcuP7L1WH+ytdj+R7eT+P8A3K7qsfUPDOm6rqVrfXVokl1avvhkqpr3jTS/C19ZW1/I0H2vhJNvyLQB0dFRo6yJvX51apKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACsvWtYt9B0ua+uSwghGWNalcZ8Vv+RD1f/cX/wBDFb4eCq1oU3s2kcmKqSo0J1I7pN/cje0PWrXX9LhvrJ/MtphlKoWfjHTb7xFc6LE7Pe2yZcYrzb4O+Kk03Q9Ytrsfu7NDeL9D/kVi/CvUbiTxtql9InnXElnNceX/AH3+Rq9uWV+zeIvtBaed/wDgHzlPOnUjheW16j97yte9vO/5H0PWH4g8Tab4VsftOoXAgjrC0f4j22reDtQ137MyCzD74e/FcD4v8Qx+INU8HapqNsLXSZnfMcnz/wAfz1yYbL6lSq4VVZJtPvdK9l6nfjM1p06CnQknKVmr3tZu136Hpvhvx9oniyWSLT7ktOg5jddj1H4i+I2heGLgW99d4uf+ecK7ylZEPgex1DxTp/iPRry2htoU+eO2QbZPyrnvhzp1prfjTxc1/bQ3TpP8nnJvx871osPhZc9Zc3LFJuOl027W2Od4vGx5KLUeecmlLWzSV72v+p6Na+KtNvtCm1e2uBPYxI7NIn+xU3h3xJZ+KNP+22W54C2351xXkvg6EWuj/Em0QbLeGJ0RPT/XV2HwQ/5EeP8A6+JKnE4KGHp1JRd7Sil6NXLweY1cVVpQkkuaMm/WMraHolFFFeMfSBRRRQAUUUUAFFFFABUMm4Rvs+d64fxd8RV0u6/sjRYf7U11/k+zx/di+tbfg6x1jT9F265erfXrtv8A93/YoA5Cy8G6v461Q6l4r3WtlC/+jaWh4+pr0q3t47WJIokWOFB8iJViigAooooAKKKKACoXhSSpqKAMK6sayLqxrsWXNUprGmBwl1Y1zviDwzZ65YT2GoWcN/ZTffgnTej16NPptZc+m003e6JlFSVpbHxJ8VP2J7eTzL/wRc/ZZP8AoF3f/sj18ueKvBeveB757PXdLuNMuv4PPT7/APuPX6zz6bXO+I/B2m+JrB7DVbC31K1f/lndJvSvqsHxBXoWhX9+P4o+NzDhjDYlueHfs5fev+B+Xkfk7RX238Qv2JdC1jfc+GL9tDn/AOfSX9/DXzl40/Zv8feB973GiPqVr/z9aX++SvtMLm2Dxa92dn2ej/r0Pz3F5FjsHrOF13WqPMaltbqaxukmt5mgnT7kkb7HSo5I3jd0dNjpSV6+54Wx6t4Y/ag+KHhL5LLxlqM8f9zUdl5/6Or03R/+ChHj7Tht1HStF1f/AIC8L/zr5corzquW4Ss7zpq/pb8rHrUc3x1D4Ksvvv8Amfbumf8ABSD/AJ//AAH/AOAeq/8A1q6O1/4KMeEP+XjwtrUf4wV+f9FcEshwEvsW+bPRjxNmUd53+SP0Bk/4KQ+CFJB8M+IM/wDbGq11/wAFMPCX/Lv4M1mT/ro6JX5+Xn+s/AVBXwWMwtKhiZ04LRM/T8vxlXE4SnWqPVo+5tT/AOCn9yp26b8PyT/096qP8K888Q/8FF/irq37vT00XR/+mltYk/8AoyR6+XKK5PZx7Hd7SXc9F8YftGfE7x3vTWvG2szxv9+CO5+ywf8AfCbErzqiirSS2Ibb3CiptN0281W5S2sraa7un+5BAm93r2rwB+x38QvGnz3dmnhuy/56al9//vzQ2luwSbdkjw+u0+HPwX8YfFS52eH9Hmktf476T5LVP+B19ufDL9iPwZ4V2XOpo/ijUU/5+v8AUf8AfmvpnQfBcNnCkMUKwQp8iRxpsRK55VV0OiNJ7s+XPgt+w34e8K7L/wAS7fEuqf8AkqlfX2g+FYdNjTcnNa1lpcVj0q9XPKTludEYqKshlPooqSgooooAKKKKACiiigArN1nQrHxFYvaX9utxbv2NaVFAHnHhvQfEfgnXoNOt3/tXw3Nx5kj/ALy2r0eiuJ8eR+JrWS11HQJlnhtv9dp2z/XUAdtRXL+D/Hdh4yt3+zt5F6n+utX++ldRQAUUUUAFFFFABRRRQAUUUUAcZ8TviZonwn8H3fiXX3kj0y1dI3eFN7Zd9o4rF8QfHbwb4N+GumeONY1RdO0LUreG4tGdf3k3mpvRFX1xXnn7fX/Js/iP/r5s/wD0pWvm/wCO7W9t4b/ZTufEeH8Gx6bY/wBof98Wvm/piuqnSjNJvz/BH0GCy6liadOU29ZSvbso3svM+vvhT+1H8PPjRqkml+HNVkbU0Tf9kuY2hkZfUZpvxT/ao+HXwb1KPS/EWruNXbn7FZxtNIv1xXAt+zz4U8dfFvwb8Ufh5rmjaZp+llftEOj20ZjvB7lK8x/Z38L6R8Qv2tPji3iPS7PVzbXlzHBHf2wmRE+1OmOeKapwd5dF0LjhMFJzqpy5Yxu46KSd7Wvb9D6u8L/GXwn44+H954y0TVU1HQrSGSa4eNfnTYm90ZfXFRfDn43eFfih4G1DxX4fuWn0mxaZLgumx0eNd7j9a+Q/2e7VPDuqftW+H9PHl6RYrfpbWvpse9SuB/Yb+IUmkyeO/B1yNlvreh3F9Zf9doUcH9Cat4dWk09rG88op8laUG/c5Wv8LV3f0v8AOx+gnwj+Lvh/40eFW1/w480unrcPa7rmPy3Lp14rva+T/wDgnH/yQGf/ALDN3/Na+sK5qkVCbSPDx1COGxVSjDaLsFFFFZHCFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAVxnxW/wCRD1f/AHF/9DFdnXP+MdGk8ReG73ToXWOS4TbufpXRhpxp16c5OyTX5nHjISqYapCKu3Fr8DwjVNDuG0PwtcWX+s1SL7C//f7Ndz4S09NJ+M+o2cP+rt9PRP8AxyGu68JeHv7B8OWGnXRjmlth17VlWPg24s/iLqHiNpYvs1zD5Yj/AI/uIP8A2SvfqZlGsqlNvS0kvO8lb8D5ejlUqDpVYrVyg2v5bRaf4nlHiO7bwv8A8JX4cTmO7vIXh/3Pv/8AxFeryWXh+003SfC+reTPN5SpFBJ3xXK+NNLttW+MGhW6YLbEknA9EZ3rqfH3gF/FT2V5ZXn2DU7PmGeniKtOoqCqSceZcza725U/w/EjC4erSeIdOKnyvlS/u35mvxOPh0VfAPxQ0i002aQWWoJ88DHNT/DK8i03xN40ubp1ghjny8jn/betjwr8O9UtfESa34h1RdRvIU2QqgxiqPir4UX15qeo3ujagkCaiP8ASbeYcVbxFCtehVq6uKTlrZtSv+XUmOFxNFRxFGk7RlJqHVJxt379DF8IOs+n/E10k3xsjur/APf6uv8Agh/yI8f/AF8SVm+HPhnqfh2z1ixXUIbi21CyZPufOJiMZ+nNU9L+GfjLRbUW9h4jt7WD+4m+pxFTD4iNSEaqV3Fp69I27DwlPFYSVKpKhJ8qmmlbdyb7nsVFZelQ3FtpdrFeSie5SFVlk/vN3NalfLPdpH20XzRTasFFFFBQUUUUAQSSJArO7KiLWdofiLTfE1vNNp9wt1HG/lPiuDvNP8QfE7VZ7a8SXQ/DttLsaP8A5aXNeh6Potp4fsUtNPt1ggTtQBm+G/BeleE/ObT4f3kzZeZzvf8AOujoooAKKKKACiiigAooooAKKKKACiiigCGS1SSs+fTa1qKAOVn02s6fTa7V4Ukqq+nUwODn02qUmm13M+m1Rk06i4HkXi74SeGPGm/+29BsdS/6aSQ/P/339+vHPE/7Efg3Uvn0261TRn/7/JX1HpV1Z6496lpvk+zTeS9WZNKrvo43E4dWpVGl66fcebiMtwmK/jU036HwPrH7C/iS1/5BviDTdQ/6+0e1/wDi64PVf2UfiXp33dBS7H9+1uYa/SqTSqh/sqvYp8Q42Gkmn8jwqvC2X1HeN4+j/wA7n5Z3nwT8fWf+s8G60P8Acsnesi48A+J7VN8vhvVI/wDf0+av1f8A7Lpn9j13R4mrfapp/Nnny4QoP4az+5f8A/I688H6920TUen/AD7PU0Hwy8YXXyReFdck/wCuemzV+tf9j0+PR6+cxGLeIrSrONuY+rwmBWFoQoKV+VWvY/KvTf2ffiRqv3PBmrR/9d7byf8A0Ouv0f8AY0+J2q/f0200n/r6vE/9k31+lkej1aj0OuX2suh2+xj1Pg/w5/wT/wBVk+fW/FVvB/0zsbZ3r1rwj+xH8PdH+e9tr7Wv+v65/wDiK+o4PD9alroFZ+0l3K9nHsec+Ffhro/hW2+zaJo9ppMH9y1hRK7Ox8M1pQ6lpcfiL+xN7f2h5PneXs+TZXRImyszQzrPRUtutaKJsp9FIYUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAc5J4J0qTxFDryW3lagg+9H8m//e9atXXinS9P1iDS7i7WK9uF3pG5rZrnPFngvTvGNj5N6mHT/VXKffSgDo6K878H3nibw/rK6BrFs+p2v/Lvqkf9z/br0SgAooooAKKKKACiis++hmnsp4ra4+yzujok2zdsf+/QB8+/t9f8m0eI/wDr6s//AEpFHh3VfhxrXwX+EvgLx39iurjXPD+mix0y7Rj5r/ZU6enevMNc/Y7+Lfj/AFYaV42+Kza34NjuvteNri5Pt5fT9a9V+P37K1v8TdB8K/8ACMaqfC3iHwqEXSLxeQqIBxXauSMYw5ur2Pp08LTp0sM6/wBpy5o30006d+x4dffDe2/Zf/a3+HVn4MvryPR/FOYrrTZpMjriuh/Y9/5Oy+Pf/YSvP/S+Sul+Ev7KfjaP4pab4++KnjVfE+saVGUsLe3UhV9zmmfFL9k/xt/ws7VfHfwq8bL4V1LWgP7St7hSVb3GK1lUjJOLlq1v87nZUxWHqp0J1k5OHK562bUr66X28jgfg1/yPX7Xv+9qX/oy9rxWPw1eaP8Asy+BPiho/wDyENE1q8sLn/btpq+0fg5+y03wr+F/jPSX1b+2PFfiu3nW+1ST7hd43RPw5pPht+zHc+H/ANmLVfhbr19bXdzffadt1aghFZzuT8jR7aKfzX5WNP7UoU6k5Rldc0F6xUeV/mYP/BOP/kgM/wD2Gbv+a19YV4l+yr8FNT+BPw0fw5rF9a31015Jc+ZZggc49fpXttcdaSlNtbHzOZVIVsZVqU3dNuwUUUViecFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAecXGl/Ef7Q/kavpMcG75N8f/2FH9l/E3/oM6P/AN+z/wDG69HooA84/sv4m/8AQZ0f/v2f/jdH9l/E3/oM6P8A9+z/APG69HooA84/sv4m/wDQZ0f/AL9n/wCN0f2X8Tf+gzo//fs//G69HooA84/sv4m/9BnR/wDv2f8A43R/ZfxN/wCgzo//AH7P/wAbr0eigDxTRPhh4y0DUXv7XUtJ+0yfxyb3/wDZK6T+y/ib/wBBnR/+/Z/+N16PRW1WtUrS56juznoYelhoezpRsjzj+y/ib/0GdH/79n/43R/ZfxN/6DOj/wDfs/8AxuvR6KxOg84/sv4m/wDQZ0f/AL9n/wCN0f2X8Tf+gzo//fs//G69HooA84/sv4m/9BnR/wDv2f8A43R/ZfxN/wCgzo//AH7P/wAbr0eigDzj+y/ib/0GdH/79n/43R/ZfxN/6DOj/wDfs/8AxuvR6KAPOP7L+Jv/AEGdH/79n/43XX+G01WHSY01maGe/wD43hGErYooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAZVS+aGztJbh/uRJvq9VS8s0vreW3nTfDKmx6APPvgtpfmeE57uX/WXly8ldy+l07R9FtvD+mw2NlH5dtCMIlaNAGL/ZNM/set2igDn/AOx6P7HroKKAMKPR6fHo9bVFAGYmjpVmPT40q1RQAxY1TpT6KKAPNvF3/Es+LHhS+/5+Uktf8/8Afdek1j6z4dsNcnsZryLzHsZvPhO7bsetigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigArlvF1r4nuvs3/AAj13a2v3/ON13/uY+Q11NFAHnH9l/E3/oM6P/37P/xuj+y/ib/0GdH/AO/Z/wDjdej0UAecf2X8Tf8AoM6P/wB+z/8AG6P7L+Jv/QZ0f/v2f/jdej0UAecf2X8Tf+gzo/8A37P/AMbo/sv4m/8AQZ0f/v2f/jdej0UAecf2X8Tf+gzo/wD37P8A8bo/sv4m/wDQZ0f/AL9n/wCN16PRQB5x/ZfxN/6DOj/9+z/8bo/sv4m/9BnR/wDv2f8A43Xo9FAHnH9l/E3/AKDOj/8Afs//ABuj+y/ib/0GdH/79n/43Xo9FAHnH9l/E3/oM6P/AN+z/wDG6P7L+Jv/AEGdH/79n/43Xo9FAHnH9l/E3/oM6P8A9+z/APG6P7L+Jv8A0GdH/wC/Z/8Ajdej0UAecf2X8Tf+gzo//fs//G6P7L+Jv/QZ0f8A79n/AON16PRQBxPh+x8bQ6kr6zqWn3Gn4+aO3T5//QK7aiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACuC+LutXmkeHIF0+Vre6ubuOFHSu9rhvHnh2+17X/AAx9ni8zT7O88+5oA7OOPy0RKmoooAKKKKACiiigAooooAKKKKACiiigDlviRcXlr4L1Sexma3uoY96SJV/wlqLat4Z0y8d97zW6O3+9j/Gp9e08ato1/af8/Fu8X6EVj/DbS77R/CNlZajF5N1FuBA+tAHV0UUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFc/a+LrO68U3OhIkn2y3hEzvj5K6CvNPh4P7S8d+M9R7JOLZPw5oA9LooooAKKKKACiiigAooooAKKKKACiiigArn9D8WWev6lq1hAkiT6bJ5M28d66CvNfD2dL+MniC2P3by2jnWgD0qiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAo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v4D8E6T8N/Cth4d0S3FrpdimyNf611FfK1pU5VZSpK0W3b0PtMNGpCjCNV3kkrvzCiiisTpCoJ7hLW3eZvuIu+p6yfEOny6rod/Z27rHPcW7xI7/AExQByPwTR5PC1zeS/fvLuSSvRKwPBegv4Z8M2WnSuskkKYd0rfoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAPNfEUr6f8AF/w5cj/U3ls8FelVyHjDwnc69qvh69tZoo302585/M/jSuvoAKKKKACiiigAoorK8Qaa+taDqGnx3L2j3du8C3Uf34tyEb6APzS8I+JfHvjjVvjXq3hLwE/jHS/GM9zp7XoOBbpgjH619Rf8E+fGC69+z5aWGPm0bUJtP/I7/wCteofAP4J6b8A/A7eGtOvJNQR7uS8e5nG13d8dfyrxjU/+CfXh+6g1qO28Za7Ypfaj/alvFG37q2k9hW/NF3RgoyTTMfR7pLr/AIKVav5POzR9j/8AgKleGeEfEvj3xxq3xr1bwl4CfxjpfjGe509r0HAt0wRj9a+wvg3+yL4c+DWk6+NP1W9vfEetWkltca1cYMiI39xO2DzXYfAP4J6b8A/A7eGtOvJNQR7uS8e5nG13d8dfypcy6D5Wz53/AGavjpH4H/Yg1jWLji58Lvc2FvgdZH+eHP8AwOavHP2a2134A/Fn4beI/EDsdJ+I9m6DPOC83yfztn/GvorUP2DdKvNJ13RU8Zana6Nquqx6s9nHbphJF3Yx+demfGr9m3w98ZvBOh+HHuZtFj0WRHsJ7L78KImzZ+X8qfNG9lsxcsml5HstFZulwz2unW8Nxctd3EcSI87pt81sferSrA3CiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigDhNd1rxra6pPFpGg2t3YKPkmkmRP/Z6o/wDCQfEf/oVbH/wJT/4uvSaKAPNv+Eg+I/8A0Ktj/wCBKf8AxdH/AAkHxH/6FWx/8CU/+Lr0migDzb/hIPiP/wBCrY/+BKf/ABdH/CQfEf8A6FWx/wDAlP8A4uvSaKAPNv8AhIPiP/0Ktj/4Ep/8XR/wkHxH/wChVsf/AAJT/wCLr0migDzb/hIPiP8A9CrY/wDgSn/xdH/CQfEf/oVbH/wJT/4uvSaKAPNv+Eg+I/8A0Ktj/wCBKf8AxdH/AAkHxH/6FWx/8CU/+Lr0migD568J/DfUPBXifVfE2kfD3TYNf1SaW5u9Re53vI8j73+/N8n4V3n/AAkHxH/6FWx/8CU/+Lr0mirnOdR3m7vzM6dOFJcsFZeR5t/wkHxH/wChVsf/AAJT/wCLo/4SD4j/APQq2P8A4Ep/8XXpNFQaHm3/AAkHxH/6FWx/8CU/+Lo/4SD4j/8AQq2P/gSn/wAXXpNFAHm3/CQfEf8A6FWx/wDAlP8A4uuh8I6j4lvvtP8Ab2mW+mlNnk+Q+/f/AHv4q6iigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACuL8Sat4vtdSKaNolvf2ez/WSzInP/fddpRQB5t/wkHxH/6FWx/8CU/+Lo/4SD4j/wDQq2P/AIEp/wDF16TRQB5t/wAJB8R/+hVsf/AlP/i6P+Eg+I//AEKtj/4Ep/8AF16TRQB5t/wkHxH/AOhVsf8AwJT/AOLo/wCEg+I//Qq2P/gSn/xdek0UAebf8JB8R/8AoVbH/wACU/8Ai6P+Eg+I/wD0Ktj/AOBKf/F16TRQB5t/wkHxH/6FWx/8CU/+Lo/4SD4j/wDQq2P/AIEp/wDF16TRQB5t/wAJB8R/+hVsf/AlP/i6P+Eg+I//AEKtj/4Ep/8AF16TRQB5t/wkHxH/AOhVsf8AwJT/AOLo/wCEg+I//Qq2P/gSn/xdek0UAebf8JB8R/8AoVbH/wACU/8Ai6P+Eg+I/wD0Ktj/AOBKf/F16TRQB5t/wkHxH/6FWx/8CU/+Lo/4SD4j/wDQq2P/AIEp/wDF16TRQBynhHUvE9810Ne0u301U2+T5D79/wD4/XV0UUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQB//2Q==",
+      "file_name": "frontend roadmap.jpg",
+      "file_type": "image",
+      "file_size": 49012,
+      "created_at": "2026-12-01T03:12:06.174Z",
+      "updated_at": "2026-12-01T03:12:06.174Z"
+    },
+    {
       "id": "roadmap-1796055753978-tvizn",
       "title": "cloud",
       "category": "Software & IT",
@@ -331,5 +1119,5 @@
       "description": "Comprehensive guide to Boolean algebra, combinatorial circuits, sequential circuits, and register transfer logic."
     }
   ],
-  "updated_at": "2026-12-01T02:32:15.344Z"
+  "updated_at": "2026-12-01T03:47:53.411Z"
 }

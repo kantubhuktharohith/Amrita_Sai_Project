@@ -67,6 +67,10 @@ import {
   ImagePlus,
   UploadCloud,
   ExternalLink,
+  Sparkles,
+  CheckCircle2,
+  RefreshCw,
+  Cpu,
 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -102,8 +106,10 @@ const AdminPanelPage = () => {
   const [isAddPaperOpen, setIsAddPaperOpen] = useState(false);
   const [isAddCourseOpen, setIsAddCourseOpen] = useState(false);
   const [isAddRoadmapOpen, setIsAddRoadmapOpen] = useState(false);
+  const [addRoadmapMode, setAddRoadmapMode] = useState("ai");
   const [isAddLibraryOpen, setIsAddLibraryOpen] = useState(false);
   const [roadmapForImageUpload, setRoadmapForImageUpload] = useState(null);
+  const [refreshingRoadmapId, setRefreshingRoadmapId] = useState(null);
 
   // Database lists for courses, roadmaps & library
   const [coursesList, setCoursesList] = useState(() =>
@@ -125,6 +131,41 @@ const AdminPanelPage = () => {
       libraryStore.fetchLibraryItems().then(setLibraryList);
     }
   }, [isAuthenticated]);
+
+  const handleRefreshRoadmapWithAI = async (roadmap) => {
+    setRefreshingRoadmapId(roadmap.id);
+    try {
+      const res = await api.career.generateRoadmap({
+        topic: roadmap.title,
+        category: roadmap.category,
+      });
+      const generated = res?.data;
+      if (!generated) throw new Error("No roadmap data returned");
+
+      await roadmapsStore.updateRoadmap(roadmap.id, {
+        summary: generated.summary || roadmap.summary,
+        primarySkills: generated.primarySkills || roadmap.primarySkills,
+        secondarySkills: generated.secondarySkills || roadmap.secondarySkills,
+        toolsAndFrameworks: generated.toolsAndFrameworks || roadmap.toolsAndFrameworks,
+        topRecruiters: generated.topRecruiters || roadmap.topRecruiters,
+        recommendedCoursesInCollege: generated.recommendedCoursesInCollege || [],
+        projectIdeas: generated.projectIdeas || roadmap.projectIdeas,
+        roadmapSteps: generated.roadmapSteps || [],
+        analysisMode: generated.analysisMode || null,
+      });
+
+      const updated = await roadmapsStore.fetchRoadmaps();
+      setRoadmapsList(updated);
+      queryClient.invalidateQueries({ queryKey: ["database-roadmaps"] });
+      toast.success(
+        `Updated "${roadmap.title}" with ${generated.roadmapSteps?.length || 0} real-time skills stages (${generated.analysisMode})!`
+      );
+    } catch (err) {
+      toast.error(err.message || "Failed to refresh roadmap with AI");
+    } finally {
+      setRefreshingRoadmapId(null);
+    }
+  };
 
   const { data: allNotes = [], isLoading: notesLoading } = useQuery({
     queryKey: ["admin-all-notes"],
@@ -568,17 +609,38 @@ const AdminPanelPage = () => {
 
         {/* Roadmaps Tab */}
         <TabsContent value="roadmaps" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">
-              Career & Learning Roadmaps
-            </h2>
-            <Button
-              size="sm"
-              onClick={() => setIsAddRoadmapOpen(true)}
-              className="gap-1.5"
-            >
-              <Plus className="h-4 w-4" /> Add New Roadmap
-            </Button>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold">
+                Career & Learning Roadmaps
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Generate real-time skills roadmaps via AI or upload roadmap diagram images.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setAddRoadmapMode("image");
+                  setIsAddRoadmapOpen(true);
+                }}
+                className="gap-1.5 text-xs"
+              >
+                <ImagePlus className="h-3.5 w-3.5" /> Add from Image
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setAddRoadmapMode("ai");
+                  setIsAddRoadmapOpen(true);
+                }}
+                className="gap-1.5 text-xs bg-hero-gradient text-white"
+              >
+                <Sparkles className="h-3.5 w-3.5" /> AI Generate Roadmap
+              </Button>
+            </div>
           </div>
           <div className="overflow-x-auto rounded-lg border">
             <Table>
@@ -630,24 +692,38 @@ const AdminPanelPage = () => {
                             <span className="text-xs font-medium max-w-[150px] truncate">
                               {r.file_name || "Roadmap Image"}
                             </span>
-                            <button
-                              type="button"
-                              onClick={() => setRoadmapForImageUpload(r)}
-                              className="text-[11px] text-primary hover:underline text-left font-medium"
-                            >
-                              Change Image
-                            </button>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setRoadmapForImageUpload(r)}
+                                className="text-[11px] text-primary hover:underline text-left font-medium"
+                              >
+                                Change Image
+                              </button>
+                              {Array.isArray(r.roadmapSteps) && r.roadmapSteps.length > 0 && (
+                                <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                                  <Sparkles className="h-2.5 w-2.5" /> {r.roadmapSteps.length} Steps
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
                       ) : (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setRoadmapForImageUpload(r)}
-                          className="h-7 text-xs gap-1 border-dashed text-primary hover:bg-primary/5"
-                        >
-                          <ImagePlus className="h-3.5 w-3.5" /> Upload Image
-                        </Button>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setRoadmapForImageUpload(r)}
+                            className="h-7 text-xs gap-1 border-dashed text-primary hover:bg-primary/5"
+                          >
+                            <ImagePlus className="h-3.5 w-3.5" /> Upload Image
+                          </Button>
+                          {Array.isArray(r.roadmapSteps) && r.roadmapSteps.length > 0 && (
+                            <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                              <Sparkles className="h-2.5 w-2.5" /> {r.roadmapSteps.length} Steps
+                            </span>
+                          )}
+                        </div>
                       )}
                     </TableCell>
                     <TableCell className="text-right">
@@ -655,8 +731,32 @@ const AdminPanelPage = () => {
                         <Button
                           variant="ghost"
                           size="icon"
+                          disabled={refreshingRoadmapId === r.id}
+                          className="h-8 w-8 text-amber-600 hover:bg-amber-500/10"
+                          title="Generate / Refresh Real-Time AI Skills Roadmap"
+                          onClick={() => handleRefreshRoadmapWithAI(r)}
+                        >
+                          {refreshingRoadmapId === r.id ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <RefreshCw className="h-4 w-4" />
+                          )}
+                        </Button>
+                        <Link to={`/roadmap/${r.id}`} target="_blank">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                            title="View on Roadmaps Page"
+                          >
+                            <ExternalLink className="h-4 w-4" />
+                          </Button>
+                        </Link>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           className="h-8 w-8 text-primary hover:bg-primary/10"
-                          title="Upload or Change Roadmap Image"
+                          title="Upload or Change Roadmap Image & Generate Steps"
                           onClick={() => setRoadmapForImageUpload(r)}
                         >
                           <ImagePlus className="h-4 w-4" />
@@ -873,6 +973,7 @@ const AdminPanelPage = () => {
       {/* ================= MODAL: ADD ROADMAP ================= */}
       <AddRoadmapDialog
         open={isAddRoadmapOpen}
+        initialMode={addRoadmapMode}
         onOpenChange={setIsAddRoadmapOpen}
         onSuccess={async () => {
           const updated = await roadmapsStore.fetchRoadmaps();
@@ -1436,7 +1537,10 @@ const readFileAsDataUrl = (file) =>
   });
 
 /* Modal Form: Add Roadmap */
-function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
+function AddRoadmapDialog({ open, initialMode = "ai", onOpenChange, onSuccess }) {
+  const [mode, setMode] = useState(initialMode);
+  const [aiTopic, setAiTopic] = useState("");
+  const [aiFocusArea, setAiFocusArea] = useState("");
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Software & IT");
   const [skills, setSkills] = useState("");
@@ -1444,8 +1548,87 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
   const [file, setFile] = useState(null);
   const [filePreview, setFilePreview] = useState(null);
   const [imageUrlInput, setImageUrlInput] = useState("");
+  const [analyzing, setAnalyzing] = useState(false);
+  const [generatedData, setGeneratedData] = useState(null);
 
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setMode(initialMode || "ai");
+    }
+  }, [open, initialMode]);
+
+  const applyGeneratedResult = (data) => {
+    if (!data) return;
+    setGeneratedData(data);
+    if (data.title) setTitle(data.title);
+    if (data.category) setCategory(data.category);
+    if (Array.isArray(data.primarySkills) && data.primarySkills.length > 0) {
+      setSkills(data.primarySkills.join(", "));
+    }
+    if (data.summary) setSummary(data.summary);
+  };
+
+  const runRealtimeAiGeneration = async () => {
+    const topicText = aiTopic.trim() || title.trim();
+    if (!topicText) {
+      toast.error("Enter a role or topic (e.g. 'Cloud & DevOps 2026' or 'GenAI Engineer').");
+      return;
+    }
+    setAnalyzing(true);
+    try {
+      const res = await api.career.generateRoadmap({
+        topic: topicText,
+        category,
+        focusArea: aiFocusArea.trim() || undefined,
+      });
+      const data = res?.data;
+      if (data) {
+        applyGeneratedResult(data);
+        const modeLabel = ["gemini", "groq", "openai", "openrouter"].includes(data.analysisMode)
+          ? `AI Model (${data.analysisMode})`
+          : "Curated Blueprint";
+        toast.success(
+          `Generated ${data.roadmapSteps?.length || 0} stages & real-time skills using ${modeLabel}!`
+        );
+      }
+    } catch (err) {
+      toast.error(err.message || "AI generation failed");
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  const runImageAnalysis = async ({ selectedFile, selectedUrl }) => {
+    if (!selectedFile && !selectedUrl) {
+      toast.error("Please upload an image or enter an image URL first.");
+      return;
+    }
+    setAnalyzing(true);
+    try {
+      const res = await api.career.analyzeRoadmapImage({
+        file: selectedFile || undefined,
+        imageUrl: !selectedFile ? selectedUrl : undefined,
+        hintTitle: title.trim() || undefined,
+        hintCategory: category || undefined,
+      });
+      const data = res?.data;
+      if (data) {
+        applyGeneratedResult(data);
+        const modeLabel = ["gemini", "groq", "openai", "openrouter"].includes(data.analysisMode)
+          ? `AI Vision (${data.analysisMode})`
+          : "Smart Image OCR";
+        toast.success(
+          `Generated ${data.roadmapSteps?.length || 0} roadmap steps using ${modeLabel}! Review and publish.`
+        );
+      }
+    } catch (err) {
+      toast.error(err.message || "Could not analyze image automatically.");
+    } finally {
+      setAnalyzing(false);
+    }
+  };
 
   const handleFileChange = async (e) => {
     const f = e.target.files?.[0] || null;
@@ -1453,22 +1636,43 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
     if (f) {
       const dataUrl = await readFileAsDataUrl(f);
       setFilePreview(dataUrl);
+      if (f.type.startsWith("image/")) {
+        await runImageAnalysis({ selectedFile: f });
+      }
     } else {
       setFilePreview(null);
+      setGeneratedData(null);
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!title.trim()) {
-      toast.error("Please enter Roadmap / Role Title.");
+    let activeGenerated = generatedData;
+    const candidateTopic = title.trim() || aiTopic.trim();
+
+    if (!candidateTopic && !activeGenerated?.title) {
+      toast.error("Please enter a role/topic or upload a roadmap image.");
       return;
     }
 
     setSubmitting(true);
     try {
+      // If admin submitted in AI mode without clicking "Generate" first, generate automatically
+      if (mode === "ai" && !activeGenerated && candidateTopic) {
+        const genRes = await api.career.generateRoadmap({
+          topic: candidateTopic,
+          category,
+          focusArea: aiFocusArea.trim() || undefined,
+        });
+        if (genRes?.data) {
+          activeGenerated = genRes.data;
+          applyGeneratedResult(genRes.data);
+        }
+      }
+
+      const resolvedTitle = title.trim() || activeGenerated?.title || aiTopic.trim();
       let fileUrl = imageUrlInput.trim() || null;
-      let fileName = imageUrlInput.trim() ? `${title} Roadmap` : null;
+      let fileName = imageUrlInput.trim() ? `${resolvedTitle} Roadmap` : null;
       let fileType = "image";
       let fileSize = null;
 
@@ -1495,34 +1699,44 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
         .filter(Boolean);
 
       await roadmapsStore.addRoadmap({
-        title: title.trim(),
-        category,
+        title: resolvedTitle,
+        category: activeGenerated?.category || category,
         summary:
           summary.trim() ||
-          `Step-by-step career and skills roadmap for aspiring ${title}.`,
+          activeGenerated?.summary ||
+          `Step-by-step career and skills roadmap for aspiring ${resolvedTitle}.`,
         coreSkills:
           skillsArray.length > 0
             ? skillsArray
-            : ["Fundamentals", "Core Technologies", "Projects"],
-        topRecruiters: [
+            : activeGenerated?.primarySkills || ["Fundamentals", "Core Technologies", "Projects"],
+        secondarySkills: activeGenerated?.secondarySkills || [],
+        toolsAndFrameworks: activeGenerated?.toolsAndFrameworks || [],
+        topRecruiters: activeGenerated?.topRecruiters || [
           "Industry Leaders",
           "Product Startups",
           "Global Tech Firms",
         ],
+        recommendedCoursesInCollege: activeGenerated?.recommendedCoursesInCollege || [],
+        projectIdeas: activeGenerated?.projectIdeas || [],
+        roadmapSteps: activeGenerated?.roadmapSteps || [],
+        analysisMode: activeGenerated?.analysisMode || null,
         file_url: fileUrl,
         file_name: fileName,
         file_type: fileType,
         file_size: fileSize,
       });
 
-      toast.success("Career roadmap saved to database!");
+      toast.success("Career roadmap generated & published to Roadmaps page!");
       onOpenChange(false);
+      setAiTopic("");
+      setAiFocusArea("");
       setTitle("");
       setSkills("");
       setSummary("");
       setFile(null);
       setFilePreview(null);
       setImageUrlInput("");
+      setGeneratedData(null);
       onSuccess?.();
     } catch (err) {
       toast.error(err.message || "Failed to publish roadmap");
@@ -1533,78 +1747,224 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Add Career Roadmap</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-primary" /> Generate & Publish Career Roadmap
+          </DialogTitle>
           <DialogDescription>
-            Publish a step-by-step career path and upload its official roadmap diagram image.
+            Generate real-time industry skills using an AI Model API or upload a roadmap diagram image.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3.5 mt-2">
-          <div className="space-y-1">
-            <Label className="text-xs font-medium">
-              Role / Roadmap Title *
-            </Label>
-            <Input
-              placeholder="e.g. Cloud & DevOps Architect"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-            />
+          {/* Mode Switcher */}
+          <div className="grid grid-cols-2 gap-1.5 rounded-lg border bg-muted/50 p-1">
+            <button
+              type="button"
+              onClick={() => setMode("ai")}
+              className={`rounded-md py-1.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+                mode === "ai"
+                  ? "bg-background text-primary shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" /> AI Real-Time Skills
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("image")}
+              className={`rounded-md py-1.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+                mode === "image"
+                  ? "bg-background text-primary shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <ImagePlus className="h-3.5 w-3.5" /> Upload Image
+            </button>
           </div>
-          <div className="space-y-1">
-            <Label className="text-xs font-medium">Category</Label>
-            <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Software & IT">Software & IT</SelectItem>
-                <SelectItem value="AI & Data">AI & Data</SelectItem>
-                <SelectItem value="Cyber & Cloud">Cyber & Cloud</SelectItem>
-                <SelectItem value="Hardware & Core">
-                  Hardware & Core
-                </SelectItem>
-                <SelectItem value="Civil & Structural">
-                  Civil & Structural
-                </SelectItem>
-                <SelectItem value="Government & Higher Studies">
-                  Government & Higher Studies
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs font-medium">
-              Roadmap Image (Upload Diagram)
-            </Label>
-            <Input
-              type="file"
-              accept="image/*,.pdf"
-              onChange={handleFileChange}
-              className="text-xs cursor-pointer"
-            />
-            {filePreview && (
-              <div className="mt-2 rounded-lg border bg-muted/30 p-2 flex flex-col items-center">
-                <img
-                  src={filePreview}
-                  alt="Roadmap Preview"
-                  className="max-h-36 object-contain rounded border bg-background"
+
+          {mode === "ai" ? (
+            <div className="rounded-lg border border-primary/25 bg-primary/5 p-3 space-y-2.5">
+              <Label className="text-xs font-semibold flex items-center gap-1.5 text-primary">
+                <Cpu className="h-3.5 w-3.5" />
+                AI Real-Time Industry Skills Generator
+              </Label>
+              <Input
+                placeholder="Enter role or skill (e.g. GenAI Engineer, Full Stack Next.js, Kubernetes)"
+                value={aiTopic}
+                onChange={(e) => setAiTopic(e.target.value)}
+                className="text-xs bg-background"
+              />
+              <div className="flex items-center gap-2">
+                <Input
+                  placeholder="Optional focus (e.g. 2026 placement stack, system design, AWS)"
+                  value={aiFocusArea}
+                  onChange={(e) => setAiFocusArea(e.target.value)}
+                  className="text-xs bg-background"
                 />
-                <span className="text-[10px] text-muted-foreground mt-1">
-                  Selected Image Preview
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={analyzing}
+                  onClick={runRealtimeAiGeneration}
+                  className="shrink-0 text-xs gap-1.5 bg-hero-gradient text-white"
+                >
+                  {analyzing ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-3.5 w-3.5" />
+                  )}
+                  {analyzing ? "Generating..." : "Generate"}
+                </Button>
+              </div>
+              {analyzing && (
+                <div className="flex items-center gap-2 text-xs text-primary font-medium py-1">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Querying AI model for real-time skills & roadmap stages...
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="rounded-lg border border-primary/25 bg-primary/5 p-3 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <Label className="text-xs font-semibold flex items-center gap-1.5 text-primary">
+                  <UploadCloud className="h-3.5 w-3.5" />
+                  Upload Roadmap Image (Auto-Generates Roadmap)
+                </Label>
+                {(file || imageUrlInput.trim()) && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={analyzing}
+                    onClick={() =>
+                      runImageAnalysis({
+                        selectedFile: file,
+                        selectedUrl: imageUrlInput.trim(),
+                      })
+                    }
+                    className="h-7 text-[11px] gap-1"
+                  >
+                    {analyzing ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <Sparkles className="h-3 w-3 text-primary" />
+                    )}
+                    {analyzing ? "Generating..." : "Regenerate"}
+                  </Button>
+                )}
+              </div>
+              <Input
+                type="file"
+                accept="image/*,.pdf"
+                onChange={handleFileChange}
+                className="text-xs cursor-pointer bg-background"
+              />
+              {analyzing && (
+                <div className="flex items-center gap-2 text-xs text-primary font-medium py-1">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Analyzing diagram image and generating roadmap structure...
+                </div>
+              )}
+              {filePreview && (
+                <div className="mt-2 rounded-lg border bg-background p-2 flex flex-col items-center">
+                  <img
+                    src={filePreview}
+                    alt="Roadmap Preview"
+                    className="max-h-36 object-contain rounded"
+                  />
+                </div>
+              )}
+              <div className="flex items-center gap-2 pt-1">
+                <Input
+                  placeholder="Or paste Image URL (https://example.com/roadmap.png)"
+                  value={imageUrlInput}
+                  onChange={(e) => setImageUrlInput(e.target.value)}
+                  className="text-xs bg-background"
+                />
+                {imageUrlInput.trim() && !file && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={analyzing}
+                    onClick={() => runImageAnalysis({ selectedUrl: imageUrlInput.trim() })}
+                    className="shrink-0 text-xs gap-1"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-primary" /> Generate
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {generatedData?.roadmapSteps?.length > 0 && (
+            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                <span className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Generated {generatedData.roadmapSteps.length} Interactive Roadmap Stages
+                </span>
+                <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15">
+                  {["gemini", "groq", "openai", "openrouter"].includes(generatedData.analysisMode)
+                    ? `AI (${generatedData.analysisMode})`
+                    : generatedData.analysisMode === "ocr"
+                      ? "OCR Parser"
+                      : "Blueprint"}
                 </span>
               </div>
-            )}
-          </div>
-          <div className="space-y-1">
-            <Label className="text-xs font-medium">Or Image URL (Optional)</Label>
-            <Input
-              placeholder="https://example.com/roadmap.png"
-              value={imageUrlInput}
-              onChange={(e) => setImageUrlInput(e.target.value)}
-              className="text-xs"
-            />
+              <div className="max-h-28 overflow-y-auto space-y-1.5 pr-1">
+                {generatedData.roadmapSteps.map((st, idx) => (
+                  <div key={idx} className="text-[11px] bg-background/80 rounded border px-2.5 py-1.5">
+                    <span className="font-semibold text-foreground">
+                      {st.stepNumber || idx + 1}. {st.title}
+                    </span>
+                    {st.topics?.length > 0 && (
+                      <span className="text-muted-foreground ml-1.5">
+                        ({st.topics.slice(0, 4).map((t) => t.name).join(", ")}
+                        {st.topics.length > 4 ? ` +${st.topics.length - 4}` : ""})
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">
+                Role / Roadmap Title *
+              </Label>
+              <Input
+                placeholder="e.g. Cloud & DevOps Architect"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required={!aiTopic.trim()}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Category</Label>
+              <Select value={category} onValueChange={setCategory}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Software & IT">Software & IT</SelectItem>
+                  <SelectItem value="AI & Data">AI & Data</SelectItem>
+                  <SelectItem value="Cyber & Cloud">Cyber & Cloud</SelectItem>
+                  <SelectItem value="Hardware & Core">
+                    Hardware & Core
+                  </SelectItem>
+                  <SelectItem value="Civil & Structural">
+                    Civil & Structural
+                  </SelectItem>
+                  <SelectItem value="Government & Higher Studies">
+                    Government & Higher Studies
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           <div className="space-y-1">
             <Label className="text-xs font-medium">
@@ -1633,8 +1993,9 @@ function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={submitting}>
-              {submitting ? "Publishing..." : "Publish Roadmap"}
+            <Button type="submit" disabled={submitting || analyzing} className="gap-1.5">
+              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {submitting ? "Publishing..." : "Publish to Roadmaps Page"}
             </Button>
           </DialogFooter>
         </form>
@@ -1648,6 +2009,9 @@ function UploadRoadmapImageDialog({ roadmap, open, onOpenChange, onSuccess }) {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(roadmap?.file_url || null);
   const [imageUrlInput, setImageUrlInput] = useState("");
+  const [autoGenerate, setAutoGenerate] = useState(true);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [generatedData, setGeneratedData] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -1655,8 +2019,33 @@ function UploadRoadmapImageDialog({ roadmap, open, onOpenChange, onSuccess }) {
       setPreview(roadmap.file_url || null);
       setImageUrlInput(roadmap.file_url || "");
       setFile(null);
+      setGeneratedData(null);
+      setAutoGenerate(true);
     }
   }, [roadmap]);
+
+  const runAnalysis = async ({ selectedFile, selectedUrl }) => {
+    if (!selectedFile && !selectedUrl) return null;
+    setAnalyzing(true);
+    try {
+      const res = await api.career.analyzeRoadmapImage({
+        file: selectedFile || undefined,
+        imageUrl: !selectedFile ? selectedUrl : undefined,
+        hintTitle: roadmap?.title,
+        hintCategory: roadmap?.category,
+      });
+      if (res?.data) {
+        setGeneratedData(res.data);
+        toast.success(`Generated ${res.data.roadmapSteps?.length || 0} roadmap steps from image!`);
+        return res.data;
+      }
+    } catch (err) {
+      toast.error(err.message || "Could not analyze image");
+    } finally {
+      setAnalyzing(false);
+    }
+    return null;
+  };
 
   const handleFileChange = async (e) => {
     const f = e.target.files?.[0];
@@ -1664,6 +2053,9 @@ function UploadRoadmapImageDialog({ roadmap, open, onOpenChange, onSuccess }) {
       setFile(f);
       const dataUrl = await readFileAsDataUrl(f);
       setPreview(dataUrl);
+      if (autoGenerate && f.type.startsWith("image/")) {
+        await runAnalysis({ selectedFile: f });
+      }
     }
   };
 
@@ -1689,6 +2081,9 @@ function UploadRoadmapImageDialog({ roadmap, open, onOpenChange, onSuccess }) {
         } catch (err) {
           console.warn("Upload fallback to local preview:", err.message);
           finalUrl = preview;
+          fileName = file.name;
+          fileType = file.type.startsWith("image/") ? "image" : file.name.split(".").pop();
+          fileSize = file.size;
         }
       }
 
@@ -1698,14 +2093,46 @@ function UploadRoadmapImageDialog({ roadmap, open, onOpenChange, onSuccess }) {
         return;
       }
 
-      await roadmapsStore.updateRoadmap(roadmap.id, {
+      let resolvedGenerated = generatedData;
+      if (autoGenerate && !resolvedGenerated) {
+        resolvedGenerated = await runAnalysis({
+          selectedFile: file,
+          selectedUrl: !file ? finalUrl : undefined,
+        });
+      }
+
+      const updatePayload = {
         file_url: finalUrl,
         file_name: fileName,
         file_type: fileType,
         file_size: fileSize,
-      });
+      };
 
-      toast.success(`Roadmap image updated for "${roadmap.title}"!`);
+      if (autoGenerate && resolvedGenerated) {
+        updatePayload.summary = resolvedGenerated.summary || roadmap.summary;
+        updatePayload.primarySkills = resolvedGenerated.primarySkills?.length
+          ? resolvedGenerated.primarySkills
+          : roadmap.primarySkills;
+        updatePayload.secondarySkills = resolvedGenerated.secondarySkills || roadmap.secondarySkills;
+        updatePayload.toolsAndFrameworks = resolvedGenerated.toolsAndFrameworks?.length
+          ? resolvedGenerated.toolsAndFrameworks
+          : roadmap.toolsAndFrameworks;
+        updatePayload.topRecruiters = resolvedGenerated.topRecruiters?.length
+          ? resolvedGenerated.topRecruiters
+          : roadmap.topRecruiters;
+        updatePayload.recommendedCoursesInCollege = resolvedGenerated.recommendedCoursesInCollege || [];
+        updatePayload.projectIdeas = resolvedGenerated.projectIdeas || roadmap.projectIdeas;
+        updatePayload.roadmapSteps = resolvedGenerated.roadmapSteps || [];
+        updatePayload.analysisMode = resolvedGenerated.analysisMode || null;
+      }
+
+      await roadmapsStore.updateRoadmap(roadmap.id, updatePayload);
+
+      toast.success(
+        resolvedGenerated
+          ? `Image & ${resolvedGenerated.roadmapSteps?.length || 0} generated roadmap steps updated for "${roadmap.title}"!`
+          : `Roadmap image updated for "${roadmap.title}"!`
+      );
       onOpenChange(false);
       onSuccess?.();
     } catch (err) {
@@ -1719,14 +2146,14 @@ function UploadRoadmapImageDialog({ roadmap, open, onOpenChange, onSuccess }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <ImageIcon className="h-5 w-5 text-primary" /> Roadmap Image
+            <ImageIcon className="h-5 w-5 text-primary" /> Upload Image & Generate Roadmap
           </DialogTitle>
           <DialogDescription>
-            Upload or replace the roadmap diagram image for{" "}
-            <strong className="text-foreground">{roadmap.title}</strong>.
+            Upload or replace the diagram image for{" "}
+            <strong className="text-foreground">{roadmap.title}</strong> to automatically update its roadmap steps on the Roadmaps page.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 mt-2">
@@ -1753,7 +2180,7 @@ function UploadRoadmapImageDialog({ roadmap, open, onOpenChange, onSuccess }) {
               className="text-xs cursor-pointer"
             />
             <p className="text-[10px] text-muted-foreground">
-              PNG, JPG, JPEG, WebP, SVG high-resolution diagrams
+              PNG, JPG, JPEG, WebP diagrams — automatically extracts stages & skills
             </p>
           </div>
 
@@ -1767,18 +2194,82 @@ function UploadRoadmapImageDialog({ roadmap, open, onOpenChange, onSuccess }) {
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">Direct Image URL</Label>
-            <Input
-              placeholder="https://example.com/roadmap-diagram.png"
-              value={imageUrlInput}
-              onChange={(e) => {
-                setImageUrlInput(e.target.value);
-                if (e.target.value.trim().startsWith("http")) {
-                  setPreview(e.target.value.trim());
-                }
-              }}
-              className="text-xs"
-            />
+            <div className="flex items-center gap-2">
+              <Input
+                placeholder="https://example.com/roadmap-diagram.png"
+                value={imageUrlInput}
+                onChange={(e) => {
+                  setImageUrlInput(e.target.value);
+                  if (e.target.value.trim().startsWith("http")) {
+                    setPreview(e.target.value.trim());
+                  }
+                }}
+                className="text-xs"
+              />
+              {(file || imageUrlInput.trim()) && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={analyzing}
+                  onClick={() =>
+                    runAnalysis({
+                      selectedFile: file,
+                      selectedUrl: !file ? imageUrlInput.trim() : undefined,
+                    })
+                  }
+                  className="shrink-0 text-xs gap-1"
+                >
+                  {analyzing ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-3.5 w-3.5 text-primary" />
+                  )}
+                  Generate
+                </Button>
+              )}
+            </div>
           </div>
+
+          <label className="flex items-start gap-2.5 rounded-lg border bg-primary/5 border-primary/20 p-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={autoGenerate}
+              onChange={(e) => setAutoGenerate(e.target.checked)}
+              className="mt-0.5 rounded border-primary text-primary"
+            />
+            <div className="text-xs">
+              <span className="font-semibold text-foreground block">
+                Auto-generate & update roadmap steps from image
+              </span>
+              <span className="text-muted-foreground text-[11px]">
+                Extracts skills, summary, and interactive stages to update on the Roadmaps page.
+              </span>
+            </div>
+          </label>
+
+          {analyzing && (
+            <div className="flex items-center gap-2 text-xs text-primary font-medium">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Analyzing image and generating roadmap stages...
+            </div>
+          )}
+
+          {generatedData?.roadmapSteps?.length > 0 && (
+            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-1.5">
+              <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4" />
+                Ready: {generatedData.roadmapSteps.length} generated stages ({generatedData.primarySkills?.slice(0, 4).join(", ")})
+              </div>
+              <div className="max-h-24 overflow-y-auto space-y-1">
+                {generatedData.roadmapSteps.map((st, idx) => (
+                  <div key={idx} className="text-[11px] text-muted-foreground truncate">
+                    {st.stepNumber || idx + 1}. <strong className="text-foreground">{st.title}</strong> — {st.topics?.map((t) => t.name).join(", ")}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           <DialogFooter className="mt-4">
             <Button
@@ -1788,8 +2279,9 @@ function UploadRoadmapImageDialog({ roadmap, open, onOpenChange, onSuccess }) {
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={submitting}>
-              {submitting ? "Saving..." : "Save Image"}
+            <Button type="submit" disabled={submitting || analyzing} className="gap-1.5">
+              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {submitting ? "Updating..." : "Save & Update Roadmap"}
             </Button>
           </DialogFooter>
         </form>

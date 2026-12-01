@@ -1,5 +1,5 @@
 {
-  "watch": ["src"],
-  "ext": "js,mjs",
+  "watch": ["src", ".env"],
+  "ext": "js,mjs,env",
   "ignore": ["src/data/*", "*.json", "data/*"]
 }

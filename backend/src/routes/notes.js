@@ -2,7 +2,6 @@ import { Router } from "express";
 import { supabase, getSupabaseClient } from "../services/supabase.js";
 import {
   requireAuth,
-  optionalAuth,
   requireAdmin,
 } from "../middleware/authMiddleware.js";
 

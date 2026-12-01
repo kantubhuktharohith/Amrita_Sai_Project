@@ -1,14 +1,12 @@
 import { useState, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Download, Calendar, User, Flag, Loader2, Maximize2, Minimize2 } from "lucide-react";
+import { ArrowLeft, Download, Calendar, Flag, Loader2, Maximize2, Minimize2, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
 import { fetchExamPaperById } from "@/lib/noteQueries";
 import { EXAM_TYPES } from "@/data/academicConstants";
-import RatingSection from "@/components/RatingSection";
-import CommentsSection from "@/components/CommentsSection";
 import PdfViewer from "@/components/PdfViewer";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -108,8 +106,15 @@ const ExamPaperDetailPage = () => {
           </h1>
         </div>
 
-        {/* Right Actions: Edit, Download, Fullscreen */}
+        {/* Right Actions: Open Full Page, Edit, Download, Fullscreen */}
         <div className="flex items-center gap-1.5 shrink-0">
+          <Link to={`/view/exam-paper/${paper.id}`}>
+            <Button variant="ghost" size="sm" className="text-white hover:bg-neutral-800 hover:text-white rounded-md border border-neutral-700 h-9 gap-1.5" title="Open in separate reader page">
+              <BookOpen className="h-4 w-4"/>
+              <span className="hidden sm:inline text-xs">Open Page</span>
+            </Button>
+          </Link>
+
           {(user?.id === paper.user_id || isAdmin) && (<Button variant="ghost" size="icon" className="text-white hover:bg-neutral-800 rounded-md border border-neutral-700 h-9 w-9" onClick={() => setIsEditing(true)} title="Edit Exam Paper Details">
               <Pencil className="h-4 w-4"/>
             </Button>)}
@@ -131,7 +136,7 @@ const ExamPaperDetailPage = () => {
           </div>) : isOfficeDoc ? (<iframe src={`https://docs.google.com/gview?url=${encodeURIComponent(paper.file_url)}&embedded=true`} title={paper.title} className="w-full h-[80vh] md:h-[86vh] border-0 bg-neutral-900"/>) : (<PdfViewer url={paper.file_url} title={paper.title} className="min-h-[72vh]"/>)}
       </div>
 
-      {/* Exam Paper Details, Ratings & Comments below document */}
+      {/* Exam Paper Details below document */}
       <div className="container max-w-4xl py-6 space-y-6">
         <div className="rounded-xl border bg-card p-5 shadow-card">
           <div className="flex items-start justify-between mb-3">
@@ -158,9 +163,6 @@ const ExamPaperDetailPage = () => {
           <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t text-xs text-muted-foreground">
             <div className="flex flex-wrap items-center gap-4">
               <span className="flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5"/> {paper.uploader_name}
-              </span>
-              <span className="flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5"/>{" "}
                 {new Date(paper.created_at).toLocaleDateString()}
               </span>
@@ -178,14 +180,6 @@ const ExamPaperDetailPage = () => {
               </Button>
             </div>
           </div>
-        </div>
-
-        <div className="rounded-xl border bg-card p-5 shadow-card">
-          <RatingSection contentType="exam_paper" contentId={paper.id}/>
-        </div>
-
-        <div className="rounded-xl border bg-card p-5 shadow-card">
-          <CommentsSection contentType="exam_paper" contentId={paper.id}/>
         </div>
       </div>
 

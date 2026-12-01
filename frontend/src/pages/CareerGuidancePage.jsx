@@ -10,7 +10,6 @@ import { AnimatePresence } from "framer-motion";
 
 const CareerGuidancePage = () => {
     const navigate = useNavigate();
-    const [selectedCategory, setSelectedCategory] = useState("All Roadmaps");
     const [search, setSearch] = useState("");
 
     const handleOpenDetail = (career) => {
@@ -25,33 +24,17 @@ const CareerGuidancePage = () => {
       refetchOnMount: "always",
     });
 
-    const categories = useMemo(() => {
-      const set = new Set(["All Roadmaps"]);
-      allRoadmaps.forEach((r) => {
-        if (r.category) set.add(r.category);
-      });
-      return Array.from(set);
-    }, [allRoadmaps]);
-
     const filteredCareers = useMemo(() => {
-        return allRoadmaps.filter((path) => {
-            const matchesCategory =
-                selectedCategory === "All Roadmaps" ||
-                !path.category ||
-                path.category === selectedCategory;
+        const q = search.trim().toLowerCase();
+        if (!q) return allRoadmaps;
 
-            const q = search.trim().toLowerCase();
-            const matchesSearch =
-                !q ||
-                path.title?.toLowerCase().includes(q) ||
-                path.category?.toLowerCase().includes(q) ||
-                (path.coreSkills || path.primarySkills || []).some((s) =>
-                    s.toLowerCase().includes(q)
-                );
-
-            return matchesCategory && matchesSearch;
-        });
-    }, [selectedCategory, search, allRoadmaps]);
+        return allRoadmaps.filter((path) =>
+            path.title?.toLowerCase().includes(q) ||
+            (path.coreSkills || path.primarySkills || []).some((s) =>
+                s.toLowerCase().includes(q)
+            )
+        );
+    }, [search, allRoadmaps]);
 
   return (
     <div className="min-h-screen pb-16">
@@ -82,27 +65,6 @@ const CareerGuidancePage = () => {
         </div>
 
         <div className="space-y-6">
-            {/* Category Filter Pills */}
-            {categories.length > 1 && (
-              <div className="flex flex-wrap gap-1.5">
-                {categories.map((cat) => (
-                  <Button
-                    key={cat}
-                    size="sm"
-                    variant={selectedCategory === cat ? "default" : "outline"}
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`h-7 text-xs ${
-                      selectedCategory === cat
-                        ? "bg-hero-gradient text-white border-transparent"
-                        : ""
-                    }`}
-                  >
-                    {cat}
-                  </Button>
-                ))}
-              </div>
-            )}
-
             {/* Results Header */}
             <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
               <span>
@@ -112,17 +74,12 @@ const CareerGuidancePage = () => {
                 </strong>{" "}
                 roadmaps
                 {search && ` matching "${search}"`}
-                {selectedCategory !== "All Roadmaps" &&
-                  ` in ${selectedCategory}`}
               </span>
-              {(search || selectedCategory !== "All Roadmaps") && (
+              {search && (
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => {
-                    setSearch("");
-                    setSelectedCategory("All Roadmaps");
-                  }}
+                  onClick={() => setSearch("")}
                   className="h-7 text-xs text-amber-500 hover:bg-amber-500/10 font-medium"
                 >
                   Clear Filters
@@ -154,14 +111,11 @@ const CareerGuidancePage = () => {
                     ? `No career roadmaps found matching "${search}". Try adjusting your keywords.`
                     : "No career pathways published yet."}
                 </p>
-                {(search || selectedCategory !== "All Roadmaps") && (
+                {search && (
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => {
-                      setSearch("");
-                      setSelectedCategory("All Roadmaps");
-                    }}
+                    onClick={() => setSearch("")}
                     className="text-xs"
                   >
                     Show all pathways

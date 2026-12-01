@@ -6,7 +6,6 @@ import SearchBar from "@/components/SearchBar";
 import FilterPanel from "@/components/FilterPanel";
 import NoteCard from "@/components/NoteCard";
 import { fetchNotesWithProfiles } from "@/lib/noteQueries";
-import { api } from "@/lib/api";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Loader2, ArrowUpDown, X, SlidersHorizontal } from "lucide-react";
@@ -29,13 +28,6 @@ const BrowsePage = () => {
     const { data: notes = [], isLoading } = useQuery({
         queryKey: ["notes"],
         queryFn: () => fetchNotesWithProfiles({ status: "approved" }),
-    });
-    const { data: ratingsMap = {} } = useQuery({
-        queryKey: ["all-note-ratings"],
-        queryFn: async () => {
-            const res = await api.ratings.getSummary("note");
-            return res.data || {};
-        },
     });
     const hasActiveFilters = search || department !== "all" || semester !== "all" || year !== "all";
     const clearFilters = () => {
@@ -73,10 +65,9 @@ const BrowsePage = () => {
             case "most-downloaded": return result.sort((a, b) => b.downloads - a.downloads);
             case "title-az": return result.sort((a, b) => a.title.localeCompare(b.title));
             case "title-za": return result.sort((a, b) => b.title.localeCompare(a.title));
-            case "top-rated": return result.sort((a, b) => (ratingsMap[b.id] ?? 0) - (ratingsMap[a.id] ?? 0));
             default: return result;
         }
-    }, [notes, search, department, semester, year, sort, ratingsMap]);
+    }, [notes, search, department, semester, year, sort]);
     return (<div className="container py-8">
       <div className="mb-6">
         <h1 className="font-display text-3xl font-bold mb-1">Browse Notes</h1>
@@ -98,7 +89,6 @@ const BrowsePage = () => {
               <SelectItem value="newest">Newest First</SelectItem>
               <SelectItem value="oldest">Oldest First</SelectItem>
               <SelectItem value="most-downloaded">Most Downloaded</SelectItem>
-              <SelectItem value="top-rated">Top Rated</SelectItem>
               <SelectItem value="title-az">Title A → Z</SelectItem>
               <SelectItem value="title-za">Title Z → A</SelectItem>
             </SelectContent>
@@ -121,7 +111,6 @@ const BrowsePage = () => {
                       <SelectItem value="newest">Newest First</SelectItem>
                       <SelectItem value="oldest">Oldest First</SelectItem>
                       <SelectItem value="most-downloaded">Most Downloaded</SelectItem>
-                      <SelectItem value="top-rated">Top Rated</SelectItem>
                       <SelectItem value="title-az">Title A → Z</SelectItem>
                       <SelectItem value="title-za">Title Z → A</SelectItem>
                     </SelectContent>
@@ -138,7 +127,7 @@ const BrowsePage = () => {
       {!isLoading && filtered.length > 0 && (<p className="mb-4 text-sm text-muted-foreground">{filtered.length} result{filtered.length !== 1 ? "s" : ""}</p>)}
 
       {isLoading ? (<div className="py-16 flex justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary"/></div>) : filtered.length === 0 ? (<div className="py-16 text-center"><p className="text-muted-foreground">No notes found. Try adjusting your filters or upload the first one!</p></div>) : (<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filtered.map((note) => (<NoteCard key={note.id} note={note} rating={ratingsMap[note.id]}/>))}
+          {filtered.map((note) => (<NoteCard key={note.id} note={note}/>))}
         </div>)}
     </div>);
 };

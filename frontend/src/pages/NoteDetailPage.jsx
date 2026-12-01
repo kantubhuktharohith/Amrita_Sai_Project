@@ -1,13 +1,11 @@
 import { useState, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Download, Calendar, User, Flag, Loader2, Maximize2, Minimize2 } from "lucide-react";
+import { ArrowLeft, Download, Calendar, Flag, Loader2, Maximize2, Minimize2, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
 import { fetchNoteById } from "@/lib/noteQueries";
-import RatingSection from "@/components/RatingSection";
-import CommentsSection from "@/components/CommentsSection";
 import PdfViewer from "@/components/PdfViewer";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -105,8 +103,15 @@ const NoteDetailPage = () => {
           </h1>
         </div>
 
-        {/* Right Actions: Edit, Download, Fullscreen */}
+        {/* Right Actions: Open Full Page, Edit, Download, Fullscreen */}
         <div className="flex items-center gap-1.5 shrink-0">
+          <Link to={`/view/note/${note.id}`}>
+            <Button variant="ghost" size="sm" className="text-white hover:bg-neutral-800 hover:text-white rounded-md border border-neutral-700 h-9 gap-1.5" title="Open in separate reader page">
+              <BookOpen className="h-4 w-4"/>
+              <span className="hidden sm:inline text-xs">Open Page</span>
+            </Button>
+          </Link>
+
           {(user?.id === note.user_id || isAdmin) && (<Button variant="ghost" size="icon" className="text-white hover:bg-neutral-800 rounded-md border border-neutral-700 h-9 w-9" onClick={() => setIsEditing(true)} title="Edit Note Details">
               <Pencil className="h-4 w-4"/>
             </Button>)}
@@ -128,7 +133,7 @@ const NoteDetailPage = () => {
           </div>) : isOfficeDoc ? (<iframe src={`https://docs.google.com/gview?url=${encodeURIComponent(note.file_url)}&embedded=true`} title={note.title} className="w-full h-[80vh] md:h-[86vh] border-0 bg-neutral-900"/>) : (<PdfViewer url={note.file_url} title={note.title} className="min-h-[72vh]"/>)}
       </div>
 
-      {/* Note Details, Ratings & Comments below document */}
+      {/* Note Details below document */}
       <div className="container max-w-4xl py-6 space-y-6">
         <div className="rounded-xl border bg-card p-5 shadow-card">
           <div className="flex items-start justify-between mb-3">
@@ -156,9 +161,6 @@ const NoteDetailPage = () => {
           <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t text-xs text-muted-foreground">
             <div className="flex flex-wrap items-center gap-4">
               <span className="flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5"/> {note.uploader_name}
-              </span>
-              <span className="flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5"/>{" "}
                 {new Date(note.created_at).toLocaleDateString()}
               </span>
@@ -176,14 +178,6 @@ const NoteDetailPage = () => {
               </Button>
             </div>
           </div>
-        </div>
-
-        <div className="rounded-xl border bg-card p-5 shadow-card">
-          <RatingSection contentType="note" contentId={note.id}/>
-        </div>
-
-        <div className="rounded-xl border bg-card p-5 shadow-card">
-          <CommentsSection contentType="note" contentId={note.id}/>
         </div>
       </div>
 

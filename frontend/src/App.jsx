@@ -18,6 +18,7 @@ import UploadPage from "./pages/UploadPage";
 import UploadExamPaperPage from "./pages/UploadExamPaperPage";
 import NoteDetailPage from "./pages/NoteDetailPage";
 import ExamPaperDetailPage from "./pages/ExamPaperDetailPage";
+import DocumentViewerPage from "./pages/DocumentViewerPage";
 import MyUploadsPage from "./pages/MyUploadsPage";
 import ProfilePage from "./pages/ProfilePage";
 import CareerGuidancePage from "./pages/CareerGuidancePage";
@@ -47,6 +48,7 @@ const queryClient = new QueryClient({
 const AppContent = () => {
     const location = useLocation();
     const isAdminRoute = location.pathname.startsWith('/admin');
+    const hideShell = isAdminRoute || location.pathname.startsWith('/view/');
     const { isAdmin, isLoading: adminLoading } = useIsAdmin();
     const [collapsed, setCollapsed] = useState(() => {
         try {
@@ -76,21 +78,21 @@ const AppContent = () => {
     }
 
     return (<div className="flex min-h-screen flex-col bg-background">
-      {!isAdminRoute && (
+      {!hideShell && (
         <TopNavbar
           isCollapsed={collapsed}
           onToggleSidebar={toggleSidebar}
         />
       )}
       <div className="flex flex-1 min-h-0">
-        {!isAdminRoute && (
+        {!hideShell && (
           <Sidebar
             isCollapsed={collapsed}
             mobileOpen={mobileOpen}
             setMobileOpen={setMobileOpen}
           />
         )}
-        <div className="flex flex-1 flex-col min-w-0 pb-14 md:pb-0">
+        <div className={`flex flex-1 flex-col min-w-0 ${hideShell ? "" : "pb-14 md:pb-0"}`}>
           <main className="flex-1">
             <Routes>
               <Route path="/" element={<HomePage />}/>
@@ -103,6 +105,7 @@ const AppContent = () => {
               <Route path="/upload-exam-paper" element={<UploadExamPaperPage />}/>
               <Route path="/note/:id" element={<NoteDetailPage />}/>
               <Route path="/exam-paper/:id" element={<ExamPaperDetailPage />}/>
+              <Route path="/view/:type/:id" element={<DocumentViewerPage />}/>
               <Route path="/my-uploads" element={<MyUploadsPage />}/>
               <Route path="/profile" element={<ProfilePage />}/>
               <Route path="/profile/:userId" element={<ProfilePage />}/>
@@ -119,7 +122,7 @@ const AppContent = () => {
               <Route path="*" element={<NotFound />}/>
             </Routes>
           </main>
-          {!isAdminRoute && (<>
+          {!hideShell && (<>
               <MobileUploadFAB />
               <MobileBottomNav />
             </>)}

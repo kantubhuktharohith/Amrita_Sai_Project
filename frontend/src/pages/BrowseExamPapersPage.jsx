@@ -5,7 +5,6 @@ import SearchBar from "@/components/SearchBar";
 import FilterPanel from "@/components/FilterPanel";
 import ExamPaperCard from "@/components/ExamPaperCard";
 import { fetchExamPapersWithProfiles } from "@/lib/noteQueries";
-import { api } from "@/lib/api";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { EXAM_TYPES, EXAM_YEARS } from "@/data/academicConstants";
@@ -24,13 +23,6 @@ const BrowseExamPapersPage = () => {
     const { data: papers = [], isLoading } = useQuery({
         queryKey: ["exam-papers"],
         queryFn: () => fetchExamPapersWithProfiles({ status: "approved" }),
-    });
-    const { data: ratingsMap = {} } = useQuery({
-        queryKey: ["all-exam-paper-ratings"],
-        queryFn: async () => {
-            const res = await api.ratings.getSummary("exam_paper");
-            return res.data || {};
-        },
     });
     const hasActiveFilters = search || department !== "all" || semester !== "all" || year !== "all" || examType !== "all" || examYear !== "all";
     const clearFilters = () => {
@@ -60,10 +52,9 @@ const BrowseExamPapersPage = () => {
             case "most-downloaded": return result.sort((a, b) => b.downloads - a.downloads);
             case "title-az": return result.sort((a, b) => a.title.localeCompare(b.title));
             case "title-za": return result.sort((a, b) => b.title.localeCompare(a.title));
-            case "top-rated": return result.sort((a, b) => (ratingsMap[b.id] ?? 0) - (ratingsMap[a.id] ?? 0));
             default: return result;
         }
-    }, [papers, search, department, semester, year, examType, examYear, sort, ratingsMap]);
+    }, [papers, search, department, semester, year, examType, examYear, sort]);
     return (<div className="container py-8">
       <div className="mb-6">
         <h1 className="font-display text-3xl font-bold mb-1">Exam Papers</h1>
@@ -85,7 +76,6 @@ const BrowseExamPapersPage = () => {
               <SelectItem value="newest">Newest First</SelectItem>
               <SelectItem value="oldest">Oldest First</SelectItem>
               <SelectItem value="most-downloaded">Most Downloaded</SelectItem>
-              <SelectItem value="top-rated">Top Rated</SelectItem>
               <SelectItem value="title-az">Title A → Z</SelectItem>
               <SelectItem value="title-za">Title Z → A</SelectItem>
             </SelectContent>
@@ -122,7 +112,6 @@ const BrowseExamPapersPage = () => {
                       <SelectItem value="newest">Newest First</SelectItem>
                       <SelectItem value="oldest">Oldest First</SelectItem>
                       <SelectItem value="most-downloaded">Most Downloaded</SelectItem>
-                      <SelectItem value="top-rated">Top Rated</SelectItem>
                       <SelectItem value="title-az">Title A → Z</SelectItem>
                       <SelectItem value="title-za">Title Z → A</SelectItem>
                     </SelectContent>
@@ -139,7 +128,7 @@ const BrowseExamPapersPage = () => {
       {!isLoading && filtered.length > 0 && (<p className="mb-4 text-sm text-muted-foreground">{filtered.length} result{filtered.length !== 1 ? "s" : ""}</p>)}
 
       {isLoading ? (<div className="py-16 flex justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary"/></div>) : filtered.length === 0 ? (<div className="py-16 text-center"><p className="text-muted-foreground">No exam papers found. Upload the first one!</p></div>) : (<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filtered.map((paper) => (<ExamPaperCard key={paper.id} paper={paper} rating={ratingsMap[paper.id]}/>))}
+          {filtered.map((paper) => (<ExamPaperCard key={paper.id} paper={paper}/>))}
         </div>)}
     </div>);
 };

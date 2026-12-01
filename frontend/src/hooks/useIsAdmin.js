@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/lib/api";
+import { api, getStoredToken } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 
 export const useIsAdmin = () => {
@@ -8,7 +8,8 @@ export const useIsAdmin = () => {
   // Check if session-based admin auth exists (from Admin Panel login)
   const sessionAdmin =
     typeof window !== "undefined" &&
-    sessionStorage.getItem("campusorbit_admin_auth") === "true";
+    sessionStorage.getItem("campusorbit_admin_auth") === "true" &&
+    !!getStoredToken();
 
   const { data: dbAdmin = false, isLoading } = useQuery({
     queryKey: ["is-admin", user?.id],

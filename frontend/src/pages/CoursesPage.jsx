@@ -1,15 +1,13 @@
 import { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   BookOpen,
-  GraduationCap,
   ArrowRight,
   Search,
   CheckCircle2,
   Loader2,
   Compass,
-  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,13 +16,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { coursesStore } from "@/lib/coursesStore";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import { fetchNotesWithProfiles, fetchExamPapersWithProfiles } from "@/lib/noteQueries";
-import { CareerPathCard, CareerDetailModal } from "@/components/CareerComponents";
+import { CareerPathCard } from "@/components/CareerComponents";
 
 const CoursesPage = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("courses");
   const [search, setSearch] = useState("");
-  const [selectedCareer, setSelectedCareer] = useState(null);
-  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 
   const { data: notes = [], isLoading: notesLoading } = useQuery({
     queryKey: ["notes"],
@@ -134,8 +131,7 @@ const CoursesPage = () => {
   });
 
   const handleOpenRoadmapDetail = (career) => {
-    setSelectedCareer(career);
-    setIsDetailModalOpen(true);
+    navigate(`/roadmap/${career.id}`);
   };
 
   const isLoading = (notesLoading || papersLoading || dbCoursesLoading) && allCourses.length === 0;
@@ -314,13 +310,6 @@ const CoursesPage = () => {
           )}
         </TabsContent>
       </Tabs>
-
-      {/* Detail Modal */}
-      <CareerDetailModal
-        career={selectedCareer}
-        isOpen={isDetailModalOpen}
-        onClose={() => setIsDetailModalOpen(false)}
-      />
     </div>
   );
 };

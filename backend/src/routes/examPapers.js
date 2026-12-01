@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { supabase } from '../services/supabase.js';
+import { supabase, getSupabaseClient } from '../services/supabase.js';
 import { requireAuth, requireAdmin } from '../middleware/authMiddleware.js';
 
 const router = Router();
@@ -111,13 +111,21 @@ router.get('/:id', async (req, res) => {
 // POST /api/exam-papers - Create new exam paper (Admin only)
 router.post('/', requireAuth, requireAdmin, async (req, res) => {
   try {
-    const { title, subject, department, semester, exam_type, year, file_url, file_type, file_size } = req.body;
+    const { title, subject, department, semester, exam_type, year, file_url, file_name, file_type } = req.body;
 
     if (!title || !subject || !file_url) {
       return res.status(400).json({ success: false, error: 'Title, subject, and file URL are required' });
     }
 
-    const { data, error } = await supabase
+    const rawType = String(file_type || 'pdf').toLowerCase();
+    const normalizedFileType = ['pdf', 'image', 'doc'].includes(rawType)
+      ? rawType
+      : ['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(rawType)
+        ? 'image'
+        : 'doc';
+
+    const client = getSupabaseClient(req.headers.authorization);
+    const { data, error } = await client
       .from('exam_papers')
       .insert({
         user_id: req.user.id,
@@ -128,8 +136,11 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
         exam_type: exam_type || 'regular',
         year: year ? Number(year) : new Date().getFullYear(),
         file_url,
-        file_type: file_type || 'pdf',
-        file_size: file_size || null,
+        file_name:
+          (typeof file_name === 'string' && file_name.trim()) ||
+          file_url.split('/').pop() ||
+          'document.pdf',
+        file_type: normalizedFileType,
         status: 'approved',
         created_at: new Date().toISOString(),
       })
@@ -140,6 +151,7 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
 
     res.json({ success: true, data });
   } catch (error) {
+    console.error('POST /api/exam-papers error:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });

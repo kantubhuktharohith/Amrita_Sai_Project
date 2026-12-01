@@ -1,6 +1,20 @@
 {
   "courses": [
     {
+      "id": "course-1796104094265-6855v",
+      "title": "xxx",
+      "dept": "Computer Science & Engineering",
+      "level": "Core Course",
+      "topics": [
+        "Foundations",
+        "Core Units",
+        "Practical Applications"
+      ],
+      "description": "xxx course covering core curriculum concepts and practicals.",
+      "created_at": "2026-12-01T05:48:14.265Z",
+      "updated_at": "2026-12-01T05:48:14.265Z"
+    },
+    {
       "id": "course-cs201-dsa",
       "title": "Data Structures & Algorithms",
       "code": "CS201",
@@ -1119,5 +1133,5 @@
       "description": "Comprehensive guide to Boolean algebra, combinatorial circuits, sequential circuits, and register transfer logic."
     }
   ],
-  "updated_at": "2026-12-01T03:47:53.411Z"
+  "updated_at": "2026-12-01T05:48:14.403Z"
 }

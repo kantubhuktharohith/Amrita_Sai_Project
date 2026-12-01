@@ -6,12 +6,14 @@ import { supabase } from '../services/supabase.js';
 export const requireAuth = async (req, res, next) => {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        req.resume();
         return res.status(401).json({ success: false, error: 'Authentication required' });
     }
     const token = authHeader.split(' ')[1];
     try {
         const { data: { user }, error } = await supabase.auth.getUser(token);
         if (error || !user) {
+            req.resume();
             return res.status(401).json({ success: false, error: 'Invalid or expired token' });
         }
         req.user = {

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { roadmapsStore } from "@/lib/roadmapsStore";
@@ -8,11 +8,8 @@ import { Input } from "@/components/ui/input";
 import { HelpCircle, Search } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 
-const ALL_DEPARTMENTS_FILTER = "All Branches";
-
 const CareerGuidancePage = () => {
     const navigate = useNavigate();
-    const [selectedDept, setSelectedDept] = useState(ALL_DEPARTMENTS_FILTER);
     const [selectedCategory, setSelectedCategory] = useState("All Roadmaps");
     const [search, setSearch] = useState("");
 
@@ -43,12 +40,6 @@ const CareerGuidancePage = () => {
                 !path.category ||
                 path.category === selectedCategory;
 
-            const matchesBranch =
-                selectedDept === ALL_DEPARTMENTS_FILTER ||
-                !path.department ||
-                path.department === "All Departments" ||
-                path.department === selectedDept;
-
             const q = search.trim().toLowerCase();
             const matchesSearch =
                 !q ||
@@ -58,9 +49,9 @@ const CareerGuidancePage = () => {
                     s.toLowerCase().includes(q)
                 );
 
-            return matchesCategory && matchesBranch && matchesSearch;
+            return matchesCategory && matchesSearch;
         });
-    }, [selectedDept, selectedCategory, search, allRoadmaps]);
+    }, [selectedCategory, search, allRoadmaps]);
 
   return (
     <div className="min-h-screen pb-16">
@@ -123,18 +114,13 @@ const CareerGuidancePage = () => {
                 {search && ` matching "${search}"`}
                 {selectedCategory !== "All Roadmaps" &&
                   ` in ${selectedCategory}`}
-                {selectedDept !== ALL_DEPARTMENTS_FILTER &&
-                  ` for ${selectedDept}`}
               </span>
-              {(search ||
-                selectedDept !== ALL_DEPARTMENTS_FILTER ||
-                selectedCategory !== "All Roadmaps") && (
+              {(search || selectedCategory !== "All Roadmaps") && (
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => {
                     setSearch("");
-                    setSelectedDept(ALL_DEPARTMENTS_FILTER);
                     setSelectedCategory("All Roadmaps");
                   }}
                   className="h-7 text-xs text-amber-500 hover:bg-amber-500/10 font-medium"
@@ -168,13 +154,13 @@ const CareerGuidancePage = () => {
                     ? `No career roadmaps found matching "${search}". Try adjusting your keywords.`
                     : "No career pathways published yet."}
                 </p>
-                {(search || selectedDept !== ALL_DEPARTMENTS_FILTER) && (
+                {(search || selectedCategory !== "All Roadmaps") && (
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => {
                       setSearch("");
-                      setSelectedDept(ALL_DEPARTMENTS_FILTER);
+                      setSelectedCategory("All Roadmaps");
                     }}
                     className="text-xs"
                   >

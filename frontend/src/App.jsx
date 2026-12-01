@@ -3,8 +3,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import TopNavbar from "@/components/TopNavbar";
 import Sidebar from "@/components/Sidebar";
@@ -46,6 +47,7 @@ const queryClient = new QueryClient({
 const AppContent = () => {
     const location = useLocation();
     const isAdminRoute = location.pathname.startsWith('/admin');
+    const { isAdmin, isLoading: adminLoading } = useIsAdmin();
     const [collapsed, setCollapsed] = useState(() => {
         try {
             return localStorage.getItem("sidebar_collapsed") === "true";
@@ -68,6 +70,10 @@ const AppContent = () => {
             });
         }
     };
+
+    if (!adminLoading && isAdmin && !isAdminRoute) {
+        return <Navigate to="/admin" replace />;
+    }
 
     return (<div className="flex min-h-screen flex-col bg-background">
       {!isAdminRoute && (

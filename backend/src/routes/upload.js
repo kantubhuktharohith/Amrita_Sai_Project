@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { supabase } from '../services/supabase.js';
+import { getSupabaseClient } from '../services/supabase.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 
 const router = Router();
@@ -23,7 +23,9 @@ router.post('/', requireAuth, upload.single('file'), async (req, res) => {
     const ext = originalName.split('.').pop()?.toLowerCase() || 'pdf';
     const fileName = `${req.user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
 
-    const { error: uploadError } = await supabase.storage
+    const client = getSupabaseClient(req.headers.authorization);
+
+    const { error: uploadError } = await client.storage
       .from(bucket)
       .upload(fileName, req.file.buffer, {
         contentType: req.file.mimetype || 'application/octet-stream',
@@ -34,7 +36,7 @@ router.post('/', requireAuth, upload.single('file'), async (req, res) => {
       return res.status(500).json({ success: false, error: uploadError.message });
     }
 
-    const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(fileName);
+    const { data: urlData } = client.storage.from(bucket).getPublicUrl(fileName);
 
     res.json({
       success: true,
@@ -58,7 +60,8 @@ router.delete('/', requireAuth, async (req, res) => {
       return res.status(400).json({ success: false, error: 'File path required' });
     }
 
-    const { error } = await supabase.storage.from(bucket).remove([path]);
+    const client = getSupabaseClient(req.headers.authorization);
+    const { error } = await client.storage.from(bucket).remove([path]);
     if (error) {
       return res.status(500).json({ success: false, error: error.message });
     }

@@ -52,6 +52,13 @@ const LoginPage = () => {
         email: cleanEmail,
         password: cleanPassword,
       });
+      const isAdmin = await api.auth.isAdmin();
+      if (isAdmin) {
+        await api.auth.logout();
+        toast.error("Admin accounts can only access the Admin Panel (/admin).");
+        navigate("/admin", { replace: true });
+        return;
+      }
       await refreshSession();
       toast.success("Logged in successfully!");
       navigate("/");

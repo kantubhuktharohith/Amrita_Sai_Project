@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/api";
+import { api, getStoredToken } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   fetchNotesWithProfiles,
   fetchExamPapersWithProfiles,
@@ -62,7 +63,6 @@ import {
   BookOpen,
   Compass,
   Library,
-  Upload,
   Image as ImageIcon,
   ImagePlus,
   UploadCloud,
@@ -86,14 +86,13 @@ const DEPARTMENTS = [
   "Programming & Tech",
 ];
 
-// Admin credentials from environment variables with fallback
-const ADMIN_ID =
-  import.meta.env.VITE_ADMIN_ID || "kantubhuktharohith@gmail.com";
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || "58465831";
-
 const AdminPanelPage = () => {
+  const { refreshSession, signOut } = useAuth();
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return sessionStorage.getItem("campusorbit_admin_auth") === "true";
+    return (
+      sessionStorage.getItem("campusorbit_admin_auth") === "true" &&
+      !!getStoredToken()
+    );
   });
   const [adminId, setAdminId] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
@@ -194,53 +193,38 @@ const AdminPanelPage = () => {
     setIsLoggingIn(true);
 
     const enteredId = adminId.trim().toLowerCase();
-    const configuredId = (ADMIN_ID || "").trim().toLowerCase();
 
-    const isEnvMatch =
-      (enteredId === configuredId ||
-        enteredId === "kantubhuktharohith@gmail.com") &&
-      (adminPassword === ADMIN_PASSWORD || adminPassword === "58465831");
-
-    let authSuccess = false;
     try {
       await api.auth.login({ email: enteredId, password: adminPassword });
-      authSuccess = true;
-    } catch {
-      // Fallback
-    }
-
-    if (isEnvMatch) {
-      setIsAuthenticated(true);
-      sessionStorage.setItem("campusorbit_admin_auth", "true");
-      toast.success("Welcome, Admin!");
+      await refreshSession();
+    } catch (err) {
       setIsLoggingIn(false);
+      setLoginError(err.message || "Invalid admin email or password.");
       return;
     }
 
-    if (authSuccess) {
-      try {
-        const isAdmin = await api.auth.isAdmin();
-        if (isAdmin) {
-          setIsAuthenticated(true);
-          sessionStorage.setItem("campusorbit_admin_auth", "true");
-          toast.success("Welcome, Admin!");
-          setIsLoggingIn(false);
-          return;
-        }
-      } catch {
-        // Fall through
+    try {
+      const isAdmin = await api.auth.isAdmin();
+      if (isAdmin) {
+        setIsAuthenticated(true);
+        sessionStorage.setItem("campusorbit_admin_auth", "true");
+        toast.success("Welcome, Admin!");
+        return;
       }
+      setLoginError("This account does not have admin privileges in user_roles.");
+    } catch {
+      setLoginError("Failed to verify admin permissions. Please try again.");
+    } finally {
+      setIsLoggingIn(false);
     }
-
-    setIsLoggingIn(false);
-    setLoginError("Invalid admin ID or password. Please try again.");
   };
 
-  const handleAdminLogout = () => {
+  const handleAdminLogout = async () => {
     setIsAuthenticated(false);
     sessionStorage.removeItem("campusorbit_admin_auth");
     setAdminId("");
     setAdminPassword("");
+    await signOut();
   };
 
   const handleDeleteNote = async (noteId) => {
@@ -1111,8 +1095,7 @@ function AddNoteDialog({ open, onOpenChange, onSuccess }) {
         description: description.trim() || null,
         file_url: uploadRes.url,
         file_name: file.name,
-        file_type: file.name.split(".").pop() || "pdf",
-        file_size: file.size,
+        file_type: uploadRes.fileType || "pdf",
       });
       toast.success("Note added successfully!");
       onOpenChange(false);
@@ -1256,8 +1239,7 @@ function AddExamPaperDialog({ open, onOpenChange, onSuccess }) {
         year: Number(year) || new Date().getFullYear(),
         file_url: uploadRes.url,
         file_name: file.name,
-        file_type: file.name.split(".").pop() || "pdf",
-        file_size: file.size,
+        file_type: uploadRes.fileType || "pdf",
       });
       toast.success("Exam paper added successfully!");
       onOpenChange(false);
@@ -2296,7 +2278,6 @@ function AddLibraryDialog({ open, onOpenChange, onSuccess }) {
   const [author, setAuthor] = useState("");
   const [resourceType, setResourceType] = useState("book");
   const [department, setDepartment] = useState("All Departments");
-  const [category, setCategory] = useState("General");
   const [badge, setBadge] = useState("Standard Textbook");
   const [url, setUrl] = useState("");
   const [description, setDescription] = useState("");
@@ -2316,7 +2297,7 @@ function AddLibraryDialog({ open, onOpenChange, onSuccess }) {
         author: author.trim(),
         resource_type: resourceType,
         department,
-        category: category.trim() || "General",
+        category: "General",
         badge: badge.trim(),
         url: url.trim(),
         description: description.trim() || `${title} educational reference resource.`,

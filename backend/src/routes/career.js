@@ -11,6 +11,11 @@ import {
   generateRealtimeRoadmap,
   getAiStatus,
 } from '../services/roadmapAnalyzer.js';
+import {
+  startMockInterview,
+  evaluateMockAnswer,
+  generateInterviewSummary,
+} from '../services/mockInterviewService.js';
 
 const router = Router();
 const roadmapsRouter = Router();
@@ -213,6 +218,48 @@ router.get('/ai-status', (_req, res) => {
     success: true,
     data: getAiStatus(),
   });
+});
+
+// POST /api/career/mock-interview/start - Analyze resume & generate tailored interview questions
+router.post('/mock-interview/start', async (req, res) => {
+  try {
+    const data = await startMockInterview(req.body || {});
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('Error starting mock interview:', error);
+    res.status(400).json({
+      success: false,
+      error: error.message || 'Failed to start mock interview',
+    });
+  }
+});
+
+// POST /api/career/mock-interview/evaluate - Evaluate a candidate's answer
+router.post('/mock-interview/evaluate', async (req, res) => {
+  try {
+    const data = await evaluateMockAnswer(req.body || {});
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('Error evaluating mock interview answer:', error);
+    res.status(400).json({
+      success: false,
+      error: error.message || 'Failed to evaluate answer',
+    });
+  }
+});
+
+// POST /api/career/mock-interview/summary - Generate overall interview report
+router.post('/mock-interview/summary', async (req, res) => {
+  try {
+    const data = await generateInterviewSummary(req.body || {});
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('Error generating mock interview summary:', error);
+    res.status(400).json({
+      success: false,
+      error: error.message || 'Failed to generate interview summary',
+    });
+  }
 });
 
 // Mount roadmaps sub-router under /api/career/roadmaps

@@ -23,6 +23,7 @@ import MyUploadsPage from "./pages/MyUploadsPage";
 import ProfilePage from "./pages/ProfilePage";
 import CareerGuidancePage from "./pages/CareerGuidancePage";
 import InterviewPrepPage from "./pages/InterviewPrepPage";
+import MockInterviewPage from "./pages/MockInterviewPage";
 import RoadmapDetailPage from "./pages/RoadmapDetailPage";
 import CommunityPage from "./pages/CommunityPage";
 import QuestionDetailPage from "./pages/QuestionDetailPage";
@@ -114,6 +115,7 @@ const AppContent = () => {
               <Route path="/roadmaps" element={<CareerGuidancePage />}/>
               <Route path="/roadmap/:id" element={<RoadmapDetailPage />}/>
               <Route path="/interview-prep" element={<InterviewPrepPage />}/>
+              <Route path="/mock-interview" element={<MockInterviewPage />}/>
               <Route path="/tech-news" element={<TechNewsPage />}/>
               <Route path="/community" element={<CommunityPage />}/>
               <Route path="/community/:id" element={<QuestionDetailPage />}/>

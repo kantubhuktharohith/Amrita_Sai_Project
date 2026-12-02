@@ -3,6 +3,8 @@
  * All requests route through the Express Backend (http://localhost:5000/api via Vite proxy /api).
  */
 
+import { recordNoteDownload } from './noteDownloadHistory';
+
 const API_BASE = '/api';
 const TOKEN_KEY = 'amrita_auth_token';
 const SESSION_KEY = 'amrita_auth_session';
@@ -182,7 +184,10 @@ export const api = {
     create: (data) => request('/notes', { method: 'POST', body: JSON.stringify(data) }),
     update: (id, data) => request(`/notes/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     delete: (id) => request(`/notes/${id}`, { method: 'DELETE' }),
-    download: (id) => request(`/notes/${id}/download`, { method: 'POST' }),
+    download: (id) => {
+      recordNoteDownload(id);
+      return request(`/notes/${id}/download`, { method: 'POST' });
+    },
   },
 
   // Exam Papers API
@@ -267,6 +272,23 @@ export const api = {
       });
     },
     getInterviewPrep: () => request('/career/interview-prep'),
+    mockInterview: {
+      start: (payload) =>
+        request('/career/mock-interview/start', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        }),
+      evaluate: (payload) =>
+        request('/career/mock-interview/evaluate', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        }),
+      summary: (payload) =>
+        request('/career/mock-interview/summary', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        }),
+    },
   },
 
   // Roadmaps shortcut

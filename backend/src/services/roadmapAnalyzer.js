@@ -1,4 +1,3 @@
-import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -460,7 +459,7 @@ Include 5 to 7 ordered roadmapSteps from fundamentals to production & interview 
 function inferProviderFromKey(apiKey) {
   if (!apiKey || typeof apiKey !== 'string') return null;
   const k = apiKey.trim();
-  if (k.startsWith('AIza')) return 'gemini';
+  if (k.startsWith('AIza') || k.startsWith('AQ.')) return 'gemini';
   if (k.startsWith('gsk_')) return 'groq';
   if (k.startsWith('sk-or-')) return 'openrouter';
   if (k.startsWith('sk-')) return 'openai';
@@ -796,22 +795,6 @@ export function parseOcrTextToRoadmap(rawText, { hintTitle, hintCategory, fileNa
   };
 }
 
-async function analyzeWithOCR({ buffer, hintTitle, hintCategory, fileName }) {
-  const { createWorker } = await import('tesseract.js');
-  const worker = await createWorker('eng', 1, { cachePath: os.tmpdir() });
-  try {
-    const { data } = await worker.recognize(buffer);
-    const extractedText = data?.text || '';
-    const parsed = parseOcrTextToRoadmap(extractedText, { hintTitle, hintCategory, fileName });
-    return {
-      parsed,
-      extractedTextPreview: extractedText.slice(0, 400).trim(),
-    };
-  } finally {
-    await worker.terminate();
-  }
-}
-
 export async function analyzeRoadmapImage({
   imageBase64,
   mimeType,
@@ -842,47 +825,19 @@ export async function analyzeRoadmapImage({
     mimeType: resolved.mimeType,
   });
 
-  if (aiResult.parsed) {
-    return normalizeGeneratedRoadmap(aiResult.parsed, {
-      hintTitle,
-      hintCategory,
-      fileName,
-      analysisMode: aiResult.providerUsed,
-      extractedTextPreview: '',
-    });
+  if (!aiResult.parsed) {
+    throw new Error(
+      aiResult.errors?.[0] || 'AI provider failed to analyze the roadmap image. Please check your API key.'
+    );
   }
 
-  // If admin explicitly supplied an API key and it failed, surface the provider error clearly
-  if (apiKey && aiResult.errors.length > 0) {
-    throw new Error(aiResult.errors[0]);
-  }
-
-  // 2. Local OCR fallback using Tesseract.js
-  try {
-    const { parsed, extractedTextPreview } = await analyzeWithOCR({
-      buffer: resolved.buffer,
-      hintTitle,
-      hintCategory,
-      fileName,
-    });
-    return normalizeGeneratedRoadmap(parsed, {
-      hintTitle,
-      hintCategory,
-      fileName,
-      analysisMode: 'ocr',
-      extractedTextPreview,
-    });
-  } catch (ocrErr) {
-    console.warn('[roadmapAnalyzer] OCR fallback error:', ocrErr.message);
-    const fallback = parseOcrTextToRoadmap('', { hintTitle, hintCategory, fileName });
-    return normalizeGeneratedRoadmap(fallback, {
-      hintTitle,
-      hintCategory,
-      fileName,
-      analysisMode: 'template',
-      extractedTextPreview: '',
-    });
-  }
+  return normalizeGeneratedRoadmap(aiResult.parsed, {
+    hintTitle,
+    hintCategory,
+    fileName,
+    analysisMode: aiResult.providerUsed,
+    extractedTextPreview: '',
+  });
 }
 
 export async function generateRealtimeRoadmap({
@@ -911,32 +866,17 @@ export async function generateRealtimeRoadmap({
     prompt,
   });
 
-  if (aiResult.parsed) {
-    return normalizeGeneratedRoadmap(aiResult.parsed, {
-      hintTitle: cleanTopic,
-      hintCategory: category,
-      fileName: '',
-      analysisMode: aiResult.providerUsed,
-      extractedTextPreview: '',
-    });
+  if (!aiResult.parsed) {
+    throw new Error(
+      aiResult.errors?.[0] || 'AI provider failed to generate the roadmap. Please check your API key.'
+    );
   }
 
-  // If an explicit API key was passed and failed, surface the exact API error
-  if (apiKey && aiResult.errors.length > 0) {
-    throw new Error(aiResult.errors[0]);
-  }
-
-  // Fallback structured real-time blueprint when no AI key is configured on server
-  const fallback = parseOcrTextToRoadmap(`${cleanTopic} ${focusArea || ''}`, {
+  return normalizeGeneratedRoadmap(aiResult.parsed, {
     hintTitle: cleanTopic,
     hintCategory: category,
     fileName: '',
-  });
-  return normalizeGeneratedRoadmap(fallback, {
-    hintTitle: cleanTopic,
-    hintCategory: category,
-    fileName: '',
-    analysisMode: 'curated-fallback',
+    analysisMode: aiResult.providerUsed,
     extractedTextPreview: '',
   });
 }

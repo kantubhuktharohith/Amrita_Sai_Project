@@ -20,6 +20,7 @@ import {
   BookMarked,
   Library,
   Briefcase,
+  Bot,
 } from "lucide-react";
 import collegeLogo from "@/assets/college-logo.jpg";
 import { Button } from "@/components/ui/button";
@@ -79,6 +80,12 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
           to: "/interview-prep",
           label: "Interview Prep",
           icon: Briefcase,
+        },
+        {
+          to: "/mock-interview",
+          label: "Mock Interviews",
+          icon: Bot,
+          isSpecial: true,
         },
         {
           to: "/tech-news",

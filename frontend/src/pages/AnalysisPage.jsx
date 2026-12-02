@@ -13,15 +13,20 @@ import {
   formatStudyHours,
   formatStudyMinutesLabel,
 } from "@/lib/courseProgress";
+import {
+  getInterviewHistory,
+  formatInterviewDuration,
+} from "@/lib/mockInterviewHistory";
+import { getUserNoteDownloads } from "@/lib/noteDownloadHistory";
+import DailyStreakCard from "@/components/DailyStreakCard";
 import { toast } from "sonner";
 import {
   Clock,
   BookOpen,
   GraduationCap,
-  CheckCircle2,
-  BarChart3,
   Sparkles,
   Play,
+  Bot,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
@@ -39,7 +44,7 @@ const AnalysisPage = () => {
     queryFn: () => api.getStats(),
     staleTime: 60 * 1000,
   });
-  const stats = statsData?.data || { totalNotes: 0, totalExamPapers: 0 };
+  const stats = statsData?.data || { totalNotes: 0 };
 
   const { data: dbCourses = [] } = useQuery({
     queryKey: ["database-courses"],
@@ -52,9 +57,17 @@ const AnalysisPage = () => {
   const [progressMap, setProgressMap] = useState(() =>
     getAllCourseProgress(user?.id)
   );
+  const [interviewHistory, setInterviewHistory] = useState(() =>
+    getInterviewHistory(user?.id)
+  );
+  const [noteDownloads, setNoteDownloads] = useState(() =>
+    getUserNoteDownloads()
+  );
 
   useEffect(() => {
     setProgressMap(getAllCourseProgress(user?.id));
+    setInterviewHistory(getInterviewHistory(user?.id));
+    setNoteDownloads(getUserNoteDownloads());
   }, [user?.id]);
 
   const enrolledCourses = useMemo(() => {
@@ -94,22 +107,20 @@ const AnalysisPage = () => {
     }
   };
 
-  const departmentCounts = useMemo(() => {
-    const counts = {};
-    allCourses.forEach((c) => {
-      const dept = c.dept || "General";
-      counts[dept] = (counts[dept] || 0) + 1;
-    });
-    return Object.entries(counts).map(([name, count]) => ({
-      name: name.replace("Engineering", "Eng."),
-      count,
-      percentage: Math.round((count / (allCourses.length || 1)) * 100),
-    }));
-  }, [allCourses]);
-
   const recommendedCourses = useMemo(() => {
     return allCourses.slice(0, 3);
   }, [allCourses]);
+
+  const averageInterviewScore = useMemo(() => {
+    if (interviewHistory.length === 0) return 0;
+    const sum = interviewHistory.reduce(
+      (acc, item) => acc + (Number(item.overallScore) || 0),
+      0
+    );
+    return Math.round(sum / interviewHistory.length);
+  }, [interviewHistory]);
+
+  const latestReadiness = interviewHistory[0]?.readinessLevel || "Ready to start";
 
   const statCards = [
     {
@@ -122,23 +133,23 @@ const AnalysisPage = () => {
     },
     {
       title: "NOTES REPOSITORY",
-      value: `${stats.totalNotes || 0} Docs`,
-      subtext:
-        stats.totalNotes > 0
-          ? "Published lecture materials"
-          : "Verified notes across branches",
+      value: `${noteDownloads.totalDownloads} Downloaded`,
+      subtext: `${stats.totalNotes || 0} available • ${noteDownloads.noteIds.length} unique`,
       icon: GraduationCap,
       color: "text-blue-600 dark:text-blue-400",
       bg: "bg-blue-500/10",
     },
     {
-      title: "EXAM PAPERS",
-      value: `${stats.totalExamPapers || 0} Papers`,
+      title: "INTERVIEW ANALYSIS",
+      value:
+        interviewHistory.length > 0
+          ? `${averageInterviewScore}/100`
+          : "0 Sessions",
       subtext:
-        stats.totalExamPapers > 0
-          ? "Mid & semester question papers"
-          : "Previous year question archives",
-      icon: CheckCircle2,
+        interviewHistory.length > 0
+          ? `${interviewHistory.length} completed • ${latestReadiness}`
+          : "Practice AI mock interviews",
+      icon: Bot,
       color: "text-amber-600 dark:text-amber-400",
       bg: "bg-amber-500/10",
     },
@@ -295,41 +306,8 @@ const AnalysisPage = () => {
             )}
           </div>
 
-          {/* Curriculum Distribution */}
-          <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="font-display text-lg font-bold text-foreground">
-                  Curriculum Distribution
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  Available YouTube courses mapped across engineering departments.
-                </p>
-              </div>
-              <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
-                <BarChart3 className="h-3.5 w-3.5 text-primary" /> {departmentCounts.length} Categories
-              </span>
-            </div>
-
-            <div className="space-y-3.5 pt-2">
-              {departmentCounts.map((dept) => (
-                <div key={dept.name} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-foreground">{dept.name}</span>
-                    <span className="text-muted-foreground font-semibold">
-                      {dept.count} {dept.count === 1 ? "Course" : "Courses"} ({dept.percentage}%)
-                    </span>
-                  </div>
-                  <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
-                    <div
-                      className="bg-emerald-600 h-2 rounded-full transition-all duration-500"
-                      style={{ width: `${dept.percentage}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          {/* Daily Study Streak Heatmap */}
+          <DailyStreakCard userId={user?.id} interviewHistory={interviewHistory} />
         </div>
 
         {/* Right: Recommended Courses & Learning Milestones */}

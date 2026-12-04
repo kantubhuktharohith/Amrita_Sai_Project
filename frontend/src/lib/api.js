@@ -232,6 +232,17 @@ export const api = {
     allUploads: () => request('/admin/all-uploads'),
     updateNoteStatus: (id, status) => request(`/admin/notes/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) }),
     updatePaperStatus: (id, status) => request(`/admin/exam-papers/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) }),
+    getStudents: () => request('/admin/students'),
+    createStudent: (data) => request('/admin/students', { method: 'POST', body: JSON.stringify(data) }),
+    importStudents: (file) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      return request('/admin/students/import', {
+        method: 'POST',
+        body: formData,
+      });
+    },
+    deleteStudent: (id) => request(`/admin/students/${id}`, { method: 'DELETE' }),
   },
 
   // Career & Roadmaps API

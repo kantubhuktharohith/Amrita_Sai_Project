@@ -507,3 +507,200 @@ export async function deleteLibraryItemFromDB(id) {
   saveLocalStore(memoryStore);
   return true;
 }
+
+/* =========================================================================
+ * 4. STUDENTS (Admin Student Search & Manual Student Directory)
+ * ========================================================================= */
+
+export async function getStudentsFromDB() {
+  try {
+    const { data, error } = await supabase
+      .from('students')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (!error && Array.isArray(data)) {
+      return data;
+    }
+  } catch {
+    // Supabase unavailable or table missing - fallback to local store
+  }
+
+  return Array.isArray(memoryStore.students) ? memoryStore.students : [];
+}
+
+export async function addStudentToDB(studentData) {
+  const cleanRoll = studentData.roll_number?.trim().toUpperCase();
+  const cleanName = studentData.full_name?.trim();
+  const cleanEmail = studentData.email?.trim().toLowerCase() || '';
+  const cleanPhone = studentData.phone_number?.trim() || '';
+  const cleanDept = studentData.department?.trim() || '';
+  const cleanYear = studentData.year ? Number(studentData.year) : null;
+  const cleanCourses = Array.isArray(studentData.enrolled_courses)
+    ? studentData.enrolled_courses.map((c) => String(c).trim()).filter(Boolean)
+    : [];
+
+  const existingLocal = (memoryStore.students || []).find(
+    (s) => (s.roll_number || '').toLowerCase() === cleanRoll.toLowerCase()
+  );
+  if (existingLocal) {
+    throw new Error(`A student with roll number "${cleanRoll}" already exists.`);
+  }
+
+  const newStudent = {
+    id: `stu-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+    roll_number: cleanRoll,
+    full_name: cleanName,
+    email: cleanEmail,
+    phone_number: cleanPhone,
+    department: cleanDept,
+    year: Number.isFinite(cleanYear) ? cleanYear : null,
+    enrolled_courses: cleanCourses,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  try {
+    const { data, error } = await supabase
+      .from('students')
+      .insert([{
+        roll_number: newStudent.roll_number,
+        full_name: newStudent.full_name,
+        email: newStudent.email || null,
+        phone_number: newStudent.phone_number || null,
+        department: newStudent.department || null,
+        year: newStudent.year,
+        enrolled_courses: newStudent.enrolled_courses,
+      }])
+      .select()
+      .single();
+
+    if (error) {
+      if (error.code === '23505') {
+        throw new Error(`A student with roll number "${cleanRoll}" already exists.`);
+      }
+      // If table doesn't exist yet in Supabase, fall through to local store
+      console.warn('[dbStore] Supabase student insert skipped:', error.message);
+    } else if (data) {
+      return data;
+    }
+  } catch (err) {
+    if (err.message?.includes('already exists')) throw err;
+    console.warn('[dbStore] Supabase student insert fallback:', err.message);
+  }
+
+  memoryStore.students = [newStudent, ...(memoryStore.students || [])];
+  saveLocalStore(memoryStore);
+  return newStudent;
+}
+
+export async function deleteStudentFromDB(id) {
+  try {
+    await supabase.from('students').delete().eq('id', id);
+  } catch {}
+
+  memoryStore.students = (memoryStore.students || []).filter((s) => s.id !== id);
+  saveLocalStore(memoryStore);
+  return true;
+}
+
+export async function bulkAddStudentsToDB(rows) {
+  const existing = await getStudentsFromDB();
+  const seenRolls = new Set(
+    existing.map((s) => (s.roll_number || '').trim().toUpperCase()).filter(Boolean)
+  );
+
+  const toInsert = [];
+  const skippedReasons = [];
+
+  rows.forEach((row, index) => {
+    const rowNum = index + 2; // 1-indexed + header row
+    const cleanRoll = String(row.roll_number || '').trim().toUpperCase();
+    const cleanName = String(row.full_name || '').trim();
+
+    if (!cleanRoll || !cleanName) {
+      skippedReasons.push(`Row ${rowNum}: Missing Roll Number or Name`);
+      return;
+    }
+
+    if (seenRolls.has(cleanRoll)) {
+      skippedReasons.push(`Row ${rowNum}: Duplicate Roll Number "${cleanRoll}"`);
+      return;
+    }
+
+    seenRolls.add(cleanRoll);
+
+    const parsedYear = row.year !== undefined && row.year !== null && String(row.year).trim() !== ''
+      ? Number(String(row.year).replace(/[^0-9]/g, ''))
+      : null;
+
+    const coursesList = Array.isArray(row.enrolled_courses)
+      ? row.enrolled_courses.map((c) => String(c).trim()).filter(Boolean)
+      : typeof row.enrolled_courses === 'string'
+        ? row.enrolled_courses.split(/[,;]/).map((c) => c.trim()).filter(Boolean)
+        : [];
+
+    toInsert.push({
+      id: `stu-${Date.now()}-${index}-${Math.random().toString(36).substring(2, 6)}`,
+      roll_number: cleanRoll,
+      full_name: cleanName,
+      email: String(row.email || '').trim().toLowerCase(),
+      phone_number: String(row.phone_number || '').trim(),
+      department: String(row.department || '').trim(),
+      year: parsedYear && Number.isFinite(parsedYear) && parsedYear >= 1 && parsedYear <= 6 ? parsedYear : null,
+      enrolled_courses: coursesList,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    });
+  });
+
+  if (toInsert.length === 0) {
+    return {
+      imported: [],
+      importedCount: 0,
+      skippedCount: skippedReasons.length,
+      skippedReasons,
+    };
+  }
+
+  try {
+    const supabaseRows = toInsert.map((s) => ({
+      roll_number: s.roll_number,
+      full_name: s.full_name,
+      email: s.email || null,
+      phone_number: s.phone_number || null,
+      department: s.department || null,
+      year: s.year,
+      enrolled_courses: s.enrolled_courses,
+    }));
+
+    const { data, error } = await supabase
+      .from('students')
+      .insert(supabaseRows)
+      .select();
+
+    if (!error && Array.isArray(data)) {
+      return {
+        imported: data,
+        importedCount: data.length,
+        skippedCount: skippedReasons.length,
+        skippedReasons,
+      };
+    }
+    if (error) {
+      console.warn('[dbStore] Supabase bulk student insert skipped:', error.message);
+    }
+  } catch (err) {
+    console.warn('[dbStore] Supabase bulk student insert fallback:', err.message);
+  }
+
+  memoryStore.students = [...toInsert, ...(memoryStore.students || [])];
+  saveLocalStore(memoryStore);
+
+  return {
+    imported: toInsert,
+    importedCount: toInsert.length,
+    skippedCount: skippedReasons.length,
+    skippedReasons,
+  };
+}

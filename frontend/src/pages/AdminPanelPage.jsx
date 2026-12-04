@@ -16,6 +16,15 @@ import { AddExamPaperDialog } from "@/components/admin/AddExamPaperDialog";
 import { AddCourseDialog } from "@/components/admin/AddCourseDialog";
 import { AddRoadmapDialog } from "@/components/admin/AddRoadmapDialog";
 import { AddLibraryDialog } from "@/components/admin/AddLibraryDialog";
+import { ImportStudentsDialog } from "@/components/admin/ImportStudentsDialog";
+import { DEPARTMENTS } from "@/components/admin/adminConstants";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -55,6 +64,9 @@ import {
   ExternalLink,
   Sparkles,
   RefreshCw,
+  Search,
+  X,
+  FileSpreadsheet,
 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -79,6 +91,10 @@ const AdminPanelPage = () => {
   const [isAddCourseOpen, setIsAddCourseOpen] = useState(false);
   const [isAddRoadmapOpen, setIsAddRoadmapOpen] = useState(false);
   const [isAddLibraryOpen, setIsAddLibraryOpen] = useState(false);
+  const [isImportStudentsOpen, setIsImportStudentsOpen] = useState(false);
+  const [studentSearch, setStudentSearch] = useState("");
+  const [studentDeptFilter, setStudentDeptFilter] = useState("all");
+  const [studentYearFilter, setStudentYearFilter] = useState("all");
   const [refreshingRoadmapId, setRefreshingRoadmapId] = useState(null);
 
   // Database lists for courses, roadmaps & library
@@ -116,9 +132,11 @@ const AdminPanelPage = () => {
         summary: generated.summary || roadmap.summary,
         primarySkills: generated.primarySkills || roadmap.primarySkills,
         secondarySkills: generated.secondarySkills || roadmap.secondarySkills,
-        toolsAndFrameworks: generated.toolsAndFrameworks || roadmap.toolsAndFrameworks,
+        toolsAndFrameworks:
+          generated.toolsAndFrameworks || roadmap.toolsAndFrameworks,
         topRecruiters: generated.topRecruiters || roadmap.topRecruiters,
-        recommendedCoursesInCollege: generated.recommendedCoursesInCollege || [],
+        recommendedCoursesInCollege:
+          generated.recommendedCoursesInCollege || [],
         projectIdeas: generated.projectIdeas || roadmap.projectIdeas,
         roadmapSteps: generated.roadmapSteps || [],
         analysisMode: generated.analysisMode || null,
@@ -128,7 +146,7 @@ const AdminPanelPage = () => {
       setRoadmapsList(updated);
       queryClient.invalidateQueries({ queryKey: ["database-roadmaps"] });
       toast.success(
-        `Updated "${roadmap.title}" with ${generated.roadmapSteps?.length || 0} real-time skills stages (${generated.analysisMode})!`
+        `Updated "${roadmap.title}" with ${generated.roadmapSteps?.length || 0} real-time skills stages (${generated.analysisMode})!`,
       );
     } catch (err) {
       toast.error(err.message || "Failed to refresh roadmap with AI");
@@ -158,6 +176,44 @@ const AdminPanelPage = () => {
     enabled: isAuthenticated,
   });
 
+  const { data: allStudents = [], isLoading: studentsLoading } = useQuery({
+    queryKey: ["admin-all-students"],
+    queryFn: async () => {
+      const res = await api.admin.getStudents();
+      return res.data || [];
+    },
+    enabled: isAuthenticated,
+  });
+
+  const filteredStudents = allStudents.filter((s) => {
+    const query = studentSearch.trim().toLowerCase();
+    const matchesSearch =
+      !query ||
+      (s.roll_number || "").toLowerCase().includes(query) ||
+      (s.full_name || "").toLowerCase().includes(query) ||
+      (s.email || "").toLowerCase().includes(query) ||
+      (s.phone_number || "").toLowerCase().includes(query) ||
+      (s.department || "").toLowerCase().includes(query) ||
+      (s.year ? `year ${s.year}` : "").includes(query) ||
+      (Array.isArray(s.enrolled_courses) &&
+        s.enrolled_courses.some((c) =>
+          String(c).toLowerCase().includes(query),
+        ));
+
+    const matchesDept =
+      studentDeptFilter === "all" || s.department === studentDeptFilter;
+
+    const matchesYear =
+      studentYearFilter === "all" || String(s.year || "") === studentYearFilter;
+
+    return matchesSearch && matchesDept && matchesYear;
+  });
+
+  const hasStudentFilters =
+    studentSearch.trim() !== "" ||
+    studentDeptFilter !== "all" ||
+    studentYearFilter !== "all";
+
   const handleAdminLogin = async (e) => {
     e.preventDefault();
     setLoginError("");
@@ -182,7 +238,9 @@ const AdminPanelPage = () => {
         toast.success("Welcome, Admin!");
         return;
       }
-      setLoginError("This account does not have admin privileges in user_roles.");
+      setLoginError(
+        "This account does not have admin privileges in user_roles.",
+      );
     } catch {
       setLoginError("Failed to verify admin permissions. Please try again.");
     } finally {
@@ -243,6 +301,16 @@ const AdminPanelPage = () => {
     setLibraryList(updated);
     queryClient.invalidateQueries({ queryKey: ["database-library-items"] });
     toast.success("Library item deleted successfully.");
+  };
+
+  const handleDeleteStudent = async (studentId) => {
+    try {
+      await api.admin.deleteStudent(studentId);
+      queryClient.invalidateQueries({ queryKey: ["admin-all-students"] });
+      toast.success("Student deleted successfully.");
+    } catch (err) {
+      toast.error(err.message || "Failed to delete student.");
+    }
   };
 
   // Show login gate if not authenticated
@@ -427,6 +495,9 @@ const AdminPanelPage = () => {
           <TabsTrigger value="library">
             Library ({libraryList.length})
           </TabsTrigger>
+          <TabsTrigger value="student-search">
+            Student Search ({allStudents.length})
+          </TabsTrigger>
           <TabsTrigger value="users">Users ({allProfiles.length})</TabsTrigger>
         </TabsList>
 
@@ -605,12 +676,16 @@ const AdminPanelPage = () => {
                       </span>
                     </TableCell>
                     <TableCell className="text-sm">
-                      {Array.isArray(r.roadmapSteps) && r.roadmapSteps.length > 0 ? (
+                      {Array.isArray(r.roadmapSteps) &&
+                      r.roadmapSteps.length > 0 ? (
                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                          <Sparkles className="h-3 w-3" /> {r.roadmapSteps.length} Steps
+                          <Sparkles className="h-3 w-3" />{" "}
+                          {r.roadmapSteps.length} Steps
                         </span>
                       ) : (
-                        <span className="text-xs text-muted-foreground">No steps yet</span>
+                        <span className="text-xs text-muted-foreground">
+                          No steps yet
+                        </span>
                       )}
                     </TableCell>
                     <TableCell className="text-right">
@@ -709,7 +784,10 @@ const AdminPanelPage = () => {
               <TableBody>
                 {libraryList.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                    <TableCell
+                      colSpan={7}
+                      className="text-center py-8 text-muted-foreground"
+                    >
                       No library resources in database yet.
                     </TableCell>
                   </TableRow>
@@ -734,7 +812,12 @@ const AdminPanelPage = () => {
                         {item.badge || item.category || "—"}
                       </TableCell>
                       <TableCell className="text-xs text-primary max-w-[150px] truncate">
-                        <a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:underline"
+                        >
                           {item.url}
                         </a>
                       </TableCell>
@@ -755,7 +838,8 @@ const AdminPanelPage = () => {
                                 Delete Library Resource?
                               </AlertDialogTitle>
                               <AlertDialogDescription>
-                                This will remove &ldquo;{item.title}&rdquo; from the database library catalog.
+                                This will remove &ldquo;{item.title}&rdquo; from
+                                the database library catalog.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
@@ -776,6 +860,219 @@ const AdminPanelPage = () => {
               </TableBody>
             </Table>
           </div>
+        </TabsContent>
+
+        {/* Student Search Tab */}
+        <TabsContent value="student-search" className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold">Student Search</h2>
+              <p className="text-xs text-muted-foreground">
+                Search students by roll number, name, email, phone, department,
+                year, or enrolled courses.
+              </p>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setIsImportStudentsOpen(true)}
+              className="gap-1.5 self-start sm:self-auto"
+            >
+              <FileSpreadsheet className="h-4 w-4 text-emerald-600" /> Import Excel
+            </Button>
+          </div>
+
+          {/* Student Search & Filters */}
+          <div className="flex flex-col md:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search by roll number, name, email, phone, department, or courses..."
+                value={studentSearch}
+                onChange={(e) => setStudentSearch(e.target.value)}
+                className="pl-9 pr-9"
+              />
+              {studentSearch && (
+                <button
+                  type="button"
+                  onClick={() => setStudentSearch("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  aria-label="Clear search"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            <Select
+              value={studentDeptFilter}
+              onValueChange={setStudentDeptFilter}
+            >
+              <SelectTrigger className="w-full md:w-[230px]">
+                <SelectValue placeholder="All Departments" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Departments</SelectItem>
+                {DEPARTMENTS.map((dept) => (
+                  <SelectItem key={dept} value={dept}>
+                    {dept}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select
+              value={studentYearFilter}
+              onValueChange={setStudentYearFilter}
+            >
+              <SelectTrigger className="w-full md:w-[140px]">
+                <SelectValue placeholder="All Years" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Years</SelectItem>
+                <SelectItem value="1">Year 1</SelectItem>
+                <SelectItem value="2">Year 2</SelectItem>
+                <SelectItem value="3">Year 3</SelectItem>
+                <SelectItem value="4">Year 4</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {hasStudentFilters && (
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>
+                Showing {filteredStudents.length} of {allStudents.length}{" "}
+                students
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setStudentSearch("");
+                  setStudentDeptFilter("all");
+                  setStudentYearFilter("all");
+                }}
+                className="text-primary hover:underline font-medium"
+              >
+                Clear filters
+              </button>
+            </div>
+          )}
+
+          {studentsLoading ? (
+            <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+          ) : (
+            <div className="overflow-x-auto rounded-lg border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Roll Number</TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Phone Number</TableHead>
+                    <TableHead>Department</TableHead>
+                    <TableHead>Year</TableHead>
+                    <TableHead>Enrolled Courses</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredStudents.length === 0 ? (
+                    <TableRow>
+                      <TableCell
+                        colSpan={8}
+                        className="text-center py-8 text-muted-foreground"
+                      >
+                        {hasStudentFilters
+                          ? "No students match your search criteria."
+                          : 'No student details added yet. Click "Import Excel" to upload student details.'}
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredStudents.map((s) => (
+                      <TableRow key={s.id}>
+                        <TableCell className="font-mono font-semibold text-primary whitespace-nowrap">
+                          {s.roll_number || "—"}
+                        </TableCell>
+                        <TableCell className="font-medium whitespace-nowrap">
+                          {s.full_name || "—"}
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {s.email || "—"}
+                        </TableCell>
+                        <TableCell className="text-sm whitespace-nowrap">
+                          {s.phone_number || "—"}
+                        </TableCell>
+                        <TableCell className="text-sm max-w-[200px] truncate">
+                          {s.department || "—"}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {s.year ? `Year ${s.year}` : "—"}
+                        </TableCell>
+                        <TableCell className="max-w-[240px]">
+                          {Array.isArray(s.enrolled_courses) &&
+                          s.enrolled_courses.length > 0 ? (
+                            <div className="flex flex-wrap gap-1">
+                              {s.enrolled_courses.slice(0, 3).map((course) => (
+                                <span
+                                  key={course}
+                                  className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium"
+                                >
+                                  {course}
+                                </span>
+                              ))}
+                              {s.enrolled_courses.length > 3 && (
+                                <span className="text-[11px] text-muted-foreground">
+                                  +{s.enrolled_courses.length - 3}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-sm text-muted-foreground">
+                              —
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                                title="Delete Student"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>
+                                  Delete "{s.full_name}" ({s.roll_number})?
+                                </AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  This will remove this student record from
+                                  Student Search.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction
+                                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                  onClick={() => handleDeleteStudent(s.id)}
+                                >
+                                  Delete
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </TabsContent>
 
         {/* Users Tab */}
@@ -866,7 +1163,18 @@ const AdminPanelPage = () => {
         onSuccess={async () => {
           const updated = await libraryStore.fetchLibraryItems();
           setLibraryList(updated);
-          queryClient.invalidateQueries({ queryKey: ["database-library-items"] });
+          queryClient.invalidateQueries({
+            queryKey: ["database-library-items"],
+          });
+        }}
+      />
+
+      {/* ================= MODAL: IMPORT STUDENTS EXCEL ================= */}
+      <ImportStudentsDialog
+        open={isImportStudentsOpen}
+        onOpenChange={setIsImportStudentsOpen}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ["admin-all-students"] });
         }}
       />
     </div>

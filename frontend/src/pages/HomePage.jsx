@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles } from "lucide-react";
 import collegeLogo from "@/assets/college-logo.jpg";
+import homeBottomBanner from "@/assets/home-bottom-banner.jpg";
 import { motion } from "framer-motion";
 
 const cards = [
@@ -251,6 +252,23 @@ const HomePage = () => {
           </div>
         </motion.div>
       </div>
+
+      {/* ================= BOTTOM BANNER IMAGE ================= */}
+      <motion.div
+        initial={{ opacity: 0, y: 15 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.2 }}
+        className="pt-2"
+      >
+        <div className="rounded-2xl border border-border/70 bg-white overflow-hidden shadow-xs">
+          <img
+            src={homeBottomBanner}
+            alt="Amrita Sai — Education is the passport to the future"
+            className="w-full h-auto object-contain"
+            loading="lazy"
+          />
+        </div>
+      </motion.div>
     </div>
   );
 };

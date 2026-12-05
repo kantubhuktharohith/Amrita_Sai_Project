@@ -1,16 +1,3 @@
-export const TECH_CATEGORIES = [
-    { id: "all", label: "All News", icon: "🌐" },
-    { id: "ai", label: "AI & GenAI", icon: "🤖" },
-    { id: "software", label: "Software & Web", icon: "💻" },
-    { id: "cyber", label: "Cyber Security", icon: "🛡️" },
-    { id: "placements", label: "Hiring & Placements", icon: "💼" },
-    { id: "hardware", label: "Chips & Hardware", icon: "⚡" },
-    { id: "cloud", label: "Cloud & DevOps", icon: "☁️" },
-];
-
-// Curated mock news removed - fully real-time news stream from live feeds
-export const CURATED_TECH_NEWS = [];
-
 // Local Storage for Bookmarks
 const BOOKMARKS_KEY = "amrita_tech_news_bookmarks_v1";
 const LIKES_KEY = "amrita_tech_news_likes_v1";
@@ -89,7 +76,7 @@ const CATEGORY_IMAGE_MAP = {
 /**
  * Fetch live top technology stories from HackerNews API to supplement real news stream
  */
-export const fetchLiveHackerNews = async () => {
+const fetchLiveHackerNews = async () => {
     try {
         const res = await fetch("https://hacker-news.firebaseio.com/v0/topstories.json?limitToFirst=15&orderBy=%22$key%22");
         if (!res.ok)

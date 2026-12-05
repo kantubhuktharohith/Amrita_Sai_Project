@@ -25,9 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Bot,
   Upload,
-  FileText,
   Sparkles,
   ArrowLeft,
   RotateCcw,

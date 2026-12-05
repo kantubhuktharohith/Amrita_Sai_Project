@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import collegeLogo from "@/assets/college-logo.jpg";
 import homeBottomBanner from "@/assets/home-bottom-banner.jpg";
 import { motion } from "framer-motion";

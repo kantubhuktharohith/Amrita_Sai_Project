@@ -10,7 +10,6 @@ import {
   ExternalLink,
   Youtube,
   Clock,
-  GraduationCap,
   Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -51,18 +50,6 @@ const CoursesPage = () => {
   });
 
   const allCourses = useMemo(() => dbCourses || [], [dbCourses]);
-
-  const enrolledCount = useMemo(() => {
-    return allCourses.filter((c) => progressMap[c.id]?.enrolled).length;
-  }, [allCourses, progressMap]);
-
-  const departments = useMemo(() => {
-    const set = new Set(["All", "Enrolled"]);
-    allCourses.forEach((c) => {
-      if (c.dept) set.add(c.dept);
-    });
-    return Array.from(set);
-  }, [allCourses]);
 
   const filteredCourses = useMemo(() => {
     const q = search.trim().toLowerCase();

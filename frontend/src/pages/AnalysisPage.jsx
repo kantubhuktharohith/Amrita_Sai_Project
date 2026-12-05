@@ -15,7 +15,6 @@ import {
 } from "@/lib/courseProgress";
 import {
   getInterviewHistory,
-  formatInterviewDuration,
 } from "@/lib/mockInterviewHistory";
 import { getUserNoteDownloads } from "@/lib/noteDownloadHistory";
 import DailyStreakCard from "@/components/DailyStreakCard";

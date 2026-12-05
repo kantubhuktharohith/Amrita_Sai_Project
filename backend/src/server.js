@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import compression from 'compression';
 import dotenv from 'dotenv';
 import healthRouter from './routes/health.js';
 import statsRouter from './routes/stats.js';
@@ -28,15 +29,37 @@ app.use(cors({
 }));
 
 // Middlewares
+app.use(compression());
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
-// Request logger middleware
-app.use((req, _res, next) => {
-  const timestamp = new Date().toLocaleTimeString();
-  console.log(`[${timestamp}] ${req.method} ${req.originalUrl}`);
+// Cache-Control for public read-mostly GET endpoints
+const PUBLIC_CACHE_PREFIXES = [
+  '/api/courses',
+  '/api/roadmaps',
+  '/api/career/roadmaps',
+  '/api/career/categories',
+  '/api/library',
+  '/api/news',
+];
+app.use((req, res, next) => {
+  if (
+    req.method === 'GET' &&
+    PUBLIC_CACHE_PREFIXES.some((prefix) => req.path.startsWith(prefix))
+  ) {
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+  }
   next();
 });
+
+// Request logger middleware (dev only to avoid sync stdout overhead in production)
+if (process.env.NODE_ENV !== 'production') {
+  app.use((req, _res, next) => {
+    const timestamp = new Date().toLocaleTimeString();
+    console.log(`[${timestamp}] ${req.method} ${req.originalUrl}`);
+    next();
+  });
+}
 
 // API Routes
 app.use('/api/health', healthRouter);

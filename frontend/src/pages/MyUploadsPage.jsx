@@ -12,13 +12,11 @@ import { api } from "@/lib/api";
 import { Loader2, Trash2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, } from "@/components/ui/alert-dialog";
-import { useIsAdmin } from "@/hooks/useIsAdmin";
 import EditNoteModal from "@/components/EditNoteModal";
 import EditExamPaperModal from "@/components/EditExamPaperModal";
 const MyUploadsPage = () => {
     const { user } = useAuth();
     const queryClient = useQueryClient();
-    const { isAdmin } = useIsAdmin();
     const [editingNote, setEditingNote] = useState(null);
     const [editingPaper, setEditingPaper] = useState(null);
     const { data: notes = [], isLoading: notesLoading } = useQuery({

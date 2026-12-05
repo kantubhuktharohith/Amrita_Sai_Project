@@ -12,12 +12,12 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.98.0",
+    "compression": "^1.8.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "multer": "^2.4.0",
     "rss-parser": "^3.13.0",
-    "tesseract.js": "^7.0.0",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {

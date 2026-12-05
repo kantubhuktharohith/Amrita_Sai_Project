@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -11,34 +11,34 @@ import TopNavbar from "@/components/TopNavbar";
 import Sidebar from "@/components/Sidebar";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import MobileUploadFAB from "@/components/MobileUploadFAB";
-import HomePage from "./pages/HomePage";
-import BrowsePage from "./pages/BrowsePage";
-import BrowseExamPapersPage from "./pages/BrowseExamPapersPage";
-import UploadPage from "./pages/UploadPage";
-import UploadExamPaperPage from "./pages/UploadExamPaperPage";
-import NoteDetailPage from "./pages/NoteDetailPage";
-import ExamPaperDetailPage from "./pages/ExamPaperDetailPage";
-import DocumentViewerPage from "./pages/DocumentViewerPage";
-import MyUploadsPage from "./pages/MyUploadsPage";
-import ProfilePage from "./pages/ProfilePage";
-import CareerGuidancePage from "./pages/CareerGuidancePage";
-import InterviewPrepPage from "./pages/InterviewPrepPage";
-import MockInterviewPage from "./pages/MockInterviewPage";
-import MockInterviewSessionPage from "./pages/MockInterviewSessionPage";
-import ResumeBuilderPage from "./pages/ResumeBuilderPage";
-import RoadmapDetailPage from "./pages/RoadmapDetailPage";
-import CommunityPage from "./pages/CommunityPage";
-import QuestionDetailPage from "./pages/QuestionDetailPage";
-import LoginPage from "./pages/LoginPage";
-import SignupPage from "./pages/SignupPage";
-import AuthCallbackPage from "./pages/AuthCallbackPage";
-import TechNewsPage from "./pages/TechNewsPage";
-import AdminPanelPage from "./pages/AdminPanelPage";
-import CoursesPage from "./pages/CoursesPage";
-import CourseViewerPage from "./pages/CourseViewerPage";
-import LibraryPage from "./pages/LibraryPage";
-import AnalysisPage from "./pages/AnalysisPage";
-import NotFound from "./pages/NotFound";
+const HomePage = lazy(() => import("./pages/HomePage"));
+const BrowsePage = lazy(() => import("./pages/BrowsePage"));
+const BrowseExamPapersPage = lazy(() => import("./pages/BrowseExamPapersPage"));
+const UploadPage = lazy(() => import("./pages/UploadPage"));
+const UploadExamPaperPage = lazy(() => import("./pages/UploadExamPaperPage"));
+const NoteDetailPage = lazy(() => import("./pages/NoteDetailPage"));
+const ExamPaperDetailPage = lazy(() => import("./pages/ExamPaperDetailPage"));
+const DocumentViewerPage = lazy(() => import("./pages/DocumentViewerPage"));
+const MyUploadsPage = lazy(() => import("./pages/MyUploadsPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const CareerGuidancePage = lazy(() => import("./pages/CareerGuidancePage"));
+const InterviewPrepPage = lazy(() => import("./pages/InterviewPrepPage"));
+const MockInterviewPage = lazy(() => import("./pages/MockInterviewPage"));
+const MockInterviewSessionPage = lazy(() => import("./pages/MockInterviewSessionPage"));
+const ResumeBuilderPage = lazy(() => import("./pages/ResumeBuilderPage"));
+const RoadmapDetailPage = lazy(() => import("./pages/RoadmapDetailPage"));
+const CommunityPage = lazy(() => import("./pages/CommunityPage"));
+const QuestionDetailPage = lazy(() => import("./pages/QuestionDetailPage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const SignupPage = lazy(() => import("./pages/SignupPage"));
+const AuthCallbackPage = lazy(() => import("./pages/AuthCallbackPage"));
+const TechNewsPage = lazy(() => import("./pages/TechNewsPage"));
+const AdminPanelPage = lazy(() => import("./pages/AdminPanelPage"));
+const CoursesPage = lazy(() => import("./pages/CoursesPage"));
+const CourseViewerPage = lazy(() => import("./pages/CourseViewerPage"));
+const LibraryPage = lazy(() => import("./pages/LibraryPage"));
+const AnalysisPage = lazy(() => import("./pages/AnalysisPage"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 const queryClient = new QueryClient({
     defaultOptions: {
         queries: {
@@ -101,7 +101,14 @@ const AppContent = () => {
         )}
         <div className={`flex flex-1 flex-col min-w-0 ${hideShell ? "" : "pb-14 md:pb-0"}`}>
           <main className="flex-1">
-            <Routes>
+            <Suspense
+              fallback={
+                <div className="flex min-h-[50vh] items-center justify-center">
+                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                </div>
+              }
+            >
+              <Routes>
               <Route path="/" element={<HomePage />}/>
               <Route path="/browse" element={<BrowsePage />}/>
               <Route path="/library" element={<LibraryPage />}/>
@@ -131,7 +138,8 @@ const AppContent = () => {
               <Route path="/signup" element={<SignupPage />}/>
               <Route path="/auth/callback" element={<AuthCallbackPage />}/>
               <Route path="*" element={<NotFound />}/>
-            </Routes>
+              </Routes>
+            </Suspense>
           </main>
           {!hideShell && (<>
               <MobileUploadFAB />

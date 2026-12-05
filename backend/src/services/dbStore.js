@@ -41,21 +41,105 @@ function loadLocalStore() {
 }
 
 function saveLocalStore(data) {
-  try {
-    data.updated_at = new Date().toISOString();
-    fs.writeFileSync(STORE_FILE, JSON.stringify(data, null, 2), "utf-8");
-  } catch (err) {
-    console.error("[dbStore] Failed to write local store:", err.message);
-  }
+  data.updated_at = new Date().toISOString();
+  fs.promises
+    .writeFile(STORE_FILE, JSON.stringify(data, null, 2), "utf-8")
+    .catch((err) => {
+      console.error("[dbStore] Failed to write local store:", err.message);
+    });
 }
 
 let memoryStore = loadLocalStore();
+
+const CACHE_TTL_MS = 2 * 60 * 1000;
+const queryCache = {
+  courses: null,
+  roadmaps: null,
+  library_items: null,
+};
+
+function getCached(key) {
+  const entry = queryCache[key];
+  if (entry && Date.now() < entry.expiresAt) return entry.data;
+  return null;
+}
+
+function setCached(key, data) {
+  queryCache[key] = { data, expiresAt: Date.now() + CACHE_TTL_MS };
+}
+
+function invalidateCache(key) {
+  queryCache[key] = null;
+}
+
+function filterCourses(list, department, search) {
+  let results = list;
+  if (department && department !== "All Departments") {
+    results = results.filter((c) => c.dept === department);
+  }
+  if (search) {
+    const s = search.toLowerCase();
+    results = results.filter(
+      (c) =>
+        c.title?.toLowerCase().includes(s) ||
+        c.code?.toLowerCase().includes(s) ||
+        c.dept?.toLowerCase().includes(s),
+    );
+  }
+  return results;
+}
+
+function filterRoadmaps(list, department, category) {
+  let results = list;
+  if (
+    department &&
+    department !== "All Branches" &&
+    department !== "All Departments"
+  ) {
+    results = results.filter(
+      (r) =>
+        r.department === department || r.department === "All Departments",
+    );
+  }
+  if (category && category !== "All Categories") {
+    results = results.filter((r) => r.category === category);
+  }
+  return results;
+}
+
+function filterLibraryItems(list, resourceType, department, search) {
+  let results = list;
+  if (resourceType) {
+    results = results.filter(
+      (item) => (item.resource_type || item.resourceType) === resourceType,
+    );
+  }
+  if (department && department !== "All Departments") {
+    results = results.filter(
+      (item) =>
+        item.department === department || item.department === "All Departments",
+    );
+  }
+  if (search) {
+    const s = search.toLowerCase();
+    results = results.filter(
+      (item) =>
+        item.title?.toLowerCase().includes(s) ||
+        item.author?.toLowerCase().includes(s) ||
+        item.description?.toLowerCase().includes(s),
+    );
+  }
+  return results;
+}
 
 /* =========================================================================
  * 1. COURSES
  * ========================================================================= */
 
 export async function getCoursesFromDB({ department, search } = {}) {
+  const cached = getCached("courses");
+  if (cached) return filterCourses(cached, department, search);
+
   try {
     const { data, error } = await supabase
       .from("courses")
@@ -66,42 +150,18 @@ export async function getCoursesFromDB({ department, search } = {}) {
       const localById = new Map(
         (memoryStore.courses || []).map((c) => [c.id, c]),
       );
-      let results = data.map((c) => ({
+      const all = data.map((c) => ({
         ...c,
         youtube_url: c.youtube_url || localById.get(c.id)?.youtube_url || "",
       }));
-      if (department && department !== "All Departments") {
-        results = results.filter((c) => c.dept === department);
-      }
-      if (search) {
-        const s = search.toLowerCase();
-        results = results.filter(
-          (c) =>
-            c.title?.toLowerCase().includes(s) ||
-            c.dept?.toLowerCase().includes(s),
-        );
-      }
-      return results;
+      setCached("courses", all);
+      return filterCourses(all, department, search);
     }
   } catch {
     // Supabase unavailable or table missing - fallback to local store
   }
 
-  // Local fallback
-  let list = memoryStore.courses || [];
-  if (department && department !== "All Departments") {
-    list = list.filter((c) => c.dept === department);
-  }
-  if (search) {
-    const s = search.toLowerCase();
-    list = list.filter(
-      (c) =>
-        c.title?.toLowerCase().includes(s) ||
-        c.code?.toLowerCase().includes(s) ||
-        c.dept?.toLowerCase().includes(s),
-    );
-  }
-  return list;
+  return filterCourses(memoryStore.courses || [], department, search);
 }
 
 export async function addCourseToDB(courseData) {
@@ -150,6 +210,7 @@ export async function addCourseToDB(courseData) {
     ...memoryStore.courses.filter((c) => c.id !== newCourse.id),
   ];
   saveLocalStore(memoryStore);
+  invalidateCache("courses");
   return newCourse;
 }
 
@@ -160,6 +221,7 @@ export async function deleteCourseFromDB(id) {
 
   memoryStore.courses = memoryStore.courses.filter((c) => c.id !== id);
   saveLocalStore(memoryStore);
+  invalidateCache("courses");
   return true;
 }
 
@@ -213,6 +275,9 @@ function mapRoadmapRecord(r, fallbackItem = null) {
 }
 
 export async function getRoadmapsFromDB({ department, category } = {}) {
+  const cached = getCached("roadmaps");
+  if (cached) return filterRoadmaps(cached, department, category);
+
   try {
     const { data, error } = await supabase
       .from("roadmaps")
@@ -247,22 +312,9 @@ export async function getRoadmapsFromDB({ department, category } = {}) {
         const localById = new Map(
           (memoryStore.roadmaps || []).map((item) => [item.id, item]),
         );
-        let results = data.map((r) => mapRoadmapRecord(r, localById.get(r.id)));
-
-        if (
-          department &&
-          department !== "All Branches" &&
-          department !== "All Departments"
-        ) {
-          results = results.filter(
-            (r) =>
-              r.department === department || r.department === "All Departments",
-          );
-        }
-        if (category && category !== "All Categories") {
-          results = results.filter((r) => r.category === category);
-        }
-        return results;
+        const all = data.map((r) => mapRoadmapRecord(r, localById.get(r.id)));
+        setCached("roadmaps", all);
+        return filterRoadmaps(all, department, category);
       }
     }
   } catch {
@@ -270,20 +322,8 @@ export async function getRoadmapsFromDB({ department, category } = {}) {
   }
 
   // Local fallback
-  let list = (memoryStore.roadmaps || []).map((r) => mapRoadmapRecord(r));
-  if (
-    department &&
-    department !== "All Branches" &&
-    department !== "All Departments"
-  ) {
-    list = list.filter(
-      (r) => r.department === department || r.department === "All Departments",
-    );
-  }
-  if (category && category !== "All Categories") {
-    list = list.filter((r) => r.category === category);
-  }
-  return list;
+  const list = (memoryStore.roadmaps || []).map((r) => mapRoadmapRecord(r));
+  return filterRoadmaps(list, department, category);
 }
 
 export async function addRoadmapToDB(roadmapData) {
@@ -378,6 +418,7 @@ export async function addRoadmapToDB(roadmapData) {
     ...memoryStore.roadmaps.filter((r) => r.id !== newRoadmap.id),
   ];
   saveLocalStore(memoryStore);
+  invalidateCache("roadmaps");
   return newRoadmap;
 }
 
@@ -461,6 +502,7 @@ export async function updateRoadmapInDB(id, updates = {}) {
     r.id === id ? updatedRoadmap : r,
   );
   saveLocalStore(memoryStore);
+  invalidateCache("roadmaps");
   return updatedRoadmap;
 }
 
@@ -471,6 +513,7 @@ export async function deleteRoadmapFromDB(id) {
 
   memoryStore.roadmaps = memoryStore.roadmaps.filter((r) => r.id !== id);
   saveLocalStore(memoryStore);
+  invalidateCache("roadmaps");
   return true;
 }
 
@@ -484,6 +527,9 @@ export async function getLibraryItemsFromDB({
   department,
   search,
 } = {}) {
+  const cached = getCached("library_items");
+  if (cached) return filterLibraryItems(cached, resourceType, department, search);
+
   try {
     const { data, error } = await supabase
       .from("library_items")
@@ -510,58 +556,20 @@ export async function getLibraryItemsFromDB({
           );
         } catch {}
       } else if (data.length > 0) {
-        let results = data;
-        if (resourceType) {
-          results = results.filter(
-            (item) => item.resource_type === resourceType,
-          );
-        }
-        if (department && department !== "All Departments") {
-          results = results.filter(
-            (item) =>
-              item.department === department ||
-              item.department === "All Departments",
-          );
-        }
-        if (search) {
-          const s = search.toLowerCase();
-          results = results.filter(
-            (item) =>
-              item.title?.toLowerCase().includes(s) ||
-              item.author?.toLowerCase().includes(s) ||
-              item.description?.toLowerCase().includes(s),
-          );
-        }
-        return results;
+        setCached("library_items", data);
+        return filterLibraryItems(data, resourceType, department, search);
       }
     }
   } catch {
     // Supabase unavailable or table missing - fallback to local store
   }
 
-  // Local fallback
-  let list = memoryStore.library_items || [];
-  if (resourceType) {
-    list = list.filter(
-      (item) => (item.resource_type || item.resourceType) === resourceType,
-    );
-  }
-  if (department && department !== "All Departments") {
-    list = list.filter(
-      (item) =>
-        item.department === department || item.department === "All Departments",
-    );
-  }
-  if (search) {
-    const s = search.toLowerCase();
-    list = list.filter(
-      (item) =>
-        item.title?.toLowerCase().includes(s) ||
-        item.author?.toLowerCase().includes(s) ||
-        item.description?.toLowerCase().includes(s),
-    );
-  }
-  return list;
+  return filterLibraryItems(
+    memoryStore.library_items || [],
+    resourceType,
+    department,
+    search,
+  );
 }
 
 export async function addLibraryItemToDB(itemData) {
@@ -606,6 +614,7 @@ export async function addLibraryItemToDB(itemData) {
     ...memoryStore.library_items.filter((l) => l.id !== newItem.id),
   ];
   saveLocalStore(memoryStore);
+  invalidateCache("library_items");
   return newItem;
 }
 
@@ -618,6 +627,7 @@ export async function deleteLibraryItemFromDB(id) {
     (l) => l.id !== id,
   );
   saveLocalStore(memoryStore);
+  invalidateCache("library_items");
   return true;
 }
 

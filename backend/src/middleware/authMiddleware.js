@@ -27,29 +27,6 @@ export const requireAuth = async (req, res, next) => {
     }
 };
 /**
- * Middleware that optionally attaches user if a valid token is present.
- * Does NOT return 401 — request continues either way.
- */
-export const optionalAuth = async (req, res, next) => {
-    const authHeader = req.headers.authorization;
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-        const token = authHeader.split(' ')[1];
-        try {
-            const { data: { user } } = await supabase.auth.getUser(token);
-            if (user) {
-                req.user = {
-                    id: user.id,
-                    email: user.email,
-                };
-            }
-        }
-        catch {
-            // Ignore auth errors for optional auth
-        }
-    }
-    next();
-};
-/**
  * Middleware that checks if the authenticated user has an admin role.
  * Must be used after requireAuth.
  */

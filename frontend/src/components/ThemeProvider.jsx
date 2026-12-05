@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect } from "react";
 const ThemeContext = createContext({
     theme: "light",
     toggle: () => { },
@@ -6,7 +6,6 @@ const ThemeContext = createContext({
 // eslint-disable-next-line react-refresh/only-export-components
 export const useTheme = () => useContext(ThemeContext);
 export const ThemeProvider = ({ children }) => {
-    const [theme] = useState("light");
     useEffect(() => {
         const root = document.documentElement;
         root.classList.remove("dark");

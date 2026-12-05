@@ -31,27 +31,3 @@ export async function fetchExamPaperById(id) {
   const res = await api.examPapers.get(id);
   return res.data || null;
 }
-
-export async function downloadDocument(options) {
-  const { fileUrl, fileName, contentType, contentId } = options;
-  try {
-    const a = document.createElement("a");
-    a.href = fileUrl;
-    a.download = fileName || "download";
-    a.target = "_blank";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-
-    if (contentType && contentId) {
-      if (contentType === "note") {
-        await api.notes.download(contentId).catch(() => {});
-      } else {
-        await api.examPapers.download(contentId).catch(() => {});
-      }
-    }
-  } catch (err) {
-    console.error("Download failed:", err);
-    throw err;
-  }
-}

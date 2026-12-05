@@ -1,18 +1,15 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Library,
   BookOpen,
   Search,
   ExternalLink,
   Layers,
-  Sparkles,
   Bookmark,
   FileText,
-  Building2,
-  RefreshCw,
   X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";

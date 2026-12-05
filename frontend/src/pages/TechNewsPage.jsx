@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import {
   getBookmarkedNewsIds,
   getLikedNewsIds,
@@ -12,7 +12,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Search, RefreshCw, Newspaper, Bookmark, X } from "lucide-react";
+import { Search, Newspaper, X } from "lucide-react";
 import { toast } from "sonner";
 
 export const TechNewsPage = () => {
@@ -22,7 +22,6 @@ export const TechNewsPage = () => {
   const [likedIds, setLikedIds] = useState([]);
   const [selectedNewsItem, setSelectedNewsItem] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [showSavedOnly, setShowSavedOnly] = useState(false);
 
   // Load saved bookmarks and likes
@@ -33,9 +32,6 @@ export const TechNewsPage = () => {
 
   // Fetch real-time news feed (100% real news from live feeds / API)
   const loadNews = useCallback(async (isManualRefresh = false) => {
-    if (isManualRefresh) {
-      setIsRefreshing(true);
-    }
     try {
       const res = await fetchRealtimeNewsFeed({
         category: "all",
@@ -56,7 +52,6 @@ export const TechNewsPage = () => {
       }
     } finally {
       setIsLoading(false);
-      setIsRefreshing(false);
     }
   }, []);
 

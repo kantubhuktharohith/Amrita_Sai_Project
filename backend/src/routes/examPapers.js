@@ -142,6 +142,7 @@ router.put('/:id', requireAuth, async (req, res) => {
       return res.status(404).json({ success: false, error: 'Exam paper not found' });
     }
 
+    let isAdmin = false;
     if (paper.user_id !== req.user.id) {
       const { data: role } = await supabase
         .from('user_roles')
@@ -153,6 +154,7 @@ router.put('/:id', requireAuth, async (req, res) => {
       if (!role) {
         return res.status(403).json({ success: false, error: 'Unauthorized to update this paper' });
       }
+      isAdmin = true;
     }
 
     const updates = {};
@@ -162,7 +164,7 @@ router.put('/:id', requireAuth, async (req, res) => {
     if (semester !== undefined) updates.semester = Number(semester);
     if (exam_type !== undefined) updates.exam_type = exam_type;
     if (year !== undefined) updates.year = Number(year);
-    if (status !== undefined) updates.status = status;
+    if (status !== undefined && isAdmin) updates.status = status;
 
     const { data, error } = await supabase
       .from('exam_papers')

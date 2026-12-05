@@ -168,6 +168,7 @@ router.put("/:id", requireAuth, async (req, res) => {
       return res.status(404).json({ success: false, error: "Note not found" });
     }
 
+    let isAdmin = false;
     if (note.user_id !== req.user.id) {
       // Check if admin
       const { data: role } = await supabase
@@ -182,6 +183,7 @@ router.put("/:id", requireAuth, async (req, res) => {
           .status(403)
           .json({ success: false, error: "Unauthorized to update this note" });
       }
+      isAdmin = true;
     }
 
     const updates = {};
@@ -190,7 +192,7 @@ router.put("/:id", requireAuth, async (req, res) => {
     if (department !== undefined) updates.department = department;
     if (semester !== undefined) updates.semester = Number(semester);
     if (description !== undefined) updates.description = description;
-    if (status !== undefined) updates.status = status;
+    if (status !== undefined && isAdmin) updates.status = status;
 
     const client = getSupabaseClient(req.headers.authorization);
     const { data, error } = await client

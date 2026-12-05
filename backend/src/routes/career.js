@@ -1,6 +1,6 @@
 import { Router } from "express";
 import multer from "multer";
-import { requireAuth } from "../middleware/authMiddleware.js";
+import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
 import {
   getRoadmapsFromDB,
   addRoadmapToDB,
@@ -63,7 +63,7 @@ roadmapsRouter.get("/", async (req, res) => {
 });
 
 // POST /generate - Generate a real-time skills roadmap using configured AI model API
-roadmapsRouter.post("/generate", async (req, res) => {
+roadmapsRouter.post("/generate", requireAuth, async (req, res) => {
   try {
     const { topic, category, experienceLevel, focusArea } = req.body || {};
     const generated = await generateRealtimeRoadmap({
@@ -89,6 +89,7 @@ roadmapsRouter.post("/generate", async (req, res) => {
 // POST /analyze-image - Analyze uploaded roadmap image with AI/OCR to generate roadmap structure
 roadmapsRouter.post(
   "/analyze-image",
+  requireAuth,
   imageUpload.single("file"),
   async (req, res) => {
     try {
@@ -143,7 +144,7 @@ roadmapsRouter.get("/:id", async (req, res) => {
 });
 
 // POST / - Add new career roadmap
-roadmapsRouter.post("/", async (req, res) => {
+roadmapsRouter.post("/", requireAuth, requireAdmin, async (req, res) => {
   try {
     const {
       title,
@@ -199,7 +200,7 @@ roadmapsRouter.post("/", async (req, res) => {
 });
 
 // PUT /:id - Update career roadmap
-roadmapsRouter.put("/:id", async (req, res) => {
+roadmapsRouter.put("/:id", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const updated = await updateRoadmapInDB(id, req.body);
@@ -215,7 +216,7 @@ roadmapsRouter.put("/:id", async (req, res) => {
 });
 
 // DELETE /:id - Delete career roadmap
-roadmapsRouter.delete("/:id", async (req, res) => {
+roadmapsRouter.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     await deleteRoadmapFromDB(id);

@@ -63,7 +63,7 @@ function normalizeStudentRow(rawRow) {
 const router = Router();
 
 // GET /api/admin/all-uploads - Get all notes and exam papers
-router.get('/all-uploads', requireAdmin, async (_req, res) => {
+router.get('/all-uploads', requireAuth, requireAdmin, async (_req, res) => {
   try {
     const { data: notes, error: notesErr } = await supabase
       .from('notes')
@@ -92,10 +92,13 @@ router.get('/all-uploads', requireAdmin, async (_req, res) => {
 });
 
 // PUT /api/admin/notes/:id/status - Update note status (approve/reject)
-router.put('/notes/:id/status', requireAdmin, async (req, res) => {
+router.put('/notes/:id/status', requireAuth, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body; // 'approved' | 'rejected' | 'pending'
+    if (!['approved', 'rejected', 'pending'].includes(status)) {
+      return res.status(400).json({ success: false, error: 'Invalid status value' });
+    }
 
     const { data, error } = await supabase
       .from('notes')
@@ -113,10 +116,13 @@ router.put('/notes/:id/status', requireAdmin, async (req, res) => {
 });
 
 // PUT /api/admin/exam-papers/:id/status - Update exam paper status
-router.put('/exam-papers/:id/status', requireAdmin, async (req, res) => {
+router.put('/exam-papers/:id/status', requireAuth, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
+    if (!['approved', 'rejected', 'pending'].includes(status)) {
+      return res.status(400).json({ success: false, error: 'Invalid status value' });
+    }
 
     const { data, error } = await supabase
       .from('exam_papers')

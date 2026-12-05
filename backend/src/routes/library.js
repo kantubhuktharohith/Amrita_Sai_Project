@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { requireAuth, requireAdmin } from '../middleware/authMiddleware.js';
 import {
   getLibraryItemsFromDB,
   addLibraryItemToDB,
@@ -24,7 +25,7 @@ router.get('/', async (req, res) => {
 });
 
 // POST /api/library - Add new book or digital repository
-router.post('/', async (req, res) => {
+router.post('/', requireAuth, requireAdmin, async (req, res) => {
   try {
     const { title, author, category, department, resourceType, resource_type, url, coverUrl, cover_url, badge, description } = req.body;
     if (!title || !url) {
@@ -55,7 +56,7 @@ router.post('/', async (req, res) => {
 });
 
 // DELETE /api/library/:id - Delete library item
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     await deleteLibraryItemFromDB(id);

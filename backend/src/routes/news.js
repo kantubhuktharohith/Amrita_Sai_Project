@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import Parser from 'rss-parser';
+import { requireAuth } from '../middleware/authMiddleware.js';
 const router = Router();
 const parser = new Parser({
     headers: {
@@ -547,7 +548,7 @@ router.get('/trending', async (_req, res) => {
     }
 });
 // POST /api/news/refresh (force refresh)
-router.post('/refresh', async (_req, res) => {
+router.post('/refresh', requireAuth, async (_req, res) => {
     try {
         const refreshed = await aggregateLiveNews(true);
         res.json({

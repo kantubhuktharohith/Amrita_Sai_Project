@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
 import {
   getCoursesFromDB,
   addCourseToDB,
@@ -9,7 +10,7 @@ import { generateCourseModulesFromVideo } from "../services/courseModuleGenerato
 const router = Router();
 
 // POST /api/courses/generate-modules - AI-generate course modules from a YouTube link/title
-router.post("/generate-modules", async (req, res) => {
+router.post("/generate-modules", requireAuth, async (req, res) => {
   try {
     const { youtube_url, title, description, level } = req.body || {};
     const generated = await generateCourseModulesFromVideo({
@@ -48,7 +49,7 @@ router.get("/", async (req, res) => {
 });
 
 // POST /api/courses - Add new course (Admins / Authenticated)
-router.post("/", async (req, res) => {
+router.post("/", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { title, dept, department, level, topics, description, youtube_url } = req.body;
     if (!title) {
@@ -78,7 +79,7 @@ router.post("/", async (req, res) => {
 });
 
 // DELETE /api/courses/:id - Delete course
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     await deleteCourseFromDB(id);

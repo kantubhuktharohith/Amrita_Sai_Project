@@ -3,12 +3,7 @@ import multer from 'multer';
 import * as XLSX from 'xlsx';
 import { supabase } from '../services/supabase.js';
 import { requireAuth, requireAdmin } from '../middleware/authMiddleware.js';
-import {
-  getStudentsFromDB,
-  addStudentToDB,
-  deleteStudentFromDB,
-  bulkAddStudentsToDB,
-} from '../services/dbStore.js';
+import { getStudentsFromDB,addStudentToDB,deleteStudentFromDB,bulkAddStudentsToDB } from '../services/dbStore.js';
 
 const uploadSpreadsheet = multer({
   storage: multer.memoryStorage(),

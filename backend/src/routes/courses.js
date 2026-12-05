@@ -1,10 +1,6 @@
 import { Router } from "express";
 import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
-import {
-  getCoursesFromDB,
-  addCourseToDB,
-  deleteCourseFromDB,
-} from "../services/dbStore.js";
+import { getCoursesFromDB, addCourseToDB, deleteCourseFromDB } from "../services/dbStore.js";
 import { generateCourseModulesFromVideo } from "../services/courseModuleGenerator.js";
 
 const router = Router();

@@ -7,104 +7,18 @@ const __dirname = path.dirname(__filename);
 const BACKEND_ENV_PATH = path.resolve(__dirname, '../../.env');
 
 function refreshEnvIfNeeded() {
-  if (
-    !process.env.GEMINI_API_KEY &&
-    !process.env.GROQ_API_KEY &&
-    !process.env.OPENAI_API_KEY &&
-    !process.env.OPENROUTER_API_KEY
-  ) {
+  if (!process.env.GEMINI_API_KEY) {
     dotenv.config({ path: BACKEND_ENV_PATH, override: true });
   }
 }
 
-const VALID_CATEGORIES = [
+export const VALID_CATEGORIES = [
   'Software & IT',
   'AI & Data',
   'Cyber & Cloud',
   'Hardware & Core',
   'Civil & Structural',
   'Government & Higher Studies',
-];
-
-const DOMAIN_CATALOG = [
-  {
-    category: 'Cyber & Cloud',
-    keywords: ['cloud', 'devops', 'aws', 'azure', 'gcp', 'docker', 'kubernetes', 'k8s', 'terraform', 'jenkins', 'ci/cd', 'cicd', 'ansible', 'linux', 'prometheus', 'grafana', 'helm', 'vpc', 'iam', 's3', 'ec2', 'serverless'],
-    defaultTitle: 'Cloud & DevOps Engineer',
-    recruiters: ['Amazon Web Services', 'Microsoft', 'Google Cloud', 'Atlassian', 'HashiCorp', 'Infosys'],
-    courses: ['Computer Networks', 'Operating Systems', 'Distributed Systems', 'Cloud Computing'],
-  },
-  {
-    category: 'Cyber & Cloud',
-    keywords: ['cyber', 'security', 'hacking', 'pentest', 'owasp', 'wireshark', 'nmap', 'metasploit', 'siem', 'soc', 'kali', 'burp', 'cryptography', 'firewall', 'ctf', 'incident'],
-    defaultTitle: 'Cyber Security Engineer',
-    recruiters: ['CrowdStrike', 'Palo Alto Networks', 'Cisco', 'IBM Security', 'Deloitte', 'TCS Cyber'],
-    courses: ['Computer Networks', 'Cryptography & Network Security', 'Operating Systems', 'Ethical Hacking'],
-  },
-  {
-    category: 'AI & Data',
-    keywords: ['ai', 'ml', 'machine learning', 'deep learning', 'data science', 'python', 'pytorch', 'tensorflow', 'scikit', 'pandas', 'numpy', 'nlp', 'llm', 'genai', 'rag', 'langchain', 'sql', 'tableau', 'power bi', 'statistics', 'neural'],
-    defaultTitle: 'AI & Data Science Engineer',
-    recruiters: ['Google', 'Microsoft', 'NVIDIA', 'Amazon', 'Flipkart', 'Fractal Analytics'],
-    courses: ['Linear Algebra & Probability', 'Machine Learning', 'Database Management Systems', 'Artificial Intelligence'],
-  },
-  {
-    category: 'Software & IT',
-    keywords: ['frontend', 'react', 'html', 'css', 'javascript', 'typescript', 'next.js', 'nextjs', 'tailwind', 'vue', 'angular', 'redux', 'vite', 'webpack', 'ui', 'ux', 'dom', 'browser'],
-    defaultTitle: 'Frontend Web Developer',
-    recruiters: ['Google', 'Meta', 'Vercel', 'Swiggy', 'Zomato', 'Razorpay'],
-    courses: ['Web Technologies', 'Object Oriented Programming', 'Human Computer Interaction', 'Software Engineering'],
-  },
-  {
-    category: 'Software & IT',
-    keywords: ['backend', 'node', 'express', 'spring', 'django', 'fastapi', 'rest', 'graphql', 'postgresql', 'mysql', 'mongodb', 'redis', 'microservices', 'api', 'auth', 'jwt', 'java', 'golang', 'go'],
-    defaultTitle: 'Backend Software Engineer',
-    recruiters: ['Amazon', 'Uber', 'Flipkart', 'Paytm', 'Atlassian', 'Oracle'],
-    courses: ['Data Structures & Algorithms', 'Database Management Systems', 'Operating Systems', 'Computer Networks'],
-  },
-  {
-    category: 'Software & IT',
-    keywords: ['full stack', 'fullstack', 'mern', 'software', 'dsa', 'algorithms', 'git', 'github', 'android', 'flutter', 'kotlin', 'mobile', 'ios', 'swift'],
-    defaultTitle: 'Full Stack Software Engineer',
-    recruiters: ['Microsoft', 'Amazon', 'TCS Digital', 'Zoho', 'Freshworks', 'Accenture'],
-    courses: ['Data Structures & Algorithms', 'Database Management Systems', 'Web Technologies', 'Software Engineering'],
-  },
-  {
-    category: 'Hardware & Core',
-    keywords: ['vlsi', 'embedded', 'verilog', 'fpga', 'asic', 'iot', 'arduino', 'stm32', 'microcontroller', 'pcb', 'rtos', 'cad', 'solidworks', 'ansys', 'matlab', 'simulink', 'power systems', 'plc', 'scada'],
-    defaultTitle: 'Core Electronics & Embedded Engineer',
-    recruiters: ['Qualcomm', 'Texas Instruments', 'Intel', 'NVIDIA', 'Bosch', 'Larsen & Toubro'],
-    courses: ['Digital Logic Design', 'Microprocessors & Microcontrollers', 'Signals & Systems', 'VLSI Design'],
-  },
-  {
-    category: 'Civil & Structural',
-    keywords: ['civil', 'autocad', 'revit', 'staad', 'etabs', 'bim', 'structural', 'geotechnical', 'surveying', 'concrete', 'primavera', 'construction'],
-    defaultTitle: 'Civil & Structural Design Engineer',
-    recruiters: ['L&T Construction', 'Tata Projects', 'AECOM', 'Jacobs', 'Shapoorji Pallonji'],
-    courses: ['Strength of Materials', 'Structural Analysis', 'Concrete Technology', 'Geotechnical Engineering'],
-  },
-  {
-    category: 'Government & Higher Studies',
-    keywords: ['gate', 'upsc', 'ese', 'ies', 'gre', 'ielts', 'cat', 'mtech', 'ms', 'psu', 'isro', 'drdo', 'aptitude'],
-    defaultTitle: 'GATE & Higher Studies Preparation',
-    recruiters: ['ISRO', 'DRDO', 'BARC', 'ONGC', 'NTPC', 'IITs / IISc'],
-    courses: ['Engineering Mathematics', 'Aptitude & Reasoning', 'Core Branch Fundamentals'],
-  },
-];
-
-const KNOWN_SKILL_LABELS = [
-  'HTML5', 'CSS3', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Vue.js', 'Angular', 'Tailwind CSS',
-  'Node.js', 'Express.js', 'Python', 'Django', 'FastAPI', 'Java', 'Spring Boot', 'Go', 'Rust', 'C++', 'C',
-  'SQL', 'PostgreSQL', 'MySQL', 'MongoDB', 'Redis', 'Supabase', 'Firebase', 'GraphQL', 'REST APIs',
-  'Docker', 'Kubernetes', 'AWS', 'Microsoft Azure', 'Google Cloud (GCP)', 'Terraform', 'Ansible',
-  'Jenkins', 'GitHub Actions', 'GitLab CI', 'Linux', 'Bash Scripting', 'Nginx', 'Prometheus', 'Grafana',
-  'Git & GitHub', 'CI/CD Pipelines', 'Networking & DNS', 'TCP/IP', 'HTTP/HTTPS', 'Security & IAM',
-  'NumPy', 'Pandas', 'Scikit-Learn', 'PyTorch', 'TensorFlow', 'Keras', 'NLP', 'Computer Vision',
-  'LLMs & Prompt Engineering', 'RAG Pipelines', 'LangChain', 'Vector Databases', 'Power BI', 'Tableau',
-  'Data Structures', 'Algorithms', 'System Design', 'Microservices', 'Testing & QA', 'Playwright', 'Jest',
-  'Wireshark', 'Nmap', 'Burp Suite', 'Metasploit', 'OWASP Top 10', 'SIEM', 'SOC Operations',
-  'Verilog', 'SystemVerilog', 'FPGA', 'Embedded C', 'RTOS', 'MQTT', 'AutoCAD', 'Revit', 'STAAD.Pro',
-  'MATLAB', 'SolidWorks', 'ANSYS', 'Flutter', 'React Native', 'Kotlin', 'Swift',
 ];
 
 function stripMarkdownFences(text) {
@@ -115,17 +29,12 @@ function stripMarkdownFences(text) {
     .trim();
 }
 
-function normalizeCategory(category, fallbackText = '') {
-  if (category && VALID_CATEGORIES.includes(category)) {
-    return category;
-  }
-  const lower = `${category || ''} ${fallbackText}`.toLowerCase();
-  for (const domain of DOMAIN_CATALOG) {
-    if (domain.keywords.some((kw) => lower.includes(kw))) {
-      return domain.category;
-    }
-  }
-  return 'Software & IT';
+function normalizeCategory(category) {
+  if (!category) return 'Software & IT';
+  const match = VALID_CATEGORIES.find(
+    (c) => c.toLowerCase() === String(category).trim().toLowerCase()
+  );
+  return match || 'Software & IT';
 }
 
 function cleanStringArray(arr, max = 12) {
@@ -184,7 +93,7 @@ function normalizeSteps(steps, fallbackTitle) {
     .filter(Boolean);
 }
 
-function normalizeGeneratedRoadmap(raw, { hintTitle, hintCategory, fileName, analysisMode, extractedTextPreview }) {
+function normalizeGeneratedRoadmap(raw, { hintTitle, hintCategory, fileName, analysisMode }) {
   const titleCandidate = String(raw?.title || hintTitle || '').trim();
   const cleanedFileTitle = fileName
     ? fileName
@@ -195,7 +104,7 @@ function normalizeGeneratedRoadmap(raw, { hintTitle, hintCategory, fileName, ana
     : '';
 
   const title = titleCandidate || cleanedFileTitle || 'Custom Engineering Roadmap';
-  const category = normalizeCategory(raw?.category || hintCategory, `${title} ${extractedTextPreview || ''}`);
+  const category = normalizeCategory(raw?.category || hintCategory);
 
   const primarySkills = cleanStringArray(raw?.primarySkills, 10);
   const secondarySkills = cleanStringArray(raw?.secondarySkills, 8);
@@ -216,93 +125,21 @@ function normalizeGeneratedRoadmap(raw, { hintTitle, hintCategory, fileName, ana
         .slice(0, 4)
     : [];
 
-  let roadmapSteps = normalizeSteps(raw?.roadmapSteps, title);
-  if (roadmapSteps.length === 0 && (primarySkills.length > 0 || toolsAndFrameworks.length > 0)) {
-    roadmapSteps = buildStepsFromLists(title, primarySkills, toolsAndFrameworks, secondarySkills);
-  }
+  const roadmapSteps = normalizeSteps(raw?.roadmapSteps, title);
 
   return {
     title,
     category,
-    summary:
-      String(raw?.summary || '').trim() ||
-      `Structured step-by-step learning and career roadmap generated from the ${title} diagram.`,
-    primarySkills: primarySkills.length > 0 ? primarySkills : ['Core Fundamentals', 'Problem Solving', 'System Architecture'],
+    summary: String(raw?.summary || '').trim(),
+    primarySkills,
     secondarySkills,
     toolsAndFrameworks,
-    topRecruiters: topRecruiters.length > 0 ? topRecruiters : ['Product Tech Companies', 'Cloud & SaaS Leaders', 'Global MNCs'],
+    topRecruiters,
     recommendedCoursesInCollege,
     projectIdeas,
     roadmapSteps,
     analysisMode,
-    extractedTextPreview: extractedTextPreview || '',
   };
-}
-
-function buildStepsFromLists(title, primarySkills, tools, secondarySkills) {
-  const steps = [];
-  const foundations = primarySkills.slice(0, 4);
-  const core = primarySkills.slice(4, 8);
-  const tooling = tools.slice(0, 5);
-  const advanced = secondarySkills.length > 0 ? secondarySkills.slice(0, 4) : tools.slice(5, 9);
-
-  if (foundations.length > 0) {
-    steps.push({
-      stepNumber: steps.length + 1,
-      title: 'Foundations & Prerequisites',
-      duration: 'Weeks 1–3',
-      description: `Build essential fundamentals required before diving deep into ${title}.`,
-      topics: foundations.map((name) => ({ name, level: 'core', description: 'Essential foundation concept' })),
-    });
-  }
-  if (core.length > 0) {
-    steps.push({
-      stepNumber: steps.length + 1,
-      title: 'Core Domain Competencies',
-      duration: 'Weeks 4–7',
-      description: `Master the primary concepts and architectural patterns of ${title}.`,
-      topics: core.map((name) => ({ name, level: 'core', description: 'Core technical skill' })),
-    });
-  }
-  if (tooling.length > 0) {
-    steps.push({
-      stepNumber: steps.length + 1,
-      title: 'Tools, Frameworks & Ecosystem',
-      duration: 'Weeks 8–11',
-      description: 'Get hands-on experience with industry-standard tools and frameworks from the roadmap.',
-      topics: tooling.map((name, i) => ({
-        name,
-        level: i < 3 ? 'core' : 'recommended',
-        description: 'Practical industry tool/framework',
-      })),
-    });
-  }
-  if (advanced.length > 0) {
-    steps.push({
-      stepNumber: steps.length + 1,
-      title: 'Specialization & Production Readiness',
-      duration: 'Weeks 12–16',
-      description: 'Explore advanced topics, deployment workflows, and real-world projects.',
-      topics: advanced.map((name) => ({
-        name,
-        level: 'recommended',
-        description: 'Advanced specialization & portfolio prep',
-      })),
-    });
-  }
-  steps.push({
-    stepNumber: steps.length + 1,
-    title: 'Capstone Projects & Placement Prep',
-    duration: 'Ongoing',
-    description: `Apply ${title} concepts in end-to-end projects and prepare for technical interviews.`,
-    topics: [
-      { name: 'End-to-End Capstone Project', level: 'core', description: 'Deploy a portfolio-ready project' },
-      { name: 'System Design & Best Practices', level: 'recommended', description: 'Scalability, testing, and documentation' },
-      { name: 'Mock Interviews & Resume Review', level: 'optional', description: 'Target top campus recruiters' },
-    ],
-  });
-
-  return steps;
 }
 
 function detectImageMimeType(buffer, providedMime, fileName) {
@@ -456,90 +293,18 @@ Return ONLY valid JSON with this exact structure (no markdown):
 Include 5 to 7 ordered roadmapSteps from fundamentals to production & interview readiness, each with 4 to 6 specific topics.`;
 }
 
-function inferProviderFromKey(apiKey) {
-  if (!apiKey || typeof apiKey !== 'string') return null;
-  const k = apiKey.trim();
-  if (k.startsWith('AIza') || k.startsWith('AQ.')) return 'gemini';
-  if (k.startsWith('gsk_')) return 'groq';
-  if (k.startsWith('sk-or-')) return 'openrouter';
-  if (k.startsWith('sk-')) return 'openai';
-  return null;
-}
-
-const PROVIDER_CONFIGS = {
-  gemini: {
-    envKey: 'GEMINI_API_KEY',
-    textModel: () => process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-    visionModel: () => process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-  },
-  groq: {
-    envKey: 'GROQ_API_KEY',
-    endpoint: 'https://api.groq.com/openai/v1/chat/completions',
-    textModel: () => process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
-    visionModel: () => process.env.GROQ_VISION_MODEL || 'meta-llama/llama-4-scout-17b-16e-instruct',
-    supportsResponseFormat: true,
-  },
-  openai: {
-    envKey: 'OPENAI_API_KEY',
-    endpoint: 'https://api.openai.com/v1/chat/completions',
-    textModel: () => process.env.OPENAI_MODEL || 'gpt-4o-mini',
-    visionModel: () => process.env.OPENAI_MODEL || 'gpt-4o-mini',
-    supportsResponseFormat: true,
-  },
-  openrouter: {
-    envKey: 'OPENROUTER_API_KEY',
-    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    textModel: () => process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-001',
-    visionModel: () => process.env.OPENROUTER_VISION_MODEL || 'google/gemini-2.0-flash-001',
-    supportsResponseFormat: false,
-  },
-};
-
 export function getAiStatus() {
   refreshEnvIfNeeded();
-  const providers = {
-    gemini: Boolean(process.env.GEMINI_API_KEY),
-    groq: Boolean(process.env.GROQ_API_KEY),
-    openai: Boolean(process.env.OPENAI_API_KEY),
-    openrouter: Boolean(process.env.OPENROUTER_API_KEY),
-  };
-  const activeProvider = Object.keys(providers).find((p) => providers[p]) || null;
+  const hasGemini = Boolean(process.env.GEMINI_API_KEY);
   return {
-    providers,
-    hasAnyKey: Boolean(activeProvider),
-    activeProvider,
+    providers: { gemini: hasGemini },
+    hasAnyKey: hasGemini,
+    activeProvider: hasGemini ? 'gemini' : null,
   };
-}
-
-function buildProviderCandidates({ provider, apiKey }) {
-  refreshEnvIfNeeded();
-  const candidates = [];
-  const cleanKey = apiKey ? String(apiKey).trim() : '';
-  const requested = provider && provider !== 'auto' ? String(provider).toLowerCase() : null;
-
-  if (cleanKey) {
-    const inferred = requested || inferProviderFromKey(cleanKey) || 'gemini';
-    candidates.push({ name: inferred, key: cleanKey });
-  }
-
-  const order = requested
-    ? [requested, ...Object.keys(PROVIDER_CONFIGS).filter((p) => p !== requested)]
-    : ['gemini', 'groq', 'openai', 'openrouter'];
-
-  for (const name of order) {
-    const cfg = PROVIDER_CONFIGS[name];
-    if (!cfg) continue;
-    const envVal = process.env[cfg.envKey];
-    if (envVal && !candidates.some((c) => c.name === name && c.key === envVal)) {
-      candidates.push({ name, key: envVal });
-    }
-  }
-  return candidates;
 }
 
 async function callGeminiModel({ apiKey, prompt, base64, mimeType }) {
-  const cfg = PROVIDER_CONFIGS.gemini;
-  const model = base64 ? cfg.visionModel() : cfg.textModel();
+  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
   const parts = [{ text: prompt }];
   if (base64) {
     parts.push({
@@ -592,207 +357,28 @@ async function callGeminiModel({ apiKey, prompt, base64, mimeType }) {
   return JSON.parse(stripMarkdownFences(rawText));
 }
 
-async function callOpenAICompatibleModel({ providerName, apiKey, prompt, base64, mimeType }) {
-  const cfg = PROVIDER_CONFIGS[providerName];
-  if (!cfg) throw new Error(`Unsupported provider: ${providerName}`);
-
-  const model = base64 ? cfg.visionModel() : cfg.textModel();
-  const content = base64
-    ? [
-        { type: 'text', text: prompt },
-        { type: 'image_url', image_url: { url: `data:${mimeType || 'image/png'};base64,${base64}` } },
-      ]
-    : prompt;
-
-  const headers = {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${apiKey}`,
-  };
-  if (providerName === 'openrouter') {
-    headers['HTTP-Referer'] = process.env.CLIENT_URL || 'http://localhost:8080';
-    headers['X-Title'] = 'Amrita Sai Study Hub';
+export async function invokeAiProvider({ apiKey, prompt, base64, mimeType }) {
+  refreshEnvIfNeeded();
+  const key = (apiKey ? String(apiKey).trim() : '') || process.env.GEMINI_API_KEY;
+  if (!key) {
+    return {
+      parsed: null,
+      providerUsed: null,
+      errors: ['GEMINI_API_KEY is not configured.'],
+    };
   }
 
-  const payload = {
-    model,
-    temperature: 0.25,
-    messages: [{ role: 'user', content }],
-  };
-  if (cfg.supportsResponseFormat) {
-    payload.response_format = { type: 'json_object' };
-  }
-
-  const res = await fetch(cfg.endpoint, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    const errText = await res.text().catch(() => res.statusText);
-    throw new Error(`${providerName} error (${res.status}): ${errText}`);
-  }
-
-  const data = await res.json();
-  const rawText = data?.choices?.[0]?.message?.content;
-  if (!rawText) {
-    throw new Error(`${providerName} returned an empty response`);
-  }
-
-  return JSON.parse(stripMarkdownFences(rawText));
-}
-
-export async function invokeAiProvider({ provider, apiKey, prompt, base64, mimeType }) {
-  const candidates = buildProviderCandidates({ provider, apiKey });
-  const errors = [];
-
-  for (const candidate of candidates) {
-    try {
-      const parsed =
-        candidate.name === 'gemini'
-          ? await callGeminiModel({ apiKey: candidate.key, prompt, base64, mimeType })
-          : await callOpenAICompatibleModel({
-              providerName: candidate.name,
-              apiKey: candidate.key,
-              prompt,
-              base64,
-              mimeType,
-            });
-      if (parsed) {
-        return { parsed, providerUsed: candidate.name };
-      }
-    } catch (err) {
-      console.warn(`[roadmapAnalyzer] ${candidate.name} failed:`, err.message);
-      errors.push(`${candidate.name}: ${err.message}`);
+  try {
+    const parsed = await callGeminiModel({ apiKey: key, prompt, base64, mimeType });
+    if (parsed) {
+      return { parsed, providerUsed: 'gemini' };
     }
+  } catch (err) {
+    console.warn('[roadmapAnalyzer] gemini failed:', err.message);
+    return { parsed: null, providerUsed: null, errors: [`gemini: ${err.message}`] };
   }
 
-  return { parsed: null, providerUsed: null, errors };
-}
-
-export function parseOcrTextToRoadmap(rawText, { hintTitle, hintCategory, fileName }) {
-  const combinedText = `${hintTitle || ''} ${fileName || ''} ${rawText || ''}`.trim();
-  const lower = combinedText.toLowerCase();
-
-  // Score domains to infer best category & fallback metadata
-  let bestDomain = DOMAIN_CATALOG[0];
-  let bestScore = -1;
-  for (const domain of DOMAIN_CATALOG) {
-    const score = domain.keywords.reduce((acc, kw) => (lower.includes(kw) ? acc + 1 : acc), 0);
-    if (score > bestScore) {
-      bestScore = score;
-      bestDomain = domain;
-    }
-  }
-
-  // Extract recognized tech skills from OCR text
-  const matchedKnownSkills = KNOWN_SKILL_LABELS.filter((label) => {
-    const key = label.toLowerCase().replace(/\s*\(.*?\)/g, '');
-    if (key.length <= 2) {
-      return new RegExp(`\\b${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(combinedText);
-    }
-    return lower.includes(key);
-  });
-
-  // Extract clean readable lines/phrases from OCR output (diagram node boxes)
-  const rawLines = String(rawText || '')
-    .split(/\r?\n|[|•·>→]+/)
-    .map((line) => line.replace(/^[\d.\-*)\s]+/, '').replace(/[^\w\s.+/#&-]/g, ' ').replace(/\s+/g, ' ').trim())
-    .filter((line) => {
-      if (line.length < 3 || line.length > 48) return false;
-      const words = line.split(' ');
-      if (words.length > 6) return false;
-      // Filter noisy gibberish tokens lacking vowels or mostly symbols
-      if (!/[a-zA-Z]{2,}/.test(line)) return false;
-      return true;
-    });
-
-  const uniqueLines = cleanStringArray(rawLines, 24);
-
-  // Merge matched known skills + clean OCR phrases
-  let allDetectedTopics = cleanStringArray([...matchedKnownSkills, ...uniqueLines], 20);
-
-  // If OCR yielded very few text labels (e.g. stylized/low-res graphic), enrich from matched domain keywords
-  if (allDetectedTopics.length < 6 && bestScore > 0) {
-    const domainSkills = KNOWN_SKILL_LABELS.filter((label) => {
-      const lowerLabel = label.toLowerCase();
-      return bestDomain.keywords.some((kw) => {
-        if (kw.length <= 3) {
-          return new RegExp(`\\b${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(lowerLabel);
-        }
-        return lowerLabel.includes(kw);
-      });
-    });
-    allDetectedTopics = cleanStringArray([...allDetectedTopics, ...domainSkills], 16);
-  }
-
-  const title =
-    (hintTitle && hintTitle.trim()) ||
-    (bestScore > 0 ? bestDomain.defaultTitle : '') ||
-    (uniqueLines[0] && uniqueLines[0].length <= 35 ? `${uniqueLines[0]} Roadmap` : 'Career Learning Roadmap');
-
-  const category = hintCategory && VALID_CATEGORIES.includes(hintCategory)
-    ? hintCategory
-    : bestDomain.category;
-
-  const primarySkills = allDetectedTopics.slice(0, 8);
-  const toolsAndFrameworks = cleanStringArray(
-    allDetectedTopics.filter((t) =>
-      KNOWN_SKILL_LABELS.some((k) => k.toLowerCase() === t.toLowerCase())
-    ),
-    8
-  );
-  const secondarySkills = allDetectedTopics.slice(8, 14);
-
-  // Build ordered interactive roadmap steps from the OCR line sequence
-  const chunkSize = Math.max(3, Math.ceil(allDetectedTopics.length / 4));
-  const stageTemplates = [
-    { title: 'Stage 1: Foundations & Core Basics', duration: 'Weeks 1–3', level: 'core' },
-    { title: 'Stage 2: Core Skills & Architecture', duration: 'Weeks 4–7', level: 'core' },
-    { title: 'Stage 3: Tools, Frameworks & Practice', duration: 'Weeks 8–11', level: 'recommended' },
-    { title: 'Stage 4: Advanced Topics & Deployment', duration: 'Weeks 12–16', level: 'recommended' },
-  ];
-
-  const roadmapSteps = [];
-  if (allDetectedTopics.length > 0) {
-    for (let i = 0; i < 4; i++) {
-      const slice = allDetectedTopics.slice(i * chunkSize, (i + 1) * chunkSize);
-      if (slice.length === 0) break;
-      const tpl = stageTemplates[i];
-      roadmapSteps.push({
-        stepNumber: roadmapSteps.length + 1,
-        title: tpl.title,
-        duration: tpl.duration,
-        description: `Topics extracted from the uploaded ${title} diagram.`,
-        topics: slice.map((name) => ({
-          name,
-          level: tpl.level,
-          description: `Study & practice ${name} as part of ${title}.`,
-        })),
-      });
-    }
-  } else {
-    roadmapSteps.push(...buildStepsFromLists(title, bestDomain.keywords.slice(0, 4), bestDomain.keywords.slice(4, 8), []));
-  }
-
-  return {
-    title,
-    category,
-    summary: `Step-by-step ${title} roadmap generated from the uploaded diagram covering ${primarySkills.slice(0, 4).join(', ') || category}.`,
-    primarySkills: primarySkills.length > 0 ? primarySkills : bestDomain.keywords.slice(0, 5),
-    secondarySkills,
-    toolsAndFrameworks: toolsAndFrameworks.length > 0 ? toolsAndFrameworks : primarySkills.slice(0, 5),
-    topRecruiters: bestDomain.recruiters,
-    recommendedCoursesInCollege: bestDomain.courses,
-    projectIdeas: [
-      {
-        title: `${title} Starter Portfolio Project`,
-        difficulty: 'Intermediate',
-        description: `Build and deploy an industry-style project applying ${primarySkills.slice(0, 3).join(', ') || title}.`,
-      },
-    ],
-    roadmapSteps,
-  };
+  return { parsed: null, providerUsed: null, errors: ['Gemini returned an empty response.'] };
 }
 
 export async function analyzeRoadmapImage({
@@ -836,7 +422,6 @@ export async function analyzeRoadmapImage({
     hintCategory,
     fileName,
     analysisMode: aiResult.providerUsed,
-    extractedTextPreview: '',
   });
 }
 
@@ -877,6 +462,5 @@ export async function generateRealtimeRoadmap({
     hintCategory: category,
     fileName: '',
     analysisMode: aiResult.providerUsed,
-    extractedTextPreview: '',
   });
 }

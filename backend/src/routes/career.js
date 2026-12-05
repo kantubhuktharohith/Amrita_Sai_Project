@@ -1,24 +1,9 @@
 import { Router } from "express";
 import multer from "multer";
 import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
-import {
-  getRoadmapsFromDB,
-  addRoadmapToDB,
-  updateRoadmapInDB,
-  deleteRoadmapFromDB,
-} from "../services/dbStore.js";
-import {
-  analyzeRoadmapImage,
-  generateRealtimeRoadmap,
-  getAiStatus,
-} from "../services/roadmapAnalyzer.js";
-import {
-  startMockInterview,
-  evaluateMockAnswer,
-  generateInterviewSummary,
-  suggestTargetRolesFromResume,
-  conductInterviewChatTurn,
-} from "../services/mockInterviewService.js";
+import { getRoadmapsFromDB, addRoadmapToDB, updateRoadmapInDB, deleteRoadmapFromDB } from "../services/dbStore.js";
+import { analyzeRoadmapImage, generateRealtimeRoadmap, getAiStatus, VALID_CATEGORIES } from "../services/roadmapAnalyzer.js";
+import { startMockInterview, evaluateMockAnswer, generateInterviewSummary, suggestTargetRolesFromResume,conductInterviewChatTurn } from "../services/mockInterviewService.js";
 
 const router = Router();
 const roadmapsRouter = Router();
@@ -27,15 +12,7 @@ const imageUpload = multer({
   limits: { fileSize: 20 * 1024 * 1024 },
 });
 
-const CAREER_CATEGORIES = [
-  "All Categories",
-  "Software & IT",
-  "AI & Data",
-  "Hardware & Core",
-  "Cyber & Cloud",
-  "Civil & Structural",
-  "Government & Higher Studies",
-];
+const CAREER_CATEGORIES = ["All Categories", ...VALID_CATEGORIES];
 
 // GET /api/career/categories
 router.get("/categories", (_req, res) => {

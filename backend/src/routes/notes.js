@@ -1,9 +1,6 @@
 import { Router } from "express";
 import { supabase, getSupabaseClient } from "../services/supabase.js";
-import {
-  requireAuth,
-  requireAdmin,
-} from "../middleware/authMiddleware.js";
+import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
 
 const router = Router();
 

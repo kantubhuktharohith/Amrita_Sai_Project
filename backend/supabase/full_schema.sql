@@ -1,8 +1,5 @@
 
--- 1. EXTENSIONS
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
--- 2. HELPER FUNCTIONS
+-- 1. HELPER FUNCTIONS
 CREATE OR REPLACE FUNCTION public.update_updated_at_column()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -11,7 +8,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public;
 
--- 3. PROFILES TABLE
+-- 2. PROFILES TABLE
 CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -94,7 +91,7 @@ CREATE TRIGGER on_auth_user_created
   FOR EACH ROW
   EXECUTE FUNCTION public.handle_new_user();
 
--- 4. USER ROLES (ADMIN / MODERATOR / USER)
+-- 3. USER ROLES (ADMIN / MODERATOR / USER)
 DO $$ BEGIN
   CREATE TYPE public.app_role AS ENUM ('admin', 'moderator', 'user');
 EXCEPTION
@@ -129,7 +126,7 @@ CREATE POLICY "Users can view their own roles"
   ON public.user_roles FOR SELECT TO authenticated
   USING (auth.uid() = user_id);
 
--- 5. NOTES TABLE
+-- 4. NOTES TABLE
 CREATE TABLE IF NOT EXISTS public.notes (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -175,7 +172,7 @@ CREATE TRIGGER update_notes_updated_at
   FOR EACH ROW
   EXECUTE FUNCTION public.update_updated_at_column();
 
--- 6. EXAM PAPERS TABLE
+-- 5. EXAM PAPERS TABLE
 CREATE TABLE IF NOT EXISTS public.exam_papers (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -223,7 +220,7 @@ CREATE TRIGGER update_exam_papers_updated_at
   FOR EACH ROW
   EXECUTE FUNCTION public.update_updated_at_column();
 
--- 7. COMMENTS TABLE (POLYMORPHIC)
+-- 6. COMMENTS TABLE (POLYMORPHIC)
 CREATE TABLE IF NOT EXISTS public.comments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL,
@@ -241,7 +238,7 @@ CREATE POLICY "Authenticated users can insert comments" ON public.comments FOR I
 CREATE POLICY "Users can update their own comments" ON public.comments FOR UPDATE TO authenticated USING (auth.uid() = user_id);
 CREATE POLICY "Users can delete their own comments" ON public.comments FOR DELETE TO authenticated USING (auth.uid() = user_id);
 
--- 9. COMMUNITY POSTS & ANSWERS
+-- 7. COMMUNITY POSTS & ANSWERS
 CREATE TABLE IF NOT EXISTS public.community_posts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL,
@@ -290,30 +287,8 @@ CREATE POLICY "Authenticated users can insert community posts" ON public.communi
 CREATE POLICY "Anyone can view community answers" ON public.community_answers FOR SELECT USING (true);
 CREATE POLICY "Authenticated users can insert community answers" ON public.community_answers FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
 
--- 10. STORAGE BUCKETS
-INSERT INTO storage.buckets (id, name, public) VALUES 
-  ('notes', 'notes', true),
-  ('exam-papers', 'exam-papers', true),
-  ('avatars', 'avatars', true)
-ON CONFLICT (id) DO NOTHING;
-
--- Storage policies
-CREATE POLICY "Public can view note files" ON storage.objects FOR SELECT USING (bucket_id = 'notes');
-CREATE POLICY "Auth users can upload note files" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'notes');
-CREATE POLICY "Auth users can delete note files" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'notes');
-
-CREATE POLICY "Public can view exam paper files" ON storage.objects FOR SELECT USING (bucket_id = 'exam-papers');
-CREATE POLICY "Auth users can upload exam paper files" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'exam-papers');
-CREATE POLICY "Auth users can delete exam paper files" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'exam-papers');
-
-CREATE POLICY "Public can view avatar files" ON storage.objects FOR SELECT USING (bucket_id = 'avatars');
-CREATE POLICY "Auth users can upload avatar files" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'avatars');
-CREATE POLICY "Auth users can update avatar files" ON storage.objects FOR UPDATE TO authenticated USING (bucket_id = 'avatars');
-CREATE POLICY "Auth users can delete avatar files" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'avatars');
-
-
 -- ==========================================================
--- 11. COURSES, ROADMAPS, AND LIBRARY ITEMS
+-- 8. COURSES, ROADMAPS, AND LIBRARY ITEMS
 -- ==========================================================
 
 CREATE TABLE IF NOT EXISTS public.courses (
@@ -351,7 +326,6 @@ CREATE TABLE IF NOT EXISTS public.roadmaps (
   top_recruiters TEXT[] DEFAULT '{}',
   certifications JSONB DEFAULT '[]'::jsonb,
   project_ideas JSONB DEFAULT '[]'::jsonb,
-  semester_roadmap JSONB DEFAULT '[]'::jsonb,
   user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()

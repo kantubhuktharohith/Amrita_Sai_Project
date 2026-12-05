@@ -15,11 +15,36 @@ if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
+const courseKey = (c) =>
+  `${(c.title || "").trim().toLowerCase()}::${(c.dept || "").trim().toLowerCase()}`;
+const roadmapKey = (r) =>
+  `${(r.title || "").trim().toLowerCase()}::${(r.category || "").trim().toLowerCase()}`;
+const libraryKey = (item) =>
+  `${(item.title || "").trim().toLowerCase()}::${(item.url || "").trim().toLowerCase()}`;
+
+function deduplicateBy(list = [], keyFn) {
+  const seen = new Map();
+  for (const item of list) {
+    if (!item) continue;
+    const key = keyFn(item) || item.id;
+    if (!seen.has(key)) {
+      seen.set(key, item);
+    }
+  }
+  return Array.from(seen.values());
+}
+
 function loadLocalStore() {
   try {
     if (fs.existsSync(STORE_FILE)) {
       const content = fs.readFileSync(STORE_FILE, "utf-8");
-      return JSON.parse(content);
+      const parsed = JSON.parse(content);
+      return {
+        ...parsed,
+        courses: deduplicateBy(parsed.courses || [], courseKey),
+        roadmaps: deduplicateBy(parsed.roadmaps || [], roadmapKey),
+        library_items: deduplicateBy(parsed.library_items || [], libraryKey),
+      };
     }
   } catch (err) {
     console.warn(
@@ -204,10 +229,13 @@ export async function addCourseToDB(courseData) {
     console.warn("[dbStore] Supabase courses insert skipped:", err.message);
   }
 
-  // Write to local store
+  // Write to local store (deduplicate by id or title+dept)
+  const newKey = courseKey(newCourse);
   memoryStore.courses = [
     newCourse,
-    ...memoryStore.courses.filter((c) => c.id !== newCourse.id),
+    ...memoryStore.courses.filter(
+      (c) => c.id !== newCourse.id && courseKey(c) !== newKey,
+    ),
   ];
   saveLocalStore(memoryStore);
   invalidateCache("courses");
@@ -333,6 +361,22 @@ export async function addRoadmapToDB(roadmapData) {
     roadmapData.recommendedCoursesInCollege ||
     roadmapData.recommended_courses ||
     [];
+  const primarySkills =
+    roadmapData.primarySkills ||
+    roadmapData.coreSkills ||
+    roadmapData.primary_skills ||
+    [];
+  const secondarySkills =
+    roadmapData.secondarySkills || roadmapData.secondary_skills || [];
+  const toolsAndFrameworks =
+    roadmapData.toolsAndFrameworks || roadmapData.tools_and_frameworks || [];
+  const topRecruiters = roadmapData.topRecruiters ||
+    roadmapData.top_recruiters || ["Campus Top Recruiters", "Tech MNCs"];
+  const certifications =
+    roadmapData.keyCertifications || roadmapData.certifications || [];
+  const projectIdeas =
+    roadmapData.projectIdeas || roadmapData.project_ideas || [];
+
   const newRoadmap = {
     id:
       roadmapData.id ||
@@ -340,37 +384,13 @@ export async function addRoadmapToDB(roadmapData) {
     title: roadmapData.title?.trim(),
     category: roadmapData.category || "Software & IT",
     summary: roadmapData.summary || "",
-    primarySkills:
-      roadmapData.primarySkills ||
-      roadmapData.coreSkills ||
-      roadmapData.primary_skills ||
-      [],
-    primary_skills:
-      roadmapData.primarySkills ||
-      roadmapData.coreSkills ||
-      roadmapData.primary_skills ||
-      [],
-    secondarySkills:
-      roadmapData.secondarySkills || roadmapData.secondary_skills || [],
-    secondary_skills:
-      roadmapData.secondarySkills || roadmapData.secondary_skills || [],
-    toolsAndFrameworks:
-      roadmapData.toolsAndFrameworks || roadmapData.tools_and_frameworks || [],
-    tools_and_frameworks:
-      roadmapData.toolsAndFrameworks || roadmapData.tools_and_frameworks || [],
-    topRecruiters: roadmapData.topRecruiters ||
-      roadmapData.top_recruiters || ["Campus Top Recruiters", "Tech MNCs"],
-    top_recruiters: roadmapData.topRecruiters ||
-      roadmapData.top_recruiters || ["Campus Top Recruiters", "Tech MNCs"],
-    keyCertifications:
-      roadmapData.keyCertifications || roadmapData.certifications || [],
-    certifications:
-      roadmapData.keyCertifications || roadmapData.certifications || [],
-    projectIdeas: roadmapData.projectIdeas || roadmapData.project_ideas || [],
-    project_ideas: roadmapData.projectIdeas || roadmapData.project_ideas || [],
-    recommendedCoursesInCollege: recommendedCourses,
+    primary_skills: primarySkills,
+    secondary_skills: secondarySkills,
+    tools_and_frameworks: toolsAndFrameworks,
+    top_recruiters: topRecruiters,
+    certifications,
+    project_ideas: projectIdeas,
     recommended_courses: recommendedCourses,
-    roadmapSteps,
     roadmap_steps: roadmapSteps,
     analysisMode: roadmapData.analysisMode || null,
     file_url: roadmapData.file_url || roadmapData.fileUrl || null,
@@ -413,13 +433,16 @@ export async function addRoadmapToDB(roadmapData) {
     console.warn("[dbStore] Supabase roadmaps insert skipped:", err.message);
   }
 
+  const newKey = roadmapKey(newRoadmap);
   memoryStore.roadmaps = [
     newRoadmap,
-    ...memoryStore.roadmaps.filter((r) => r.id !== newRoadmap.id),
+    ...memoryStore.roadmaps.filter(
+      (r) => r.id !== newRoadmap.id && roadmapKey(r) !== newKey,
+    ),
   ];
   saveLocalStore(memoryStore);
   invalidateCache("roadmaps");
-  return newRoadmap;
+  return mapRoadmapRecord(newRoadmap);
 }
 
 export async function updateRoadmapInDB(id, updates = {}) {
@@ -437,31 +460,13 @@ export async function updateRoadmapInDB(id, updates = {}) {
   const updatedRoadmap = {
     ...existing,
     ...updates,
-    ...(nextPrimary && {
-      primarySkills: nextPrimary,
-      primary_skills: nextPrimary,
-    }),
-    ...(nextSecondary && {
-      secondarySkills: nextSecondary,
-      secondary_skills: nextSecondary,
-    }),
-    ...(nextTools && {
-      toolsAndFrameworks: nextTools,
-      tools_and_frameworks: nextTools,
-    }),
-    ...(nextRecruiters && {
-      topRecruiters: nextRecruiters,
-      top_recruiters: nextRecruiters,
-    }),
-    ...(nextSteps && { roadmapSteps: nextSteps, roadmap_steps: nextSteps }),
-    ...(nextCourses && {
-      recommendedCoursesInCollege: nextCourses,
-      recommended_courses: nextCourses,
-    }),
-    ...(nextProjects && {
-      projectIdeas: nextProjects,
-      project_ideas: nextProjects,
-    }),
+    ...(nextPrimary && { primary_skills: nextPrimary }),
+    ...(nextSecondary && { secondary_skills: nextSecondary }),
+    ...(nextTools && { tools_and_frameworks: nextTools }),
+    ...(nextRecruiters && { top_recruiters: nextRecruiters }),
+    ...(nextSteps && { roadmap_steps: nextSteps }),
+    ...(nextCourses && { recommended_courses: nextCourses }),
+    ...(nextProjects && { project_ideas: nextProjects }),
     id,
     updated_at: new Date().toISOString(),
   };
@@ -503,7 +508,7 @@ export async function updateRoadmapInDB(id, updates = {}) {
   );
   saveLocalStore(memoryStore);
   invalidateCache("roadmaps");
-  return updatedRoadmap;
+  return mapRoadmapRecord(updatedRoadmap);
 }
 
 export async function deleteRoadmapFromDB(id) {
@@ -609,9 +614,12 @@ export async function addLibraryItemToDB(itemData) {
     console.warn("[dbStore] Supabase library insert skipped:", err.message);
   }
 
+  const newKey = libraryKey(newItem);
   memoryStore.library_items = [
     newItem,
-    ...memoryStore.library_items.filter((l) => l.id !== newItem.id),
+    ...memoryStore.library_items.filter(
+      (l) => l.id !== newItem.id && libraryKey(l) !== newKey,
+    ),
   ];
   saveLocalStore(memoryStore);
   invalidateCache("library_items");

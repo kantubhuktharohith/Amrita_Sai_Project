@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { getSupabaseClient } from '../services/supabase.js';
+import { uploadToR2, deleteFromR2 } from '../services/r2Storage.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 
 const router = Router();
@@ -23,26 +23,18 @@ router.post('/', requireAuth, upload.single('file'), async (req, res) => {
     const ext = originalName.split('.').pop()?.toLowerCase() || 'pdf';
     const fileName = `${req.user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
 
-    const client = getSupabaseClient(req.headers.authorization);
-
-    const { error: uploadError } = await client.storage
-      .from(bucket)
-      .upload(fileName, req.file.buffer, {
-        contentType: req.file.mimetype || 'application/octet-stream',
-        upsert: true,
-      });
-
-    if (uploadError) {
-      return res.status(500).json({ success: false, error: uploadError.message });
-    }
-
-    const { data: urlData } = client.storage.from(bucket).getPublicUrl(fileName);
+    const uploaded = await uploadToR2({
+      bucket,
+      key: fileName,
+      body: req.file.buffer,
+      contentType: req.file.mimetype || 'application/octet-stream',
+    });
 
     res.json({
       success: true,
-      url: urlData.publicUrl,
-      path: fileName,
-      bucket,
+      url: uploaded.url,
+      path: uploaded.path,
+      bucket: uploaded.bucket,
       fileName: originalName,
       fileSize: req.file.size,
       fileType: ext === 'pdf' ? 'pdf' : ['png', 'jpg', 'jpeg', 'webp'].includes(ext) ? 'image' : 'doc',
@@ -60,11 +52,7 @@ router.delete('/', requireAuth, async (req, res) => {
       return res.status(400).json({ success: false, error: 'File path required' });
     }
 
-    const client = getSupabaseClient(req.headers.authorization);
-    const { error } = await client.storage.from(bucket).remove([path]);
-    if (error) {
-      return res.status(500).json({ success: false, error: error.message });
-    }
+    await deleteFromR2({ bucket, key: path });
 
     res.json({ success: true, message: 'File deleted from storage' });
   } catch (error) {

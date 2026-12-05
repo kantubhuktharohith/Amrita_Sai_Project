@@ -25,26 +25,6 @@
       "updated_at": "2026-12-01T16:59:33.011Z"
     },
     {
-      "id": "course-1796143942834-9tsj0",
-      "title": "html",
-      "dept": "Computer Science & Engineering",
-      "level": "Core Course",
-      "topics": [
-        "Module 1: Introduction to HTML and Web Structure",
-        "Module 2: Setting Up Your Development Environment",
-        "Module 3: Basic HTML Document Structure and Essential Tags",
-        "Module 4: Text Formatting and Semantic HTML",
-        "Module 5: Working with Links and Images",
-        "Module 6: Creating Lists and Tables",
-        "Module 7: Introduction to Forms and Input Elements",
-        "Module 8: Basic Styling with Inline and Internal CSS"
-      ],
-      "description": "This course provides a foundational understanding of HTML, covering essential tags, document structure, and basic styling to build the backbone of any webpage. It's designed for absolute beginners to quickly grasp core HTML principles.",
-      "youtube_url": "https://youtu.be/lGKGDxwvrEQ",
-      "created_at": "2026-12-01T16:52:22.834Z",
-      "updated_at": "2026-12-01T16:52:22.834Z"
-    },
-    {
       "id": "course-1796124798383-lxmu8",
       "title": "web developer",
       "dept": "Computer Science & Engineering",
@@ -65,17 +45,6 @@
       "title": "Full Stack Developer: Cloud-Native & AI-Enhanced",
       "category": "Cyber & Cloud",
       "summary": "This roadmap guides aspiring engineers to become proficient full stack developers capable of building, deploying, and maintaining modern web applications. It emphasizes cloud-native architectures, AI integration, and robust production engineering practices demanded by the industry in 2026.",
-      "primarySkills": [
-        "TypeScript/JavaScript",
-        "React/Next.js",
-        "Node.js/Express.js",
-        "Cloud Platforms (AWS/Azure/GCP)",
-        "Containerization (Docker/Kubernetes)",
-        "Database Management (SQL/NoSQL)",
-        "API Design (REST/GraphQL)",
-        "CI/CD Pipelines",
-        "Automated Testing (Unit/Integration/E2E)"
-      ],
       "primary_skills": [
         "TypeScript/JavaScript",
         "React/Next.js",
@@ -87,14 +56,6 @@
         "CI/CD Pipelines",
         "Automated Testing (Unit/Integration/E2E)"
       ],
-      "secondarySkills": [
-        "Serverless Architectures",
-        "AI/ML API Integration",
-        "Observability & Monitoring",
-        "Infrastructure as Code (Terraform)",
-        "WebAssembly (Wasm)",
-        "Edge Computing Concepts"
-      ],
       "secondary_skills": [
         "Serverless Architectures",
         "AI/ML API Integration",
@@ -102,16 +63,6 @@
         "Infrastructure as Code (Terraform)",
         "WebAssembly (Wasm)",
         "Edge Computing Concepts"
-      ],
-      "toolsAndFrameworks": [
-        "VS Code",
-        "Git/GitHub Actions",
-        "AWS Amplify/Vercel",
-        "Postman/Insomnia",
-        "Jira/Trello",
-        "Docker Desktop",
-        "Next.js",
-        "Prisma ORM"
       ],
       "tools_and_frameworks": [
         "VS Code",
@@ -123,14 +74,6 @@
         "Next.js",
         "Prisma ORM"
       ],
-      "topRecruiters": [
-        "Amazon Web Services (AWS)",
-        "Microsoft Azure",
-        "Google Cloud",
-        "Netflix",
-        "Meta",
-        "Stripe"
-      ],
       "top_recruiters": [
         "Amazon Web Services (AWS)",
         "Microsoft Azure",
@@ -139,25 +82,7 @@
         "Meta",
         "Stripe"
       ],
-      "keyCertifications": [],
       "certifications": [],
-      "projectIdeas": [
-        {
-          "title": "AI-Powered E-commerce Platform with Serverless Backend",
-          "difficulty": "Advanced",
-          "description": "Develop a full-stack e-commerce site featuring product recommendations via an AI API, user authentication, payment gateway integration, and a serverless backend on AWS Lambda/Azure Functions."
-        },
-        {
-          "title": "Real-time Collaborative Document Editor",
-          "difficulty": "Intermediate",
-          "description": "Build a web application allowing multiple users to edit a document simultaneously, utilizing WebSockets for real-time updates and a robust backend for version control."
-        },
-        {
-          "title": "Containerized Microservices Blog Platform",
-          "difficulty": "Intermediate",
-          "description": "Create a blog platform where frontend, user service, and post service are separate microservices, each containerized with Docker and deployed to a cloud platform."
-        }
-      ],
       "project_ideas": [
         {
           "title": "AI-Powered E-commerce Platform with Serverless Backend",
@@ -175,194 +100,12 @@
           "description": "Create a blog platform where frontend, user service, and post service are separate microservices, each containerized with Docker and deployed to a cloud platform."
         }
       ],
-      "recommendedCoursesInCollege": [
-        "Data Structures and Algorithms",
-        "Database Management Systems",
-        "Operating Systems",
-        "Computer Networks",
-        "Software Engineering Principles"
-      ],
       "recommended_courses": [
         "Data Structures and Algorithms",
         "Database Management Systems",
         "Operating Systems",
         "Computer Networks",
         "Software Engineering Principles"
-      ],
-      "roadmapSteps": [
-        {
-          "stepNumber": 1,
-          "title": "Foundational Web Development & Core Languages",
-          "duration": "Weeks 1-4",
-          "description": "Master the absolute basics of web development and core programming languages essential for both frontend and backend.",
-          "topics": [
-            {
-              "name": "HTML5 & CSS3",
-              "level": "core",
-              "description": "Learn semantic HTML and modern CSS (Flexbox, Grid, Responsive Design) for structuring and styling web pages effectively."
-            },
-            {
-              "name": "JavaScript (ES6+)",
-              "level": "core",
-              "description": "Understand core JavaScript concepts, asynchronous programming (Promises, Async/Await), and modern syntax for interactive web experiences."
-            },
-            {
-              "name": "Git & GitHub",
-              "level": "core",
-              "description": "Master version control with Git and collaborative workflows using GitHub for efficient code management."
-            },
-            {
-              "name": "TypeScript Fundamentals",
-              "level": "recommended",
-              "description": "Learn static typing with TypeScript to write more robust, scalable, and maintainable JavaScript applications."
-            }
-          ]
-        },
-        {
-          "stepNumber": 2,
-          "title": "Modern Frontend Development with React/Next.js",
-          "duration": "Weeks 5-10",
-          "description": "Dive deep into a leading frontend framework, focusing on component-based architecture, state management, and performance.",
-          "topics": [
-            {
-              "name": "React.js Core Concepts",
-              "level": "core",
-              "description": "Understand JSX, components, props, state, hooks (useState, useEffect, useContext) for building dynamic UIs."
-            },
-            {
-              "name": "Next.js Framework",
-              "level": "core",
-              "description": "Learn server-side rendering (SSR), static site generation (SSG), routing, and API routes for production-ready React applications."
-            },
-            {
-              "name": "State Management (Zustand/Jotai)",
-              "level": "recommended",
-              "description": "Explore modern, lightweight state management libraries for complex application states."
-            },
-            {
-              "name": "UI Libraries (Tailwind CSS/Chakra UI)",
-              "level": "recommended",
-              "description": "Utilize utility-first CSS frameworks or component libraries for rapid and consistent UI development."
-            }
-          ]
-        },
-        {
-          "stepNumber": 3,
-          "title": "Backend Development with Node.js & Databases",
-          "duration": "Weeks 11-16",
-          "description": "Build robust backend services, manage data with databases, and design effective APIs.",
-          "topics": [
-            {
-              "name": "Node.js & Express.js",
-              "level": "core",
-              "description": "Develop RESTful APIs and server-side logic using Node.js and the Express.js framework."
-            },
-            {
-              "name": "Database Fundamentals (SQL/NoSQL)",
-              "level": "core",
-              "description": "Understand relational databases (PostgreSQL/MySQL) and NoSQL databases (MongoDB/DynamoDB), including schema design and querying."
-            },
-            {
-              "name": "ORM/ODM (Prisma/Mongoose)",
-              "level": "core",
-              "description": "Learn to interact with databases using Object-Relational Mappers or Object-Document Mappers for efficient data handling."
-            },
-            {
-              "name": "Authentication & Authorization",
-              "level": "recommended",
-              "description": "Implement secure user authentication (JWT, OAuth) and authorization mechanisms for backend APIs."
-            }
-          ]
-        },
-        {
-          "stepNumber": 4,
-          "title": "Cloud-Native Deployment & DevOps Essentials",
-          "duration": "Weeks 17-22",
-          "description": "Learn to deploy, scale, and manage applications in the cloud using modern DevOps practices.",
-          "topics": [
-            {
-              "name": "Cloud Platform Basics (AWS/Azure/GCP)",
-              "level": "core",
-              "description": "Understand core cloud services like EC2/VMs, S3/Blob Storage, RDS/Managed Databases, and IAM for deploying applications."
-            },
-            {
-              "name": "Containerization with Docker",
-              "level": "core",
-              "description": "Package applications and their dependencies into portable containers using Docker for consistent environments."
-            },
-            {
-              "name": "CI/CD Pipelines (GitHub Actions/GitLab CI)",
-              "level": "core",
-              "description": "Automate the build, test, and deployment process using continuous integration and continuous delivery pipelines."
-            },
-            {
-              "name": "Serverless Computing (Lambda/Functions)",
-              "level": "recommended",
-              "description": "Explore building and deploying event-driven serverless functions for cost-effective and scalable backend logic."
-            }
-          ]
-        },
-        {
-          "stepNumber": 5,
-          "title": "Advanced Topics, Testing & Production Engineering",
-          "duration": "Weeks 23-28",
-          "description": "Refine skills with advanced concepts, ensure code quality through testing, and understand production-grade practices.",
-          "topics": [
-            {
-              "name": "Automated Testing (Unit, Integration, E2E)",
-              "level": "core",
-              "description": "Implement comprehensive testing strategies using frameworks like Jest, React Testing Library, and Playwright/Cypress."
-            },
-            {
-              "name": "API Design (GraphQL/gRPC)",
-              "level": "recommended",
-              "description": "Explore alternative API paradigms like GraphQL for flexible data fetching or gRPC for high-performance microservices."
-            },
-            {
-              "name": "Observability & Monitoring",
-              "level": "core",
-              "description": "Set up logging, metrics, and tracing using tools like Prometheus, Grafana, and ELK stack for application health and performance."
-            },
-            {
-              "name": "Security Best Practices",
-              "level": "core",
-              "description": "Learn common web vulnerabilities (OWASP Top 10) and implement secure coding practices for both frontend and backend."
-            },
-            {
-              "name": "AI/ML API Integration",
-              "level": "recommended",
-              "description": "Integrate pre-trained AI/ML models or APIs (e.g., OpenAI, Hugging Face) into applications for intelligent features."
-            }
-          ]
-        },
-        {
-          "stepNumber": 6,
-          "title": "Portfolio Building & Interview Preparation",
-          "duration": "Weeks 29-32",
-          "description": "Consolidate learning by building impactful projects and preparing for technical interviews.",
-          "topics": [
-            {
-              "name": "Capstone Project Development",
-              "level": "core",
-              "description": "Build 1-2 complex, full-stack projects showcasing diverse skills and cloud deployment."
-            },
-            {
-              "name": "Data Structures & Algorithms Review",
-              "level": "core",
-              "description": "Refresh fundamental DSA concepts and practice problem-solving for coding interviews."
-            },
-            {
-              "name": "System Design Fundamentals",
-              "level": "recommended",
-              "description": "Understand how to design scalable, reliable, and maintainable systems for common interview questions."
-            },
-            {
-              "name": "Resume & Portfolio Optimization",
-              "level": "core",
-              "description": "Craft a compelling resume and online portfolio highlighting projects, skills, and contributions."
-            }
-          ]
-        }
       ],
       "roadmap_steps": [
         {
@@ -552,16 +295,6 @@
       "title": "Frontend Web Developer",
       "category": "Software & IT",
       "summary": "Step-by-step Frontend Web Developer roadmap generated from the uploaded diagram covering JavaScript, React, Node.js, Java.",
-      "primarySkills": [
-        "JavaScript",
-        "React",
-        "Node.js",
-        "Java",
-        "HTML",
-        "Java Css",
-        "React JavaScript",
-        "Front End"
-      ],
       "primary_skills": [
         "JavaScript",
         "React",
@@ -572,13 +305,6 @@
         "React JavaScript",
         "Front End"
       ],
-      "secondarySkills": [
-        "Developer a",
-        "Problem-Solving - - DOM Manipulation",
-        "Skills",
-        "Ms Ce JSON",
-        "Node.js + MAX"
-      ],
       "secondary_skills": [
         "Developer a",
         "Problem-Solving - - DOM Manipulation",
@@ -586,25 +312,11 @@
         "Ms Ce JSON",
         "Node.js + MAX"
       ],
-      "toolsAndFrameworks": [
-        "JavaScript",
-        "React",
-        "Node.js",
-        "Java"
-      ],
       "tools_and_frameworks": [
         "JavaScript",
         "React",
         "Node.js",
         "Java"
-      ],
-      "topRecruiters": [
-        "Google",
-        "Meta",
-        "Vercel",
-        "Swiggy",
-        "Zomato",
-        "Razorpay"
       ],
       "top_recruiters": [
         "Google",
@@ -614,15 +326,7 @@
         "Zomato",
         "Razorpay"
       ],
-      "keyCertifications": [],
       "certifications": [],
-      "projectIdeas": [
-        {
-          "title": "Frontend Web Developer Starter Portfolio Project",
-          "difficulty": "Intermediate",
-          "description": "Build and deploy an industry-style project applying JavaScript, React, Node.js."
-        }
-      ],
       "project_ideas": [
         {
           "title": "Frontend Web Developer Starter Portfolio Project",
@@ -630,116 +334,11 @@
           "description": "Build and deploy an industry-style project applying JavaScript, React, Node.js."
         }
       ],
-      "recommendedCoursesInCollege": [
-        "Web Technologies",
-        "Object Oriented Programming",
-        "Human Computer Interaction",
-        "Software Engineering"
-      ],
       "recommended_courses": [
         "Web Technologies",
         "Object Oriented Programming",
         "Human Computer Interaction",
         "Software Engineering"
-      ],
-      "roadmapSteps": [
-        {
-          "stepNumber": 1,
-          "title": "Stage 1: Foundations & Core Basics",
-          "duration": "Weeks 1–3",
-          "description": "Topics extracted from the uploaded Frontend Web Developer diagram.",
-          "topics": [
-            {
-              "name": "JavaScript",
-              "level": "core",
-              "description": "Study & practice JavaScript as part of Frontend Web Developer."
-            },
-            {
-              "name": "React",
-              "level": "core",
-              "description": "Study & practice React as part of Frontend Web Developer."
-            },
-            {
-              "name": "Node.js",
-              "level": "core",
-              "description": "Study & practice Node.js as part of Frontend Web Developer."
-            },
-            {
-              "name": "Java",
-              "level": "core",
-              "description": "Study & practice Java as part of Frontend Web Developer."
-            }
-          ]
-        },
-        {
-          "stepNumber": 2,
-          "title": "Stage 2: Core Skills & Architecture",
-          "duration": "Weeks 4–7",
-          "description": "Topics extracted from the uploaded Frontend Web Developer diagram.",
-          "topics": [
-            {
-              "name": "HTML",
-              "level": "core",
-              "description": "Study & practice HTML as part of Frontend Web Developer."
-            },
-            {
-              "name": "Java Css",
-              "level": "core",
-              "description": "Study & practice Java Css as part of Frontend Web Developer."
-            },
-            {
-              "name": "React JavaScript",
-              "level": "core",
-              "description": "Study & practice React JavaScript as part of Frontend Web Developer."
-            },
-            {
-              "name": "Front End",
-              "level": "core",
-              "description": "Study & practice Front End as part of Frontend Web Developer."
-            }
-          ]
-        },
-        {
-          "stepNumber": 3,
-          "title": "Stage 3: Tools, Frameworks & Practice",
-          "duration": "Weeks 8–11",
-          "description": "Topics extracted from the uploaded Frontend Web Developer diagram.",
-          "topics": [
-            {
-              "name": "Developer a",
-              "level": "recommended",
-              "description": "Study & practice Developer a as part of Frontend Web Developer."
-            },
-            {
-              "name": "Problem-Solving - - DOM Manipulation",
-              "level": "recommended",
-              "description": "Study & practice Problem-Solving - - DOM Manipulation as part of Frontend Web Developer."
-            },
-            {
-              "name": "Skills",
-              "level": "recommended",
-              "description": "Study & practice Skills as part of Frontend Web Developer."
-            },
-            {
-              "name": "Ms Ce JSON",
-              "level": "recommended",
-              "description": "Study & practice Ms Ce JSON as part of Frontend Web Developer."
-            }
-          ]
-        },
-        {
-          "stepNumber": 4,
-          "title": "Stage 4: Advanced Topics & Deployment",
-          "duration": "Weeks 12–16",
-          "description": "Topics extracted from the uploaded Frontend Web Developer diagram.",
-          "topics": [
-            {
-              "name": "Node.js + MAX",
-              "level": "recommended",
-              "description": "Study & practice Node.js + MAX as part of Frontend Web Developer."
-            }
-          ]
-        }
       ],
       "roadmap_steps": [
         {
@@ -849,77 +448,23 @@
       "updated_at": "2026-12-01T03:12:06.174Z"
     },
     {
-      "id": "roadmap-1796055753978-tvizn",
-      "title": "cloud",
-      "category": "Software & IT",
-      "summary": "Step-by-step career and skills roadmap for aspiring cloud.",
-      "primarySkills": [
-        "Fundamentals",
-        "Core Technologies",
-        "Projects"
-      ],
-      "primary_skills": [
-        "Fundamentals",
-        "Core Technologies",
-        "Projects"
-      ],
-      "secondarySkills": [],
-      "secondary_skills": [],
-      "toolsAndFrameworks": [],
-      "tools_and_frameworks": [],
-      "topRecruiters": [
-        "Industry Leaders",
-        "Product Startups",
-        "Global Tech Firms"
-      ],
-      "top_recruiters": [
-        "Industry Leaders",
-        "Product Startups",
-        "Global Tech Firms"
-      ],
-      "keyCertifications": [],
-      "certifications": [],
-      "projectIdeas": [],
-      "project_ideas": [],
-      "file_url": null,
-      "file_name": "cloud Roadmap",
-      "file_type": "image",
-      "file_size": null,
-      "created_at": "2026-11-30T16:22:33.978Z",
-      "updated_at": "2026-11-30T16:23:24.835Z"
-    },
-    {
       "id": "roadmap-1796055683355-sx7qh",
       "title": "cloud",
       "category": "Software & IT",
       "summary": "Step-by-step career and skills roadmap for aspiring cloud.",
-      "primarySkills": [
-        "Fundamentals",
-        "Core Technologies",
-        "Projects"
-      ],
       "primary_skills": [
         "Fundamentals",
         "Core Technologies",
         "Projects"
       ],
-      "secondarySkills": [],
       "secondary_skills": [],
-      "toolsAndFrameworks": [],
       "tools_and_frameworks": [],
-      "topRecruiters": [
-        "Industry Leaders",
-        "Product Startups",
-        "Global Tech Firms"
-      ],
       "top_recruiters": [
         "Industry Leaders",
         "Product Startups",
         "Global Tech Firms"
       ],
-      "keyCertifications": [],
       "certifications": [],
-      "projectIdeas": [],
       "project_ideas": [],
       "file_url": "https://cqkjvagnjsfkhlvxtmer.supabase.co/storage/v1/object/public/notes/1493d157-a642-443b-b42c-97c152514a98/1796092334950-6zh4fo.jpg",
       "file_name": "1_9q5xkOnYyjBK4Y05Lyhj0g.jpg",
@@ -1041,5 +586,5 @@
       "description": "Comprehensive guide to Boolean algebra, combinatorial circuits, sequential circuits, and register transfer logic."
     }
   ],
-  "updated_at": "2026-12-01T16:59:33.422Z"
+  "updated_at": "2026-12-05T17:09:56.505Z"
 }

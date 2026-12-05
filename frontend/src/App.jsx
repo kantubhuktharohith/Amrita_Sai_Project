@@ -50,7 +50,11 @@ const queryClient = new QueryClient({
 const AppContent = () => {
     const location = useLocation();
     const isAdminRoute = location.pathname.startsWith('/admin');
-    const hideShell = isAdminRoute || location.pathname.startsWith('/view/') || location.pathname.startsWith('/watch/');
+    const hideShell =
+        isAdminRoute ||
+        location.pathname.startsWith('/view/') ||
+        location.pathname.startsWith('/watch/') ||
+        location.pathname.startsWith('/mock-interview');
     const { isAdmin, isLoading: adminLoading } = useIsAdmin();
     const [collapsed, setCollapsed] = useState(() => {
         try {

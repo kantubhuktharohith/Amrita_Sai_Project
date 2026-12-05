@@ -1,21 +1,23 @@
-import { Router } from 'express';
-import multer from 'multer';
+import { Router } from "express";
+import multer from "multer";
 import {
   getRoadmapsFromDB,
   addRoadmapToDB,
   updateRoadmapInDB,
   deleteRoadmapFromDB,
-} from '../services/dbStore.js';
+} from "../services/dbStore.js";
 import {
   analyzeRoadmapImage,
   generateRealtimeRoadmap,
   getAiStatus,
-} from '../services/roadmapAnalyzer.js';
+} from "../services/roadmapAnalyzer.js";
 import {
   startMockInterview,
   evaluateMockAnswer,
   generateInterviewSummary,
-} from '../services/mockInterviewService.js';
+  suggestTargetRolesFromResume,
+  conductInterviewChatTurn,
+} from "../services/mockInterviewService.js";
 
 const router = Router();
 const roadmapsRouter = Router();
@@ -25,17 +27,17 @@ const imageUpload = multer({
 });
 
 const CAREER_CATEGORIES = [
-  'All Categories',
-  'Software & IT',
-  'AI & Data',
-  'Hardware & Core',
-  'Cyber & Cloud',
-  'Civil & Structural',
-  'Government & Higher Studies',
+  "All Categories",
+  "Software & IT",
+  "AI & Data",
+  "Hardware & Core",
+  "Cyber & Cloud",
+  "Civil & Structural",
+  "Government & Higher Studies",
 ];
 
 // GET /api/career/categories
-router.get('/categories', (_req, res) => {
+router.get("/categories", (_req, res) => {
   res.json({ success: true, data: CAREER_CATEGORIES });
 });
 
@@ -44,7 +46,7 @@ router.get('/categories', (_req, res) => {
 // =========================================================================
 
 // GET / (list all roadmaps)
-roadmapsRouter.get('/', async (req, res) => {
+roadmapsRouter.get("/", async (req, res) => {
   try {
     const { department, category } = req.query;
     const roadmaps = await getRoadmapsFromDB({ department, category });
@@ -54,13 +56,13 @@ roadmapsRouter.get('/', async (req, res) => {
       data: roadmaps,
     });
   } catch (error) {
-    console.error('Error fetching career roadmaps:', error);
-    res.status(500).json({ success: false, error: 'Failed to fetch roadmaps' });
+    console.error("Error fetching career roadmaps:", error);
+    res.status(500).json({ success: false, error: "Failed to fetch roadmaps" });
   }
 });
 
 // POST /generate - Generate a real-time skills roadmap using configured AI model API
-roadmapsRouter.post('/generate', async (req, res) => {
+roadmapsRouter.post("/generate", async (req, res) => {
   try {
     const { topic, category, experienceLevel, focusArea } = req.body || {};
     const generated = await generateRealtimeRoadmap({
@@ -75,59 +77,72 @@ roadmapsRouter.post('/generate', async (req, res) => {
       data: generated,
     });
   } catch (error) {
-    console.error('Error generating AI roadmap:', error);
+    console.error("Error generating AI roadmap:", error);
     res.status(400).json({
       success: false,
-      error: error.message || 'Failed to generate roadmap',
+      error: error.message || "Failed to generate roadmap",
     });
   }
 });
 
 // POST /analyze-image - Analyze uploaded roadmap image with AI/OCR to generate roadmap structure
-roadmapsRouter.post('/analyze-image', imageUpload.single('file'), async (req, res) => {
-  try {
-    const { imageBase64, mimeType, imageUrl, fileName, hintTitle, hintCategory } = req.body || {};
-    const generated = await analyzeRoadmapImage({
-      imageBase64,
-      mimeType: req.file?.mimetype || mimeType,
-      imageUrl,
-      fileBuffer: req.file?.buffer,
-      fileName: req.file?.originalname || fileName,
-      hintTitle,
-      hintCategory,
-    });
+roadmapsRouter.post(
+  "/analyze-image",
+  imageUpload.single("file"),
+  async (req, res) => {
+    try {
+      const {
+        imageBase64,
+        mimeType,
+        imageUrl,
+        fileName,
+        hintTitle,
+        hintCategory,
+      } = req.body || {};
+      const generated = await analyzeRoadmapImage({
+        imageBase64,
+        mimeType: req.file?.mimetype || mimeType,
+        imageUrl,
+        fileBuffer: req.file?.buffer,
+        fileName: req.file?.originalname || fileName,
+        hintTitle,
+        hintCategory,
+      });
 
-    res.json({
-      success: true,
-      data: generated,
-    });
-  } catch (error) {
-    console.error('Error analyzing roadmap image:', error);
-    res.status(400).json({
-      success: false,
-      error: error.message || 'Failed to analyze roadmap image',
-    });
-  }
-});
+      res.json({
+        success: true,
+        data: generated,
+      });
+    } catch (error) {
+      console.error("Error analyzing roadmap image:", error);
+      res.status(400).json({
+        success: false,
+        error: error.message || "Failed to analyze roadmap image",
+      });
+    }
+  },
+);
 
 // GET /:id - Get single roadmap by ID
-roadmapsRouter.get('/:id', async (req, res) => {
+roadmapsRouter.get("/:id", async (req, res) => {
   try {
     const { id } = req.params;
     const roadmaps = await getRoadmapsFromDB();
     const found = roadmaps.find((r) => String(r.id) === String(id));
     if (!found) {
-      return res.status(404).json({ success: false, error: 'Roadmap not found' });
+      return res
+        .status(404)
+        .json({ success: false, error: "Roadmap not found" });
     }
     res.json({ success: true, data: found });
   } catch (error) {
-    console.error('Error fetching roadmap by ID:', error);
-    res.status(500).json({ success: false, error: 'Failed to fetch roadmap' });
+    console.error("Error fetching roadmap by ID:", error);
+    res.status(500).json({ success: false, error: "Failed to fetch roadmap" });
   }
 });
 
 // POST / - Add new career roadmap
-roadmapsRouter.post('/', async (req, res) => {
+roadmapsRouter.post("/", async (req, res) => {
   try {
     const {
       title,
@@ -148,7 +163,9 @@ roadmapsRouter.post('/', async (req, res) => {
       file_size,
     } = req.body;
     if (!title) {
-      return res.status(400).json({ success: false, error: 'Roadmap title is required' });
+      return res
+        .status(400)
+        .json({ success: false, error: "Roadmap title is required" });
     }
 
     const created = await addRoadmapToDB({
@@ -171,99 +188,127 @@ roadmapsRouter.post('/', async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: 'Roadmap created successfully',
+      message: "Roadmap created successfully",
       data: created,
     });
   } catch (error) {
-    console.error('Error adding career roadmap:', error);
-    res.status(500).json({ success: false, error: 'Failed to create roadmap' });
+    console.error("Error adding career roadmap:", error);
+    res.status(500).json({ success: false, error: "Failed to create roadmap" });
   }
 });
 
 // PUT /:id - Update career roadmap
-roadmapsRouter.put('/:id', async (req, res) => {
+roadmapsRouter.put("/:id", async (req, res) => {
   try {
     const { id } = req.params;
     const updated = await updateRoadmapInDB(id, req.body);
     res.json({
       success: true,
-      message: 'Roadmap updated successfully',
+      message: "Roadmap updated successfully",
       data: updated,
     });
   } catch (error) {
-    console.error('Error updating career roadmap:', error);
-    res.status(500).json({ success: false, error: 'Failed to update roadmap' });
+    console.error("Error updating career roadmap:", error);
+    res.status(500).json({ success: false, error: "Failed to update roadmap" });
   }
 });
 
 // DELETE /:id - Delete career roadmap
-roadmapsRouter.delete('/:id', async (req, res) => {
+roadmapsRouter.delete("/:id", async (req, res) => {
   try {
     const { id } = req.params;
     await deleteRoadmapFromDB(id);
     res.json({
       success: true,
-      message: 'Roadmap deleted successfully',
+      message: "Roadmap deleted successfully",
       id,
     });
   } catch (error) {
-    console.error('Error deleting career roadmap:', error);
-    res.status(500).json({ success: false, error: 'Failed to delete roadmap' });
+    console.error("Error deleting career roadmap:", error);
+    res.status(500).json({ success: false, error: "Failed to delete roadmap" });
   }
 });
 
 // GET /api/career/ai-status - Check which AI providers are configured on the server
-router.get('/ai-status', (_req, res) => {
+router.get("/ai-status", (_req, res) => {
   res.json({
     success: true,
     data: getAiStatus(),
   });
 });
 
+// POST /api/career/mock-interview/suggest-roles - Suggest target roles based on resume
+router.post("/mock-interview/suggest-roles", async (req, res) => {
+  try {
+    const data = await suggestTargetRolesFromResume(req.body || {});
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error("Error suggesting target roles from resume:", error);
+    res.status(400).json({
+      success: false,
+      error: error.message || "Failed to detect target roles from resume",
+    });
+  }
+});
+
 // POST /api/career/mock-interview/start - Analyze resume & generate tailored interview questions
-router.post('/mock-interview/start', async (req, res) => {
+router.post("/mock-interview/start", async (req, res) => {
   try {
     const data = await startMockInterview(req.body || {});
     res.json({ success: true, data });
   } catch (error) {
-    console.error('Error starting mock interview:', error);
+    console.error("Error starting mock interview:", error);
     res.status(400).json({
       success: false,
-      error: error.message || 'Failed to start mock interview',
+      error: error.message || "Failed to start mock interview",
     });
   }
 });
 
 // POST /api/career/mock-interview/evaluate - Evaluate a candidate's answer
-router.post('/mock-interview/evaluate', async (req, res) => {
+router.post("/mock-interview/evaluate", async (req, res) => {
   try {
     const data = await evaluateMockAnswer(req.body || {});
     res.json({ success: true, data });
   } catch (error) {
-    console.error('Error evaluating mock interview answer:', error);
+    console.error("Error evaluating mock interview answer:", error);
     res.status(400).json({
       success: false,
-      error: error.message || 'Failed to evaluate answer',
+      error: error.message || "Failed to evaluate answer",
+    });
+  }
+});
+
+// POST /api/career/mock-interview/chat - Conversational AI interviewer turn
+router.post("/mock-interview/chat", async (req, res) => {
+  try {
+    const data = await conductInterviewChatTurn(req.body || {});
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error("Error in mock interview chat turn:", error);
+    res.status(400).json({
+      success: false,
+      error: error.message || "Failed to process interview chat turn",
     });
   }
 });
 
 // POST /api/career/mock-interview/summary - Generate overall interview report
-router.post('/mock-interview/summary', async (req, res) => {
+router.post("/mock-interview/summary", async (req, res) => {
   try {
     const data = await generateInterviewSummary(req.body || {});
     res.json({ success: true, data });
   } catch (error) {
-    console.error('Error generating mock interview summary:', error);
+    console.error("Error generating mock interview summary:", error);
     res.status(400).json({
       success: false,
-      error: error.message || 'Failed to generate interview summary',
+      error: error.message || "Failed to generate interview summary",
     });
   }
 });
 
 // Mount roadmaps sub-router under /api/career/roadmaps
-router.use('/roadmaps', roadmapsRouter);
+router.use("/roadmaps", roadmapsRouter);
 
 export { roadmapsRouter };
 export default router;

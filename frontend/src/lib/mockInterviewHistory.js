@@ -26,6 +26,8 @@ export function saveInterviewSession(userId, session) {
     durationSeconds: Number(session.durationSeconds) || 0,
     overallScore: Number(session.overallScore) || 0,
     readinessLevel: session.readinessLevel || "Needs Practice",
+    hireSignal: session.hireSignal || null,
+    rubricScores: session.rubricScores || null,
     summary: session.summary || "",
     topStrengths: Array.isArray(session.topStrengths) ? session.topStrengths : [],
     focusAreas: Array.isArray(session.focusAreas) ? session.focusAreas : [],

@@ -3,11 +3,11 @@
  * All requests route through the Express Backend (http://localhost:5000/api via Vite proxy /api).
  */
 
-import { recordNoteDownload } from './noteDownloadHistory';
+import { recordNoteDownload } from "./noteDownloadHistory";
 
-const API_BASE = '/api';
-const TOKEN_KEY = 'amrita_auth_token';
-const SESSION_KEY = 'amrita_auth_session';
+const API_BASE = "/api";
+const TOKEN_KEY = "amrita_auth_token";
+const SESSION_KEY = "amrita_auth_session";
 
 export function getStoredToken() {
   return localStorage.getItem(TOKEN_KEY) || null;
@@ -38,19 +38,22 @@ async function request(endpoint, options = {}) {
     ...(options.headers || {}),
   };
 
-  if (token && !headers['Authorization']) {
-    headers['Authorization'] = `Bearer ${token}`;
+  if (token && !headers["Authorization"]) {
+    headers["Authorization"] = `Bearer ${token}`;
   }
 
   // If not FormData, default to JSON content-type
-  if (!(options.body instanceof FormData) && !headers['Content-Type']) {
-    headers['Content-Type'] = 'application/json';
+  if (!(options.body instanceof FormData) && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
   }
 
-  const res = await fetch(`${API_BASE}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`, {
-    ...options,
-    headers,
-  });
+  const res = await fetch(
+    `${API_BASE}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`,
+    {
+      ...options,
+      headers,
+    },
+  );
 
   const data = await res.json().catch(() => ({ error: res.statusText }));
 
@@ -63,20 +66,26 @@ async function request(endpoint, options = {}) {
 
 export const api = {
   // Generic methods
-  get: (endpoint) => request(endpoint, { method: 'GET' }),
-  post: (endpoint, body) => request(endpoint, { method: 'POST', body: JSON.stringify(body) }),
-  put: (endpoint, body) => request(endpoint, { method: 'PUT', body: JSON.stringify(body) }),
-  delete: (endpoint, body) => request(endpoint, { method: 'DELETE', body: body ? JSON.stringify(body) : undefined }),
+  get: (endpoint) => request(endpoint, { method: "GET" }),
+  post: (endpoint, body) =>
+    request(endpoint, { method: "POST", body: JSON.stringify(body) }),
+  put: (endpoint, body) =>
+    request(endpoint, { method: "PUT", body: JSON.stringify(body) }),
+  delete: (endpoint, body) =>
+    request(endpoint, {
+      method: "DELETE",
+      body: body ? JSON.stringify(body) : undefined,
+    }),
 
   // Health & Stats
-  checkHealth: () => request('/health'),
-  getStats: () => request('/stats'),
+  checkHealth: () => request("/health"),
+  getStats: () => request("/stats"),
 
   // Auth API
   auth: {
     async signup({ email, password, fullName, department, year }) {
-      const res = await request('/auth/signup', {
-        method: 'POST',
+      const res = await request("/auth/signup", {
+        method: "POST",
         body: JSON.stringify({ email, password, fullName, department, year }),
       });
       if (res.session) setStoredSession(res.session);
@@ -84,8 +93,8 @@ export const api = {
     },
 
     async login({ email, password }) {
-      const res = await request('/auth/login', {
-        method: 'POST',
+      const res = await request("/auth/login", {
+        method: "POST",
         body: JSON.stringify({ email, password }),
       });
       if (res.session) setStoredSession(res.session);
@@ -93,13 +102,15 @@ export const api = {
     },
 
     async getGoogleOAuthUrl(redirectTo) {
-      const query = redirectTo ? `?redirectTo=${encodeURIComponent(redirectTo)}` : '';
+      const query = redirectTo
+        ? `?redirectTo=${encodeURIComponent(redirectTo)}`
+        : "";
       return request(`/auth/google${query}`);
     },
 
     async exchangeOAuthCode(code) {
-      const res = await request('/auth/callback', {
-        method: 'POST',
+      const res = await request("/auth/callback", {
+        method: "POST",
         body: JSON.stringify({ code }),
       });
       if (res.session) setStoredSession(res.session);
@@ -108,7 +119,7 @@ export const api = {
 
     async logout() {
       try {
-        await request('/auth/logout', { method: 'POST' });
+        await request("/auth/logout", { method: "POST" });
       } finally {
         setStoredSession(null);
       }
@@ -118,7 +129,7 @@ export const api = {
       const token = getStoredToken();
       if (!token) return { user: null, session: null };
       try {
-        const res = await request('/auth/session');
+        const res = await request("/auth/session");
         if (res.session) {
           setStoredSession(res.session);
         } else {
@@ -135,7 +146,7 @@ export const api = {
       const token = getStoredToken();
       if (!token) return false;
       try {
-        const res = await request('/auth/is-admin');
+        const res = await request("/auth/is-admin");
         return !!res.isAdmin;
       } catch {
         return false;
@@ -143,8 +154,8 @@ export const api = {
     },
 
     async resetPassword(email) {
-      return request('/auth/reset-password', {
-        method: 'POST',
+      return request("/auth/reset-password", {
+        method: "POST",
         body: JSON.stringify({ email }),
       });
     },
@@ -152,20 +163,20 @@ export const api = {
 
   // Upload API (Multipart)
   upload: {
-    async uploadFile(file, bucket = 'notes') {
+    async uploadFile(file, bucket = "notes") {
       const formData = new FormData();
-      formData.append('file', file);
-      formData.append('bucket', bucket);
+      formData.append("file", file);
+      formData.append("bucket", bucket);
 
-      return request('/upload', {
-        method: 'POST',
+      return request("/upload", {
+        method: "POST",
         body: formData,
       });
     },
 
-    async deleteFile(path, bucket = 'notes') {
-      return request('/upload', {
-        method: 'DELETE',
+    async deleteFile(path, bucket = "notes") {
+      return request("/upload", {
+        method: "DELETE",
         body: JSON.stringify({ path, bucket }),
       });
     },
@@ -176,17 +187,19 @@ export const api = {
     list: (params = {}) => {
       const query = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') query.append(k, v);
+        if (v !== undefined && v !== null && v !== "") query.append(k, v);
       });
       return request(`/notes?${query.toString()}`);
     },
     get: (id) => request(`/notes/${id}`),
-    create: (data) => request('/notes', { method: 'POST', body: JSON.stringify(data) }),
-    update: (id, data) => request(`/notes/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-    delete: (id) => request(`/notes/${id}`, { method: 'DELETE' }),
+    create: (data) =>
+      request("/notes", { method: "POST", body: JSON.stringify(data) }),
+    update: (id, data) =>
+      request(`/notes/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+    delete: (id) => request(`/notes/${id}`, { method: "DELETE" }),
     download: (id) => {
       recordNoteDownload(id);
-      return request(`/notes/${id}/download`, { method: 'POST' });
+      return request(`/notes/${id}/download`, { method: "POST" });
     },
   },
 
@@ -195,108 +208,179 @@ export const api = {
     list: (params = {}) => {
       const query = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') query.append(k, v);
+        if (v !== undefined && v !== null && v !== "") query.append(k, v);
       });
       return request(`/exam-papers?${query.toString()}`);
     },
     get: (id) => request(`/exam-papers/${id}`),
-    create: (data) => request('/exam-papers', { method: 'POST', body: JSON.stringify(data) }),
-    update: (id, data) => request(`/exam-papers/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-    delete: (id) => request(`/exam-papers/${id}`, { method: 'DELETE' }),
-    download: (id) => request(`/exam-papers/${id}/download`, { method: 'POST' }),
+    create: (data) =>
+      request("/exam-papers", { method: "POST", body: JSON.stringify(data) }),
+    update: (id, data) =>
+      request(`/exam-papers/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
+    delete: (id) => request(`/exam-papers/${id}`, { method: "DELETE" }),
+    download: (id) =>
+      request(`/exam-papers/${id}/download`, { method: "POST" }),
   },
 
   // Profiles API
   profiles: {
-    list: () => request('/profiles'),
+    list: () => request("/profiles"),
     get: (userId) => request(`/profiles/${userId}`),
-    update: (userId, data) => request(`/profiles/${userId}`, { method: 'PUT', body: JSON.stringify(data) }),
+    update: (userId, data) =>
+      request(`/profiles/${userId}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
     getActivity: (userId) => request(`/profiles/${userId}/activity`),
   },
 
   // Community API
   community: {
-    getSubCommunities: () => request('/community/subcommunities'),
-    getInfo: () => request('/community/info'),
+    getSubCommunities: () => request("/community/subcommunities"),
+    getInfo: () => request("/community/info"),
     getPosts: (subCommunity) => {
-      const query = subCommunity ? `?subCommunity=${encodeURIComponent(subCommunity)}` : '';
+      const query = subCommunity
+        ? `?subCommunity=${encodeURIComponent(subCommunity)}`
+        : "";
       return request(`/community/posts${query}`);
     },
-    createPost: (data) => request('/community/posts', { method: 'POST', body: JSON.stringify(data) }),
-    createAnswer: (postId, content) => request(`/community/posts/${postId}/answers`, { method: 'POST', body: JSON.stringify({ content }) }),
-    vote: (targetId, targetType, delta = 1) => request('/community/vote', { method: 'POST', body: JSON.stringify({ targetId, targetType, delta }) }),
+    createPost: (data) =>
+      request("/community/posts", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    createAnswer: (postId, content) =>
+      request(`/community/posts/${postId}/answers`, {
+        method: "POST",
+        body: JSON.stringify({ content }),
+      }),
+    vote: (targetId, targetType, delta = 1) =>
+      request("/community/vote", {
+        method: "POST",
+        body: JSON.stringify({ targetId, targetType, delta }),
+      }),
   },
 
   // Admin API
   admin: {
-    allUploads: () => request('/admin/all-uploads'),
-    updateNoteStatus: (id, status) => request(`/admin/notes/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) }),
-    updatePaperStatus: (id, status) => request(`/admin/exam-papers/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) }),
-    getStudents: () => request('/admin/students'),
-    createStudent: (data) => request('/admin/students', { method: 'POST', body: JSON.stringify(data) }),
+    allUploads: () => request("/admin/all-uploads"),
+    updateNoteStatus: (id, status) =>
+      request(`/admin/notes/${id}/status`, {
+        method: "PUT",
+        body: JSON.stringify({ status }),
+      }),
+    updatePaperStatus: (id, status) =>
+      request(`/admin/exam-papers/${id}/status`, {
+        method: "PUT",
+        body: JSON.stringify({ status }),
+      }),
+    getStudents: () => request("/admin/students"),
+    createStudent: (data) =>
+      request("/admin/students", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
     importStudents: (file) => {
       const formData = new FormData();
-      formData.append('file', file);
-      return request('/admin/students/import', {
-        method: 'POST',
+      formData.append("file", file);
+      return request("/admin/students/import", {
+        method: "POST",
         body: formData,
       });
     },
-    deleteStudent: (id) => request(`/admin/students/${id}`, { method: 'DELETE' }),
+    deleteStudent: (id) =>
+      request(`/admin/students/${id}`, { method: "DELETE" }),
   },
 
   // Career & Roadmaps API
   career: {
-    getCategories: () => request('/career/categories'),
+    getCategories: () => request("/career/categories"),
     getCategoryById: (id) => request(`/career/categories/${id}`),
     getRoadmaps: (params = {}) => {
       const query = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') query.append(k, v);
+        if (v !== undefined && v !== null && v !== "") query.append(k, v);
       });
       const q = query.toString();
-      return request(`/career/roadmaps${q ? `?${q}` : ''}`);
+      return request(`/career/roadmaps${q ? `?${q}` : ""}`);
     },
-    createRoadmap: (data) => request('/career/roadmaps', { method: 'POST', body: JSON.stringify(data) }),
-    updateRoadmap: (id, data) => request(`/career/roadmaps/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-    deleteRoadmap: (id) => request(`/career/roadmaps/${id}`, { method: 'DELETE' }),
-    getAiStatus: () => request('/career/ai-status'),
+    createRoadmap: (data) =>
+      request("/career/roadmaps", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    updateRoadmap: (id, data) =>
+      request(`/career/roadmaps/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
+    deleteRoadmap: (id) =>
+      request(`/career/roadmaps/${id}`, { method: "DELETE" }),
+    getAiStatus: () => request("/career/ai-status"),
     generateRoadmap: ({ topic, category, experienceLevel, focusArea } = {}) =>
-      request('/career/roadmaps/generate', {
-        method: 'POST',
+      request("/career/roadmaps/generate", {
+        method: "POST",
         body: JSON.stringify({ topic, category, experienceLevel, focusArea }),
       }),
-    analyzeRoadmapImage: ({ file, imageBase64, mimeType, imageUrl, fileName, hintTitle, hintCategory } = {}) => {
+    analyzeRoadmapImage: ({
+      file,
+      imageBase64,
+      mimeType,
+      imageUrl,
+      fileName,
+      hintTitle,
+      hintCategory,
+    } = {}) => {
       if (file instanceof File) {
         const formData = new FormData();
-        formData.append('file', file);
-        if (hintTitle) formData.append('hintTitle', hintTitle);
-        if (hintCategory) formData.append('hintCategory', hintCategory);
-        return request('/career/roadmaps/analyze-image', {
-          method: 'POST',
+        formData.append("file", file);
+        if (hintTitle) formData.append("hintTitle", hintTitle);
+        if (hintCategory) formData.append("hintCategory", hintCategory);
+        return request("/career/roadmaps/analyze-image", {
+          method: "POST",
           body: formData,
         });
       }
-      return request('/career/roadmaps/analyze-image', {
-        method: 'POST',
-        body: JSON.stringify({ imageBase64, mimeType, imageUrl, fileName, hintTitle, hintCategory }),
+      return request("/career/roadmaps/analyze-image", {
+        method: "POST",
+        body: JSON.stringify({
+          imageBase64,
+          mimeType,
+          imageUrl,
+          fileName,
+          hintTitle,
+          hintCategory,
+        }),
       });
     },
-    getInterviewPrep: () => request('/career/interview-prep'),
+    getInterviewPrep: () => request("/career/interview-prep"),
     mockInterview: {
+      suggestRoles: (payload) =>
+        request("/career/mock-interview/suggest-roles", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }),
       start: (payload) =>
-        request('/career/mock-interview/start', {
-          method: 'POST',
+        request("/career/mock-interview/start", {
+          method: "POST",
           body: JSON.stringify(payload),
         }),
       evaluate: (payload) =>
-        request('/career/mock-interview/evaluate', {
-          method: 'POST',
+        request("/career/mock-interview/evaluate", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }),
+      chat: (payload) =>
+        request("/career/mock-interview/chat", {
+          method: "POST",
           body: JSON.stringify(payload),
         }),
       summary: (payload) =>
-        request('/career/mock-interview/summary', {
-          method: 'POST',
+        request("/career/mock-interview/summary", {
+          method: "POST",
           body: JSON.stringify(payload),
         }),
     },
@@ -307,14 +391,22 @@ export const api = {
     list: (params = {}) => {
       const query = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') query.append(k, v);
+        if (v !== undefined && v !== null && v !== "") query.append(k, v);
       });
       const q = query.toString();
-      return request(`/career/roadmaps${q ? `?${q}` : ''}`);
+      return request(`/career/roadmaps${q ? `?${q}` : ""}`);
     },
-    create: (data) => request('/career/roadmaps', { method: 'POST', body: JSON.stringify(data) }),
-    update: (id, data) => request(`/career/roadmaps/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-    delete: (id) => request(`/career/roadmaps/${id}`, { method: 'DELETE' }),
+    create: (data) =>
+      request("/career/roadmaps", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    update: (id, data) =>
+      request(`/career/roadmaps/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
+    delete: (id) => request(`/career/roadmaps/${id}`, { method: "DELETE" }),
   },
 
   // Courses API
@@ -322,14 +414,19 @@ export const api = {
     list: (params = {}) => {
       const query = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') query.append(k, v);
+        if (v !== undefined && v !== null && v !== "") query.append(k, v);
       });
       const q = query.toString();
-      return request(`/courses${q ? `?${q}` : ''}`);
+      return request(`/courses${q ? `?${q}` : ""}`);
     },
-    create: (data) => request('/courses', { method: 'POST', body: JSON.stringify(data) }),
-    generateModules: (data) => request('/courses/generate-modules', { method: 'POST', body: JSON.stringify(data) }),
-    delete: (id) => request(`/courses/${id}`, { method: 'DELETE' }),
+    create: (data) =>
+      request("/courses", { method: "POST", body: JSON.stringify(data) }),
+    generateModules: (data) =>
+      request("/courses/generate-modules", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    delete: (id) => request(`/courses/${id}`, { method: "DELETE" }),
   },
 
   // Library API
@@ -337,18 +434,19 @@ export const api = {
     list: (params = {}) => {
       const query = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') query.append(k, v);
+        if (v !== undefined && v !== null && v !== "") query.append(k, v);
       });
       const q = query.toString();
-      return request(`/library${q ? `?${q}` : ''}`);
+      return request(`/library${q ? `?${q}` : ""}`);
     },
-    create: (data) => request('/library', { method: 'POST', body: JSON.stringify(data) }),
-    delete: (id) => request(`/library/${id}`, { method: 'DELETE' }),
+    create: (data) =>
+      request("/library", { method: "POST", body: JSON.stringify(data) }),
+    delete: (id) => request(`/library/${id}`, { method: "DELETE" }),
   },
 
   // News API
   news: {
-    getFeed: () => request('/news'),
-    getVideos: () => request('/news/videos'),
+    getFeed: () => request("/news"),
+    getVideos: () => request("/news/videos"),
   },
 };

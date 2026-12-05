@@ -86,6 +86,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
           label: "Mock Interviews",
           icon: Bot,
           isSpecial: true,
+          openInNewWindow: true,
         },
         {
           to: "/tech-news",
@@ -146,6 +147,8 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
                 <Link
                   key={item.to}
                   to={item.to}
+                  target={item.openInNewWindow ? "_blank" : undefined}
+                  rel={item.openInNewWindow ? "noopener noreferrer" : undefined}
                   className={`group flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-all ${
                     active
                       ? "bg-primary text-primary-foreground font-semibold shadow-xs"
@@ -244,6 +247,8 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
                 <Link
                   key={item.to}
                   to={item.to}
+                  target={item.openInNewWindow ? "_blank" : undefined}
+                  rel={item.openInNewWindow ? "noopener noreferrer" : undefined}
                   className={`flex items-center justify-center w-9 h-9 rounded-xl ${
                     active
                       ? "bg-primary text-primary-foreground shadow-sm"

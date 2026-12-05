@@ -878,7 +878,8 @@ const AdminPanelPage = () => {
               onClick={() => setIsImportStudentsOpen(true)}
               className="gap-1.5 self-start sm:self-auto"
             >
-              <FileSpreadsheet className="h-4 w-4 text-emerald-600" /> Import Excel
+              <FileSpreadsheet className="h-4 w-4 text-emerald-600" /> Import
+              Excel
             </Button>
           </div>
 
@@ -886,6 +887,7 @@ const AdminPanelPage = () => {
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              ``
               <Input
                 placeholder="Search by roll number, name, email, phone, department, or courses..."
                 value={studentSearch}

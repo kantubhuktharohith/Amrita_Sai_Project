@@ -24,6 +24,8 @@ import ProfilePage from "./pages/ProfilePage";
 import CareerGuidancePage from "./pages/CareerGuidancePage";
 import InterviewPrepPage from "./pages/InterviewPrepPage";
 import MockInterviewPage from "./pages/MockInterviewPage";
+import MockInterviewSessionPage from "./pages/MockInterviewSessionPage";
+import ResumeBuilderPage from "./pages/ResumeBuilderPage";
 import RoadmapDetailPage from "./pages/RoadmapDetailPage";
 import CommunityPage from "./pages/CommunityPage";
 import QuestionDetailPage from "./pages/QuestionDetailPage";
@@ -53,8 +55,7 @@ const AppContent = () => {
     const hideShell =
         isAdminRoute ||
         location.pathname.startsWith('/view/') ||
-        location.pathname.startsWith('/watch/') ||
-        location.pathname.startsWith('/mock-interview');
+        location.pathname.startsWith('/watch/');
     const { isAdmin, isLoading: adminLoading } = useIsAdmin();
     const [collapsed, setCollapsed] = useState(() => {
         try {
@@ -120,6 +121,8 @@ const AppContent = () => {
               <Route path="/roadmap/:id" element={<RoadmapDetailPage />}/>
               <Route path="/interview-prep" element={<InterviewPrepPage />}/>
               <Route path="/mock-interview" element={<MockInterviewPage />}/>
+              <Route path="/mock-interview/session" element={<MockInterviewSessionPage />}/>
+              <Route path="/resume-builder" element={<ResumeBuilderPage />}/>
               <Route path="/tech-news" element={<TechNewsPage />}/>
               <Route path="/community" element={<CommunityPage />}/>
               <Route path="/community/:id" element={<QuestionDetailPage />}/>

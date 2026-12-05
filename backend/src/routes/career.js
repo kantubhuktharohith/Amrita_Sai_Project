@@ -1,5 +1,6 @@
 import { Router } from "express";
 import multer from "multer";
+import { requireAuth } from "../middleware/authMiddleware.js";
 import {
   getRoadmapsFromDB,
   addRoadmapToDB,
@@ -238,7 +239,7 @@ router.get("/ai-status", (_req, res) => {
 });
 
 // POST /api/career/mock-interview/suggest-roles - Suggest target roles based on resume
-router.post("/mock-interview/suggest-roles", async (req, res) => {
+router.post("/mock-interview/suggest-roles", requireAuth, async (req, res) => {
   try {
     const data = await suggestTargetRolesFromResume(req.body || {});
     res.json({ success: true, data });
@@ -252,7 +253,7 @@ router.post("/mock-interview/suggest-roles", async (req, res) => {
 });
 
 // POST /api/career/mock-interview/start - Analyze resume & generate tailored interview questions
-router.post("/mock-interview/start", async (req, res) => {
+router.post("/mock-interview/start", requireAuth, async (req, res) => {
   try {
     const data = await startMockInterview(req.body || {});
     res.json({ success: true, data });
@@ -266,7 +267,7 @@ router.post("/mock-interview/start", async (req, res) => {
 });
 
 // POST /api/career/mock-interview/evaluate - Evaluate a candidate's answer
-router.post("/mock-interview/evaluate", async (req, res) => {
+router.post("/mock-interview/evaluate", requireAuth, async (req, res) => {
   try {
     const data = await evaluateMockAnswer(req.body || {});
     res.json({ success: true, data });
@@ -280,7 +281,7 @@ router.post("/mock-interview/evaluate", async (req, res) => {
 });
 
 // POST /api/career/mock-interview/chat - Conversational AI interviewer turn
-router.post("/mock-interview/chat", async (req, res) => {
+router.post("/mock-interview/chat", requireAuth, async (req, res) => {
   try {
     const data = await conductInterviewChatTurn(req.body || {});
     res.json({ success: true, data });
@@ -294,7 +295,7 @@ router.post("/mock-interview/chat", async (req, res) => {
 });
 
 // POST /api/career/mock-interview/summary - Generate overall interview report
-router.post("/mock-interview/summary", async (req, res) => {
+router.post("/mock-interview/summary", requireAuth, async (req, res) => {
   try {
     const data = await generateInterviewSummary(req.body || {});
     res.json({ success: true, data });

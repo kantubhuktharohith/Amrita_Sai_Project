@@ -1,14 +1,14 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import { supabase } from './supabase.js';
-import { INITIAL_COURSES, INITIAL_LIBRARY_ITEMS } from './seedData.js';
-import { CAREER_PATHS } from '../../../frontend/src/data/careerData.js';
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import { supabase } from "./supabase.js";
+import { INITIAL_COURSES, INITIAL_LIBRARY_ITEMS } from "./seedData.js";
+import { CAREER_PATHS } from "../../../frontend/src/data/careerData.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DATA_DIR = path.resolve(__dirname, '../../../db_data');
-const STORE_FILE = path.join(DATA_DIR, 'db_store.json');
+const DATA_DIR = path.resolve(__dirname, "../../../db_data");
+const STORE_FILE = path.join(DATA_DIR, "db_store.json");
 
 // Ensure data directory exists
 if (!fs.existsSync(DATA_DIR)) {
@@ -18,11 +18,14 @@ if (!fs.existsSync(DATA_DIR)) {
 function loadLocalStore() {
   try {
     if (fs.existsSync(STORE_FILE)) {
-      const content = fs.readFileSync(STORE_FILE, 'utf-8');
+      const content = fs.readFileSync(STORE_FILE, "utf-8");
       return JSON.parse(content);
     }
   } catch (err) {
-    console.warn('[dbStore] Could not read local store, creating new one:', err.message);
+    console.warn(
+      "[dbStore] Could not read local store, creating new one:",
+      err.message,
+    );
   }
 
   // Initialize with seed data
@@ -40,9 +43,9 @@ function loadLocalStore() {
 function saveLocalStore(data) {
   try {
     data.updated_at = new Date().toISOString();
-    fs.writeFileSync(STORE_FILE, JSON.stringify(data, null, 2), 'utf-8');
+    fs.writeFileSync(STORE_FILE, JSON.stringify(data, null, 2), "utf-8");
   } catch (err) {
-    console.error('[dbStore] Failed to write local store:', err.message);
+    console.error("[dbStore] Failed to write local store:", err.message);
   }
 }
 
@@ -55,17 +58,19 @@ let memoryStore = loadLocalStore();
 export async function getCoursesFromDB({ department, search } = {}) {
   try {
     const { data, error } = await supabase
-      .from('courses')
-      .select('*')
-      .order('created_at', { ascending: false });
+      .from("courses")
+      .select("*")
+      .order("created_at", { ascending: false });
 
     if (!error && Array.isArray(data) && data.length > 0) {
-      const localById = new Map((memoryStore.courses || []).map((c) => [c.id, c]));
+      const localById = new Map(
+        (memoryStore.courses || []).map((c) => [c.id, c]),
+      );
       let results = data.map((c) => ({
         ...c,
-        youtube_url: c.youtube_url || localById.get(c.id)?.youtube_url || '',
+        youtube_url: c.youtube_url || localById.get(c.id)?.youtube_url || "",
       }));
-      if (department && department !== 'All Departments') {
+      if (department && department !== "All Departments") {
         results = results.filter((c) => c.dept === department);
       }
       if (search) {
@@ -73,7 +78,7 @@ export async function getCoursesFromDB({ department, search } = {}) {
         results = results.filter(
           (c) =>
             c.title?.toLowerCase().includes(s) ||
-            c.dept?.toLowerCase().includes(s)
+            c.dept?.toLowerCase().includes(s),
         );
       }
       return results;
@@ -84,7 +89,7 @@ export async function getCoursesFromDB({ department, search } = {}) {
 
   // Local fallback
   let list = memoryStore.courses || [];
-  if (department && department !== 'All Departments') {
+  if (department && department !== "All Departments") {
     list = list.filter((c) => c.dept === department);
   }
   if (search) {
@@ -93,7 +98,7 @@ export async function getCoursesFromDB({ department, search } = {}) {
       (c) =>
         c.title?.toLowerCase().includes(s) ||
         c.code?.toLowerCase().includes(s) ||
-        c.dept?.toLowerCase().includes(s)
+        c.dept?.toLowerCase().includes(s),
     );
   }
   return list;
@@ -101,13 +106,15 @@ export async function getCoursesFromDB({ department, search } = {}) {
 
 export async function addCourseToDB(courseData) {
   const newCourse = {
-    id: courseData.id || `course-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+    id:
+      courseData.id ||
+      `course-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
     title: courseData.title?.trim(),
-    dept: courseData.dept || courseData.department || 'General / All Branches',
-    level: courseData.level || 'Core Course',
+    dept: courseData.dept || courseData.department || "General / All Branches",
+    level: courseData.level || "Core Course",
     topics: Array.isArray(courseData.topics) ? courseData.topics : [],
-    description: courseData.description || '',
-    youtube_url: courseData.youtube_url?.trim() || '',
+    description: courseData.description || "",
+    youtube_url: courseData.youtube_url?.trim() || "",
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   };
@@ -122,26 +129,33 @@ export async function addCourseToDB(courseData) {
       topics: newCourse.topics,
       description: newCourse.description,
     };
-    const { error } = await supabase.from('courses').insert([{
-      ...basePayload,
-      ...(newCourse.youtube_url ? { youtube_url: newCourse.youtube_url } : {}),
-    }]);
+    const { error } = await supabase.from("courses").insert([
+      {
+        ...basePayload,
+        ...(newCourse.youtube_url
+          ? { youtube_url: newCourse.youtube_url }
+          : {}),
+      },
+    ]);
     if (error && newCourse.youtube_url) {
-      await supabase.from('courses').insert([basePayload]);
+      await supabase.from("courses").insert([basePayload]);
     }
   } catch (err) {
-    console.warn('[dbStore] Supabase courses insert skipped:', err.message);
+    console.warn("[dbStore] Supabase courses insert skipped:", err.message);
   }
 
   // Write to local store
-  memoryStore.courses = [newCourse, ...memoryStore.courses.filter((c) => c.id !== newCourse.id)];
+  memoryStore.courses = [
+    newCourse,
+    ...memoryStore.courses.filter((c) => c.id !== newCourse.id),
+  ];
   saveLocalStore(memoryStore);
   return newCourse;
 }
 
 export async function deleteCourseFromDB(id) {
   try {
-    await supabase.from('courses').delete().eq('id', id);
+    await supabase.from("courses").delete().eq("id", id);
   } catch {}
 
   memoryStore.courses = memoryStore.courses.filter((c) => c.id !== id);
@@ -155,15 +169,24 @@ export async function deleteCourseFromDB(id) {
 
 function mapRoadmapRecord(r, fallbackItem = null) {
   const roadmapSteps =
-    (Array.isArray(r.roadmap_steps) && r.roadmap_steps.length > 0 ? r.roadmap_steps : null) ||
-    (Array.isArray(r.roadmapSteps) && r.roadmapSteps.length > 0 ? r.roadmapSteps : null) ||
+    (Array.isArray(r.roadmap_steps) && r.roadmap_steps.length > 0
+      ? r.roadmap_steps
+      : null) ||
+    (Array.isArray(r.roadmapSteps) && r.roadmapSteps.length > 0
+      ? r.roadmapSteps
+      : null) ||
     fallbackItem?.roadmapSteps ||
     fallbackItem?.roadmap_steps ||
     [];
 
   const recommendedCoursesInCollege =
-    (Array.isArray(r.recommended_courses) && r.recommended_courses.length > 0 ? r.recommended_courses : null) ||
-    (Array.isArray(r.recommendedCoursesInCollege) && r.recommendedCoursesInCollege.length > 0 ? r.recommendedCoursesInCollege : null) ||
+    (Array.isArray(r.recommended_courses) && r.recommended_courses.length > 0
+      ? r.recommended_courses
+      : null) ||
+    (Array.isArray(r.recommendedCoursesInCollege) &&
+    r.recommendedCoursesInCollege.length > 0
+      ? r.recommendedCoursesInCollege
+      : null) ||
     fallbackItem?.recommendedCoursesInCollege ||
     [];
 
@@ -180,7 +203,8 @@ function mapRoadmapRecord(r, fallbackItem = null) {
     roadmapSteps,
     roadmap_steps: roadmapSteps,
     recommendedCoursesInCollege,
-    analysisMode: r.analysis_mode || r.analysisMode || fallbackItem?.analysisMode || null,
+    analysisMode:
+      r.analysis_mode || r.analysisMode || fallbackItem?.analysisMode || null,
     file_url: r.file_url || fallbackItem?.file_url || null,
     file_name: r.file_name || fallbackItem?.file_name || null,
     file_type: r.file_type || fallbackItem?.file_type || null,
@@ -191,43 +215,51 @@ function mapRoadmapRecord(r, fallbackItem = null) {
 export async function getRoadmapsFromDB({ department, category } = {}) {
   try {
     const { data, error } = await supabase
-      .from('roadmaps')
-      .select('*')
-      .order('created_at', { ascending: false });
+      .from("roadmaps")
+      .select("*")
+      .order("created_at", { ascending: false });
 
     if (!error && Array.isArray(data)) {
       if (data.length === 0 && memoryStore.roadmaps.length > 0) {
         // Table exists but is empty - seed initial
         try {
-          await supabase.from('roadmaps').upsert(
+          await supabase.from("roadmaps").upsert(
             memoryStore.roadmaps.map((r) => ({
               id: r.id,
               title: r.title,
               category: r.category,
-              summary: r.summary || '',
+              summary: r.summary || "",
               file_url: r.file_url || r.fileUrl || null,
               file_name: r.file_name || r.fileName || null,
               file_type: r.file_type || r.fileType || null,
               file_size: r.file_size || r.fileSize || null,
               primary_skills: r.primarySkills || r.primary_skills || [],
               secondary_skills: r.secondarySkills || r.secondary_skills || [],
-              tools_and_frameworks: r.toolsAndFrameworks || r.tools_and_frameworks || [],
+              tools_and_frameworks:
+                r.toolsAndFrameworks || r.tools_and_frameworks || [],
               top_recruiters: r.topRecruiters || r.top_recruiters || [],
               certifications: r.keyCertifications || r.certifications || [],
               project_ideas: r.projectIdeas || r.project_ideas || [],
-            }))
+            })),
           );
         } catch {}
       } else if (data.length > 0) {
-        const localById = new Map((memoryStore.roadmaps || []).map((item) => [item.id, item]));
+        const localById = new Map(
+          (memoryStore.roadmaps || []).map((item) => [item.id, item]),
+        );
         let results = data.map((r) => mapRoadmapRecord(r, localById.get(r.id)));
 
-        if (department && department !== 'All Branches' && department !== 'All Departments') {
+        if (
+          department &&
+          department !== "All Branches" &&
+          department !== "All Departments"
+        ) {
           results = results.filter(
-            (r) => r.department === department || r.department === 'All Departments'
+            (r) =>
+              r.department === department || r.department === "All Departments",
           );
         }
-        if (category && category !== 'All Categories') {
+        if (category && category !== "All Categories") {
           results = results.filter((r) => r.category === category);
         }
         return results;
@@ -239,35 +271,61 @@ export async function getRoadmapsFromDB({ department, category } = {}) {
 
   // Local fallback
   let list = (memoryStore.roadmaps || []).map((r) => mapRoadmapRecord(r));
-  if (department && department !== 'All Branches' && department !== 'All Departments') {
+  if (
+    department &&
+    department !== "All Branches" &&
+    department !== "All Departments"
+  ) {
     list = list.filter(
-      (r) => r.department === department || r.department === 'All Departments'
+      (r) => r.department === department || r.department === "All Departments",
     );
   }
-  if (category && category !== 'All Categories') {
+  if (category && category !== "All Categories") {
     list = list.filter((r) => r.category === category);
   }
   return list;
 }
 
 export async function addRoadmapToDB(roadmapData) {
-  const roadmapSteps = roadmapData.roadmapSteps || roadmapData.roadmap_steps || [];
-  const recommendedCourses = roadmapData.recommendedCoursesInCollege || roadmapData.recommended_courses || [];
+  const roadmapSteps =
+    roadmapData.roadmapSteps || roadmapData.roadmap_steps || [];
+  const recommendedCourses =
+    roadmapData.recommendedCoursesInCollege ||
+    roadmapData.recommended_courses ||
+    [];
   const newRoadmap = {
-    id: roadmapData.id || `roadmap-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+    id:
+      roadmapData.id ||
+      `roadmap-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
     title: roadmapData.title?.trim(),
-    category: roadmapData.category || 'Software & IT',
-    summary: roadmapData.summary || '',
-    primarySkills: roadmapData.primarySkills || roadmapData.coreSkills || roadmapData.primary_skills || [],
-    primary_skills: roadmapData.primarySkills || roadmapData.coreSkills || roadmapData.primary_skills || [],
-    secondarySkills: roadmapData.secondarySkills || roadmapData.secondary_skills || [],
-    secondary_skills: roadmapData.secondarySkills || roadmapData.secondary_skills || [],
-    toolsAndFrameworks: roadmapData.toolsAndFrameworks || roadmapData.tools_and_frameworks || [],
-    tools_and_frameworks: roadmapData.toolsAndFrameworks || roadmapData.tools_and_frameworks || [],
-    topRecruiters: roadmapData.topRecruiters || roadmapData.top_recruiters || ['Campus Top Recruiters', 'Tech MNCs'],
-    top_recruiters: roadmapData.topRecruiters || roadmapData.top_recruiters || ['Campus Top Recruiters', 'Tech MNCs'],
-    keyCertifications: roadmapData.keyCertifications || roadmapData.certifications || [],
-    certifications: roadmapData.keyCertifications || roadmapData.certifications || [],
+    category: roadmapData.category || "Software & IT",
+    summary: roadmapData.summary || "",
+    primarySkills:
+      roadmapData.primarySkills ||
+      roadmapData.coreSkills ||
+      roadmapData.primary_skills ||
+      [],
+    primary_skills:
+      roadmapData.primarySkills ||
+      roadmapData.coreSkills ||
+      roadmapData.primary_skills ||
+      [],
+    secondarySkills:
+      roadmapData.secondarySkills || roadmapData.secondary_skills || [],
+    secondary_skills:
+      roadmapData.secondarySkills || roadmapData.secondary_skills || [],
+    toolsAndFrameworks:
+      roadmapData.toolsAndFrameworks || roadmapData.tools_and_frameworks || [],
+    tools_and_frameworks:
+      roadmapData.toolsAndFrameworks || roadmapData.tools_and_frameworks || [],
+    topRecruiters: roadmapData.topRecruiters ||
+      roadmapData.top_recruiters || ["Campus Top Recruiters", "Tech MNCs"],
+    top_recruiters: roadmapData.topRecruiters ||
+      roadmapData.top_recruiters || ["Campus Top Recruiters", "Tech MNCs"],
+    keyCertifications:
+      roadmapData.keyCertifications || roadmapData.certifications || [],
+    certifications:
+      roadmapData.keyCertifications || roadmapData.certifications || [],
     projectIdeas: roadmapData.projectIdeas || roadmapData.project_ideas || [],
     project_ideas: roadmapData.projectIdeas || roadmapData.project_ideas || [],
     recommendedCoursesInCollege: recommendedCourses,
@@ -301,43 +359,68 @@ export async function addRoadmapToDB(roadmapData) {
   };
 
   try {
-    const { error } = await supabase.from('roadmaps').insert([{
-      ...basePayload,
-      roadmap_steps: newRoadmap.roadmap_steps,
-      recommended_courses: newRoadmap.recommended_courses,
-    }]);
+    const { error } = await supabase.from("roadmaps").insert([
+      {
+        ...basePayload,
+        roadmap_steps: newRoadmap.roadmap_steps,
+        recommended_courses: newRoadmap.recommended_courses,
+      },
+    ]);
     if (error) {
-      await supabase.from('roadmaps').insert([basePayload]);
+      await supabase.from("roadmaps").insert([basePayload]);
     }
   } catch (err) {
-    console.warn('[dbStore] Supabase roadmaps insert skipped:', err.message);
+    console.warn("[dbStore] Supabase roadmaps insert skipped:", err.message);
   }
 
-  memoryStore.roadmaps = [newRoadmap, ...memoryStore.roadmaps.filter((r) => r.id !== newRoadmap.id)];
+  memoryStore.roadmaps = [
+    newRoadmap,
+    ...memoryStore.roadmaps.filter((r) => r.id !== newRoadmap.id),
+  ];
   saveLocalStore(memoryStore);
   return newRoadmap;
 }
 
 export async function updateRoadmapInDB(id, updates = {}) {
   const existing = memoryStore.roadmaps.find((r) => r.id === id) || {};
-  const nextPrimary = updates.primarySkills || updates.coreSkills || updates.primary_skills;
+  const nextPrimary =
+    updates.primarySkills || updates.coreSkills || updates.primary_skills;
   const nextSecondary = updates.secondarySkills || updates.secondary_skills;
   const nextTools = updates.toolsAndFrameworks || updates.tools_and_frameworks;
   const nextRecruiters = updates.topRecruiters || updates.top_recruiters;
   const nextSteps = updates.roadmapSteps || updates.roadmap_steps;
-  const nextCourses = updates.recommendedCoursesInCollege || updates.recommended_courses;
+  const nextCourses =
+    updates.recommendedCoursesInCollege || updates.recommended_courses;
   const nextProjects = updates.projectIdeas || updates.project_ideas;
 
   const updatedRoadmap = {
     ...existing,
     ...updates,
-    ...(nextPrimary && { primarySkills: nextPrimary, primary_skills: nextPrimary }),
-    ...(nextSecondary && { secondarySkills: nextSecondary, secondary_skills: nextSecondary }),
-    ...(nextTools && { toolsAndFrameworks: nextTools, tools_and_frameworks: nextTools }),
-    ...(nextRecruiters && { topRecruiters: nextRecruiters, top_recruiters: nextRecruiters }),
+    ...(nextPrimary && {
+      primarySkills: nextPrimary,
+      primary_skills: nextPrimary,
+    }),
+    ...(nextSecondary && {
+      secondarySkills: nextSecondary,
+      secondary_skills: nextSecondary,
+    }),
+    ...(nextTools && {
+      toolsAndFrameworks: nextTools,
+      tools_and_frameworks: nextTools,
+    }),
+    ...(nextRecruiters && {
+      topRecruiters: nextRecruiters,
+      top_recruiters: nextRecruiters,
+    }),
     ...(nextSteps && { roadmapSteps: nextSteps, roadmap_steps: nextSteps }),
-    ...(nextCourses && { recommendedCoursesInCollege: nextCourses, recommended_courses: nextCourses }),
-    ...(nextProjects && { projectIdeas: nextProjects, project_ideas: nextProjects }),
+    ...(nextCourses && {
+      recommendedCoursesInCollege: nextCourses,
+      recommended_courses: nextCourses,
+    }),
+    ...(nextProjects && {
+      projectIdeas: nextProjects,
+      project_ideas: nextProjects,
+    }),
     id,
     updated_at: new Date().toISOString(),
   };
@@ -363,22 +446,27 @@ export async function updateRoadmapInDB(id, updates = {}) {
       ...(nextSteps && { roadmap_steps: nextSteps }),
       ...(nextCourses && { recommended_courses: nextCourses }),
     };
-    const { error } = await supabase.from('roadmaps').update(extendedUpdate).eq('id', id);
+    const { error } = await supabase
+      .from("roadmaps")
+      .update(extendedUpdate)
+      .eq("id", id);
     if (error && Object.keys(baseUpdate).length > 0) {
-      await supabase.from('roadmaps').update(baseUpdate).eq('id', id);
+      await supabase.from("roadmaps").update(baseUpdate).eq("id", id);
     }
   } catch (err) {
-    console.warn('[dbStore] Supabase roadmap update skipped:', err.message);
+    console.warn("[dbStore] Supabase roadmap update skipped:", err.message);
   }
 
-  memoryStore.roadmaps = memoryStore.roadmaps.map((r) => (r.id === id ? updatedRoadmap : r));
+  memoryStore.roadmaps = memoryStore.roadmaps.map((r) =>
+    r.id === id ? updatedRoadmap : r,
+  );
   saveLocalStore(memoryStore);
   return updatedRoadmap;
 }
 
 export async function deleteRoadmapFromDB(id) {
   try {
-    await supabase.from('roadmaps').delete().eq('id', id);
+    await supabase.from("roadmaps").delete().eq("id", id);
   } catch {}
 
   memoryStore.roadmaps = memoryStore.roadmaps.filter((r) => r.id !== id);
@@ -390,39 +478,50 @@ export async function deleteRoadmapFromDB(id) {
  * 3. LIBRARY ITEMS (Books, Digital Repositories, Portals)
  * ========================================================================= */
 
-export async function getLibraryItemsFromDB({ category, resourceType, department, search } = {}) {
+export async function getLibraryItemsFromDB({
+  category,
+  resourceType,
+  department,
+  search,
+} = {}) {
   try {
     const { data, error } = await supabase
-      .from('library_items')
-      .select('*')
-      .order('created_at', { ascending: false });
+      .from("library_items")
+      .select("*")
+      .order("created_at", { ascending: false });
 
     if (!error && Array.isArray(data)) {
       if (data.length === 0 && memoryStore.library_items.length > 0) {
         // Seed initial library items to Supabase
         try {
-          await supabase.from('library_items').upsert(
+          await supabase.from("library_items").upsert(
             memoryStore.library_items.map((item) => ({
               id: item.id,
               title: item.title,
-              author: item.author || '',
-              category: item.category || 'General',
-              department: item.department || 'All Departments',
-              resource_type: item.resource_type || item.resourceType || 'book',
+              author: item.author || "",
+              category: item.category || "General",
+              department: item.department || "All Departments",
+              resource_type: item.resource_type || item.resourceType || "book",
               url: item.url,
-              cover_url: item.cover_url || item.coverUrl || '',
-              badge: item.badge || '',
-              description: item.description || '',
-            }))
+              cover_url: item.cover_url || item.coverUrl || "",
+              badge: item.badge || "",
+              description: item.description || "",
+            })),
           );
         } catch {}
       } else if (data.length > 0) {
         let results = data;
         if (resourceType) {
-          results = results.filter((item) => item.resource_type === resourceType);
+          results = results.filter(
+            (item) => item.resource_type === resourceType,
+          );
         }
-        if (department && department !== 'All Departments') {
-          results = results.filter((item) => item.department === department || item.department === 'All Departments');
+        if (department && department !== "All Departments") {
+          results = results.filter(
+            (item) =>
+              item.department === department ||
+              item.department === "All Departments",
+          );
         }
         if (search) {
           const s = search.toLowerCase();
@@ -430,7 +529,7 @@ export async function getLibraryItemsFromDB({ category, resourceType, department
             (item) =>
               item.title?.toLowerCase().includes(s) ||
               item.author?.toLowerCase().includes(s) ||
-              item.description?.toLowerCase().includes(s)
+              item.description?.toLowerCase().includes(s),
           );
         }
         return results;
@@ -443,10 +542,15 @@ export async function getLibraryItemsFromDB({ category, resourceType, department
   // Local fallback
   let list = memoryStore.library_items || [];
   if (resourceType) {
-    list = list.filter((item) => (item.resource_type || item.resourceType) === resourceType);
+    list = list.filter(
+      (item) => (item.resource_type || item.resourceType) === resourceType,
+    );
   }
-  if (department && department !== 'All Departments') {
-    list = list.filter((item) => item.department === department || item.department === 'All Departments');
+  if (department && department !== "All Departments") {
+    list = list.filter(
+      (item) =>
+        item.department === department || item.department === "All Departments",
+    );
   }
   if (search) {
     const s = search.toLowerCase();
@@ -454,7 +558,7 @@ export async function getLibraryItemsFromDB({ category, resourceType, department
       (item) =>
         item.title?.toLowerCase().includes(s) ||
         item.author?.toLowerCase().includes(s) ||
-        item.description?.toLowerCase().includes(s)
+        item.description?.toLowerCase().includes(s),
     );
   }
   return list;
@@ -462,48 +566,57 @@ export async function getLibraryItemsFromDB({ category, resourceType, department
 
 export async function addLibraryItemToDB(itemData) {
   const newItem = {
-    id: itemData.id || `lib-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+    id:
+      itemData.id ||
+      `lib-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
     title: itemData.title?.trim(),
-    author: itemData.author?.trim() || '',
-    category: itemData.category || 'General',
-    department: itemData.department || 'All Departments',
-    resource_type: itemData.resource_type || itemData.resourceType || 'book',
+    author: itemData.author?.trim() || "",
+    category: itemData.category || "General",
+    department: itemData.department || "All Departments",
+    resource_type: itemData.resource_type || itemData.resourceType || "book",
     url: itemData.url?.trim(),
-    cover_url: itemData.cover_url || itemData.coverUrl || '',
-    badge: itemData.badge || '',
-    description: itemData.description?.trim() || '',
+    cover_url: itemData.cover_url || itemData.coverUrl || "",
+    badge: itemData.badge || "",
+    description: itemData.description?.trim() || "",
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   };
 
   try {
-    await supabase.from('library_items').insert([{
-      id: newItem.id,
-      title: newItem.title,
-      author: newItem.author,
-      category: newItem.category,
-      department: newItem.department,
-      resource_type: newItem.resource_type,
-      url: newItem.url,
-      cover_url: newItem.cover_url,
-      badge: newItem.badge,
-      description: newItem.description,
-    }]);
+    await supabase.from("library_items").insert([
+      {
+        id: newItem.id,
+        title: newItem.title,
+        author: newItem.author,
+        category: newItem.category,
+        department: newItem.department,
+        resource_type: newItem.resource_type,
+        url: newItem.url,
+        cover_url: newItem.cover_url,
+        badge: newItem.badge,
+        description: newItem.description,
+      },
+    ]);
   } catch (err) {
-    console.warn('[dbStore] Supabase library insert skipped:', err.message);
+    console.warn("[dbStore] Supabase library insert skipped:", err.message);
   }
 
-  memoryStore.library_items = [newItem, ...memoryStore.library_items.filter((l) => l.id !== newItem.id)];
+  memoryStore.library_items = [
+    newItem,
+    ...memoryStore.library_items.filter((l) => l.id !== newItem.id),
+  ];
   saveLocalStore(memoryStore);
   return newItem;
 }
 
 export async function deleteLibraryItemFromDB(id) {
   try {
-    await supabase.from('library_items').delete().eq('id', id);
+    await supabase.from("library_items").delete().eq("id", id);
   } catch {}
 
-  memoryStore.library_items = memoryStore.library_items.filter((l) => l.id !== id);
+  memoryStore.library_items = memoryStore.library_items.filter(
+    (l) => l.id !== id,
+  );
   saveLocalStore(memoryStore);
   return true;
 }
@@ -515,9 +628,9 @@ export async function deleteLibraryItemFromDB(id) {
 export async function getStudentsFromDB() {
   try {
     const { data, error } = await supabase
-      .from('students')
-      .select('*')
-      .order('created_at', { ascending: false });
+      .from("students")
+      .select("*")
+      .order("created_at", { ascending: false });
 
     if (!error && Array.isArray(data)) {
       return data;
@@ -532,19 +645,21 @@ export async function getStudentsFromDB() {
 export async function addStudentToDB(studentData) {
   const cleanRoll = studentData.roll_number?.trim().toUpperCase();
   const cleanName = studentData.full_name?.trim();
-  const cleanEmail = studentData.email?.trim().toLowerCase() || '';
-  const cleanPhone = studentData.phone_number?.trim() || '';
-  const cleanDept = studentData.department?.trim() || '';
+  const cleanEmail = studentData.email?.trim().toLowerCase() || "";
+  const cleanPhone = studentData.phone_number?.trim() || "";
+  const cleanDept = studentData.department?.trim() || "";
   const cleanYear = studentData.year ? Number(studentData.year) : null;
   const cleanCourses = Array.isArray(studentData.enrolled_courses)
     ? studentData.enrolled_courses.map((c) => String(c).trim()).filter(Boolean)
     : [];
 
   const existingLocal = (memoryStore.students || []).find(
-    (s) => (s.roll_number || '').toLowerCase() === cleanRoll.toLowerCase()
+    (s) => (s.roll_number || "").toLowerCase() === cleanRoll.toLowerCase(),
   );
   if (existingLocal) {
-    throw new Error(`A student with roll number "${cleanRoll}" already exists.`);
+    throw new Error(
+      `A student with roll number "${cleanRoll}" already exists.`,
+    );
   }
 
   const newStudent = {
@@ -562,31 +677,35 @@ export async function addStudentToDB(studentData) {
 
   try {
     const { data, error } = await supabase
-      .from('students')
-      .insert([{
-        roll_number: newStudent.roll_number,
-        full_name: newStudent.full_name,
-        email: newStudent.email || null,
-        phone_number: newStudent.phone_number || null,
-        department: newStudent.department || null,
-        year: newStudent.year,
-        enrolled_courses: newStudent.enrolled_courses,
-      }])
+      .from("students")
+      .insert([
+        {
+          roll_number: newStudent.roll_number,
+          full_name: newStudent.full_name,
+          email: newStudent.email || null,
+          phone_number: newStudent.phone_number || null,
+          department: newStudent.department || null,
+          year: newStudent.year,
+          enrolled_courses: newStudent.enrolled_courses,
+        },
+      ])
       .select()
       .single();
 
     if (error) {
-      if (error.code === '23505') {
-        throw new Error(`A student with roll number "${cleanRoll}" already exists.`);
+      if (error.code === "23505") {
+        throw new Error(
+          `A student with roll number "${cleanRoll}" already exists.`,
+        );
       }
       // If table doesn't exist yet in Supabase, fall through to local store
-      console.warn('[dbStore] Supabase student insert skipped:', error.message);
+      console.warn("[dbStore] Supabase student insert skipped:", error.message);
     } else if (data) {
       return data;
     }
   } catch (err) {
-    if (err.message?.includes('already exists')) throw err;
-    console.warn('[dbStore] Supabase student insert fallback:', err.message);
+    if (err.message?.includes("already exists")) throw err;
+    console.warn("[dbStore] Supabase student insert fallback:", err.message);
   }
 
   memoryStore.students = [newStudent, ...(memoryStore.students || [])];
@@ -596,10 +715,12 @@ export async function addStudentToDB(studentData) {
 
 export async function deleteStudentFromDB(id) {
   try {
-    await supabase.from('students').delete().eq('id', id);
+    await supabase.from("students").delete().eq("id", id);
   } catch {}
 
-  memoryStore.students = (memoryStore.students || []).filter((s) => s.id !== id);
+  memoryStore.students = (memoryStore.students || []).filter(
+    (s) => s.id !== id,
+  );
   saveLocalStore(memoryStore);
   return true;
 }
@@ -607,7 +728,9 @@ export async function deleteStudentFromDB(id) {
 export async function bulkAddStudentsToDB(rows) {
   const existing = await getStudentsFromDB();
   const seenRolls = new Set(
-    existing.map((s) => (s.roll_number || '').trim().toUpperCase()).filter(Boolean)
+    existing
+      .map((s) => (s.roll_number || "").trim().toUpperCase())
+      .filter(Boolean),
   );
 
   const toInsert = [];
@@ -615,8 +738,10 @@ export async function bulkAddStudentsToDB(rows) {
 
   rows.forEach((row, index) => {
     const rowNum = index + 2; // 1-indexed + header row
-    const cleanRoll = String(row.roll_number || '').trim().toUpperCase();
-    const cleanName = String(row.full_name || '').trim();
+    const cleanRoll = String(row.roll_number || "")
+      .trim()
+      .toUpperCase();
+    const cleanName = String(row.full_name || "").trim();
 
     if (!cleanRoll || !cleanName) {
       skippedReasons.push(`Row ${rowNum}: Missing Roll Number or Name`);
@@ -624,30 +749,46 @@ export async function bulkAddStudentsToDB(rows) {
     }
 
     if (seenRolls.has(cleanRoll)) {
-      skippedReasons.push(`Row ${rowNum}: Duplicate Roll Number "${cleanRoll}"`);
+      skippedReasons.push(
+        `Row ${rowNum}: Duplicate Roll Number "${cleanRoll}"`,
+      );
       return;
     }
 
     seenRolls.add(cleanRoll);
 
-    const parsedYear = row.year !== undefined && row.year !== null && String(row.year).trim() !== ''
-      ? Number(String(row.year).replace(/[^0-9]/g, ''))
-      : null;
+    const parsedYear =
+      row.year !== undefined &&
+      row.year !== null &&
+      String(row.year).trim() !== ""
+        ? Number(String(row.year).replace(/[^0-9]/g, ""))
+        : null;
 
     const coursesList = Array.isArray(row.enrolled_courses)
       ? row.enrolled_courses.map((c) => String(c).trim()).filter(Boolean)
-      : typeof row.enrolled_courses === 'string'
-        ? row.enrolled_courses.split(/[,;]/).map((c) => c.trim()).filter(Boolean)
+      : typeof row.enrolled_courses === "string"
+        ? row.enrolled_courses
+            .split(/[,;]/)
+            .map((c) => c.trim())
+            .filter(Boolean)
         : [];
 
     toInsert.push({
       id: `stu-${Date.now()}-${index}-${Math.random().toString(36).substring(2, 6)}`,
       roll_number: cleanRoll,
       full_name: cleanName,
-      email: String(row.email || '').trim().toLowerCase(),
-      phone_number: String(row.phone_number || '').trim(),
-      department: String(row.department || '').trim(),
-      year: parsedYear && Number.isFinite(parsedYear) && parsedYear >= 1 && parsedYear <= 6 ? parsedYear : null,
+      email: String(row.email || "")
+        .trim()
+        .toLowerCase(),
+      phone_number: String(row.phone_number || "").trim(),
+      department: String(row.department || "").trim(),
+      year:
+        parsedYear &&
+        Number.isFinite(parsedYear) &&
+        parsedYear >= 1 &&
+        parsedYear <= 6
+          ? parsedYear
+          : null,
       enrolled_courses: coursesList,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
@@ -675,7 +816,7 @@ export async function bulkAddStudentsToDB(rows) {
     }));
 
     const { data, error } = await supabase
-      .from('students')
+      .from("students")
       .insert(supabaseRows)
       .select();
 
@@ -688,10 +829,16 @@ export async function bulkAddStudentsToDB(rows) {
       };
     }
     if (error) {
-      console.warn('[dbStore] Supabase bulk student insert skipped:', error.message);
+      console.warn(
+        "[dbStore] Supabase bulk student insert skipped:",
+        error.message,
+      );
     }
   } catch (err) {
-    console.warn('[dbStore] Supabase bulk student insert fallback:', err.message);
+    console.warn(
+      "[dbStore] Supabase bulk student insert fallback:",
+      err.message,
+    );
   }
 
   memoryStore.students = [...toInsert, ...(memoryStore.students || [])];

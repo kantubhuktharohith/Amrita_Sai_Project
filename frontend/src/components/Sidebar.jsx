@@ -21,6 +21,7 @@ import {
   Library,
   Briefcase,
   Bot,
+  ScrollText,
 } from "lucide-react";
 import collegeLogo from "@/assets/college-logo.jpg";
 import { Button } from "@/components/ui/button";
@@ -86,7 +87,12 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
           label: "Mock Interviews",
           icon: Bot,
           isSpecial: true,
-          openInNewWindow: true,
+        },
+        {
+          to: "/resume-builder",
+          label: "Resume Builder",
+          icon: ScrollText,
+          badge: "NEW",
         },
         {
           to: "/tech-news",

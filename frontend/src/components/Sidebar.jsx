@@ -70,7 +70,6 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
           to: "/resume-builder",
           label: "Resume Builder",
           icon: ScrollText,
-          badge: "NEW",
         },
         {
           to: "/tech-news",
@@ -171,18 +170,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
                       {item.badge}
                     </span>
                   )}
-                  {item.isSpecial && !item.badge && (
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                        active
-                          ? "bg-primary-foreground/20 text-primary-foreground"
-                          : "bg-primary/15 text-primary"
-                      }`}
-                    >
-                      <Sparkles className="h-3 w-3" />
-                      <span>AI</span>
-                    </span>
-                  )}
+                  
                 </Link>
               );
             })}

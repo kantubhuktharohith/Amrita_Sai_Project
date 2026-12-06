@@ -246,28 +246,14 @@ const ResumeBuilderPage = () => {
         {/* Top Action Bar (hidden when printing) */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-2xl border bg-card p-4 sm:p-5 shadow-card print:hidden">
           <div className="flex items-start sm:items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <FileText className="h-5 w-5" />
-            </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-xl sm:text-2xl font-extrabold text-foreground">
                   Resume Builder
                 </h1>
-                <Badge
-                  variant="outline"
-                  className={`text-xs font-semibold ${
-                    atsScore >= 80
-                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                      : "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                  }`}
-                >
-                  ATS Readiness: {atsScore}%
-                </Badge>
+                
               </div>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-                Build an ATS-friendly resume with live A4 preview. Changes auto-save locally.
-              </p>
+              
             </div>
           </div>
 
@@ -278,11 +264,11 @@ const ResumeBuilderPage = () => {
                 onClick={() => setPageMode("builder")}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
                   pageMode === "builder"
-                    ? "bg-background text-foreground shadow-xs"
+                    ? "bg-background text-primary shadow-xs"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <PenLine className="h-3.5 w-3.5" />
+                
                 Builder
               </button>
               <button
@@ -294,7 +280,7 @@ const ResumeBuilderPage = () => {
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <FileSearch className="h-3.5 w-3.5" />
+                
                 Resume Analyzer
               </button>
             </div>

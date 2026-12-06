@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import Parser from 'rss-parser';
 import { requireAuth } from '../middleware/authMiddleware.js';
+import { getCache, setCache } from '../services/redisCache.js';
 const router = Router();
 const parser = new Parser({
     headers: {
@@ -111,10 +112,10 @@ function formatRelativeTime(dateString) {
         return 'Recent';
     }
 }
-// In-memory cache
-let cachedNews = [];
+// Redis-backed cache (with in-memory fallback)
+const NEWS_CACHE_KEY = 'news:live';
+const CACHE_TTL_SECONDS = 4 * 60; // 4 minutes cache
 let lastFetchedAt = 0;
-const CACHE_TTL_MS = 4 * 60 * 1000; // 4 minutes cache
 async function fetchGoogleNewsRSS(feedUrl, defaultCategory, defaultTag) {
     try {
         const feed = await parser.parseURL(feedUrl);
@@ -446,10 +447,14 @@ async function fetchFromGNews() {
 }
 // Fetch all live streams
 async function aggregateLiveNews(forceRefresh = false) {
-    const now = Date.now();
-    if (!forceRefresh && cachedNews.length > 0 && now - lastFetchedAt < CACHE_TTL_MS) {
-        return cachedNews;
+    if (!forceRefresh) {
+        const cached = await getCache(NEWS_CACHE_KEY);
+        if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
+            lastFetchedAt = cached.lastFetchedAt || Date.now();
+            return cached.items;
+        }
     }
+    const now = Date.now();
     console.log('[NewsService] Refreshing live news feeds from external sources...');
     const [newsApiItems, gnewsItems, vergeItems, techFeed, aiFeed, placementsFeed, cyberFeed, devToItems, hnItems] = await Promise.all([
         fetchFromNewsApi(),
@@ -487,11 +492,13 @@ async function aggregateLiveNews(forceRefresh = false) {
         }
     }
     if (combined.length > 0) {
-        cachedNews = combined;
         lastFetchedAt = now;
-        console.log(`[NewsService] Successfully cached ${cachedNews.length} live news stories.`);
+        await setCache(NEWS_CACHE_KEY, { items: combined, lastFetchedAt: now }, CACHE_TTL_SECONDS);
+        console.log(`[NewsService] Successfully cached ${combined.length} live news stories.`);
+        return combined;
     }
-    return cachedNews;
+    const stale = await getCache(NEWS_CACHE_KEY);
+    return stale?.items || [];
 }
 // GET /api/news
 router.get('/', async (req, res) => {

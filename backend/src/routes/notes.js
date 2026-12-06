@@ -1,8 +1,22 @@
 import { Router } from "express";
 import { supabase, getSupabaseClient } from "../services/supabase.js";
 import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
+import {
+  getOrSetCache,
+  deleteCache,
+  deleteCacheByPrefix,
+} from "../services/redisCache.js";
 
 const router = Router();
+const NOTES_LIST_TTL_SECONDS = 60;
+const NOTES_ITEM_TTL_SECONDS = 120;
+
+async function invalidateNotesCaches() {
+  await Promise.all([
+    deleteCacheByPrefix("notes:"),
+    deleteCache("stats:summary"),
+  ]);
+}
 
 // GET /api/notes - Get notes with optional filtering
 router.get("/", async (req, res) => {
@@ -19,46 +33,69 @@ router.get("/", async (req, res) => {
       orderBy,
     } = req.query;
 
-    let query = supabase.from("notes").select("*", { count: "exact" });
+    const cacheKey = `notes:list:${JSON.stringify({
+      department: department || "",
+      semester: semester || "",
+      subject: subject || "",
+      search: search || "",
+      userId: userId || "",
+      status: status || "",
+      limit: Number(limit),
+      offset: Number(offset),
+      orderBy: orderBy || "",
+    })}`;
 
-    if (orderBy === "downloads") {
-      query = query.order("downloads", { ascending: false });
-    } else {
-      query = query.order("created_at", { ascending: false });
-    }
+    const { data: payload } = await getOrSetCache(
+      cacheKey,
+      NOTES_LIST_TTL_SECONDS,
+      async () => {
+        let query = supabase.from("notes").select("*", { count: "exact" });
 
-    if (department && typeof department === "string") {
-      query = query.eq("department", department);
-    }
-    if (semester && !isNaN(Number(semester))) {
-      query = query.eq("semester", Number(semester));
-    }
-    if (subject && typeof subject === "string") {
-      query = query.ilike("subject", `%${subject}%`);
-    }
-    if (userId && typeof userId === "string") {
-      query = query.eq("user_id", userId);
-    }
-    if (status && typeof status === "string") {
-      query = query.eq("status", status);
-    }
-    if (search && typeof search === "string") {
-      query = query.or(
-        `title.ilike.%${search}%,subject.ilike.%${search}%,description.ilike.%${search}%`,
-      );
-    }
+        if (orderBy === "downloads") {
+          query = query.order("downloads", { ascending: false });
+        } else {
+          query = query.order("created_at", { ascending: false });
+        }
 
-    const { data, error, count } = await query.range(
-      Number(offset),
-      Number(offset) + Number(limit) - 1,
+        if (department && typeof department === "string") {
+          query = query.eq("department", department);
+        }
+        if (semester && !isNaN(Number(semester))) {
+          query = query.eq("semester", Number(semester));
+        }
+        if (subject && typeof subject === "string") {
+          query = query.ilike("subject", `%${subject}%`);
+        }
+        if (userId && typeof userId === "string") {
+          query = query.eq("user_id", userId);
+        }
+        if (status && typeof status === "string") {
+          query = query.eq("status", status);
+        }
+        if (search && typeof search === "string") {
+          query = query.or(
+            `title.ilike.%${search}%,subject.ilike.%${search}%,description.ilike.%${search}%`,
+          );
+        }
+
+        const { data, error, count } = await query.range(
+          Number(offset),
+          Number(offset) + Number(limit) - 1,
+        );
+
+        if (error) throw error;
+
+        return {
+          count,
+          data: data || [],
+        };
+      },
     );
-
-    if (error) throw error;
 
     res.json({
       success: true,
-      count,
-      data: data || [],
+      count: payload.count,
+      data: payload.data,
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -69,13 +106,21 @@ router.get("/", async (req, res) => {
 router.get("/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    const { data: note, error } = await supabase
-      .from("notes")
-      .select("*")
-      .eq("id", id)
-      .single();
+    const { data: note } = await getOrSetCache(
+      `notes:item:${id}`,
+      NOTES_ITEM_TTL_SECONDS,
+      async () => {
+        const { data, error } = await supabase
+          .from("notes")
+          .select("*")
+          .eq("id", id)
+          .single();
+        if (error || !data) return null;
+        return data;
+      },
+    );
 
-    if (error || !note) {
+    if (!note) {
       return res.status(404).json({ success: false, error: "Note not found" });
     }
 
@@ -140,6 +185,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
 
     if (error) throw error;
 
+    await invalidateNotesCaches();
     res.json({ success: true, data });
   } catch (error) {
     console.error("POST /api/notes error:", error);
@@ -201,6 +247,7 @@ router.put("/:id", requireAuth, async (req, res) => {
 
     if (error) throw error;
 
+    await invalidateNotesCaches();
     res.json({ success: true, data });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -242,6 +289,7 @@ router.delete("/:id", requireAuth, async (req, res) => {
     const { error } = await client.from("notes").delete().eq("id", id);
     if (error) throw error;
 
+    await invalidateNotesCaches();
     res.json({ success: true, message: "Note deleted successfully" });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -270,6 +318,7 @@ router.post("/:id/download", async (req, res) => {
 
     if (updateErr) throw updateErr;
 
+    await invalidateNotesCaches();
     res.json({ success: true, downloads: newCount });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });

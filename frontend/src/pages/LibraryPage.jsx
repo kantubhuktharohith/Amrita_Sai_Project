@@ -2,7 +2,15 @@ import { useState, useEffect, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { BookOpen, Search, ExternalLink, Layers, Bookmark, FileText, X } from "lucide-react";
+import {
+  BookOpen,
+  Search,
+  ExternalLink,
+  Layers,
+  Bookmark,
+  FileText,
+  X,
+} from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -52,14 +60,46 @@ const DIGITAL_PORTALS = [
 ];
 
 const ACADEMIC_TOPICS = [
-  { id: "computer_science", label: "Computer Science", query: "computer science" },
-  { id: "data_structures", label: "Data Structures", query: "data structures algorithms" },
-  { id: "operating_systems", label: "Operating Systems", query: "operating systems concepts" },
-  { id: "artificial_intelligence", label: "AI & Machine Learning", query: "artificial intelligence machine learning" },
-  { id: "database_systems", label: "Databases & SQL", query: "database system concepts" },
-  { id: "electronics", label: "Electronics & Circuits", query: "electronic devices circuits" },
-  { id: "engineering_math", label: "Engineering Mathematics", query: "higher engineering mathematics" },
-  { id: "mechanical", label: "Mechanical & Thermal", query: "engineering thermodynamics" },
+  {
+    id: "computer_science",
+    label: "Computer Science",
+    query: "computer science",
+  },
+  {
+    id: "data_structures",
+    label: "Data Structures",
+    query: "data structures algorithms",
+  },
+  {
+    id: "operating_systems",
+    label: "Operating Systems",
+    query: "operating systems concepts",
+  },
+  {
+    id: "artificial_intelligence",
+    label: "AI & Machine Learning",
+    query: "artificial intelligence machine learning",
+  },
+  {
+    id: "database_systems",
+    label: "Databases & SQL",
+    query: "database system concepts",
+  },
+  {
+    id: "electronics",
+    label: "Electronics & Circuits",
+    query: "electronic devices circuits",
+  },
+  {
+    id: "engineering_math",
+    label: "Engineering Mathematics",
+    query: "higher engineering mathematics",
+  },
+  {
+    id: "mechanical",
+    label: "Mechanical & Thermal",
+    query: "engineering thermodynamics",
+  },
 ];
 
 export const LibraryPage = () => {
@@ -92,7 +132,10 @@ export const LibraryPage = () => {
     staleTime: 5 * 60 * 1000,
   });
 
-  const displayPortals = dbLibraryItems && dbLibraryItems.length > 0 ? dbLibraryItems : DIGITAL_PORTALS;
+  const displayPortals =
+    dbLibraryItems && dbLibraryItems.length > 0
+      ? dbLibraryItems
+      : DIGITAL_PORTALS;
 
   // Fetch real books live from Open Library public API
   const fetchRealBooks = useCallback(async (queryText) => {
@@ -100,7 +143,7 @@ export const LibraryPage = () => {
     try {
       const query = queryText?.trim() || "computer science";
       const res = await fetch(
-        `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=18&mode=everything`
+        `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=18&mode=everything`,
       );
       if (!res.ok) throw new Error("Failed to fetch from Open Library");
       const data = await res.json();
@@ -108,7 +151,9 @@ export const LibraryPage = () => {
         const formatted = data.docs.map((doc) => ({
           key: doc.key,
           title: doc.title,
-          author: doc.author_name ? doc.author_name.slice(0, 3).join(", ") : "Various Authors",
+          author: doc.author_name
+            ? doc.author_name.slice(0, 3).join(", ")
+            : "Various Authors",
           firstYear: doc.first_publish_year || "N/A",
           editionCount: doc.edition_count || 1,
           coverId: doc.cover_i,
@@ -119,7 +164,9 @@ export const LibraryPage = () => {
       }
     } catch (err) {
       console.warn("Error fetching real books:", err);
-      toast.error("Could not load online library books. Check internet connection.");
+      toast.error(
+        "Could not load online library books. Check internet connection.",
+      );
     } finally {
       setIsBooksLoading(false);
     }
@@ -146,10 +193,14 @@ export const LibraryPage = () => {
   const toggleBookmark = (key, title) => {
     setSavedBookKeys((prev) => {
       const exists = prev.includes(key);
-      const updated = exists ? prev.filter((item) => item !== key) : [...prev, key];
+      const updated = exists
+        ? prev.filter((item) => item !== key)
+        : [...prev, key];
       try {
         localStorage.setItem("saved_library_books", JSON.stringify(updated));
-      } catch { /* ignore storage errors */ }
+      } catch {
+        /* ignore storage errors */
+      }
       if (exists) {
         toast.info(`Removed "${title}" from your shelf`);
       } else {
@@ -163,12 +214,9 @@ export const LibraryPage = () => {
     <div className="container max-w-7xl mx-auto px-4 py-5 space-y-8 animate-fade-in">
       {/* Header Banner */}
 
-        <div className="mb-6">
-          <h1 className="font-display text-3xl font-bold">
-            Academic Library
-          </h1>
-        </div>
-      
+      <div className="mb-6">
+        <h1 className="font-display text-3xl font-bold">Academic Library</h1>
+      </div>
 
       {/* Navigation Tabs */}
       <div className="flex border-b gap-2 pb-px overflow-x-auto scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
@@ -262,7 +310,10 @@ export const LibraryPage = () => {
           {isBooksLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="p-4 rounded-2xl border bg-card flex gap-4">
+                <div
+                  key={i}
+                  className="p-4 rounded-2xl border bg-card flex gap-4"
+                >
                   <Skeleton className="w-20 h-28 rounded-lg shrink-0" />
                   <div className="space-y-2 flex-1">
                     <Skeleton className="h-4 w-3/4 rounded" />
@@ -319,12 +370,17 @@ export const LibraryPage = () => {
                             }`}
                             title={isSaved ? "Saved" : "Save to shelf"}
                           >
-                            <Bookmark className={`h-3.5 w-3.5 ${isSaved ? "fill-current" : ""}`} />
+                            <Bookmark
+                              className={`h-3.5 w-3.5 ${isSaved ? "fill-current" : ""}`}
+                            />
                           </button>
                         </div>
 
                         <p className="text-xs text-muted-foreground line-clamp-1">
-                          By <span className="text-foreground font-medium">{book.author}</span>
+                          By{" "}
+                          <span className="text-foreground font-medium">
+                            {book.author}
+                          </span>
                         </p>
 
                         <div className="flex items-center gap-2 text-[11px] text-muted-foreground pt-1">
@@ -372,9 +428,12 @@ export const LibraryPage = () => {
           ) : (
             <div className="text-center py-16 px-4 border rounded-3xl bg-card/40">
               <BookOpen className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
-              <h3 className="text-base font-semibold text-foreground">No books found</h3>
+              <h3 className="text-base font-semibold text-foreground">
+                No books found
+              </h3>
               <p className="text-xs text-muted-foreground max-w-sm mx-auto mt-1">
-                Try searching for a different textbook title, author, or keyword.
+                Try searching for a different textbook title, author, or
+                keyword.
               </p>
               <Button
                 variant="outline"
@@ -394,10 +453,15 @@ export const LibraryPage = () => {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <p className="text-xs text-muted-foreground">
-              Official lecture notes, handouts, and textbooks approved by Amrita Sai faculty.
+              Official lecture notes, handouts, and textbooks approved by Amrita
+              Sai faculty.
             </p>
             <Link to="/browse">
-              <Button variant="outline" size="sm" className="rounded-xl text-xs gap-1.5">
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-xl text-xs gap-1.5"
+              >
                 <span>Browse All Notes</span>
                 <ExternalLink className="h-3 w-3" />
               </Button>
@@ -431,7 +495,8 @@ export const LibraryPage = () => {
                       {note.title}
                     </h3>
                     <p className="text-xs text-muted-foreground line-clamp-2">
-                      {note.description || "Campus uploaded syllabus reference material."}
+                      {note.description ||
+                        "Campus uploaded syllabus reference material."}
                     </p>
                   </div>
 
@@ -455,7 +520,9 @@ export const LibraryPage = () => {
           ) : (
             <div className="text-center py-12 border rounded-2xl bg-card/40">
               <FileText className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
-              <p className="text-sm text-muted-foreground">No approved campus notes available yet.</p>
+              <p className="text-sm text-muted-foreground">
+                No approved campus notes available yet.
+              </p>
             </div>
           )}
         </div>
@@ -467,7 +534,8 @@ export const LibraryPage = () => {
           {displayPortals.map((portal) => {
             const title = portal.title || portal.name;
             const desc = portal.description || portal.desc;
-            const badge = portal.badge || portal.category || "Academic Resource";
+            const badge =
+              portal.badge || portal.category || "Academic Resource";
             return (
               <a
                 key={portal.id || portal.name || portal.title}
@@ -478,7 +546,10 @@ export const LibraryPage = () => {
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <Badge variant="secondary" className="text-[10px] font-semibold">
+                    <Badge
+                      variant="secondary"
+                      className="text-[10px] font-semibold"
+                    >
                       {badge}
                     </Badge>
                     <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />

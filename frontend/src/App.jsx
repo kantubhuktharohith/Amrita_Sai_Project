@@ -10,6 +10,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import TopNavbar from "@/components/TopNavbar";
 import Sidebar from "@/components/Sidebar";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import CookieBanner from "@/components/CookieBanner";
 const HomePage = lazy(() => import("./pages/HomePage"));
 const BrowsePage = lazy(() => import("./pages/BrowsePage"));
 const BrowseExamPapersPage = lazy(() => import("./pages/BrowseExamPapersPage"));
@@ -153,6 +154,7 @@ const App = () => (<ThemeProvider>
           <Sonner />
           <BrowserRouter>
             <AppContent />
+            <CookieBanner />
           </BrowserRouter>
         </TooltipProvider>
       </AuthProvider>

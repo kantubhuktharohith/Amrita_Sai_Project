@@ -1,54 +1,92 @@
 import { Router } from 'express';
 import { supabase, getSupabaseClient } from '../services/supabase.js';
 import { requireAuth, requireAdmin } from '../middleware/authMiddleware.js';
+import {
+  getOrSetCache,
+  deleteCache,
+  deleteCacheByPrefix,
+} from '../services/redisCache.js';
 
 const router = Router();
+const EXAM_PAPERS_LIST_TTL_SECONDS = 60;
+const EXAM_PAPERS_ITEM_TTL_SECONDS = 120;
+
+async function invalidateExamPaperCaches() {
+  await Promise.all([
+    deleteCacheByPrefix('exam_papers:'),
+    deleteCache('stats:summary'),
+  ]);
+}
 
 // GET /api/exam-papers - Get exam papers with filtering
 router.get('/', async (req, res) => {
   try {
     const { department, semester, examType, year, search, userId, status, limit = 50, offset = 0, orderBy } = req.query;
 
-    let query = supabase
-      .from('exam_papers')
-      .select('*', { count: 'exact' });
+    const cacheKey = `exam_papers:list:${JSON.stringify({
+      department: department || '',
+      semester: semester || '',
+      examType: examType || '',
+      year: year || '',
+      search: search || '',
+      userId: userId || '',
+      status: status || '',
+      limit: Number(limit),
+      offset: Number(offset),
+      orderBy: orderBy || '',
+    })}`;
 
-    if (orderBy === 'downloads') {
-      query = query.order('downloads', { ascending: false });
-    } else {
-      query = query.order('year', { ascending: false });
-    }
+    const { data: payload } = await getOrSetCache(
+      cacheKey,
+      EXAM_PAPERS_LIST_TTL_SECONDS,
+      async () => {
+        let query = supabase
+          .from('exam_papers')
+          .select('*', { count: 'exact' });
 
-    if (department && typeof department === 'string') {
-      query = query.eq('department', department);
-    }
-    if (semester && !isNaN(Number(semester))) {
-      query = query.eq('semester', Number(semester));
-    }
-    if (examType && typeof examType === 'string') {
-      query = query.eq('exam_type', examType);
-    }
-    if (year && !isNaN(Number(year))) {
-      query = query.eq('year', Number(year));
-    }
-    if (userId && typeof userId === 'string') {
-      query = query.eq('user_id', userId);
-    }
-    if (status && typeof status === 'string') {
-      query = query.eq('status', status);
-    }
-    if (search && typeof search === 'string') {
-      query = query.or(`title.ilike.%${search}%,subject.ilike.%${search}%`);
-    }
+        if (orderBy === 'downloads') {
+          query = query.order('downloads', { ascending: false });
+        } else {
+          query = query.order('year', { ascending: false });
+        }
 
-    const { data, error, count } = await query.range(Number(offset), Number(offset) + Number(limit) - 1);
+        if (department && typeof department === 'string') {
+          query = query.eq('department', department);
+        }
+        if (semester && !isNaN(Number(semester))) {
+          query = query.eq('semester', Number(semester));
+        }
+        if (examType && typeof examType === 'string') {
+          query = query.eq('exam_type', examType);
+        }
+        if (year && !isNaN(Number(year))) {
+          query = query.eq('year', Number(year));
+        }
+        if (userId && typeof userId === 'string') {
+          query = query.eq('user_id', userId);
+        }
+        if (status && typeof status === 'string') {
+          query = query.eq('status', status);
+        }
+        if (search && typeof search === 'string') {
+          query = query.or(`title.ilike.%${search}%,subject.ilike.%${search}%`);
+        }
 
-    if (error) throw error;
+        const { data, error, count } = await query.range(Number(offset), Number(offset) + Number(limit) - 1);
+
+        if (error) throw error;
+
+        return {
+          count,
+          data: data || [],
+        };
+      },
+    );
 
     res.json({
       success: true,
-      count,
-      data: data || [],
+      count: payload.count,
+      data: payload.data,
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -59,13 +97,21 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const { data: paper, error } = await supabase
-      .from('exam_papers')
-      .select('*')
-      .eq('id', id)
-      .single();
+    const { data: paper } = await getOrSetCache(
+      `exam_papers:item:${id}`,
+      EXAM_PAPERS_ITEM_TTL_SECONDS,
+      async () => {
+        const { data, error } = await supabase
+          .from('exam_papers')
+          .select('*')
+          .eq('id', id)
+          .single();
+        if (error || !data) return null;
+        return data;
+      },
+    );
 
-    if (error || !paper) {
+    if (!paper) {
       return res.status(404).json({ success: false, error: 'Exam paper not found' });
     }
 
@@ -119,6 +165,7 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
 
     if (error) throw error;
 
+    await invalidateExamPaperCaches();
     res.json({ success: true, data });
   } catch (error) {
     console.error('POST /api/exam-papers error:', error);
@@ -175,6 +222,7 @@ router.put('/:id', requireAuth, async (req, res) => {
 
     if (error) throw error;
 
+    await invalidateExamPaperCaches();
     res.json({ success: true, data });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -212,6 +260,7 @@ router.delete('/:id', requireAuth, async (req, res) => {
     const { error } = await supabase.from('exam_papers').delete().eq('id', id);
     if (error) throw error;
 
+    await invalidateExamPaperCaches();
     res.json({ success: true, message: 'Exam paper deleted successfully' });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -240,6 +289,7 @@ router.post('/:id/download', async (req, res) => {
 
     if (updateErr) throw updateErr;
 
+    await invalidateExamPaperCaches();
     res.json({ success: true, downloads: newCount });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });

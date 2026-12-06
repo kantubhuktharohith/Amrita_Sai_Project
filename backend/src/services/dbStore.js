@@ -3,6 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { supabase } from "./supabase.js";
 import { INITIAL_COURSES, INITIAL_LIBRARY_ITEMS } from "./seedData.js";
+import { getCache, setCache, deleteCache } from "./redisCache.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -75,25 +76,18 @@ function saveLocalStore(data) {
 
 let memoryStore = loadLocalStore();
 
-const CACHE_TTL_MS = 2 * 60 * 1000;
-const queryCache = {
-  courses: null,
-  roadmaps: null,
-  library_items: null,
-};
+const CACHE_TTL_SECONDS = 2 * 60;
 
-function getCached(key) {
-  const entry = queryCache[key];
-  if (entry && Date.now() < entry.expiresAt) return entry.data;
-  return null;
+async function getCached(key) {
+  return getCache(`db:${key}`);
 }
 
-function setCached(key, data) {
-  queryCache[key] = { data, expiresAt: Date.now() + CACHE_TTL_MS };
+async function setCached(key, data) {
+  await setCache(`db:${key}`, data, CACHE_TTL_SECONDS);
 }
 
-function invalidateCache(key) {
-  queryCache[key] = null;
+async function invalidateCache(key) {
+  await deleteCache(`db:${key}`);
 }
 
 function filterCourses(list, department, search) {
@@ -161,7 +155,7 @@ function filterLibraryItems(list, resourceType, department, search) {
  * ========================================================================= */
 
 export async function getCoursesFromDB({ department, search } = {}) {
-  const cached = getCached("courses");
+  const cached = await getCached("courses");
   if (cached) return filterCourses(cached, department, search);
 
   try {
@@ -178,7 +172,7 @@ export async function getCoursesFromDB({ department, search } = {}) {
         ...c,
         youtube_url: c.youtube_url || localById.get(c.id)?.youtube_url || "",
       }));
-      setCached("courses", all);
+      await setCached("courses", all);
       return filterCourses(all, department, search);
     }
   } catch {
@@ -237,7 +231,7 @@ export async function addCourseToDB(courseData) {
     ),
   ];
   saveLocalStore(memoryStore);
-  invalidateCache("courses");
+  await invalidateCache("courses");
   return newCourse;
 }
 
@@ -248,7 +242,7 @@ export async function deleteCourseFromDB(id) {
 
   memoryStore.courses = memoryStore.courses.filter((c) => c.id !== id);
   saveLocalStore(memoryStore);
-  invalidateCache("courses");
+  await invalidateCache("courses");
   return true;
 }
 
@@ -302,7 +296,7 @@ function mapRoadmapRecord(r, fallbackItem = null) {
 }
 
 export async function getRoadmapsFromDB({ department, category } = {}) {
-  const cached = getCached("roadmaps");
+  const cached = await getCached("roadmaps");
   if (cached) return filterRoadmaps(cached, department, category);
 
   try {
@@ -340,7 +334,7 @@ export async function getRoadmapsFromDB({ department, category } = {}) {
           (memoryStore.roadmaps || []).map((item) => [item.id, item]),
         );
         const all = data.map((r) => mapRoadmapRecord(r, localById.get(r.id)));
-        setCached("roadmaps", all);
+        await setCached("roadmaps", all);
         return filterRoadmaps(all, department, category);
       }
     }
@@ -440,7 +434,7 @@ export async function addRoadmapToDB(roadmapData) {
     ),
   ];
   saveLocalStore(memoryStore);
-  invalidateCache("roadmaps");
+  await invalidateCache("roadmaps");
   return mapRoadmapRecord(newRoadmap);
 }
 
@@ -506,7 +500,7 @@ export async function updateRoadmapInDB(id, updates = {}) {
     r.id === id ? updatedRoadmap : r,
   );
   saveLocalStore(memoryStore);
-  invalidateCache("roadmaps");
+  await invalidateCache("roadmaps");
   return mapRoadmapRecord(updatedRoadmap);
 }
 
@@ -517,7 +511,7 @@ export async function deleteRoadmapFromDB(id) {
 
   memoryStore.roadmaps = memoryStore.roadmaps.filter((r) => r.id !== id);
   saveLocalStore(memoryStore);
-  invalidateCache("roadmaps");
+  await invalidateCache("roadmaps");
   return true;
 }
 
@@ -531,7 +525,7 @@ export async function getLibraryItemsFromDB({
   department,
   search,
 } = {}) {
-  const cached = getCached("library_items");
+  const cached = await getCached("library_items");
   if (cached) return filterLibraryItems(cached, resourceType, department, search);
 
   try {
@@ -560,7 +554,7 @@ export async function getLibraryItemsFromDB({
           );
         } catch {}
       } else if (data.length > 0) {
-        setCached("library_items", data);
+        await setCached("library_items", data);
         return filterLibraryItems(data, resourceType, department, search);
       }
     }
@@ -621,7 +615,7 @@ export async function addLibraryItemToDB(itemData) {
     ),
   ];
   saveLocalStore(memoryStore);
-  invalidateCache("library_items");
+  await invalidateCache("library_items");
   return newItem;
 }
 
@@ -634,7 +628,7 @@ export async function deleteLibraryItemFromDB(id) {
     (l) => l.id !== id,
   );
   saveLocalStore(memoryStore);
-  invalidateCache("library_items");
+  await invalidateCache("library_items");
   return true;
 }
 

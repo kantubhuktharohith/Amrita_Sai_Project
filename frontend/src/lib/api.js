@@ -51,6 +51,7 @@ async function request(endpoint, options = {}) {
     `${API_BASE}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`,
     {
       ...options,
+      credentials: options.credentials || "include",
       headers,
     },
   );

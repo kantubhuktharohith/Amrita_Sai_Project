@@ -3,6 +3,40 @@ import { supabase, getSupabaseClient } from '../services/supabase.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 
 const router = Router();
+const ACCESS_COOKIE = 'amrita_access_token';
+const REFRESH_COOKIE = 'amrita_refresh_token';
+
+function getCookieOptions(maxAgeMs, path = '/') {
+  const isProd = process.env.NODE_ENV === 'production';
+  return {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: isProd,
+    path,
+    maxAge: maxAgeMs,
+  };
+}
+
+function setAuthCookies(res, session) {
+  if (!session?.access_token) return;
+  const expiresInMs = session.expires_in
+    ? Number(session.expires_in) * 1000
+    : 7 * 24 * 60 * 60 * 1000;
+  res.cookie(ACCESS_COOKIE, session.access_token, getCookieOptions(expiresInMs, '/'));
+  if (session.refresh_token) {
+    res.cookie(
+      REFRESH_COOKIE,
+      session.refresh_token,
+      getCookieOptions(30 * 24 * 60 * 60 * 1000, '/api/auth'),
+    );
+  }
+}
+
+function clearAuthCookies(res) {
+  const isProd = process.env.NODE_ENV === 'production';
+  res.clearCookie(ACCESS_COOKIE, { httpOnly: true, sameSite: 'lax', secure: isProd, path: '/' });
+  res.clearCookie(REFRESH_COOKIE, { httpOnly: true, sameSite: 'lax', secure: isProd, path: '/api/auth' });
+}
 
 // POST /api/auth/signup - Register new user
 router.post('/signup', async (req, res) => {
@@ -75,6 +109,10 @@ router.post('/signup', async (req, res) => {
       }
     }
 
+    if (session) {
+      setAuthCookies(res, session);
+    }
+
     res.json({
       success: true,
       user,
@@ -106,6 +144,8 @@ router.post('/login', async (req, res) => {
     if (error) {
       return res.status(400).json({ success: false, error: error.message });
     }
+
+    setAuthCookies(res, data.session);
 
     res.json({
       success: true,
@@ -185,6 +225,8 @@ router.post('/callback', async (req, res) => {
       }
     }
 
+    setAuthCookies(res, data.session);
+
     res.json({
       success: true,
       user: data.user,
@@ -197,6 +239,7 @@ router.post('/callback', async (req, res) => {
 
 // POST /api/auth/logout - Logout user
 router.post('/logout', (_req, res) => {
+  clearAuthCookies(res);
   res.json({ success: true, message: 'Logged out successfully' });
 });
 
@@ -204,11 +247,13 @@ router.post('/logout', (_req, res) => {
 router.get('/session', async (req, res) => {
   try {
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const bearerToken = authHeader && authHeader.startsWith('Bearer ')
+      ? authHeader.split(' ')[1]
+      : null;
+    const token = bearerToken || req.cookies?.[ACCESS_COOKIE] || null;
+    if (!token) {
       return res.json({ success: true, user: null, session: null });
     }
-
-    const token = authHeader.split(' ')[1];
     const { data: { user }, error } = await supabase.auth.getUser(token);
 
     if (error || !user) {

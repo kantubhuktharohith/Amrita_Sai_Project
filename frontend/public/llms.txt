@@ -1,13 +1,14 @@
-# CampusOrbit — Amrita Sai Interact
+# Amrita Sai Interactive — CampusOrbit
 
-> A collaborative notes-sharing, exam paper archive, digital library, and career guidance platform for Amrita Sai Institute of Science and Technology students.
+> A collaborative academic notes-sharing platform, exam paper archive, digital library, structured course hub, and career guidance portal for Amrita Sai Institute of Science and Technology students.
 
 ## Core Resources
 
-- [Home](https://campusorbit.in/): Main student portal and quick access dashboard.
-- [Academics & Notes](/browse): Browse and download semester-wise study notes and academic materials.
-- [Exam Papers](/exam-papers): Access previous year question papers and exam archives.
-- [Courses](/courses): Structured course modules and video lectures.
-- [Digital Library](/library): Reference books and digital library resources.
-- [Career Roadmaps](/roadmaps): Learning paths, interview prep, and placement guidance.
-- [Student Community](/community): Peer Q&A, discussions, and campus support.
+- [Home Portal](https://amritasaiinteractive.vercel.app/): Main student dashboard and quick access hub.
+- [Academics & Notes](https://amritasaiinteractive.vercel.app/browse): Browse and download semester-wise study notes and academic materials.
+- [Exam Papers Archive](https://amritasaiinteractive.vercel.app/exam-papers): Access previous year question papers by department, semester, and exam type.
+- [Free Courses](https://amritasaiinteractive.vercel.app/courses): Structured video course modules with progress tracking.
+- [Digital Library](https://amritasaiinteractive.vercel.app/library): Reference textbooks, Open Library catalog, and open-access academic portals.
+- [Course & Career Roadmaps](https://amritasaiinteractive.vercel.app/roadmaps): Learning paths, interview preparation, and placement guidance.
+- [Interview Prep](https://amritasaiinteractive.vercel.app/interview-prep): Branch-wise placement preparation and frequently asked technical questions.
+- [Student Community](https://amritasaiinteractive.vercel.app/community): Peer Q&A, discussions, and campus academic support.

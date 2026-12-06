@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
-import { motion } from "framer-motion";
 
 export const CareerPathCard = ({ career, onSelect }) => {
   const navigate = useNavigate();
@@ -14,13 +13,9 @@ export const CareerPathCard = ({ career, onSelect }) => {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.3 }}
+    <div
       onClick={handleCardClick}
-      className="group rounded-xl border border-border/80 bg-card p-5 hover:border-primary/60 transition-all cursor-pointer shadow-xs hover:shadow-md flex flex-col justify-between"
+      className="group rounded-xl border border-border/80 bg-card p-5 hover:border-primary/60 transition-all cursor-pointer shadow-xs hover:shadow-md flex flex-col justify-between animate-fade-in"
     >
       <div>
         <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -42,6 +37,6 @@ export const CareerPathCard = ({ career, onSelect }) => {
         <span>Explore Roadmap</span>
         <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
       </div>
-    </motion.div>
+    </div>
   );
 };

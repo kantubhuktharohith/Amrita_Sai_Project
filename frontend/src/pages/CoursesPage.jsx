@@ -5,7 +5,6 @@ import { BookOpen, Search, CheckCircle2, Loader2, Play, ExternalLink, Youtube, C
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { motion } from "framer-motion";
 import { coursesStore } from "@/lib/coursesStore";
 import { getYouTubeInfo } from "@/data/youtubeCourses";
 import { useAuth } from "@/contexts/AuthContext";
@@ -134,17 +133,14 @@ const CoursesPage = () => {
         </div>
       ) : filteredCourses.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCourses.map((c, i) => {
+          {filteredCourses.map((c) => {
             const yt = getYouTubeInfo(c.youtube_url);
             const prog = getCourseProgress(user?.id, c.id, c.topics || []);
 
             return (
-              <motion.div
+              <div
                 key={c.id}
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: i * 0.03 }}
-                className="rounded-2xl border border-border/80 bg-card overflow-hidden shadow-xs flex flex-col justify-between hover:shadow-md hover:border-primary/40 transition-all duration-200"
+                className="rounded-2xl border border-border/80 bg-card overflow-hidden shadow-xs flex flex-col justify-between hover:shadow-md hover:border-primary/40 transition-all duration-200 animate-fade-in"
               >
                 <div>
                   {/* 16:9 YouTube Thumbnail -> Opens Full-Mode Course Player */}
@@ -158,6 +154,10 @@ const CoursesPage = () => {
                         <img
                           src={yt.thumbnailUrl}
                           alt={c.title}
+                          width={480}
+                          height={270}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       ) : (
@@ -300,7 +300,7 @@ const CoursesPage = () => {
                     </a>
                   )}
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>

@@ -12,18 +12,7 @@ try {
   inMemoryRoadmaps = [];
 }
 
-// Background initial sync with database
-(async () => {
-  try {
-    const res = await api.career.getRoadmaps();
-    if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
-      inMemoryRoadmaps = res.data;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(res.data));
-    }
-  } catch (err) {
-    console.debug("[roadmapsStore] Initial background fetch:", err.message);
-  }
-})();
+// Lazy-synced via roadmapsStore.fetchRoadmaps() to avoid duplicate module-load API calls
 
 export const roadmapsStore = {
   // Synchronous read (returns cached database roadmaps)

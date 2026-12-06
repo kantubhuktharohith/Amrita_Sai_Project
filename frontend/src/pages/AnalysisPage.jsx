@@ -11,7 +11,6 @@ import DailyStreakCard from "@/components/DailyStreakCard";
 import { toast } from "sonner";
 import { Clock, BookOpen, GraduationCap, Sparkles, Play, Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
 
 const AnalysisPage = () => {
   const { user } = useAuth();
@@ -151,11 +150,8 @@ const AnalysisPage = () => {
   return (
     <div className="min-h-full py-8 px-4 md:px-8 max-w-7xl mx-auto space-y-6">
       {/* ================= HERO WELCOME ================= */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="rounded-2xl border border-border/80 bg-card p-6 md:p-8 shadow-xs relative overflow-hidden"
+      <div
+        className="rounded-2xl border border-border/80 bg-card p-6 md:p-8 shadow-xs relative overflow-hidden animate-fade-in"
       >
         <div className="relative z-10 max-w-2xl space-y-2">
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
@@ -177,17 +173,14 @@ const AnalysisPage = () => {
             </Link>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* ================= 4 STAT METRICS ================= */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {statCards.map((card, i) => (
-          <motion.div
+        {statCards.map((card) => (
+          <div
             key={card.title}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: i * 0.05 }}
-            className="rounded-2xl border border-border/70 bg-card p-5 shadow-xs flex items-start justify-between"
+            className="rounded-2xl border border-border/70 bg-card p-5 shadow-xs flex items-start justify-between animate-fade-in"
           >
             <div className="space-y-1">
               <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -201,7 +194,7 @@ const AnalysisPage = () => {
             <div className={`p-2.5 rounded-xl ${card.bg} ${card.color}`}>
               <card.icon className="h-5 w-5" />
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
 

@@ -7,7 +7,7 @@ import { VitePWA } from "vite-plugin-pwa";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(() => ({
   server: {
     host: "::",
     port: 8080,
@@ -26,19 +26,36 @@ export default defineConfig(({ mode }) => ({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "robots.txt", "llms.txt", ".well-known/ard.json"],
+      injectRegister: "script-defer",
+      includeAssets: [
+        "favicon.ico",
+        "robots.txt",
+        "sitemap.xml",
+        "llms.txt",
+        "og-image.jpg",
+        ".well-known/ard.json",
+      ],
       workbox: {
-        navigateFallbackDenylist: [/^\/api/, /^\/~oauth/, /^\/auth/, /^\/\.well-known/, /^\/llms\.txt/],
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff2}"],
+        navigateFallbackDenylist: [
+          /^\/api/,
+          /^\/~oauth/,
+          /^\/auth/,
+          /^\/\.well-known/,
+          /^\/llms\.txt/,
+          /^\/sitemap\.xml/,
+          /^\/robots\.txt/,
+        ],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,avif,woff2}"],
+        globIgnores: ["**/pdf-*.js"],
         cleanupOutdatedCaches: true,
       },
       manifest: {
-        name: "CampusOrbit - Student Learning & Career Ecosystem",
+        name: "Amrita Sai Interactive — CampusOrbit",
         short_name: "CampusOrbit",
         description:
-          "A collaborative notes-sharing and career guidance platform for Amrita Sai Institute students",
-        theme_color: "#f97316",
-        background_color: "#0c0a09",
+          "A collaborative notes-sharing, exam paper archive, digital library, and career guidance platform for Amrita Sai Institute students.",
+        theme_color: "#16833c",
+        background_color: "#f8faf9",
         display: "standalone",
         orientation: "portrait-primary",
         scope: "/",
@@ -55,32 +72,21 @@ export default defineConfig(({ mode }) => ({
         ],
       },
     }),
-  ].filter(Boolean),
+  ],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
   },
   build: {
+    cssMinify: true,
+    minify: "esbuild",
     rollupOptions: {
       output: {
         manualChunks: {
           "react-vendor": ["react", "react-dom", "react-router-dom"],
           "query-vendor": ["@tanstack/react-query"],
-          "motion-vendor": ["framer-motion"],
-          "ui-vendor": [
-            "@radix-ui/react-alert-dialog",
-            "@radix-ui/react-avatar",
-            "@radix-ui/react-dialog",
-            "@radix-ui/react-dropdown-menu",
-            "@radix-ui/react-label",
-            "@radix-ui/react-select",
-            "@radix-ui/react-slot",
-            "@radix-ui/react-tabs",
-            "@radix-ui/react-toast",
-            "@radix-ui/react-tooltip",
-            "sonner",
-          ],
+          "pdf-vendor": ["pdfjs-dist"],
         },
       },
     },

@@ -174,6 +174,7 @@ const DocumentViewerPage = () => {
             className="text-white hover:bg-neutral-800 rounded-md h-9 w-9"
             onClick={toggleFullscreen}
             title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+            aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
           >
             {isFullscreen ? (
               <Minimize2 className="h-4 w-4" />

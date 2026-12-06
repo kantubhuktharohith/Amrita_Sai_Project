@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { Search, Send, Sparkles, HelpCircle, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
-import { AnimatePresence } from "framer-motion";
 
 const CommunityPage = () => {
   const { user } = useAuth();
@@ -260,7 +259,6 @@ const CommunityPage = () => {
             {/* Posts Feed */}
             {filteredQuestions.length > 0 ? (
               <div className="space-y-3">
-                <AnimatePresence>
                   {filteredQuestions.map((question) => (
                     <QuestionCard
                       key={question.id}
@@ -268,7 +266,6 @@ const CommunityPage = () => {
                       onVote={handleVote}
                     />
                   ))}
-                </AnimatePresence>
               </div>
             ) : (
               <div className="rounded-xl border bg-card p-12 text-center shadow-xs">

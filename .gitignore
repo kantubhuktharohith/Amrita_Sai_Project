@@ -26,6 +26,9 @@ dist/
 !**/.gitignore
 !.env.example
 !**/.env.example
+!.well-known/
+!**/.well-known/
+!**/.well-known/**
 
 # Logs
 logs

@@ -12,18 +12,7 @@ try {
   inMemoryCourses = [];
 }
 
-// Background initial sync with database
-(async () => {
-  try {
-    const res = await api.courses.list();
-    if (res?.data && Array.isArray(res.data)) {
-      inMemoryCourses = res.data;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(res.data));
-    }
-  } catch (err) {
-    console.debug("[coursesStore] Initial background fetch:", err.message);
-  }
-})();
+// Lazy-synced via coursesStore.fetchCourses() to avoid duplicate module-load API calls
 
 export const coursesStore = {
   // Synchronous read (returns cached database courses)

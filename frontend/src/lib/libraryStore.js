@@ -12,18 +12,7 @@ try {
   inMemoryLibrary = [];
 }
 
-// Background initial sync with database
-(async () => {
-  try {
-    const res = await api.library.list();
-    if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
-      inMemoryLibrary = res.data;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(res.data));
-    }
-  } catch (err) {
-    console.debug("[libraryStore] Initial background fetch:", err.message);
-  }
-})();
+// Lazy-synced via libraryStore.fetchLibraryItems() to avoid duplicate module-load API calls
 
 export const libraryStore = {
   // Synchronous read (returns cached database library items)

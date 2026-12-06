@@ -33,6 +33,7 @@ export const AnswerItem = ({
           onClick={() => onUpvote(answer.id)}
           className="h-6 w-6 rounded flex items-center justify-center text-muted-foreground hover:text-orange-500 hover:bg-orange-500/10 transition-colors"
           title="Upvote comment"
+          aria-label="Upvote comment"
         >
           <ChevronUp className="h-4 w-4" />
         </button>
@@ -44,6 +45,7 @@ export const AnswerItem = ({
           onClick={() => toast.info("Downvoted")}
           className="h-6 w-6 rounded flex items-center justify-center text-muted-foreground hover:text-blue-500 hover:bg-blue-500/10 transition-colors"
           title="Downvote comment"
+          aria-label="Downvote comment"
         >
           <ChevronDown className="h-4 w-4" />
         </button>
@@ -160,6 +162,7 @@ export const QuestionCard = ({ question, onVote }) => {
               : "text-muted-foreground hover:text-orange-500 hover:bg-orange-500/10"
           }`}
           title="Upvote"
+          aria-label="Upvote post"
         >
           <ChevronUp className="h-5 w-5" />
         </button>
@@ -185,6 +188,7 @@ export const QuestionCard = ({ question, onVote }) => {
               : "text-muted-foreground hover:text-blue-500 hover:bg-blue-500/10"
           }`}
           title="Downvote"
+          aria-label="Downvote post"
         >
           <ChevronDown className="h-5 w-5" />
         </button>

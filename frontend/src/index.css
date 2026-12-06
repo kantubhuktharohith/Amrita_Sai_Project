@@ -1,9 +1,8 @@
-/* Google Fonts loaded non-blocking in index.html */
+/* Self-hosted Product Sans fonts (preloaded in index.html) */
 
 @font-face {
   font-family: "Product Sans";
-  src: url("/fonts/ProductSans-Regular.woff2") format("woff2"),
-       url("https://cdn.jsdelivr.net/gh/mattketmo/product-sans@gh-pages/ProductSans-Regular.woff2") format("woff2");
+  src: url("/fonts/ProductSans-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -11,8 +10,7 @@
 
 @font-face {
   font-family: "Product Sans";
-  src: url("/fonts/ProductSans-Italic.woff2") format("woff2"),
-      url("https://cdn.jsdelivr.net/gh/mattketmo/product-sans@gh-pages/ProductSans-Italic.woff2") format("woff2");
+  src: url("/fonts/ProductSans-Italic.woff2") format("woff2");
   font-weight: 400;
   font-style: italic;
   font-display: swap;
@@ -20,8 +18,7 @@
 
 @font-face {
   font-family: "Product Sans";
-  src: url("/fonts/ProductSans-Medium.woff") format("woff"),
-      url("https://fonts.cdnfonts.com/s/14955/ProductSans-Medium.woff") format("woff");
+  src: url("/fonts/ProductSans-Medium.woff") format("woff");
   font-weight: 500 600;
   font-style: normal;
   font-display: swap;
@@ -29,8 +26,7 @@
 
 @font-face {
   font-family: "Product Sans";
-  src: url("/fonts/ProductSans-Bold.woff2") format("woff2"),
-      url("https://cdn.jsdelivr.net/gh/mattketmo/product-sans@gh-pages/ProductSans-Bold.woff2") format("woff2");
+  src: url("/fonts/ProductSans-Bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;

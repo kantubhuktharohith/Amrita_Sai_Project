@@ -3,46 +3,101 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
-      media="print"
-      onload="this.media='all'"
+      rel="preload"
+      href="/fonts/ProductSans-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
-      />
-    </noscript>
+    <link
+      rel="preload"
+      href="/fonts/ProductSans-Bold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      imagesrcset="/images/hero-academics-400.avif 400w, /images/hero-academics-640.avif 640w"
+      imagesizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+      fetchpriority="high"
+    />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#f97316" />
+    <meta name="theme-color" content="#16833c" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/pwa-192x192.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <title>CampusOrbit</title>
+    <link rel="canonical" href="https://amritasaiinteractive.vercel.app/" />
+    <link
+      rel="ard"
+      href="/.well-known/ard.json"
+      type="application/ai-catalog+json"
+    />
+    <title>Amrita Sai Interactive — CampusOrbit Student Portal</title>
     <meta
       name="description"
-      content="A collaborative notes-sharing platform for Amrita Sai Institute of Science and Technology students."
+      content="Access Amrita Sai Institute of Science and Technology study notes, previous exam papers, free courses, digital library, career roadmaps, and student community on CampusOrbit."
     />
-    <meta name="author" content="CampusOrbit" />
+    <meta name="author" content="Amrita Sai Interactive" />
+    <meta name="robots" content="index, follow" />
 
-    <meta property="og:title" content="CampusOrbit - Amrita Sai Study Hub" />
+    <meta
+      property="og:title"
+      content="Amrita Sai Interactive — CampusOrbit Student Portal"
+    />
     <meta
       property="og:description"
-      content="Browse, upload, and download academic notes for Amrita Sai Institute."
+      content="Browse academic notes, previous exam papers, free courses, digital library resources, and career roadmaps for Amrita Sai Institute students."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/favicon.ico" />
+    <meta property="og:url" content="https://amritasaiinteractive.vercel.app/" />
+    <meta property="og:site_name" content="Amrita Sai Interactive" />
+    <meta
+      property="og:image"
+      content="https://amritasaiinteractive.vercel.app/og-image.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@Lovable" />
-    <meta name="twitter:image" content="/favicon.ico" />
+    <meta
+      name="twitter:title"
+      content="Amrita Sai Interactive — CampusOrbit Student Portal"
+    />
+    <meta
+      name="twitter:description"
+      content="Collaborative academic notes, exam papers, digital library, and career guidance for Amrita Sai Institute students."
+    />
+    <meta
+      name="twitter:image"
+      content="https://amritasaiinteractive.vercel.app/og-image.jpg"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://amritasaiinteractive.vercel.app/#website",
+            "name": "Amrita Sai Interactive — CampusOrbit",
+            "url": "https://amritasaiinteractive.vercel.app/",
+            "description": "Collaborative academic notes, previous exam papers, digital library, courses, and career guidance platform for Amrita Sai Institute of Science and Technology students."
+          },
+          {
+            "@type": "EducationalOrganization",
+            "@id": "https://amritasaiinteractive.vercel.app/#organization",
+            "name": "Amrita Sai Institute of Science and Technology — CampusOrbit",
+            "url": "https://amritasaiinteractive.vercel.app/",
+            "logo": "https://amritasaiinteractive.vercel.app/pwa-512x512.png"
+          }
+        ]
+      }
+    </script>
   </head>
 
   <body>

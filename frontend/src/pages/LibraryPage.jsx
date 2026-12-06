@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import {
   BookOpen,
   Search,
@@ -329,12 +328,9 @@ export const LibraryPage = () => {
               {books.map((book) => {
                 const isSaved = savedBookKeys.includes(book.key);
                 return (
-                  <motion.div
+                  <div
                     key={book.key}
-                    layout
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="group relative flex flex-col justify-between rounded-2xl border bg-card p-5 hover:border-primary/40 hover:shadow-lg transition-all"
+                    className="group relative flex flex-col justify-between rounded-2xl border bg-card p-5 hover:border-primary/40 hover:shadow-lg transition-all animate-fade-in"
                   >
                     <div className="flex gap-4">
                       {/* Real Book Cover or Fallback */}
@@ -342,9 +338,12 @@ export const LibraryPage = () => {
                         {book.coverId ? (
                           <img
                             src={`https://covers.openlibrary.org/b/id/${book.coverId}-M.jpg`}
-                            alt={book.title}
+                            alt={`Book cover for ${book.title}`}
+                            width={80}
+                            height={112}
                             className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-300"
                             loading="lazy"
+                            decoding="async"
                             onError={(e) => {
                               e.currentTarget.style.display = "none";
                             }}
@@ -369,6 +368,7 @@ export const LibraryPage = () => {
                                 : "text-muted-foreground hover:text-foreground border-border"
                             }`}
                             title={isSaved ? "Saved" : "Save to shelf"}
+                            aria-label={isSaved ? `Remove ${book.title} from shelf` : `Save ${book.title} to shelf`}
                           >
                             <Bookmark
                               className={`h-3.5 w-3.5 ${isSaved ? "fill-current" : ""}`}
@@ -421,7 +421,7 @@ export const LibraryPage = () => {
                         <ExternalLink className="h-3 w-3" />
                       </a>
                     </div>
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>

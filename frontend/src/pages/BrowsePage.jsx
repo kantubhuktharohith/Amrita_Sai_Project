@@ -1,7 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
 import SearchBar from "@/components/SearchBar";
 import FilterPanel from "@/components/FilterPanel";
 import NoteCard from "@/components/NoteCard";
@@ -97,8 +96,8 @@ const BrowsePage = () => {
               <X className="h-3.5 w-3.5"/>
             </Button>)}
         </div>
-        <AnimatePresence>
-          {(filtersOpen || !isMobile) && (<motion.div initial={isMobile ? { height: 0, opacity: 0 } : false} animate={{ height: "auto", opacity: 1 }} exit={isMobile ? { height: 0, opacity: 0 } : undefined} transition={{ duration: 0.2 }} className="overflow-hidden">
+        {(filtersOpen || !isMobile) && (
+          <div className="overflow-hidden animate-fade-in">
               <div className="flex flex-wrap items-center gap-3">
                 <FilterPanel department={department} semester={semester} year={year} onDepartmentChange={setDepartment} onSemesterChange={setSemester} onYearChange={setYear}/>
                 <div className="hidden md:flex md:items-center md:gap-3">
@@ -120,8 +119,7 @@ const BrowsePage = () => {
                     </Button>)}
                 </div>
               </div>
-            </motion.div>)}
-        </AnimatePresence>
+            </div>)}
       </div>
 
       {!isLoading && filtered.length > 0 && (<p className="mb-4 text-sm text-muted-foreground">{filtered.length} result{filtered.length !== 1 ? "s" : ""}</p>)}

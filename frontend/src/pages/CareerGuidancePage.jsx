@@ -6,7 +6,6 @@ import { CareerPathCard } from "@/components/CareerComponents";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { HelpCircle, Search } from "lucide-react";
-import { AnimatePresence } from "framer-motion";
 
 const CareerGuidancePage = () => {
     const navigate = useNavigate();
@@ -90,7 +89,6 @@ const CareerGuidancePage = () => {
             {/* Career Cards Grid */}
             {filteredCareers.length > 0 ? (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                <AnimatePresence>
                   {filteredCareers.map((career) => (
                     <CareerPathCard
                       key={career.id}
@@ -98,7 +96,6 @@ const CareerGuidancePage = () => {
                       onSelect={handleOpenDetail}
                     />
                   ))}
-                </AnimatePresence>
               </div>
             ) : (
               <div className="rounded-xl border bg-card p-12 text-center">

@@ -1,0 +1,29 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:amritasaiinteractive.vercel.app:campusorbit:llms-txt",
+      "displayName": "Amrita Sai Interactive — CampusOrbit Documentation",
+      "description": "Machine-readable overview of Amrita Sai Interactive academic notes, exam papers, digital library, courses, career roadmaps, and community resources.",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
+      "url": "https://amritasaiinteractive.vercel.app/llms.txt",
+      "tags": ["education", "campus", "notes", "exam-papers", "courses", "roadmaps"],
+      "representativeQueries": [
+        "Find Amrita Sai Institute study notes and semester materials",
+        "Access previous year exam papers and digital library resources",
+        "Explore engineering career roadmaps and student community support"
+      ]
+    },
+    {
+      "identifier": "urn:air:amritasaiinteractive.vercel.app:campusorbit:academics",
+      "displayName": "Amrita Sai Academic Notes & Exam Papers",
+      "description": "Browse semester-wise academic notes and previous year question papers across engineering branches.",
+      "type": "application/ai-catalog+json",
+      "url": "https://amritasaiinteractive.vercel.app/browse",
+      "tags": ["notes", "academics", "exam-papers"],
+      "representativeQueries": [
+        "Browse CSE, ECE, and engineering semester study notes",
+        "Download previous university exam question papers"
+      ]
+    }
+  ]
+}

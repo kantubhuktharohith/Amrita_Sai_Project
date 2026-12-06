@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { motion, AnimatePresence } from "framer-motion";
 import { BRANCH_INTERVIEW_PREP } from "@/data/careerData";
 
 const BRANCHES = [
@@ -56,15 +55,10 @@ export const BranchInterviewPrepView = () => {
         </div>
       </div>
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={selectedBranch}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -12 }}
-          transition={{ duration: 0.25 }}
-          className="space-y-8"
-        >
+      <div
+        key={selectedBranch}
+        className="space-y-8 animate-fade-in"
+      >
           {/* Top Info Banner */}
           <div className="rounded-xl border bg-card p-5 sm:p-6 shadow-card">
             {/* Top Recruiters */}
@@ -173,8 +167,7 @@ export const BranchInterviewPrepView = () => {
               ))}
             </div>
           </div>
-        </motion.div>
-      </AnimatePresence>
+        </div>
     </div>
   );
 };

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import collegeLogo from "@/assets/college-logo.jpg";
+import collegeLogo from "@/assets/college-logo.webp";
 import { DEPARTMENTS } from "@/data/academicConstants";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -87,7 +87,7 @@ const SignupPage = () => {
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl overflow-hidden">
-            <img src={collegeLogo} alt="College Logo" className="h-full w-full object-cover" />
+            <img src={collegeLogo} alt="Amrita Sai Institute Logo" width={48} height={48} decoding="async" className="h-full w-full object-cover" />
           </div>
           <h1 className="font-display text-2xl font-bold">Create an account</h1>
           <p className="text-sm text-muted-foreground">Join CampusOrbit and start sharing notes</p>

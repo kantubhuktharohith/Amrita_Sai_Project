@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Home, BookOpen, GraduationCap, Newspaper, Compass, MessageSquare, Upload, FileText, FolderUp, User, Shield, LogOut, LogIn, X, Sparkles, BarChart3, BookMarked, Library, Briefcase, Bot, ScrollText } from "lucide-react";
-import collegeLogo from "@/assets/college-logo.jpg";
+import collegeLogo from "@/assets/college-logo.webp";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
@@ -120,7 +120,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
       <div className="flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-2 px-3 space-y-3">
         {navSections.map((section) => (
           <div key={section.title} className="space-y-0.5">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70 px-3 py-1">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-3 py-1">
               {section.title}
             </div>
             {section.items.map((item) => {
@@ -219,6 +219,8 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
                 <Link
                   key={item.to}
                   to={item.to}
+                  aria-label={item.label}
+                  title={item.label}
                   target={item.openInNewWindow ? "_blank" : undefined}
                   rel={item.openInNewWindow ? "noopener noreferrer" : undefined}
                   className={`flex items-center justify-center w-9 h-9 rounded-xl ${
@@ -227,7 +229,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
                       : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
                   }`}
                 >
-                  <Icon className="h-4.5 w-4.5" />
+                  <Icon className="h-4.5 w-4.5" aria-hidden="true" />
                 </Link>
               );
             })}
@@ -241,16 +243,20 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
           <button
             type="button"
             onClick={signOut}
+            aria-label="Log out"
+            title="Log out"
             className="flex items-center justify-center w-9 h-9 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
           >
-            <LogOut className="h-4.5 w-4.5" />
+            <LogOut className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
         ) : (
           <Link
             to="/login"
+            aria-label="Sign in"
+            title="Sign in"
             className="flex items-center justify-center w-9 h-9 rounded-xl text-muted-foreground hover:bg-primary/10 hover:text-primary"
           >
-            <LogIn className="h-4.5 w-4.5" />
+            <LogIn className="h-4.5 w-4.5" aria-hidden="true" />
           </Link>
         )}
       </div>
@@ -276,6 +282,9 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
                 <img
                   src={collegeLogo}
                   alt="CampusOrbit Logo"
+                  width={32}
+                  height={32}
+                  decoding="async"
                   className="h-8 w-8 rounded-lg object-cover"
                 />
                 <div>
@@ -293,6 +302,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
                 onClick={() => setMobileOpen && setMobileOpen(false)}
                 className="h-8 w-8 rounded-md"
                 title="Close menu"
+                aria-label="Close navigation menu"
               >
                 <X className="h-5 w-5" />
               </Button>

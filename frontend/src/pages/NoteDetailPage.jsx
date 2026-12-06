@@ -116,12 +116,12 @@ const NoteDetailPage = () => {
               <Pencil className="h-4 w-4"/>
             </Button>)}
 
-          <Button variant="ghost" size="icon" className="text-white hover:bg-neutral-800 rounded-md border border-neutral-700 h-9 w-9" onClick={handleDownload} title="Download in application">
-            <Download className="h-4 w-4"/>
+          <Button variant="ghost" size="icon" className="text-white hover:bg-neutral-800 rounded-md border border-neutral-700 h-9 w-9" onClick={handleDownload} title="Download in application" aria-label="Download note">
+            <Download className="h-4 w-4" aria-hidden="true"/>
           </Button>
 
-          <Button variant="ghost" size="icon" className="text-white hover:bg-neutral-800 rounded-md h-9 w-9" onClick={toggleFullscreen} title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
-            {isFullscreen ? (<Minimize2 className="h-4 w-4"/>) : (<Maximize2 className="h-4 w-4"/>)}
+          <Button variant="ghost" size="icon" className="text-white hover:bg-neutral-800 rounded-md h-9 w-9" onClick={toggleFullscreen} title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"} aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}>
+            {isFullscreen ? (<Minimize2 className="h-4 w-4" aria-hidden="true"/>) : (<Maximize2 className="h-4 w-4" aria-hidden="true"/>)}
           </Button>
         </div>
       </div>

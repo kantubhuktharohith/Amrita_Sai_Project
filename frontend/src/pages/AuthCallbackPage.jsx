@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, setStoredSession } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
@@ -9,42 +9,67 @@ const AuthCallbackPage = () => {
   const navigate = useNavigate();
   const { refreshSession } = useAuth();
   const [errorMsg, setErrorMsg] = useState("");
+  const handledRef = useRef(false);
 
   useEffect(() => {
+    if (handledRef.current) return;
+    handledRef.current = true;
+
+    const finishLogin = async () => {
+      const isAdmin = await api.auth.isAdmin();
+      if (isAdmin) {
+        await api.auth.logout();
+        toast.error("Admin accounts can only access the Admin Panel (/admin).");
+        navigate("/admin", { replace: true });
+        return;
+      }
+      await refreshSession();
+      toast.success("Signed in with Google successfully!");
+      navigate("/", { replace: true });
+    };
+
     const handleAuth = async () => {
       try {
-        // 1. Check for access_token in URL hash fragment (#access_token=...&refresh_token=...)
         const hash = window.location.hash.substring(1);
-        if (hash) {
-          const hashParams = new URLSearchParams(hash);
-          const accessToken = hashParams.get("access_token");
-          const refreshToken = hashParams.get("refresh_token");
+        const hashParams = new URLSearchParams(hash);
+        const searchParams = new URLSearchParams(window.location.search);
 
-          if (accessToken) {
-            setStoredSession({ access_token: accessToken, refresh_token: refreshToken });
-            await refreshSession();
-            toast.success("Signed in with Google successfully!");
-            navigate("/", { replace: true });
+        const oauthError =
+          hashParams.get("error_description") ||
+          hashParams.get("error") ||
+          searchParams.get("error_description") ||
+          searchParams.get("error");
+
+        if (oauthError) {
+          throw new Error(oauthError);
+        }
+
+        // 1. Implicit flow: access_token in URL hash fragment (#access_token=...&refresh_token=...)
+        const accessToken = hashParams.get("access_token");
+        if (accessToken) {
+          const refreshToken = hashParams.get("refresh_token");
+          const expiresIn = hashParams.get("expires_in");
+          window.history.replaceState(null, "", window.location.pathname);
+
+          const res = await api.auth.syncOAuthSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+            expires_in: expiresIn,
+          });
+          if (res?.session) {
+            setStoredSession(res.session);
+            await finishLogin();
             return;
           }
         }
 
-        // 2. Check for code in query search parameters (?code=...)
-        const searchParams = new URLSearchParams(window.location.search);
+        // 2. PKCE flow: code in query search parameters (?code=...)
         const code = searchParams.get("code");
-        const error = searchParams.get("error_description") || searchParams.get("error");
-
-        if (error) {
-          throw new Error(error);
-        }
-
         if (code) {
           const res = await api.auth.exchangeOAuthCode(code);
           if (res?.session) {
             setStoredSession(res.session);
-            await refreshSession();
-            toast.success("Signed in with Google successfully!");
-            navigate("/", { replace: true });
+            await finishLogin();
             return;
           }
         }

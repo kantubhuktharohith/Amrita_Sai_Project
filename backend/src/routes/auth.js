@@ -157,16 +157,53 @@ router.post('/login', async (req, res) => {
   }
 });
 
+async function ensureOAuthProfile(user, accessToken) {
+  if (!user?.id) return;
+  const metadata = user.user_metadata || {};
+  const fullName = metadata.full_name || metadata.name || user.email?.split('@')[0] || 'Student';
+  const avatarUrl = metadata.avatar_url || metadata.picture || null;
+  const client = accessToken ? getSupabaseClient(accessToken) : supabase;
+
+  try {
+    const { data: existing } = await client
+      .from('profiles')
+      .select('user_id, full_name, avatar_url')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (!existing) {
+      await client.from('profiles').insert({
+        user_id: user.id,
+        full_name: fullName,
+        avatar_url: avatarUrl,
+        updated_at: new Date().toISOString(),
+      });
+      return;
+    }
+
+    const patch = {};
+    if (!existing.full_name && fullName) patch.full_name = fullName;
+    if (!existing.avatar_url && avatarUrl) patch.avatar_url = avatarUrl;
+    if (Object.keys(patch).length > 0) {
+      patch.updated_at = new Date().toISOString();
+      await client.from('profiles').update(patch).eq('user_id', user.id);
+    }
+  } catch (profileErr) {
+    console.warn('Profile sync on OAuth callback:', profileErr.message);
+  }
+}
+
 // GET /api/auth/google - Generate Google OAuth login URL
 router.get('/google', async (req, res) => {
   try {
-    const origin = req.headers.origin || req.headers.referer || process.env.CLIENT_URL || 'http://localhost:8081';
-    let cleanOrigin = 'http://localhost:8081';
+    const defaultOrigin = process.env.CLIENT_URL || 'http://localhost:8080';
+    const origin = req.headers.origin || req.headers.referer || defaultOrigin;
+    let cleanOrigin = defaultOrigin;
     try {
       const parsed = new URL(origin);
       cleanOrigin = `${parsed.protocol}//${parsed.host}`;
     } catch {
-      cleanOrigin = process.env.CLIENT_URL || 'http://localhost:8081';
+      cleanOrigin = defaultOrigin;
     }
 
     const redirectTo = req.query.redirectTo || `${cleanOrigin}/auth/callback`;
@@ -192,45 +229,44 @@ router.get('/google', async (req, res) => {
   }
 });
 
-// POST /api/auth/callback - Exchange OAuth code for session (PKCE flow)
+// POST /api/auth/callback - Complete OAuth flow (PKCE code or implicit access_token)
 router.post('/callback', async (req, res) => {
   try {
-    const { code } = req.body;
-    if (!code) {
-      return res.status(400).json({ success: false, error: 'Code is required' });
-    }
+    const { code, access_token: accessToken, refresh_token: refreshToken, expires_in: expiresIn } = req.body || {};
 
-    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-    if (error) {
-      return res.status(400).json({ success: false, error: error.message });
-    }
+    let user = null;
+    let session = null;
 
-    if (data.user) {
-      const metadata = data.user.user_metadata || {};
-      const fullName = metadata.full_name || metadata.name || data.user.email?.split('@')[0];
-      const avatarUrl = metadata.avatar_url || metadata.picture || null;
-
-      try {
-        await supabase.from('profiles').upsert(
-          {
-            user_id: data.user.id,
-            full_name: fullName,
-            avatar_url: avatarUrl,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'user_id' }
-        );
-      } catch (profileErr) {
-        console.warn('Profile upsert on OAuth callback:', profileErr.message);
+    if (code) {
+      const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+      if (error) {
+        return res.status(400).json({ success: false, error: error.message });
       }
+      user = data.user;
+      session = data.session;
+    } else if (accessToken) {
+      const { data, error } = await supabase.auth.getUser(accessToken);
+      if (error || !data?.user) {
+        return res.status(401).json({ success: false, error: error?.message || 'Invalid OAuth access token' });
+      }
+      user = data.user;
+      session = {
+        access_token: accessToken,
+        refresh_token: refreshToken || null,
+        expires_in: expiresIn ? Number(expiresIn) : undefined,
+        user,
+      };
+    } else {
+      return res.status(400).json({ success: false, error: 'OAuth code or access_token is required' });
     }
 
-    setAuthCookies(res, data.session);
+    await ensureOAuthProfile(user, session?.access_token);
+    setAuthCookies(res, session);
 
     res.json({
       success: true,
-      user: data.user,
-      session: data.session,
+      user,
+      session,
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });

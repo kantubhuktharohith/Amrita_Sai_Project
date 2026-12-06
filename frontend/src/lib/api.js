@@ -103,8 +103,13 @@ export const api = {
     },
 
     async getGoogleOAuthUrl(redirectTo) {
-      const query = redirectTo
-        ? `?redirectTo=${encodeURIComponent(redirectTo)}`
+      const targetRedirect =
+        redirectTo ||
+        (typeof window !== "undefined"
+          ? `${window.location.origin}/auth/callback`
+          : undefined);
+      const query = targetRedirect
+        ? `?redirectTo=${encodeURIComponent(targetRedirect)}`
         : "";
       return request(`/auth/google${query}`);
     },
@@ -113,6 +118,15 @@ export const api = {
       const res = await request("/auth/callback", {
         method: "POST",
         body: JSON.stringify({ code }),
+      });
+      if (res.session) setStoredSession(res.session);
+      return res;
+    },
+
+    async syncOAuthSession({ access_token, refresh_token, expires_in }) {
+      const res = await request("/auth/callback", {
+        method: "POST",
+        body: JSON.stringify({ access_token, refresh_token, expires_in }),
       });
       if (res.session) setStoredSession(res.session);
       return res;

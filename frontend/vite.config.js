@@ -26,9 +26,9 @@ export default defineConfig(({ mode }) => ({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "robots.txt"],
+      includeAssets: ["favicon.ico", "robots.txt", "llms.txt", ".well-known/ard.json"],
       workbox: {
-        navigateFallbackDenylist: [/^\/api/, /^\/~oauth/, /^\/auth/],
+        navigateFallbackDenylist: [/^\/api/, /^\/~oauth/, /^\/auth/, /^\/\.well-known/, /^\/llms\.txt/],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff2}"],
         cleanupOutdatedCaches: true,
       },

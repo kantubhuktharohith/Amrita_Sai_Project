@@ -1,0 +1,13 @@
+# CampusOrbit — Amrita Sai Interact
+
+> A collaborative notes-sharing, exam paper archive, digital library, and career guidance platform for Amrita Sai Institute of Science and Technology students.
+
+## Core Resources
+
+- [Home](https://campusorbit.in/): Main student portal and quick access dashboard.
+- [Academics & Notes](/browse): Browse and download semester-wise study notes and academic materials.
+- [Exam Papers](/exam-papers): Access previous year question papers and exam archives.
+- [Courses](/courses): Structured course modules and video lectures.
+- [Digital Library](/library): Reference books and digital library resources.
+- [Career Roadmaps](/roadmaps): Learning paths, interview prep, and placement guidance.
+- [Student Community](/community): Peer Q&A, discussions, and campus support.

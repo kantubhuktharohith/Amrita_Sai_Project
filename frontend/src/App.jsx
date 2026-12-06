@@ -11,7 +11,7 @@ import TopNavbar from "@/components/TopNavbar";
 import Sidebar from "@/components/Sidebar";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import CookieBanner from "@/components/CookieBanner";
-const HomePage = lazy(() => import("./pages/HomePage"));
+import HomePage from "./pages/HomePage";
 const BrowsePage = lazy(() => import("./pages/BrowsePage"));
 const BrowseExamPapersPage = lazy(() => import("./pages/BrowseExamPapersPage"));
 const UploadPage = lazy(() => import("./pages/UploadPage"));
@@ -152,7 +152,12 @@ const App = () => (<ThemeProvider>
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <BrowserRouter>
+          <BrowserRouter
+            future={{
+              v7_startTransition: true,
+              v7_relativeSplatPath: true,
+            }}
+          >
             <AppContent />
             <CookieBanner />
           </BrowserRouter>

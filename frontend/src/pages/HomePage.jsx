@@ -12,7 +12,9 @@ const cards = [
     action: "Access academics",
     to: "/browse",
     image:
-      "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=800&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=75&w=640&auto=format&fit=crop&fm=webp",
+    imageBase:
+      "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=75&auto=format&fit=crop&fm=webp",
   },
   {
     tag: "DISCOVER",
@@ -21,7 +23,9 @@ const cards = [
     action: "Access library",
     to: "/exam-papers",
     image:
-      "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=800&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=75&w=640&auto=format&fit=crop&fm=webp",
+    imageBase:
+      "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=75&auto=format&fit=crop&fm=webp",
   },
   {
     tag: "CONNECT",
@@ -30,7 +34,9 @@ const cards = [
     action: "Access student course studies",
     to: "/roadmaps",
     image:
-      "https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=800&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=75&w=640&auto=format&fit=crop&fm=webp",
+    imageBase:
+      "https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=75&auto=format&fit=crop&fm=webp",
   },
   {
     tag: "GROW",
@@ -39,7 +45,9 @@ const cards = [
     action: "Access and get community support",
     to: "/community",
     image:
-      "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=800&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=75&w=640&auto=format&fit=crop&fm=webp",
+    imageBase:
+      "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=75&auto=format&fit=crop&fm=webp",
   },
 ];
 
@@ -69,7 +77,7 @@ const HomePage = () => {
     <div className="min-h-full py-6 px-4 md:px-8 max-w-7xl mx-auto space-y-6">
       {/* ================= TOP HEADER BANNER ================= */}
       <motion.div
-        initial={{ opacity: 0, y: -10 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
         className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-border/60"
@@ -79,6 +87,9 @@ const HomePage = () => {
           <img
             src={collegeLogo}
             alt="Amrita Sai College Logo"
+            width={48}
+            height={48}
+            decoding="async"
             className="h-12 w-12 rounded-xl object-cover ring-1 ring-border/80 shadow-xs"
           />
           <div className="lg:border-r border-border/80 lg:pr-5">
@@ -143,9 +154,9 @@ const HomePage = () => {
             {cards.map((card, idx) => (
               <motion.div
                 key={card.title}
-                initial={{ opacity: 0, y: 15 }}
+                initial={idx === 0 ? false : { opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: 0.08 * idx }}
+                transition={{ duration: 0.35, delay: idx === 0 ? 0 : 0.08 * idx }}
               >
                 <Link
                   to={card.to}
@@ -155,9 +166,15 @@ const HomePage = () => {
                   <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-muted">
                     <img
                       src={card.image}
+                      srcSet={`${card.imageBase}&w=400 400w, ${card.imageBase}&w=640 640w, ${card.imageBase}&w=800 800w`}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
                       alt={card.title}
+                      width={640}
+                      height={384}
                       className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
-                      loading="lazy"
+                      loading={idx === 0 ? "eager" : "lazy"}
+                      fetchpriority={idx === 0 ? "high" : "auto"}
+                      decoding={idx === 0 ? "sync" : "async"}
                     />
                     <div className="absolute top-3 left-3">
                       <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
@@ -188,7 +205,7 @@ const HomePage = () => {
             ))}
           </div>
 
-          <p className="text-xs text-muted-foreground/80 pt-2 font-medium">
+          <p className="text-xs text-muted-foreground pt-2 font-medium">
             A connected campus. A better college experience.
           </p>
         </div>
@@ -264,8 +281,11 @@ const HomePage = () => {
           <img
             src={homeBottomBanner}
             alt="Amrita Sai — Education is the passport to the future"
+            width={1024}
+            height={544}
             className="w-full h-auto object-contain"
             loading="lazy"
+            decoding="async"
           />
         </div>
       </motion.div>

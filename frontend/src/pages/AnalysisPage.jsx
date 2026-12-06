@@ -4,29 +4,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { coursesStore } from "@/lib/coursesStore";
-import {
-  getAllCourseProgress,
-  getCourseProgress,
-  enrollInCourse,
-  dropCourse,
-  getTotalStudySeconds,
-  formatStudyHours,
-  formatStudyMinutesLabel,
-} from "@/lib/courseProgress";
-import {
-  getInterviewHistory,
-} from "@/lib/mockInterviewHistory";
+import { getAllCourseProgress, getCourseProgress, enrollInCourse, dropCourse, getTotalStudySeconds, formatStudyHours, formatStudyMinutesLabel } from "@/lib/courseProgress";
+import { getInterviewHistory } from "@/lib/mockInterviewHistory";
 import { getUserNoteDownloads } from "@/lib/noteDownloadHistory";
 import DailyStreakCard from "@/components/DailyStreakCard";
 import { toast } from "sonner";
-import {
-  Clock,
-  BookOpen,
-  GraduationCap,
-  Sparkles,
-  Play,
-  Bot,
-} from "lucide-react";
+import { Clock, BookOpen, GraduationCap, Sparkles, Play, Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 

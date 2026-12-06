@@ -2,17 +2,7 @@ import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  ChevronUp,
-  ChevronDown,
-  CheckCircle,
-  CheckCircle2,
-  Check,
-  Code2,
-  Share2,
-  MessageSquare,
-  Eye,
-} from "lucide-react";
+import { ChevronUp, ChevronDown, CheckCircle, CheckCircle2, Check, Code2, Share2, MessageSquare, Eye } from "lucide-react";
 import { toast } from "sonner";
 
 export const AnswerItem = ({

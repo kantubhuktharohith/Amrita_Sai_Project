@@ -1,14 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import {
-  getBookmarkedNewsIds,
-  getLikedNewsIds,
-  fetchRealtimeNewsFeed,
-} from "@/data/techNewsData";
-import {
-  TechNewsCard,
-  TechNewsDetailModal,
-  BreakingNewsTicker,
-} from "@/components/NewsComponents";
+import { getBookmarkedNewsIds ,getLikedNewsIds ,fetchRealtimeNewsFeed } from "@/data/techNewsData";
+import { TechNewsCard ,TechNewsDetailModal ,BreakingNewsTicker } from "@/components/NewsComponents";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";

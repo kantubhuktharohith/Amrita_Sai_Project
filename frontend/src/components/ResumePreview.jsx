@@ -1,4 +1,3 @@
-import React from "react";
 import { Mail, Phone, MapPin, Globe, Linkedin, Github } from "lucide-react";
 
 const SectionHeading = ({ title, template, accentColor }) => {

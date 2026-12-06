@@ -1,16 +1,15 @@
-import { CAREER_PATHS } from "@/data/careerData";
 import { api } from "@/lib/api";
 
 const STORAGE_KEY = "campusorbit_custom_roadmaps";
 
-let inMemoryRoadmaps = CAREER_PATHS;
+let inMemoryRoadmaps = [];
 try {
   const stored = localStorage.getItem(STORAGE_KEY);
   if (stored) {
     inMemoryRoadmaps = JSON.parse(stored);
   }
 } catch {
-  inMemoryRoadmaps = CAREER_PATHS;
+  inMemoryRoadmaps = [];
 }
 
 // Background initial sync with database
@@ -35,7 +34,7 @@ export const roadmapsStore = {
         return JSON.parse(stored);
       }
     } catch { /* ignore storage errors */ }
-    return inMemoryRoadmaps || CAREER_PATHS;
+    return inMemoryRoadmaps || [];
   },
 
   // Async read directly from database

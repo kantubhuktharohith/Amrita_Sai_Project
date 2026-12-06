@@ -1,28 +1,8 @@
 import React, { useState, useEffect } from "react";
-import {
-  Zap,
-  ChevronRight,
-  ChevronLeft,
-  ExternalLink,
-  Bookmark,
-  Share2,
-  Flame,
-  Clock,
-  Heart,
-  Sparkles,
-  Lightbulb,
-  CheckCircle2,
-  HelpCircle,
-  User,
-} from "lucide-react";
+import { Zap ,ChevronRight ,ChevronLeft ,ExternalLink ,Bookmark ,Share2 ,Flame ,Clock ,Heart ,Sparkles ,Lightbulb ,CheckCircle2 ,HelpCircle ,User } from "lucide-react";
 import { toast } from "sonner";
 import { toggleBookmarkNews, toggleLikeNews } from "@/data/techNewsData";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
@@ -413,6 +393,18 @@ export const TechNewsDetailModal = ({
 
   const currentLikes = (news.likesCount || 0) + (isLiked ? 1 : 0);
 
+  const normalizedSummary = (news.summary || "").trim();
+  const seenParagraphs = new Set(normalizedSummary ? [normalizedSummary] : []);
+  const fullContentParagraphs = Array.isArray(news.fullContent)
+    ? news.fullContent.filter((paragraph) => {
+        const normalized =
+          typeof paragraph === "string" ? paragraph.trim() : "";
+        if (!normalized || seenParagraphs.has(normalized)) return false;
+        seenParagraphs.add(normalized);
+        return true;
+      })
+    : [];
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto p-0 rounded-2xl border bg-card text-foreground shadow-2xl focus:outline-none">
@@ -552,33 +544,31 @@ export const TechNewsDetailModal = ({
           </h2>
 
           {/* Executive Summary Card */}
-          <div className="rounded-xl border border-border/80 bg-muted/40 p-3.5 sm:p-4 text-xs sm:text-sm text-foreground/90 leading-relaxed">
-            <span className="font-bold text-primary mr-1.5">Overview:</span>
-            {news.summary}
-          </div>
+          {normalizedSummary && (
+            <div className="rounded-xl border border-border/80 bg-muted/40 p-3.5 sm:p-4 text-xs sm:text-sm text-foreground/90 leading-relaxed">
+              <span className="font-bold text-primary mr-1.5">Overview:</span>
+              {normalizedSummary}
+            </div>
+          )}
 
           {/* Full Multi-Paragraph Information */}
-          <div className="space-y-3.5 text-sm sm:text-base leading-relaxed text-foreground/85">
-            <h3 className="font-display font-bold text-base sm:text-lg text-foreground flex items-center gap-2 pt-2 border-t">
-              <Sparkles className="h-4 w-4 text-primary" /> Full Story & Industry
-              Analysis
-            </h3>
+          {fullContentParagraphs.length > 0 && (
+            <div className="space-y-3.5 text-sm sm:text-base leading-relaxed text-foreground/85">
+              <h3 className="font-display font-bold text-base sm:text-lg text-foreground flex items-center gap-2 pt-2 border-t">
+                <Sparkles className="h-4 w-4 text-primary" /> Full Story &
+                Industry Analysis
+              </h3>
 
-            {news.fullContent && news.fullContent.length > 0 ? (
-              news.fullContent.map((paragraph, index) => (
+              {fullContentParagraphs.map((paragraph, index) => (
                 <p
                   key={index}
                   className="text-xs sm:text-sm text-muted-foreground leading-relaxed"
                 >
                   {paragraph}
                 </p>
-              ))
-            ) : (
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                {news.summary}
-              </p>
-            )}
-          </div>
+              ))}
+            </div>
+          )}
 
           {/* Key Bullet Highlights */}
           {news.keyPoints && news.keyPoints.length > 0 && (

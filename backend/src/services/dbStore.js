@@ -3,7 +3,6 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { supabase } from "./supabase.js";
 import { INITIAL_COURSES, INITIAL_LIBRARY_ITEMS } from "./seedData.js";
-import { CAREER_PATHS } from "../../../frontend/src/data/careerData.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -56,7 +55,7 @@ function loadLocalStore() {
   // Initialize with seed data
   const initial = {
     courses: [...INITIAL_COURSES],
-    roadmaps: [...CAREER_PATHS],
+    roadmaps: [],
     library_items: [...INITIAL_LIBRARY_ITEMS],
     updated_at: new Date().toISOString(),
   };

@@ -2,42 +2,14 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  saveInterviewSession,
-  formatInterviewDuration,
-} from "@/lib/mockInterviewHistory";
-import {
-  loadActiveInterviewSession,
-  saveActiveInterviewSession,
-  clearActiveInterviewSession,
-} from "@/lib/mockInterviewSessionStore";
+import { saveInterviewSession, formatInterviewDuration } from "@/lib/mockInterviewHistory";
+import { loadActiveInterviewSession, saveActiveInterviewSession, clearActiveInterviewSession } from "@/lib/mockInterviewSessionStore";
 import { recordDailyActivity } from "@/lib/dailyStreak";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import {
-  Bot,
-  Sparkles,
-  ArrowLeft,
-  RotateCcw,
-  Lightbulb,
-  Mic,
-  MicOff,
-  Volume2,
-  VolumeX,
-  Award,
-  Loader2,
-  Send,
-  SkipForward,
-  Clock,
-  Video,
-  VideoOff,
-  User,
-  Code2,
-  PhoneOff,
-  MessageSquare,
-} from "lucide-react";
+import { Bot, Sparkles, ArrowLeft, RotateCcw, Lightbulb, Mic, MicOff, Volume2, VolumeX, Award, Loader2, Send, SkipForward, Clock, Video, VideoOff, User, Code2, PhoneOff, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 
 const CODE_LANGUAGES = [

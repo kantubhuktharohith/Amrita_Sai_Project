@@ -5,23 +5,7 @@ import { roadmapsStore } from "@/lib/roadmapsStore";
 import RoadmapShFlowchart, { resolveRoadmapSteps } from "@/components/RoadmapShFlowchart";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  ArrowLeft,
-  Briefcase,
-  Building2,
-  TrendingUp,
-  BookOpen,
-  Share2,
-  Compass,
-  Loader2,
-  ChevronRight,
-  Image as ImageIcon,
-  CheckCircle2,
-  Wrench,
-  Sparkles,
-  ExternalLink,
-  Download,
-} from "lucide-react";
+import { ArrowLeft, Briefcase, Building2, TrendingUp, BookOpen, Share2, Compass, Loader2, ChevronRight, Image as ImageIcon, CheckCircle2, Wrench, Sparkles, ExternalLink, Download } from "lucide-react";
 import { toast } from "sonner";
 
 const RoadmapDetailPage = () => {

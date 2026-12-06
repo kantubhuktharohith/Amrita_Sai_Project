@@ -2,16 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import {
-  Library,
-  BookOpen,
-  Search,
-  ExternalLink,
-  Layers,
-  Bookmark,
-  FileText,
-  X,
-} from "lucide-react";
+import { BookOpen, Search, ExternalLink, Layers, Bookmark, FileText, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

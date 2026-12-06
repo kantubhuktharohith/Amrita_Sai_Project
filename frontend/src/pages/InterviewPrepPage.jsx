@@ -4,11 +4,7 @@ import { INTERVIEW_PREP_CHECKLIST } from "@/data/careerData";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  CheckCircle2,
-  Circle,
-  RotateCcw,
-} from "lucide-react";
+import { CheckCircle2, Circle, RotateCcw } from "lucide-react";
 
 const CHECKLIST_STORAGE_KEY = "campusorbit_interview_checklist_v1";
 

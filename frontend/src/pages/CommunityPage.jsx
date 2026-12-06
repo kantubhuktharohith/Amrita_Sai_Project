@@ -1,23 +1,12 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import {
-  getCommunityQuestions,
-  fetchCommunityQuestions,
-  voteOnQuestion,
-  createQuestion,
-} from "@/lib/communityQueries";
+import { getCommunityQuestions, fetchCommunityQuestions, voteOnQuestion, createQuestion } from "@/lib/communityQueries";
 import { QuestionCard } from "@/components/CommunityComponents";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  Search,
-  Send,
-  Sparkles,
-  HelpCircle,
-  MessageSquare,
-} from "lucide-react";
+import { Search, Send, Sparkles, HelpCircle, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import { AnimatePresence } from "framer-motion";
 

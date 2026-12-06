@@ -2,23 +2,8 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
-import {
-  Check,
-  RotateCcw,
-  BookOpen,
-  HelpCircle,
-  Sparkles,
-  Image as ImageIcon,
-  ExternalLink,
-  Layers,
-} from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle,DialogDescription } from "@/components/ui/dialog";
+import { Check, RotateCcw, BookOpen, HelpCircle, Sparkles, Image as ImageIcon, ExternalLink, Layers } from "lucide-react";
 
 /**
  * Converts legacy mind-map / skills fields into ordered roadmapSteps

@@ -3,10 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, getStoredToken } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  fetchNotesWithProfiles,
-  fetchExamPapersWithProfiles,
-} from "@/lib/noteQueries";
+import { fetchNotesWithProfiles, fetchExamPapersWithProfiles } from "@/lib/noteQueries";
 import { coursesStore } from "@/lib/coursesStore";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import { libraryStore } from "@/lib/libraryStore";
@@ -18,56 +15,14 @@ import { AddRoadmapDialog } from "@/components/admin/AddRoadmapDialog";
 import { AddLibraryDialog } from "@/components/admin/AddLibraryDialog";
 import { ImportStudentsDialog } from "@/components/admin/ImportStudentsDialog";
 import { DEPARTMENTS } from "@/components/admin/adminConstants";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import {
-  Loader2,
-  Trash2,
-  Shield,
-  FileText,
-  Users,
-  Lock,
-  Eye,
-  EyeOff,
-  Plus,
-  BookOpen,
-  Compass,
-  Library,
-  ExternalLink,
-  Sparkles,
-  RefreshCw,
-  Search,
-  X,
-  FileSpreadsheet,
-} from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { Loader2, Trash2, Shield, FileText, Users, Lock, Eye, EyeOff, Plus, BookOpen, Compass, Library, ExternalLink, Sparkles, RefreshCw, Search, X, FileSpreadsheet } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 

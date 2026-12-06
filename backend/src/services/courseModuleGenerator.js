@@ -1,4 +1,4 @@
-import { invokeAiProvider, parseOcrTextToRoadmap } from './roadmapAnalyzer.js';
+import { invokeAiProvider } from './roadmapAnalyzer.js';
 
 async function fetchYouTubeOEmbed(youtubeUrl) {
   if (!youtubeUrl) return null;
@@ -79,33 +79,20 @@ export async function generateCourseModulesFromVideo({
   }
 
   // Fallback structured modules when no AI key is configured
-  const fallback = parseOcrTextToRoadmap(`${resolvedTitle} ${description || ''}`, {
-    hintTitle: resolvedTitle,
-    fileName: '',
-  });
-  const fallbackTopics = (fallback.steps || [])
-    .flatMap((step) => [step.title, ...(step.skills || []).slice(0, 2)])
-    .filter(Boolean)
-    .slice(0, 8);
-
   return {
     title: resolvedTitle,
     provider: resolvedAuthor,
     description:
       description ||
-      fallback.summary ||
       `${resolvedTitle} step-by-step video course covering fundamentals to hands-on practice.`,
-    topics:
-      fallbackTopics.length > 0
-        ? fallbackTopics
-        : [
-            '1. Introduction & Setup',
-            '2. Core Concepts & Fundamentals',
-            '3. Guided Hands-On Examples',
-            '4. Intermediate Techniques',
-            '5. Real-World Project Practice',
-            '6. Best Practices & Review',
-          ],
+    topics: [
+      '1. Introduction & Setup',
+      '2. Core Concepts & Fundamentals',
+      '3. Guided Hands-On Examples',
+      '4. Intermediate Techniques',
+      '5. Real-World Project Practice',
+      '6. Best Practices & Review',
+    ],
     mode: 'smart-fallback',
   };
 }

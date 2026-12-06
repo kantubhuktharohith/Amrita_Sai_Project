@@ -1,17 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import {
-  BookOpen,
-  Search,
-  CheckCircle2,
-  Loader2,
-  Play,
-  ExternalLink,
-  Youtube,
-  Clock,
-  Check,
-} from "lucide-react";
+import { BookOpen, Search, CheckCircle2, Loader2, Play, ExternalLink, Youtube, Clock, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -19,11 +9,7 @@ import { motion } from "framer-motion";
 import { coursesStore } from "@/lib/coursesStore";
 import { getYouTubeInfo } from "@/data/youtubeCourses";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  getAllCourseProgress,
-  getCourseProgress,
-  enrollInCourse,
-} from "@/lib/courseProgress";
+import { getAllCourseProgress, getCourseProgress, enrollInCourse } from "@/lib/courseProgress";
 import { toast } from "sonner";
 
 const CoursesPage = () => {

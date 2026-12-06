@@ -3,38 +3,15 @@ import { Navigate, useNavigate } from "react-router-dom";
 import * as pdfjsLib from "pdfjs-dist";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  getInterviewHistory,
-  deleteInterviewSession,
-  formatInterviewDuration,
-} from "@/lib/mockInterviewHistory";
+import { getInterviewHistory, deleteInterviewSession, formatInterviewDuration } from "@/lib/mockInterviewHistory";
 import { saveActiveInterviewSession } from "@/lib/mockInterviewSessionStore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Upload,
-  Sparkles,
-  ArrowLeft,
-  RotateCcw,
-  Loader2,
-  X,
-  History,
-  Trash2,
-  Eye,
-} from "lucide-react";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Upload, Sparkles, ArrowLeft, RotateCcw, Loader2, X, History, Trash2, Eye } from "lucide-react";
 import { toast } from "sonner";
 
 if (typeof window !== "undefined") {

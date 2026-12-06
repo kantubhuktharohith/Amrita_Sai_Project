@@ -1,22 +1,8 @@
 import { useState, useRef } from "react";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Loader2,
-  FileSpreadsheet,
-  Upload,
-  Download,
-  CheckCircle2,
-  AlertCircle,
-} from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Loader2, FileSpreadsheet, Upload, Download, CheckCircle2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 
 const SAMPLE_CSV = [

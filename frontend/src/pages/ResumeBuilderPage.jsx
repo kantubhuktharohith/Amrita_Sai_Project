@@ -3,46 +3,15 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import ResumePreview from "@/components/ResumePreview";
 import ResumeAnalyzerPanel from "@/components/ResumeAnalyzerPanel";
-import {
-  extractLinesFromPdf,
-  parseResumeLines,
-} from "@/lib/resumeParser";
-import {
-  RESUME_STORAGE_KEY,
-  RESUME_TEMPLATES,
-  ACCENT_COLORS,
-  SUGGESTED_SKILLS,
-  SUMMARY_STARTERS,
-  createEmptyResume,
-  calculateAtsScore,
-} from "@/data/resumeBuilderData";
+import { extractLinesFromPdf, parseResumeLines } from "@/lib/resumeParser";
+import { RESUME_STORAGE_KEY, RESUME_TEMPLATES, ACCENT_COLORS, SUGGESTED_SKILLS, SUMMARY_STARTERS, createEmptyResume, calculateAtsScore} from "@/data/resumeBuilderData";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  FileText,
-  Printer,
-  Plus,
-  Trash2,
-  CheckCircle2,
-  AlertCircle,
-  Eye,
-  PenLine,
-  User,
-  GraduationCap,
-  Code2,
-  FolderGit2,
-  Briefcase,
-  Award,
-  X,
-  Palette,
-  Upload,
-  Loader2,
-  FileSearch,
-} from "lucide-react";
+import { FileText, Printer, Plus, Trash2, CheckCircle2, AlertCircle, Eye, PenLine, User, GraduationCap, Code2, FolderGit2, Briefcase, Award, X, Palette, Upload, Loader2, FileSearch } from "lucide-react";
 import { toast } from "sonner";
 
 const SKILL_CATEGORIES = [

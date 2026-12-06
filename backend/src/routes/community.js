@@ -8,18 +8,18 @@ const COMMUNITY_QUESTIONS_ID = '00000000-0000-0000-0000-000000000001';
 const COMMUNITY_ANSWERS_ID = '00000000-0000-0000-0000-000000000002';
 
 export const SUB_COMMUNITIES = [
-  { id: "r/all", label: "r/all", desc: "All-in-One Community Feed", icon: "🌐" },
-  { id: "r/cse", label: "r/cse", desc: "Computer Science & Engineering", icon: "💻" },
-  { id: "r/aiml", label: "r/aiml", desc: "CSE (AI & Machine Learning)", icon: "🤖" },
-  { id: "r/datascience", label: "r/datascience", desc: "CSE (Data Science & Analytics)", icon: "📊" },
-  { id: "r/cybersec", label: "r/cybersec", desc: "CSE (Cyber Security & Defense)", icon: "🛡️" },
-  { id: "r/bigdata", label: "r/bigdata", desc: "CSE (Big Data Analytics)", icon: "🗄️" },
-  { id: "r/ece", label: "r/ece", desc: "Electronics & Communication", icon: "⚡" },
-  { id: "r/eee", label: "r/eee", desc: "Electrical & Electronics", icon: "🔋" },
-  { id: "r/mech", label: "r/mech", desc: "Mechanical Engineering", icon: "⚙️" },
-  { id: "r/civil", label: "r/civil", desc: "Civil Engineering", icon: "🏗️" },
-  { id: "r/placements", label: "r/placements", desc: "Placements, Resumes & Drives", icon: "💼" },
-  { id: "r/general", label: "r/general", desc: "General Campus & Student Life", icon: "🎓" },
+  { id: "r/all", label: "r/all", desc: "All-in-One Community Feed" },
+  { id: "r/cse", label: "r/cse", desc: "Computer Science & Engineering" },
+  { id: "r/aiml", label: "r/aiml", desc: "CSE (AI & Machine Learning)" },
+  { id: "r/datascience", label: "r/datascience", desc: "CSE (Data Science & Analytics)" },
+  { id: "r/cybersec", label: "r/cybersec", desc: "CSE (Cyber Security & Defense)" },
+  { id: "r/bigdata", label: "r/bigdata", desc: "CSE (Big Data Analytics)" },
+  { id: "r/ece", label: "r/ece", desc: "Electronics & Communication" },
+  { id: "r/eee", label: "r/eee", desc: "Electrical & Electronics" },
+  { id: "r/mech", label: "r/mech", desc: "Mechanical Engineering" },
+  { id: "r/civil", label: "r/civil", desc: "Civil Engineering" },
+  { id: "r/placements", label: "r/placements", desc: "Placements, Resumes & Drives" },
+  { id: "r/general", label: "r/general", desc: "General Campus & Student Life" },
 ];
 
 // GET /api/community/subcommunities

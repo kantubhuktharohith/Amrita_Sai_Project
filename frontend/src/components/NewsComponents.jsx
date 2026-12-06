@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Zap ,ChevronRight ,ChevronLeft ,ExternalLink ,Bookmark ,Share2 ,Flame ,Clock ,Heart ,Sparkles ,Lightbulb ,CheckCircle2 ,HelpCircle ,User } from "lucide-react";
+import { Zap ,ChevronRight ,ChevronLeft ,ExternalLink ,Bookmark ,Share2 ,Flame ,Clock ,Heart ,Sparkles ,Lightbulb ,CheckCircle2 ,HelpCircle ,User ,Newspaper } from "lucide-react";
 import { toast } from "sonner";
 import { toggleBookmarkNews, toggleLikeNews } from "@/data/techNewsData";
 import { Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
@@ -164,7 +164,7 @@ export const TechNewsCard = ({
       onBookmarkToggle(news.id, newState);
     }
     toast.success(
-      newState ? "Saved to Reading List! 🔖" : "Removed from Saved"
+      newState ? "Saved to Reading List!" : "Removed from Saved"
     );
   };
 
@@ -176,7 +176,7 @@ export const TechNewsCard = ({
     if (onLikeToggle) {
       onLikeToggle(news.id, newState);
     }
-    toast.success(newState ? "Liked article! ❤️" : "Unliked article");
+    toast.success(newState ? "Liked article!" : "Unliked article");
   };
 
   const handleShare = async (e) => {
@@ -197,7 +197,7 @@ export const TechNewsCard = ({
     }
     if (navigator.clipboard) {
       await navigator.clipboard.writeText(`${news.title}\n${news.url}`);
-      toast.success("News link copied to clipboard! 📋");
+      toast.success("News link copied to clipboard!");
     }
   };
 
@@ -381,13 +381,13 @@ export const TechNewsDetailModal = ({
 
   const handleLike = () => {
     onLikeToggle(news.id);
-    toast.success(isLiked ? "Removed like" : "Liked article! ❤️");
+    toast.success(isLiked ? "Removed like" : "Liked article!");
   };
 
   const handleBookmark = () => {
     onBookmarkToggle(news.id);
     toast.success(
-      isBookmarked ? "Removed from reading list" : "Saved to Reading List! 🔖"
+      isBookmarked ? "Removed from reading list" : "Saved to Reading List!"
     );
   };
 
@@ -423,7 +423,7 @@ export const TechNewsDetailModal = ({
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 via-background to-secondary/30">
-              <span className="text-4xl">📰</span>
+              <Newspaper className="h-10 w-10 text-primary/60" />
             </div>
           )}
 

@@ -36,10 +36,10 @@ const cards = [
   },
   {
     tag: "DISCOVER",
-    title: "Digital library",
+    title: "Library",
     desc: "A world of knowledge, always open.",
     action: "Access library",
-    to: "/exam-papers",
+    to: "/library",
     alt: "Digital library shelves with textbooks and exam papers",
     avifSrcSet: `${library400Avif} 400w, ${library640Avif} 640w`,
     webpSrcSet: `${library400Webp} 400w, ${library640Webp} 640w`,

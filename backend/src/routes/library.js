@@ -5,6 +5,7 @@ import {
   addLibraryItemToDB,
   deleteLibraryItemFromDB,
 } from "../services/dbStore.js";
+import { getOrSetCache, deleteCacheByPrefix } from "../services/redisCache.js";
 
 const router = Router();
 
@@ -12,12 +13,20 @@ const router = Router();
 router.get("/", async (req, res) => {
   try {
     const { category, resourceType, department, search } = req.query;
-    const items = await getLibraryItemsFromDB({
-      category,
-      resourceType,
-      department,
-      search,
-    });
+    const cacheKey = `library:list:${JSON.stringify({
+      category: category || "",
+      resourceType: resourceType || "",
+      department: department || "",
+      search: search || "",
+    })}`;
+    const { data: items } = await getOrSetCache(cacheKey, 120, () =>
+      getLibraryItemsFromDB({
+        category,
+        resourceType,
+        department,
+        search,
+      }),
+    );
     res.json({
       success: true,
       count: items.length,
@@ -65,6 +74,8 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       description,
     });
 
+    await deleteCacheByPrefix("library:");
+
     res.status(201).json({
       success: true,
       message: "Library resource added successfully",
@@ -83,6 +94,7 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     await deleteLibraryItemFromDB(id);
+    await deleteCacheByPrefix("library:");
     res.json({
       success: true,
       message: "Library item deleted successfully",

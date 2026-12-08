@@ -112,7 +112,7 @@ function formatRelativeTime(dateString) {
         return 'Recent';
     }
 }
-// Redis-backed cache (with in-memory fallback)
+// Redis-backed cache
 const NEWS_CACHE_KEY = 'news:live';
 const CACHE_TTL_SECONDS = 4 * 60; // 4 minutes cache
 let lastFetchedAt = 0;

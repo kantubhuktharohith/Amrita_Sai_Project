@@ -3,12 +3,10 @@ import { createClient } from 'redis';
 const KEY_PREFIX = process.env.REDIS_KEY_PREFIX || 'amrita_hub:';
 const DEFAULT_TTL_SECONDS = 120;
 
-const memoryFallback = new Map();
-
 let redisClient = null;
 let redisConnected = false;
 let initPromise = null;
-let loggedFallbackWarning = false;
+let loggedUnavailableWarning = false;
 
 function resolveRedisUrl() {
   if (process.env.REDIS_URL) {
@@ -29,39 +27,17 @@ function fullKey(key) {
   return `${KEY_PREFIX}${key}`;
 }
 
-function getFromMemory(key) {
-  const entry = memoryFallback.get(key);
-  if (!entry) return null;
-  if (Date.now() >= entry.expiresAt) {
-    memoryFallback.delete(key);
-    return null;
-  }
-  try {
-    return JSON.parse(entry.raw);
-  } catch {
-    memoryFallback.delete(key);
-    return null;
-  }
-}
-
-function setInMemory(key, value, ttlSeconds) {
-  const ttlMs = Math.max(1, Number(ttlSeconds) || DEFAULT_TTL_SECONDS) * 1000;
-  memoryFallback.set(key, {
-    raw: JSON.stringify(value),
-    expiresAt: Date.now() + ttlMs,
-  });
-}
-
 /**
- * Initialize the Redis client once. Falls back to in-memory cache if Redis is
- * unreachable so the API remains available in environments without Redis.
+ * Initialize the Redis client once. Caching is backed exclusively by Redis
+ * (no in-memory Map fallback); if Redis is unreachable, cache reads/writes
+ * are bypassed so requests still reach the database.
  */
 export async function initRedisCache() {
   if (initPromise) return initPromise;
 
   initPromise = (async () => {
     if (process.env.REDIS_DISABLED === 'true') {
-      console.log('[RedisCache] Disabled via REDIS_DISABLED=true; using in-memory fallback.');
+      console.log('[RedisCache] Disabled via REDIS_DISABLED=true; caching bypassed.');
       return null;
     }
 
@@ -81,7 +57,7 @@ export async function initRedisCache() {
 
     client.on('ready', () => {
       redisConnected = true;
-      loggedFallbackWarning = false;
+      loggedUnavailableWarning = false;
       console.log('[RedisCache] Connected to Redis.');
     });
 
@@ -91,10 +67,10 @@ export async function initRedisCache() {
 
     client.on('error', (err) => {
       redisConnected = false;
-      if (!loggedFallbackWarning) {
-        loggedFallbackWarning = true;
+      if (!loggedUnavailableWarning) {
+        loggedUnavailableWarning = true;
         console.warn(
-          `[RedisCache] Redis unavailable (${err.message}); using in-memory cache fallback.`,
+          `[RedisCache] Redis unavailable (${err.message}); caching bypassed until Redis is reachable.`,
         );
       }
     });
@@ -106,10 +82,10 @@ export async function initRedisCache() {
       return client;
     } catch (err) {
       redisConnected = false;
-      if (!loggedFallbackWarning) {
-        loggedFallbackWarning = true;
+      if (!loggedUnavailableWarning) {
+        loggedUnavailableWarning = true;
         console.warn(
-          `[RedisCache] Could not connect to Redis (${err.message}); using in-memory cache fallback.`,
+          `[RedisCache] Could not connect to Redis (${err.message}); caching bypassed until Redis is reachable.`,
         );
       }
       try {
@@ -126,95 +102,81 @@ export async function initRedisCache() {
 }
 
 /**
- * Read a JSON-serialized value from Redis (or in-memory fallback).
+ * Read a JSON-serialized value from Redis.
  */
 export async function getCache(key) {
   await initRedisCache();
+  if (!redisClient || !redisConnected) return null;
+
   const namespaced = fullKey(key);
-
-  if (redisClient && redisConnected) {
-    try {
-      const raw = await redisClient.get(namespaced);
-      if (raw === null || raw === undefined) return null;
-      return JSON.parse(raw);
-    } catch (err) {
-      console.warn(`[RedisCache] GET failed for ${key}:`, err.message);
-    }
+  try {
+    const raw = await redisClient.get(namespaced);
+    if (raw === null || raw === undefined) return null;
+    return JSON.parse(raw);
+  } catch (err) {
+    console.warn(`[RedisCache] GET failed for ${key}:`, err.message);
+    return null;
   }
-
-  return getFromMemory(namespaced);
 }
 
 /**
- * Write a JSON-serializable value to Redis (and in-memory fallback) with TTL in seconds.
+ * Write a JSON-serializable value to Redis with TTL in seconds.
  */
 export async function setCache(key, value, ttlSeconds = DEFAULT_TTL_SECONDS) {
   await initRedisCache();
+  if (!redisClient || !redisConnected) return;
+
   const namespaced = fullKey(key);
   const ttl = Math.max(1, Math.floor(Number(ttlSeconds) || DEFAULT_TTL_SECONDS));
 
-  setInMemory(namespaced, value, ttl);
-
-  if (redisClient && redisConnected) {
-    try {
-      await redisClient.set(namespaced, JSON.stringify(value), { EX: ttl });
-    } catch (err) {
-      console.warn(`[RedisCache] SET failed for ${key}:`, err.message);
-    }
+  try {
+    await redisClient.set(namespaced, JSON.stringify(value), { EX: ttl });
+  } catch (err) {
+    console.warn(`[RedisCache] SET failed for ${key}:`, err.message);
   }
 }
 
 /**
- * Delete a single cache key.
+ * Delete a single cache key from Redis.
  */
 export async function deleteCache(key) {
   await initRedisCache();
+  if (!redisClient || !redisConnected) return;
+
   const namespaced = fullKey(key);
-
-  memoryFallback.delete(namespaced);
-
-  if (redisClient && redisConnected) {
-    try {
-      await redisClient.del(namespaced);
-    } catch (err) {
-      console.warn(`[RedisCache] DEL failed for ${key}:`, err.message);
-    }
+  try {
+    await redisClient.del(namespaced);
+  } catch (err) {
+    console.warn(`[RedisCache] DEL failed for ${key}:`, err.message);
   }
 }
 
 /**
- * Delete all cached keys matching a prefix (e.g. "notes:" or "exam_papers:").
+ * Delete all cached keys matching a prefix (e.g. "notes:" or "exam_papers:") from Redis.
  */
 export async function deleteCacheByPrefix(prefix) {
   await initRedisCache();
+  if (!redisClient || !redisConnected) return;
+
   const namespacedPrefix = fullKey(prefix);
-
-  for (const k of memoryFallback.keys()) {
-    if (k.startsWith(namespacedPrefix)) {
-      memoryFallback.delete(k);
+  try {
+    const keysToDelete = [];
+    for await (const key of redisClient.scanIterator({
+      MATCH: `${namespacedPrefix}*`,
+      COUNT: 100,
+    })) {
+      keysToDelete.push(key);
     }
-  }
-
-  if (redisClient && redisConnected) {
-    try {
-      const keysToDelete = [];
-      for await (const key of redisClient.scanIterator({
-        MATCH: `${namespacedPrefix}*`,
-        COUNT: 100,
-      })) {
-        keysToDelete.push(key);
-      }
-      if (keysToDelete.length > 0) {
-        await redisClient.del(keysToDelete);
-      }
-    } catch (err) {
-      console.warn(`[RedisCache] Prefix DEL failed for ${prefix}:`, err.message);
+    if (keysToDelete.length > 0) {
+      await redisClient.del(keysToDelete);
     }
+  } catch (err) {
+    console.warn(`[RedisCache] Prefix DEL failed for ${prefix}:`, err.message);
   }
 }
 
 /**
- * Cache-aside helper: returns cached value or computes, stores, and returns it.
+ * Cache-aside helper: returns cached value from Redis or computes, stores, and returns it.
  */
 export async function getOrSetCache(key, ttlSeconds, fetcher) {
   const cached = await getCache(key);
@@ -229,12 +191,12 @@ export async function getOrSetCache(key, ttlSeconds, fetcher) {
 }
 
 /**
- * Returns current cache backend status for health checks.
+ * Returns current Redis cache backend status for health checks.
  */
 export function getCacheStatus() {
   const { explicitlyConfigured } = resolveRedisUrl();
   return {
-    backend: redisConnected ? 'redis' : 'memory-fallback',
+    backend: 'redis',
     connected: redisConnected,
     urlConfigured: explicitlyConfigured,
   };

@@ -104,7 +104,7 @@ const HomePage = () => {
             width={80}
             height={80}
             decoding="async"
-            className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-2xl object-cover ring-1 ring-border/80 shadow-sm"
+            className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 object-contain"
           />
           <div className="min-w-0">
             <h1 className="font-display font-bold text-2xl sm:text-3xl lg:text-5xl leading-tight text-foreground tracking-tight">

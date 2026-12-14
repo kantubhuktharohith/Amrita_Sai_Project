@@ -9,6 +9,92 @@ import { getOrSetCache, deleteCacheByPrefix } from "../services/redisCache.js";
 
 const router = Router();
 
+// GET /api/library/books - Search live books via Google Books API (with Open Library fallback)
+router.get("/books", async (req, res) => {
+  try {
+    const query = String(req.query.q || "computer science").trim() || "computer science";
+    const googleApiKey = process.env.GOOGLE_BOOKS_API_KEY;
+    const cacheKey = `library:books:${query.toLowerCase()}`;
+
+    const { data: result } = await getOrSetCache(cacheKey, 300, async () => {
+      if (googleApiKey) {
+        const gbRes = await fetch(
+          `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=18&printType=books&key=${encodeURIComponent(googleApiKey)}`,
+        );
+        if (gbRes.ok) {
+          const gbData = await gbRes.json();
+          if (gbData && Array.isArray(gbData.items) && gbData.items.length > 0) {
+            const books = gbData.items.map((item) => {
+              const info = item.volumeInfo || {};
+              const rawThumb =
+                info.imageLinks?.thumbnail ||
+                info.imageLinks?.smallThumbnail ||
+                "";
+              return {
+                key: `gb-${item.id}`,
+                title: info.title || "Untitled",
+                author: info.authors
+                  ? info.authors.slice(0, 3).join(", ")
+                  : "Various Authors",
+                firstYear: info.publishedDate
+                  ? info.publishedDate.slice(0, 4)
+                  : "N/A",
+                metaLabel: info.pageCount
+                  ? `${info.pageCount} pages`
+                  : info.publisher || "Google Books",
+                coverUrl: rawThumb.replace(/^http:\/\//i, "https://"),
+                subjects: info.categories ? info.categories.slice(0, 3) : [],
+                readUrl:
+                  info.previewLink ||
+                  info.infoLink ||
+                  `https://books.google.com/books?id=${item.id}`,
+              };
+            });
+            return { source: "google_books", books };
+          }
+        }
+      }
+
+      const olRes = await fetch(
+        `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=18&mode=everything`,
+      );
+      if (!olRes.ok) {
+        throw new Error("Failed to fetch from Open Library");
+      }
+      const olData = await olRes.json();
+      const books = Array.isArray(olData?.docs)
+        ? olData.docs.map((doc) => ({
+            key: doc.key,
+            title: doc.title,
+            author: doc.author_name
+              ? doc.author_name.slice(0, 3).join(", ")
+              : "Various Authors",
+            firstYear: doc.first_publish_year || "N/A",
+            metaLabel: `${doc.edition_count || 1} editions`,
+            coverUrl: doc.cover_i
+              ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`
+              : "",
+            subjects: doc.subject ? doc.subject.slice(0, 3) : [],
+            readUrl: `https://openlibrary.org${doc.key}`,
+          }))
+        : [];
+      return { source: "open_library", books };
+    });
+
+    res.json({
+      success: true,
+      source: result.source,
+      count: result.books.length,
+      data: result.books,
+    });
+  } catch (error) {
+    console.error("Error searching library books:", error);
+    res
+      .status(500)
+      .json({ success: false, error: "Failed to fetch library books" });
+  }
+});
+
 // GET /api/library - List all library items, portals, and books
 router.get("/", async (req, res) => {
   try {

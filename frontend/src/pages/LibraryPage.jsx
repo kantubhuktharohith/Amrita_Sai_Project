@@ -1,13 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
 import {
   BookOpen,
   Search,
   ExternalLink,
   Layers,
   Bookmark,
-  FileText,
   X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -15,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { fetchNotesWithProfiles } from "@/lib/noteQueries";
 import { libraryStore } from "@/lib/libraryStore";
 
 // Verified National & Global Digital Repositories
@@ -116,13 +113,6 @@ export const LibraryPage = () => {
     }
   });
 
-  // Fetch real approved study notes & materials from CampusOrbit database
-  const { data: campusNotes = [], isLoading: isCampusLoading } = useQuery({
-    queryKey: ["campus-library-materials"],
-    queryFn: () => fetchNotesWithProfiles({ status: "approved", limit: 30 }),
-    staleTime: 5 * 60 * 1000,
-  });
-
   // Fetch verified digital repositories & textbooks from database
   const { data: dbLibraryItems = [] } = useQuery({
     queryKey: ["database-library-items"],
@@ -136,11 +126,23 @@ export const LibraryPage = () => {
       ? dbLibraryItems
       : DIGITAL_PORTALS;
 
-  // Fetch real books live from Open Library public API
+  // Fetch real books via backend Google Books API proxy (with Open Library fallback)
   const fetchRealBooks = useCallback(async (queryText) => {
     setIsBooksLoading(true);
+    const query = queryText?.trim() || "computer science";
+
     try {
-      const query = queryText?.trim() || "computer science";
+      const apiRes = await fetch(
+        `/api/library/books?q=${encodeURIComponent(query)}`,
+      );
+      if (apiRes.ok) {
+        const apiData = await apiRes.json();
+        if (apiData?.success && Array.isArray(apiData.data)) {
+          setBooks(apiData.data);
+          return;
+        }
+      }
+
       const res = await fetch(
         `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=18&mode=everything`,
       );
@@ -154,8 +156,10 @@ export const LibraryPage = () => {
             ? doc.author_name.slice(0, 3).join(", ")
             : "Various Authors",
           firstYear: doc.first_publish_year || "N/A",
-          editionCount: doc.edition_count || 1,
-          coverId: doc.cover_i,
+          metaLabel: `${doc.edition_count || 1} editions`,
+          coverUrl: doc.cover_i
+            ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`
+            : "",
           subjects: doc.subject ? doc.subject.slice(0, 3) : [],
           readUrl: `https://openlibrary.org${doc.key}`,
         }));
@@ -229,18 +233,6 @@ export const LibraryPage = () => {
           }`}
         >
           <span>Real Books & Textbooks ({books.length})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("campus")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition-all whitespace-nowrap ${
-            activeTab === "campus"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <span>Campus Approved Materials ({campusNotes.length})</span>
         </button>
 
         <button
@@ -335,9 +327,9 @@ export const LibraryPage = () => {
                     <div className="flex gap-4">
                       {/* Real Book Cover or Fallback */}
                       <div className="w-20 h-28 shrink-0 rounded-lg overflow-hidden border bg-muted/40 flex items-center justify-center relative shadow-xs">
-                        {book.coverId ? (
+                        {book.coverUrl ? (
                           <img
-                            src={`https://covers.openlibrary.org/b/id/${book.coverId}-M.jpg`}
+                            src={book.coverUrl}
                             alt={`Book cover for ${book.title}`}
                             width={80}
                             height={112}
@@ -384,9 +376,9 @@ export const LibraryPage = () => {
                         </p>
 
                         <div className="flex items-center gap-2 text-[11px] text-muted-foreground pt-1">
-                          <span>First published: {book.firstYear}</span>
+                          <span>Published: {book.firstYear}</span>
                           <span>•</span>
-                          <span>{book.editionCount} editions</span>
+                          <span>{book.metaLabel}</span>
                         </div>
 
                         {book.subjects && book.subjects.length > 0 && (
@@ -448,87 +440,7 @@ export const LibraryPage = () => {
         </div>
       )}
 
-      {/* TAB 2: Campus Approved Study Materials from Database */}
-      {activeTab === "campus" && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-muted-foreground">
-              Official lecture notes, handouts, and textbooks approved by Amrita
-              Sai faculty.
-            </p>
-            <Link to="/browse">
-              <Button
-                variant="outline"
-                size="sm"
-                className="rounded-xl text-xs gap-1.5"
-              >
-                <span>Browse All Notes</span>
-                <ExternalLink className="h-3 w-3" />
-              </Button>
-            </Link>
-          </div>
-
-          {isCampusLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <Skeleton key={i} className="h-32 rounded-2xl" />
-              ))}
-            </div>
-          ) : campusNotes.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {campusNotes.map((note) => (
-                <div
-                  key={note.id}
-                  className="rounded-2xl border bg-card p-5 flex flex-col justify-between hover:border-primary/40 hover:shadow-md transition-all"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Badge variant="secondary" className="text-[10px]">
-                        Semester {note.semester || "All"}
-                      </Badge>
-                      <span className="text-[11px] text-muted-foreground">
-                        {note.department || "General"}
-                      </span>
-                    </div>
-
-                    <h3 className="font-bold text-sm text-foreground line-clamp-2">
-                      {note.title}
-                    </h3>
-                    <p className="text-xs text-muted-foreground line-clamp-2">
-                      {note.description ||
-                        "Campus uploaded syllabus reference material."}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t flex items-center justify-between text-xs">
-                    <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-                      <FileText className="h-3 w-3" />
-                      <span>{note.subject || "Study Notes"}</span>
-                    </span>
-
-                    <Link
-                      to={`/note/${note.id}`}
-                      className="inline-flex items-center gap-1 text-primary hover:underline font-semibold text-xs"
-                    >
-                      <span>Read Material</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-12 border rounded-2xl bg-card/40">
-              <FileText className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
-              <p className="text-sm text-muted-foreground">
-                No approved campus notes available yet.
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* TAB 3: National & Global Digital Repositories */}
+      {/* TAB 2: National & Global Digital Repositories */}
       {activeTab === "portals" && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {displayPortals.map((portal) => {

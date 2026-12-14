@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { uploadToR2, deleteFromR2 } from '../services/r2Storage.js';
+import { uploadToSupabaseStorage, deleteFromSupabaseStorage } from '../services/supabaseStorage.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 
 const router = Router();
@@ -23,11 +23,13 @@ router.post('/', requireAuth, upload.single('file'), async (req, res) => {
     const ext = originalName.split('.').pop()?.toLowerCase() || 'pdf';
     const fileName = `${req.user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
 
-    const uploaded = await uploadToR2({
+    const authToken = req.headers.authorization || req.cookies?.amrita_access_token;
+    const uploaded = await uploadToSupabaseStorage({
       bucket,
       key: fileName,
       body: req.file.buffer,
       contentType: req.file.mimetype || 'application/octet-stream',
+      authToken,
     });
 
     res.json({
@@ -52,7 +54,8 @@ router.delete('/', requireAuth, async (req, res) => {
       return res.status(400).json({ success: false, error: 'File path required' });
     }
 
-    await deleteFromR2({ bucket, key: path });
+    const authToken = req.headers.authorization || req.cookies?.amrita_access_token;
+    await deleteFromSupabaseStorage({ bucket, key: path, authToken });
 
     res.json({ success: true, message: 'File deleted from storage' });
   } catch (error) {

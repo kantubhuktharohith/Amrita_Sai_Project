@@ -1,5 +1,5 @@
 import { supabase } from './services/supabase.js';
-import { getR2Config } from './services/r2Storage.js';
+import { getSupabaseStorageConfig } from './services/supabaseStorage.js';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -37,11 +37,20 @@ async function testDatabase() {
   }
 
   console.log('-----------------------------------------');
-  console.log(' Checking Cloudflare R2 Storage Config...');
-  const r2 = getR2Config();
-  console.log(` R2 Configured: ${r2.isConfigured ? 'YES' : 'NO (set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_URL)'}`);
-  if (r2.bucketName) {
-    console.log(` R2 Bucket: ${r2.bucketName}`);
+  console.log(' Checking Supabase Storage Config...');
+  const storageConfig = getSupabaseStorageConfig();
+  console.log(` Supabase Storage Configured: ${storageConfig.isConfigured ? 'YES' : 'NO (set SUPABASE_URL and SUPABASE_ANON_KEY)'}`);
+  for (const bucket of storageConfig.buckets) {
+    try {
+      const { error } = await supabase.storage.from(bucket).list('', { limit: 1 });
+      if (error) {
+        console.log(` Bucket [${bucket}]: FAILED (${error.message})`);
+      } else {
+        console.log(` Bucket [${bucket}]: OK`);
+      }
+    } catch (err) {
+      console.log(` Bucket [${bucket}]: ERROR (${err.message})`);
+    }
   }
 
   console.log('=========================================');

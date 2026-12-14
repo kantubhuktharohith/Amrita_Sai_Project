@@ -94,38 +94,25 @@ const HomePage = () => {
   return (
     <div className="min-h-full py-6 px-4 md:px-8 max-w-7xl mx-auto space-y-6">
       {/* ================= TOP HEADER BANNER ================= */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-border/60">
-        {/* Left: Amrita Sai Brand info */}
-        <div className="flex items-center gap-3.5 shrink-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border/60">
+        {/* Left/Center: Big College Logo & Name */}
+        <div className="flex items-center gap-4 sm:gap-5 flex-1 min-w-0">
           <img
             src={collegeLogo}
             alt="Amrita Sai Institute of Science and Technology Logo"
-            width={48}
-            height={48}
+            width={80}
+            height={80}
             decoding="async"
-            className="h-12 w-12 rounded-xl object-cover ring-1 ring-border/80 shadow-xs"
+            className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-2xl object-cover ring-1 ring-border/80 shadow-sm"
           />
-          <div className="lg:border-r border-border/80 lg:pr-5">
-            <p className="font-display font-bold text-base leading-tight text-foreground tracking-tight">
+          <div className="min-w-0">
+            <h1 className="font-display font-bold text-2xl sm:text-3xl lg:text-5xl leading-tight text-foreground tracking-tight">
               AMRITA SAI
-            </p>
-            <p className="text-[11px] text-muted-foreground font-medium mt-0.5">
-              Institute of science and technology.
+            </h1>
+            <p className="text-sm sm:text-base text-muted-foreground font-medium mt-1">
+              Institute of Science and Technology
             </p>
           </div>
-        </div>
-
-        {/* Center: Title & Description */}
-        <div className="flex-1 lg:px-4">
-          <span className="text-[10px] font-bold tracking-widest text-primary uppercase block">
-            CAMPUS ORBIT
-          </span>
-          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground leading-tight">
-            AMRITA SAI INTERACT
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Collect every resource from outcome at interact and Digital Access
-          </p>
         </div>
 
         {/* Right: Student Portal Badge */}

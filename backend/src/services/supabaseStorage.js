@@ -1,0 +1,91 @@
+import { getSupabaseClient, supabase } from './supabase.js';
+
+const ALLOWED_BUCKETS = new Set(['notes', 'exam-papers', 'avatars']);
+
+/**
+ * Return current Supabase Storage configuration from environment variables.
+ */
+export function getSupabaseStorageConfig() {
+  const url = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL)?.trim();
+  const anonKey = (process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY)?.trim();
+
+  return {
+    url,
+    buckets: Array.from(ALLOWED_BUCKETS),
+    isConfigured: Boolean(url && anonKey),
+  };
+}
+
+function validateBucket(bucket) {
+  if (!ALLOWED_BUCKETS.has(bucket)) {
+    throw new Error(
+      `Invalid storage bucket "${bucket}". Allowed: ${Array.from(ALLOWED_BUCKETS).join(', ')}`
+    );
+  }
+}
+
+function cleanObjectKey(objectKey) {
+  return String(objectKey || '').replace(/^\/+/, '');
+}
+
+/**
+ * Upload a file buffer to Supabase Storage and return its public URL and object path.
+ */
+export async function uploadToSupabaseStorage({
+  bucket = 'notes',
+  key,
+  body,
+  contentType,
+  authToken,
+}) {
+  validateBucket(bucket);
+  const objectPath = cleanObjectKey(key);
+  if (!objectPath) {
+    throw new Error('Object key is required for upload');
+  }
+
+  const client = authToken ? getSupabaseClient(authToken) : supabase;
+
+  const { error: uploadError } = await client.storage
+    .from(bucket)
+    .upload(objectPath, body, {
+      contentType: contentType || 'application/octet-stream',
+      upsert: false,
+    });
+
+  if (uploadError) {
+    throw new Error(`Supabase storage upload failed: ${uploadError.message}`);
+  }
+
+  const { data: publicUrlData } = client.storage
+    .from(bucket)
+    .getPublicUrl(objectPath);
+
+  return {
+    url: publicUrlData.publicUrl,
+    path: objectPath,
+    bucket,
+  };
+}
+
+/**
+ * Delete an object from Supabase Storage.
+ */
+export async function deleteFromSupabaseStorage({
+  bucket = 'notes',
+  key,
+  authToken,
+}) {
+  validateBucket(bucket);
+  const objectPath = cleanObjectKey(key);
+  if (!objectPath) {
+    throw new Error('Object key is required for deletion');
+  }
+
+  const client = authToken ? getSupabaseClient(authToken) : supabase;
+
+  const { error } = await client.storage.from(bucket).remove([objectPath]);
+  if (error) {
+    throw new Error(`Supabase storage delete failed: ${error.message}`);
+  }
+}

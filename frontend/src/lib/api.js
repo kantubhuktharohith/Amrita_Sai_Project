@@ -459,6 +459,14 @@ export const api = {
     delete: (id) => request(`/library/${id}`, { method: "DELETE" }),
   },
 
+  // Student Perks API
+  studentPerks: {
+    list: () => request("/student-perks"),
+    create: (data) =>
+      request("/student-perks", { method: "POST", body: JSON.stringify(data) }),
+    delete: (id) => request(`/student-perks/${id}`, { method: "DELETE" }),
+  },
+
   // News API
   news: {
     getFeed: () => request("/news"),

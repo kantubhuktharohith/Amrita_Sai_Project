@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { supabase } from "./supabase.js";
-import { INITIAL_COURSES, INITIAL_LIBRARY_ITEMS } from "./seedData.js";
+import { INITIAL_COURSES, INITIAL_LIBRARY_ITEMS, INITIAL_STUDENT_PERKS } from "./seedData.js";
 import { getCache, setCache, deleteCache } from "./redisCache.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -21,6 +21,8 @@ const roadmapKey = (r) =>
   `${(r.title || "").trim().toLowerCase()}::${(r.category || "").trim().toLowerCase()}`;
 const libraryKey = (item) =>
   `${(item.title || "").trim().toLowerCase()}::${(item.url || "").trim().toLowerCase()}`;
+const studentPerkKey = (item) =>
+  `${(item.name || "").trim().toLowerCase()}::${(item.url || "").trim().toLowerCase()}`;
 
 function deduplicateBy(list = [], keyFn) {
   const seen = new Map();
@@ -44,6 +46,10 @@ function loadLocalStore() {
         courses: deduplicateBy(parsed.courses || [], courseKey),
         roadmaps: deduplicateBy(parsed.roadmaps || [], roadmapKey),
         library_items: deduplicateBy(parsed.library_items || [], libraryKey),
+        student_perks:
+          Array.isArray(parsed.student_perks) && parsed.student_perks.length > 0
+            ? deduplicateBy(parsed.student_perks, studentPerkKey)
+            : [...INITIAL_STUDENT_PERKS],
       };
     }
   } catch (err) {
@@ -58,6 +64,7 @@ function loadLocalStore() {
     courses: [...INITIAL_COURSES],
     roadmaps: [],
     library_items: [...INITIAL_LIBRARY_ITEMS],
+    student_perks: [...INITIAL_STUDENT_PERKS],
     updated_at: new Date().toISOString(),
   };
 
@@ -629,6 +636,106 @@ export async function deleteLibraryItemFromDB(id) {
   );
   saveLocalStore(memoryStore);
   await invalidateCache("library_items");
+  return true;
+}
+
+/* =========================================================================
+ * STUDENT PERKS CRUD
+ * ========================================================================= */
+
+export async function getStudentPerksFromDB() {
+  const cached = await getCached("student_perks");
+  if (cached) return cached;
+
+  try {
+    const { data, error } = await supabase
+      .from("student_perks")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (!error && Array.isArray(data)) {
+      if (data.length === 0 && memoryStore.student_perks.length > 0) {
+        try {
+          await supabase.from("student_perks").upsert(
+            memoryStore.student_perks.map((item) => ({
+              id: item.id,
+              name: item.name,
+              provider: item.provider || "",
+              category: item.category || "ai",
+              badge: item.badge || "",
+              benefit: item.benefit || "",
+              how_to_claim: item.how_to_claim || item.howToClaim || "",
+              url: item.url,
+            })),
+          );
+        } catch {}
+      } else if (data.length > 0) {
+        await setCached("student_perks", data);
+        return data;
+      }
+    }
+  } catch {
+    // Supabase unavailable or table missing - fallback to local store
+  }
+
+  return memoryStore.student_perks || [];
+}
+
+export async function addStudentPerkToDB(perkData) {
+  const newPerk = {
+    id:
+      perkData.id ||
+      `perk-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+    name: perkData.name?.trim(),
+    provider: perkData.provider?.trim() || "",
+    category: perkData.category || "ai",
+    badge: perkData.badge?.trim() || "Free for Students",
+    benefit: perkData.benefit?.trim() || "",
+    how_to_claim: perkData.how_to_claim?.trim() || perkData.howToClaim?.trim() || "",
+    url: perkData.url?.trim(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  try {
+    await supabase.from("student_perks").insert([
+      {
+        id: newPerk.id,
+        name: newPerk.name,
+        provider: newPerk.provider,
+        category: newPerk.category,
+        badge: newPerk.badge,
+        benefit: newPerk.benefit,
+        how_to_claim: newPerk.how_to_claim,
+        url: newPerk.url,
+      },
+    ]);
+  } catch (err) {
+    console.warn("[dbStore] Supabase student_perks insert skipped:", err.message);
+  }
+
+  const newKey = studentPerkKey(newPerk);
+  memoryStore.student_perks = [
+    newPerk,
+    ...(memoryStore.student_perks || []).filter(
+      (p) => p.id !== newPerk.id && studentPerkKey(p) !== newKey,
+    ),
+  ];
+  saveLocalStore(memoryStore);
+  await invalidateCache("student_perks");
+  return newPerk;
+}
+
+export async function deleteStudentPerkFromDB(id) {
+  try {
+    await supabase.from("student_perks").delete().eq("id", id);
+  } catch {}
+
+  memoryStore.student_perks = (memoryStore.student_perks || []).filter(
+    (p) => p.id !== id,
+  );
+  saveLocalStore(memoryStore);
+  await invalidateCache("student_perks");
   return true;
 }
 

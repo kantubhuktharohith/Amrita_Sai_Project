@@ -361,6 +361,29 @@ CREATE POLICY "Authenticated users or admins can delete library items" ON public
 
 
 -- ============================================================
+-- 10. STUDENT PERKS (Free AI tools & student email offers)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.student_perks (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  provider TEXT DEFAULT '',
+  category TEXT NOT NULL DEFAULT 'ai',
+  badge TEXT DEFAULT '',
+  benefit TEXT DEFAULT '',
+  how_to_claim TEXT DEFAULT '',
+  url TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE public.student_perks ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Anyone can view student perks" ON public.student_perks FOR SELECT USING (true);
+CREATE POLICY "Authenticated users or admins can insert student perks" ON public.student_perks FOR INSERT WITH CHECK (true);
+CREATE POLICY "Authenticated users or admins can update student perks" ON public.student_perks FOR UPDATE USING (true) WITH CHECK (true);
+CREATE POLICY "Authenticated users or admins can delete student perks" ON public.student_perks FOR DELETE USING (true);
+
+
+-- ============================================================
 -- SUPABASE STORAGE BUCKETS & RLS POLICIES
 -- ============================================================
 INSERT INTO storage.buckets (id, name, public, file_size_limit)

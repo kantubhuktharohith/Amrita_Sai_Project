@@ -7,12 +7,14 @@ import { fetchNotesWithProfiles, fetchExamPapersWithProfiles } from "@/lib/noteQ
 import { coursesStore } from "@/lib/coursesStore";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import { libraryStore } from "@/lib/libraryStore";
+import { studentPerksStore } from "@/lib/studentPerksStore";
 import { ContentTable } from "@/components/admin/ContentTable";
 import { AddNoteDialog } from "@/components/admin/AddNoteDialog";
 import { AddExamPaperDialog } from "@/components/admin/AddExamPaperDialog";
 import { AddCourseDialog } from "@/components/admin/AddCourseDialog";
 import { AddRoadmapDialog } from "@/components/admin/AddRoadmapDialog";
 import { AddLibraryDialog } from "@/components/admin/AddLibraryDialog";
+import { AddStudentPerkDialog } from "@/components/admin/AddStudentPerkDialog";
 import { ImportStudentsDialog } from "@/components/admin/ImportStudentsDialog";
 import { DEPARTMENTS } from "@/components/admin/adminConstants";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -46,6 +48,7 @@ const AdminPanelPage = () => {
   const [isAddCourseOpen, setIsAddCourseOpen] = useState(false);
   const [isAddRoadmapOpen, setIsAddRoadmapOpen] = useState(false);
   const [isAddLibraryOpen, setIsAddLibraryOpen] = useState(false);
+  const [isAddPerkOpen, setIsAddPerkOpen] = useState(false);
   const [isImportStudentsOpen, setIsImportStudentsOpen] = useState(false);
   const [studentSearch, setStudentSearch] = useState("");
   const [studentDeptFilter, setStudentDeptFilter] = useState("all");
@@ -62,6 +65,9 @@ const AdminPanelPage = () => {
   const [libraryList, setLibraryList] = useState(() =>
     libraryStore.getLibraryItems(),
   );
+  const [perksList, setPerksList] = useState(() =>
+    studentPerksStore.getStudentPerks(),
+  );
 
   const queryClient = useQueryClient();
 
@@ -70,6 +76,7 @@ const AdminPanelPage = () => {
       coursesStore.fetchCourses().then(setCoursesList);
       roadmapsStore.fetchRoadmaps().then(setRoadmapsList);
       libraryStore.fetchLibraryItems().then(setLibraryList);
+      studentPerksStore.fetchStudentPerks().then(setPerksList);
     }
   }, [isAuthenticated]);
 
@@ -256,6 +263,18 @@ const AdminPanelPage = () => {
     setLibraryList(updated);
     queryClient.invalidateQueries({ queryKey: ["database-library-items"] });
     toast.success("Library item deleted successfully.");
+  };
+
+  const handleDeleteStudentPerk = async (perkId) => {
+    try {
+      await studentPerksStore.deleteStudentPerk(perkId);
+      const updated = await studentPerksStore.fetchStudentPerks();
+      setPerksList(updated);
+      queryClient.invalidateQueries({ queryKey: ["student-perks"] });
+      toast.success("Student perk deleted successfully.");
+    } catch (err) {
+      toast.error(err.message || "Failed to delete student perk");
+    }
   };
 
   const handleDeleteStudent = async (studentId) => {
@@ -449,6 +468,9 @@ const AdminPanelPage = () => {
           </TabsTrigger>
           <TabsTrigger value="library">
             Library ({libraryList.length})
+          </TabsTrigger>
+          <TabsTrigger value="student-perks">
+            Student Perks ({perksList.length})
           </TabsTrigger>
           <TabsTrigger value="student-search">
             Student Search ({allStudents.length})
@@ -817,6 +839,112 @@ const AdminPanelPage = () => {
           </div>
         </TabsContent>
 
+        {/* Student Perks Tab */}
+        <TabsContent value="student-perks" className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">
+              Student Email Perks &amp; Free AI Tools
+            </h2>
+            <Button
+              size="sm"
+              onClick={() => setIsAddPerkOpen(true)}
+              className="gap-1.5"
+            >
+              <Plus className="h-4 w-4" /> Add Student Perk
+            </Button>
+          </div>
+          <div className="rounded-xl border bg-card overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Tool / Offer</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead>Badge</TableHead>
+                  <TableHead>URL</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {perksList.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={5}
+                      className="text-center py-8 text-muted-foreground text-sm"
+                    >
+                      No student perks in database yet.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  perksList.map((perk) => (
+                    <TableRow key={perk.id}>
+                      <TableCell>
+                        <div className="font-medium text-sm">{perk.name}</div>
+                        {perk.provider && (
+                          <div className="text-xs text-muted-foreground">
+                            {perk.provider}
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium uppercase">
+                          {perk.category || "ai"}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground">
+                        {perk.badge || "Free for Students"}
+                      </TableCell>
+                      <TableCell>
+                        <a
+                          href={perk.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                        >
+                          <span>Open</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-destructive hover:text-destructive"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>
+                                Delete Student Perk?
+                              </AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This will remove &ldquo;{perk.name}&rdquo; from
+                                the Student Email Perks page.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                onClick={() => handleDeleteStudentPerk(perk.id)}
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </TabsContent>
+
         {/* Student Search Tab */}
         <TabsContent value="student-search" className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1123,6 +1251,17 @@ const AdminPanelPage = () => {
           queryClient.invalidateQueries({
             queryKey: ["database-library-items"],
           });
+        }}
+      />
+
+      {/* ================= MODAL: ADD STUDENT PERK ================= */}
+      <AddStudentPerkDialog
+        open={isAddPerkOpen}
+        onOpenChange={setIsAddPerkOpen}
+        onSuccess={async () => {
+          const updated = await studentPerksStore.fetchStudentPerks();
+          setPerksList(updated);
+          queryClient.invalidateQueries({ queryKey: ["student-perks"] });
         }}
       />
 

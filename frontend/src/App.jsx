@@ -39,6 +39,7 @@ const AdminPanelPage = lazy(() => import("./pages/AdminPanelPage"));
 const CoursesPage = lazy(() => import("./pages/CoursesPage"));
 const CourseViewerPage = lazy(() => import("./pages/CourseViewerPage"));
 const LibraryPage = lazy(() => import("./pages/LibraryPage"));
+const StudentPerksPage = lazy(() => import("./pages/StudentPerksPage"));
 const AnalysisPage = lazy(() => import("./pages/AnalysisPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -50,6 +51,7 @@ const ROUTE_META = [
   { path: "/exam-papers", title: "Exam Papers Archive | Amrita Sai Interactive", desc: "Access previous year question papers and exam resources across engineering departments." },
   { path: "/courses", title: "Free Courses | Amrita Sai Interactive", desc: "Explore structured video courses and track your learning progress." },
   { path: "/library", title: "Digital Library | Amrita Sai Interactive", desc: "Discover reference textbooks, open-access digital repositories, and campus library resources." },
+  { path: "/student-perks", title: "Student Email Perks & Free AI Tools | Amrita Sai Interactive", desc: "Explore free AI tools, cloud credits, developer packs, and software perks unlocked with your student email." },
   { path: "/roadmaps", title: "Course & Career Roadmaps | Amrita Sai Interactive", desc: "Follow step-by-step developer and engineering career roadmaps." },
   { path: "/interview-prep", title: "Interview Preparation | Amrita Sai Interactive", desc: "Branch-wise campus placement preparation, recruiter insights, and technical interview questions." },
   { path: "/mock-interview", title: "AI Mock Interviews | Amrita Sai Interactive", desc: "Practice realistic coding, system design, and behavioral mock interviews." },
@@ -188,6 +190,7 @@ const AppContent = () => {
                 <Route path="/mock-interview" element={<MockInterviewPage />} />
                 <Route path="/mock-interview/session" element={<MockInterviewSessionPage />} />
                 <Route path="/resume-builder" element={<ResumeBuilderPage />} />
+                <Route path="/student-perks" element={<StudentPerksPage />} />
                 <Route path="/tech-news" element={<TechNewsPage />} />
                 <Route path="/community" element={<CommunityPage />} />
                 <Route path="/community/:id" element={<QuestionDetailPage />} />

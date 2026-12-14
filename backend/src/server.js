@@ -18,6 +18,7 @@ import profilesRouter from './routes/profiles.js';
 import newsRouter from './routes/news.js';
 import coursesRouter from './routes/courses.js';
 import libraryRouter from './routes/library.js';
+import studentPerksRouter from './routes/studentPerks.js';
 
 dotenv.config();
 
@@ -72,6 +73,7 @@ const PUBLIC_CACHE_PREFIXES = [
   '/api/career/roadmaps',
   '/api/career/categories',
   '/api/library',
+  '/api/student-perks',
   '/api/news',
 ];
 app.use((req, res, next) => {
@@ -106,6 +108,7 @@ app.use('/api/career', careerRouter);
 app.use('/api/roadmaps', careerRouter);
 app.use('/api/courses', coursesRouter);
 app.use('/api/library', libraryRouter);
+app.use('/api/student-perks', studentPerksRouter);
 app.use('/api/profiles', profilesRouter);
 app.use('/api/news', newsRouter);
 
@@ -126,6 +129,7 @@ app.get('/', (_req, res) => {
       roadmaps: '/api/career/roadmaps',
       courses: '/api/courses',
       library: '/api/library',
+      studentPerks: '/api/student-perks',
       profiles: '/api/profiles',
       news: '/api/news',
     },

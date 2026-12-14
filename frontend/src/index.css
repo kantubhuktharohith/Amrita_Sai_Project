@@ -181,6 +181,22 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+@keyframes showcase-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-showcase-marquee {
+  display: flex;
+  width: max-content;
+  animation: showcase-marquee 36s linear infinite;
+  will-change: transform;
+}
+
 @media print {
   @page {
     size: A4;

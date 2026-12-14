@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import StudentShowcaseCarousel from "@/components/StudentShowcaseCarousel";
 import collegeLogo from "@/assets/college-logo.webp";
 import homeBottomBannerWebp from "@/assets/home-bottom-banner.webp";
 import homeBottomBanner720Webp from "@/assets/home-bottom-banner-720.webp";
@@ -124,11 +125,14 @@ const HomePage = () => {
         </div>
       </div>
 
+      {/* ================= STUDENT SHOWCASE (NON-STOP SCROLL) ================= */}
+      <StudentShowcaseCarousel />
+
       {/* ================= SECOND ROW: YOUR CAMPUS. ONE PLACE ================= */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
         <div>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
-            Your campus. One place.
+            Our campus. One place.
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
             Explore your resources and make the most of college life.
@@ -294,6 +298,13 @@ const HomePage = () => {
           </picture>
         </div>
       </div>
+
+      {/* ================= FOOTER ================= */}
+      <footer className="pt-4 pb-2 border-t border-border/60 text-center">
+        <p className="text-xs text-muted-foreground">
+          &copy; {new Date().getFullYear()} Amrita Sai Institute of Science and Technology. All rights reserved.
+        </p>
+      </footer>
     </div>
   );
 };

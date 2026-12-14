@@ -89,78 +89,16 @@ const StudentPerksPage = () => {
   return (
     <div className="container max-w-7xl mx-auto px-4 py-6 space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="rounded-2xl border border-emerald-200/70 dark:border-emerald-800/50 bg-emerald-50/60 dark:bg-emerald-950/30 p-5 sm:p-6 space-y-4">
+      
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-              <Mail className="h-3 w-3" aria-hidden="true" />
-              <span>STUDENT EMAIL BENEFITS</span>
-            </span>
+            
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
               Free AI Tools &amp; Perks with Your Student Email
             </h1>
             
           </div>
-          <div className="shrink-0 flex items-center gap-2 rounded-xl border border-border/70 bg-card px-4 py-2.5 shadow-xs">
-            <Award className="h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-            <div>
-              <p className="text-xs font-bold text-foreground">
-                {perks.length} Verified Perks
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                {savedIds.length} saved in checklist
-              </p>
-            </div>
-          </div>
         </div>
-
-        {/* 3-Step Quick Guide */}
-        
-      </div>
-
-      {/* Search & Category Filter */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setSelectedCategory(cat.id)}
-              className={`inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 ${
-                selectedCategory === cat.id
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "bg-card border text-muted-foreground hover:text-foreground hover:bg-accent/50"
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="relative w-full md:w-72">
-          <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search AI tools, cloud, IDEs..."
-            className="pl-9 pr-8 rounded-xl bg-card"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-      </div>
 
       {/* Perks Grid */}
       {filteredPerks.length > 0 ? (

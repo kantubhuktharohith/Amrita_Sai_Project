@@ -22,7 +22,12 @@ const CourseViewerPage = () => {
   const { data: dbCourses = [], isLoading } = useQuery({
     queryKey: ["database-courses"],
     queryFn: () => coursesStore.fetchCourses(),
-    initialData: () => coursesStore.getCourses(),
+    initialData: () => {
+      const cached = coursesStore.getCourses();
+      return cached.length > 0 ? cached : undefined;
+    },
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 
   const course = useMemo(() => {

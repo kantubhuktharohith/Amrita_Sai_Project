@@ -1,6 +1,11 @@
 import { Router } from "express";
 import multer from "multer";
 import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
+import {
+  getMockInterviewUsage,
+  limitMockInterviewStart,
+  limitMockInterviewAiCall,
+} from "../middleware/mockInterviewLimit.js";
 import { getRoadmapsFromDB, addRoadmapToDB, updateRoadmapInDB, deleteRoadmapFromDB } from "../services/dbStore.js";
 import { analyzeRoadmapImage, generateRealtimeRoadmap, getAiStatus, VALID_CATEGORIES } from "../services/roadmapAnalyzer.js";
 import { startMockInterview, evaluateMockAnswer, generateInterviewSummary, suggestTargetRolesFromResume,conductInterviewChatTurn } from "../services/mockInterviewService.js";
@@ -216,8 +221,16 @@ router.get("/ai-status", (_req, res) => {
   });
 });
 
+// GET /api/career/mock-interview/usage - Check remaining daily mock interview quota
+router.get("/mock-interview/usage", requireAuth, (req, res) => {
+  res.json({
+    success: true,
+    data: getMockInterviewUsage(req),
+  });
+});
+
 // POST /api/career/mock-interview/suggest-roles - Suggest target roles based on resume
-router.post("/mock-interview/suggest-roles", requireAuth, async (req, res) => {
+router.post("/mock-interview/suggest-roles", requireAuth, limitMockInterviewAiCall, async (req, res) => {
   try {
     const data = await suggestTargetRolesFromResume(req.body || {});
     res.json({ success: true, data });
@@ -231,7 +244,7 @@ router.post("/mock-interview/suggest-roles", requireAuth, async (req, res) => {
 });
 
 // POST /api/career/mock-interview/start - Analyze resume & generate tailored interview questions
-router.post("/mock-interview/start", requireAuth, async (req, res) => {
+router.post("/mock-interview/start", requireAuth, limitMockInterviewStart, async (req, res) => {
   try {
     const data = await startMockInterview(req.body || {});
     res.json({ success: true, data });
@@ -245,7 +258,7 @@ router.post("/mock-interview/start", requireAuth, async (req, res) => {
 });
 
 // POST /api/career/mock-interview/evaluate - Evaluate a candidate's answer
-router.post("/mock-interview/evaluate", requireAuth, async (req, res) => {
+router.post("/mock-interview/evaluate", requireAuth, limitMockInterviewAiCall, async (req, res) => {
   try {
     const data = await evaluateMockAnswer(req.body || {});
     res.json({ success: true, data });
@@ -259,7 +272,7 @@ router.post("/mock-interview/evaluate", requireAuth, async (req, res) => {
 });
 
 // POST /api/career/mock-interview/chat - Conversational AI interviewer turn
-router.post("/mock-interview/chat", requireAuth, async (req, res) => {
+router.post("/mock-interview/chat", requireAuth, limitMockInterviewAiCall, async (req, res) => {
   try {
     const data = await conductInterviewChatTurn(req.body || {});
     res.json({ success: true, data });
@@ -273,7 +286,7 @@ router.post("/mock-interview/chat", requireAuth, async (req, res) => {
 });
 
 // POST /api/career/mock-interview/summary - Generate overall interview report
-router.post("/mock-interview/summary", requireAuth, async (req, res) => {
+router.post("/mock-interview/summary", requireAuth, limitMockInterviewAiCall, async (req, res) => {
   try {
     const data = await generateInterviewSummary(req.body || {});
     res.json({ success: true, data });

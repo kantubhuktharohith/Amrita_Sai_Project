@@ -90,6 +90,7 @@ const MockInterviewPage = () => {
   const [difficulty, setDifficulty] = useState("Intermediate");
   const [questionCount, setQuestionCount] = useState("5");
   const [isStarting, setIsStarting] = useState(false);
+  const [usage, setUsage] = useState(null);
 
   // Summary & History state
   const [qaHistory, setQaHistory] = useState([]);
@@ -100,6 +101,13 @@ const MockInterviewPage = () => {
 
   useEffect(() => {
     setHistory(getInterviewHistory(user?.id));
+    if (!user?.id) return;
+    api.career.mockInterview
+      .getUsage()
+      .then((res) => {
+        if (res?.data) setUsage(res.data);
+      })
+      .catch(() => {});
   }, [user?.id]);
 
   const effectiveRole =
@@ -197,6 +205,12 @@ const MockInterviewPage = () => {
 
   const handleStartInterview = async (e) => {
     e.preventDefault();
+    if (usage && usage.remainingSessions <= 0) {
+      toast.error(
+        `Daily limit reached (${usage.sessionsLimit} mock interviews per day). Please try again tomorrow.`
+      );
+      return;
+    }
     if (!resumeText.trim() && !resumeImageBase64) {
       toast.error("Please upload your resume or paste your resume text first.");
       return;
@@ -318,6 +332,14 @@ const MockInterviewPage = () => {
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-center">
+            {usage && (
+              <Badge
+                variant={usage.remainingSessions > 0 ? "secondary" : "destructive"}
+                className="text-xs font-medium"
+              >
+                Daily Limit: {usage.remainingSessions}/{usage.sessionsLimit} left
+              </Badge>
+            )}
             <Button
               variant="ghost"
               size="sm"

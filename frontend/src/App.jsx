@@ -1,7 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { AuthProvider } from "@/contexts/AuthContext";
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import TopNavbar from "@/components/TopNavbar";
@@ -98,11 +98,39 @@ const queryClient = new QueryClient({
   },
 });
 
+const RequireAuth = () => {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+
+  if (loading && !user) {
+    return (
+      <div
+        className="flex min-h-[60vh] items-center justify-center"
+        role="status"
+        aria-label="Checking authentication"
+      >
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  return <Outlet />;
+};
+
 const AppContent = () => {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith("/admin");
+  const isAuthRoute =
+    location.pathname === "/login" ||
+    location.pathname === "/signup" ||
+    location.pathname === "/auth/callback";
   const hideShell =
     isAdminRoute ||
+    isAuthRoute ||
     location.pathname.startsWith("/view/") ||
     location.pathname.startsWith("/watch/");
   const { isAdmin, isLoading: adminLoading } = useIsAdmin();
@@ -166,34 +194,38 @@ const AppContent = () => {
               }
             >
               <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/browse" element={<BrowsePage />} />
-                <Route path="/library" element={<LibraryPage />} />
-                <Route path="/exam-papers" element={<BrowseExamPapersPage />} />
-                <Route path="/courses" element={<CoursesPage />} />
-                <Route path="/watch/:id" element={<CourseViewerPage />} />
-                <Route path="/analysis" element={<AnalysisPage />} />
-                <Route path="/upload" element={<UploadPage />} />
-                <Route path="/upload-exam-paper" element={<UploadExamPaperPage />} />
-                <Route path="/note/:id" element={<NoteDetailPage />} />
-                <Route path="/exam-paper/:id" element={<ExamPaperDetailPage />} />
-                <Route path="/view/:type/:id" element={<DocumentViewerPage />} />
-                <Route path="/my-uploads" element={<MyUploadsPage />} />
-                <Route path="/profile" element={<ProfilePage />} />
-                <Route path="/profile/:userId" element={<ProfilePage />} />
-                <Route path="/roadmaps" element={<CareerGuidancePage />} />
-                <Route path="/roadmap/:id" element={<RoadmapDetailPage />} />
-                <Route path="/interview-prep" element={<InterviewPrepPage />} />
-                <Route path="/mock-interview" element={<MockInterviewPage />} />
-                <Route path="/mock-interview/session" element={<MockInterviewSessionPage />} />
-                <Route path="/mock-viva" element={<MockVivaPage />} />
-                <Route path="/resume-builder" element={<ResumeBuilderPage />} />
-                <Route path="/student-perks" element={<StudentPerksPage />} />
-                <Route path="/tech-news" element={<TechNewsPage />} />
-                <Route path="/admin" element={<AdminPanelPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/signup" element={<SignupPage />} />
                 <Route path="/auth/callback" element={<AuthCallbackPage />} />
+
+                <Route element={<RequireAuth />}>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/browse" element={<BrowsePage />} />
+                  <Route path="/library" element={<LibraryPage />} />
+                  <Route path="/exam-papers" element={<BrowseExamPapersPage />} />
+                  <Route path="/courses" element={<CoursesPage />} />
+                  <Route path="/watch/:id" element={<CourseViewerPage />} />
+                  <Route path="/analysis" element={<AnalysisPage />} />
+                  <Route path="/upload" element={<UploadPage />} />
+                  <Route path="/upload-exam-paper" element={<UploadExamPaperPage />} />
+                  <Route path="/note/:id" element={<NoteDetailPage />} />
+                  <Route path="/exam-paper/:id" element={<ExamPaperDetailPage />} />
+                  <Route path="/view/:type/:id" element={<DocumentViewerPage />} />
+                  <Route path="/my-uploads" element={<MyUploadsPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="/profile/:userId" element={<ProfilePage />} />
+                  <Route path="/roadmaps" element={<CareerGuidancePage />} />
+                  <Route path="/roadmap/:id" element={<RoadmapDetailPage />} />
+                  <Route path="/interview-prep" element={<InterviewPrepPage />} />
+                  <Route path="/mock-interview" element={<MockInterviewPage />} />
+                  <Route path="/mock-interview/session" element={<MockInterviewSessionPage />} />
+                  <Route path="/mock-viva" element={<MockVivaPage />} />
+                  <Route path="/resume-builder" element={<ResumeBuilderPage />} />
+                  <Route path="/student-perks" element={<StudentPerksPage />} />
+                  <Route path="/tech-news" element={<TechNewsPage />} />
+                  <Route path="/admin" element={<AdminPanelPage />} />
+                </Route>
+
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

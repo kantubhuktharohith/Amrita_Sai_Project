@@ -359,6 +359,7 @@ export const api = {
     },
     getInterviewPrep: () => request("/career/interview-prep"),
     mockInterview: {
+      getUsage: () => request("/career/mock-interview/usage"),
       suggestRoles: (payload) =>
         request("/career/mock-interview/suggest-roles", {
           method: "POST",

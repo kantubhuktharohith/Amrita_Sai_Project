@@ -67,12 +67,9 @@ app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
 // Cache-Control for public read-mostly GET endpoints
 const PUBLIC_CACHE_PREFIXES = [
-  '/api/courses',
   '/api/roadmaps',
   '/api/career/roadmaps',
   '/api/career/categories',
-  '/api/library',
-  '/api/student-perks',
   '/api/news',
 ];
 app.use((req, res, next) => {

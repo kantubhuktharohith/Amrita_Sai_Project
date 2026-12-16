@@ -5,7 +5,6 @@ import {
   addLibraryItemToDB,
   deleteLibraryItemFromDB,
 } from "../services/dbStore.js";
-import { getOrSetCache, deleteCacheByPrefix } from "../services/redisCache.js";
 
 const router = Router();
 
@@ -14,47 +13,47 @@ router.get("/books", async (req, res) => {
   try {
     const query = String(req.query.q || "computer science").trim() || "computer science";
     const googleApiKey = process.env.GOOGLE_BOOKS_API_KEY;
-    const cacheKey = `library:books:${query.toLowerCase()}`;
 
-    const { data: result } = await getOrSetCache(cacheKey, 300, async () => {
-      if (googleApiKey) {
-        const gbRes = await fetch(
-          `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=18&printType=books&key=${encodeURIComponent(googleApiKey)}`,
-        );
-        if (gbRes.ok) {
-          const gbData = await gbRes.json();
-          if (gbData && Array.isArray(gbData.items) && gbData.items.length > 0) {
-            const books = gbData.items.map((item) => {
-              const info = item.volumeInfo || {};
-              const rawThumb =
-                info.imageLinks?.thumbnail ||
-                info.imageLinks?.smallThumbnail ||
-                "";
-              return {
-                key: `gb-${item.id}`,
-                title: info.title || "Untitled",
-                author: info.authors
-                  ? info.authors.slice(0, 3).join(", ")
-                  : "Various Authors",
-                firstYear: info.publishedDate
-                  ? info.publishedDate.slice(0, 4)
-                  : "N/A",
-                metaLabel: info.pageCount
-                  ? `${info.pageCount} pages`
-                  : info.publisher || "Google Books",
-                coverUrl: rawThumb.replace(/^http:\/\//i, "https://"),
-                subjects: info.categories ? info.categories.slice(0, 3) : [],
-                readUrl:
-                  info.previewLink ||
-                  info.infoLink ||
-                  `https://books.google.com/books?id=${item.id}`,
-              };
-            });
-            return { source: "google_books", books };
-          }
+    let result = null;
+    if (googleApiKey) {
+      const gbRes = await fetch(
+        `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=18&printType=books&key=${encodeURIComponent(googleApiKey)}`,
+      );
+      if (gbRes.ok) {
+        const gbData = await gbRes.json();
+        if (gbData && Array.isArray(gbData.items) && gbData.items.length > 0) {
+          const books = gbData.items.map((item) => {
+            const info = item.volumeInfo || {};
+            const rawThumb =
+              info.imageLinks?.thumbnail ||
+              info.imageLinks?.smallThumbnail ||
+              "";
+            return {
+              key: `gb-${item.id}`,
+              title: info.title || "Untitled",
+              author: info.authors
+                ? info.authors.slice(0, 3).join(", ")
+                : "Various Authors",
+              firstYear: info.publishedDate
+                ? info.publishedDate.slice(0, 4)
+                : "N/A",
+              metaLabel: info.pageCount
+                ? `${info.pageCount} pages`
+                : info.publisher || "Google Books",
+              coverUrl: rawThumb.replace(/^http:\/\//i, "https://"),
+              subjects: info.categories ? info.categories.slice(0, 3) : [],
+              readUrl:
+                info.previewLink ||
+                info.infoLink ||
+                `https://books.google.com/books?id=${item.id}`,
+            };
+          });
+          result = { source: "google_books", books };
         }
       }
+    }
 
+    if (!result) {
       const olRes = await fetch(
         `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=18&mode=everything`,
       );
@@ -78,8 +77,8 @@ router.get("/books", async (req, res) => {
             readUrl: `https://openlibrary.org${doc.key}`,
           }))
         : [];
-      return { source: "open_library", books };
-    });
+      result = { source: "open_library", books };
+    }
 
     res.json({
       success: true,
@@ -99,20 +98,12 @@ router.get("/books", async (req, res) => {
 router.get("/", async (req, res) => {
   try {
     const { category, resourceType, department, search } = req.query;
-    const cacheKey = `library:list:${JSON.stringify({
-      category: category || "",
-      resourceType: resourceType || "",
-      department: department || "",
-      search: search || "",
-    })}`;
-    const { data: items } = await getOrSetCache(cacheKey, 120, () =>
-      getLibraryItemsFromDB({
-        category,
-        resourceType,
-        department,
-        search,
-      }),
-    );
+    const items = await getLibraryItemsFromDB({
+      category,
+      resourceType,
+      department,
+      search,
+    });
     res.json({
       success: true,
       count: items.length,
@@ -160,8 +151,6 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       description,
     });
 
-    await deleteCacheByPrefix("library:");
-
     res.status(201).json({
       success: true,
       message: "Library resource added successfully",
@@ -180,7 +169,6 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     await deleteLibraryItemFromDB(id);
-    await deleteCacheByPrefix("library:");
     res.json({
       success: true,
       message: "Library item deleted successfully",

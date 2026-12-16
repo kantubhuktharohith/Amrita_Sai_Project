@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import Parser from 'rss-parser';
 import { requireAuth } from '../middleware/authMiddleware.js';
-import { getCache, setCache } from '../services/redisCache.js';
+let memoryNewsCache = null;
 const router = Router();
 const parser = new Parser({
     headers: {
@@ -447,11 +447,10 @@ async function fetchFromGNews() {
 }
 // Fetch all live streams
 async function aggregateLiveNews(forceRefresh = false) {
-    if (!forceRefresh) {
-        const cached = await getCache(NEWS_CACHE_KEY);
-        if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
-            lastFetchedAt = cached.lastFetchedAt || Date.now();
-            return cached.items;
+    if (!forceRefresh && memoryNewsCache && Date.now() - memoryNewsCache.lastFetchedAt < CACHE_TTL_SECONDS * 1000) {
+        if (Array.isArray(memoryNewsCache.items) && memoryNewsCache.items.length > 0) {
+            lastFetchedAt = memoryNewsCache.lastFetchedAt;
+            return memoryNewsCache.items;
         }
     }
     const now = Date.now();
@@ -493,12 +492,11 @@ async function aggregateLiveNews(forceRefresh = false) {
     }
     if (combined.length > 0) {
         lastFetchedAt = now;
-        await setCache(NEWS_CACHE_KEY, { items: combined, lastFetchedAt: now }, CACHE_TTL_SECONDS);
+        memoryNewsCache = { items: combined, lastFetchedAt: now };
         console.log(`[NewsService] Successfully cached ${combined.length} live news stories.`);
         return combined;
     }
-    const stale = await getCache(NEWS_CACHE_KEY);
-    return stale?.items || [];
+    return memoryNewsCache?.items || [];
 }
 // GET /api/news
 router.get('/', async (req, res) => {

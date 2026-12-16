@@ -8,7 +8,7 @@ export const requireAuth = async (req, res, next) => {
     const bearerToken = authHeader && authHeader.startsWith('Bearer ')
         ? authHeader.split(' ')[1]
         : null;
-    const token = bearerToken || req.cookies?.amrita_access_token || null;
+    const token = bearerToken || null;
     if (!token) {
         req.resume();
         return res.status(401).json({ success: false, error: 'Authentication required' });

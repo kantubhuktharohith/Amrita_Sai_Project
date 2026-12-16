@@ -23,7 +23,7 @@ router.post('/', requireAuth, upload.single('file'), async (req, res) => {
     const ext = originalName.split('.').pop()?.toLowerCase() || 'pdf';
     const fileName = `${req.user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
 
-    const authToken = req.headers.authorization || req.cookies?.amrita_access_token;
+    const authToken = req.headers.authorization;
     const uploaded = await uploadToSupabaseStorage({
       bucket,
       key: fileName,
@@ -54,7 +54,7 @@ router.delete('/', requireAuth, async (req, res) => {
       return res.status(400).json({ success: false, error: 'File path required' });
     }
 
-    const authToken = req.headers.authorization || req.cookies?.amrita_access_token;
+    const authToken = req.headers.authorization;
     await deleteFromSupabaseStorage({ bucket, key: path, authToken });
 
     res.json({ success: true, message: 'File deleted from storage' });

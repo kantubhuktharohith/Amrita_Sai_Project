@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import { supabase } from '../services/supabase.js';
-import { getCacheStatus } from '../services/redisCache.js';
 
 const router = Router();
 
@@ -26,7 +25,6 @@ router.get('/', async (_req, res) => {
       status: dbStatus,
       error: dbError,
     },
-    cache: getCacheStatus(),
     version: '1.0.0',
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),

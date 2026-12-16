@@ -1,22 +1,10 @@
 import { Router } from "express";
 import { supabase, getSupabaseClient } from "../services/supabase.js";
 import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
-import {
-  getOrSetCache,
-  deleteCache,
-  deleteCacheByPrefix,
-} from "../services/redisCache.js";
 
 const router = Router();
-const NOTES_LIST_TTL_SECONDS = 60;
-const NOTES_ITEM_TTL_SECONDS = 120;
 
-async function invalidateNotesCaches() {
-  await Promise.all([
-    deleteCacheByPrefix("notes:"),
-    deleteCache("stats:summary"),
-  ]);
-}
+async function invalidateNotesCaches() {}
 
 // GET /api/notes - Get notes with optional filtering
 router.get("/", async (req, res) => {
@@ -33,23 +21,7 @@ router.get("/", async (req, res) => {
       orderBy,
     } = req.query;
 
-    const cacheKey = `notes:list:${JSON.stringify({
-      department: department || "",
-      semester: semester || "",
-      subject: subject || "",
-      search: search || "",
-      userId: userId || "",
-      status: status || "",
-      limit: Number(limit),
-      offset: Number(offset),
-      orderBy: orderBy || "",
-    })}`;
-
-    const { data: payload } = await getOrSetCache(
-      cacheKey,
-      NOTES_LIST_TTL_SECONDS,
-      async () => {
-        let query = supabase.from("notes").select("*", { count: "exact" });
+    let query = supabase.from("notes").select("*", { count: "exact" });
 
         if (orderBy === "downloads") {
           query = query.order("downloads", { ascending: false });
@@ -83,19 +55,12 @@ router.get("/", async (req, res) => {
           Number(offset) + Number(limit) - 1,
         );
 
-        if (error) throw error;
-
-        return {
-          count,
-          data: data || [],
-        };
-      },
-    );
+    if (error) throw error;
 
     res.json({
       success: true,
-      count: payload.count,
-      data: payload.data,
+      count,
+      data: data || [],
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -106,21 +71,13 @@ router.get("/", async (req, res) => {
 router.get("/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    const { data: note } = await getOrSetCache(
-      `notes:item:${id}`,
-      NOTES_ITEM_TTL_SECONDS,
-      async () => {
-        const { data, error } = await supabase
-          .from("notes")
-          .select("*")
-          .eq("id", id)
-          .single();
-        if (error || !data) return null;
-        return data;
-      },
-    );
+    const { data: note, error } = await supabase
+      .from("notes")
+      .select("*")
+      .eq("id", id)
+      .single();
 
-    if (!note) {
+    if (error || !note) {
       return res.status(404).json({ success: false, error: "Note not found" });
     }
 

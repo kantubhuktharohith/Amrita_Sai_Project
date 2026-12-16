@@ -1,10 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import compression from 'compression';
-import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
 import { securityHeaders, createRateLimiter } from './middleware/securityMiddleware.js';
-import { initRedisCache, closeRedisCache } from './services/redisCache.js';
 import healthRouter from './routes/health.js';
 import statsRouter from './routes/stats.js';
 import authRouter from './routes/auth.js';
@@ -50,11 +48,13 @@ const apiLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 300,
   message: 'Too many API requests, please slow down.',
+  skip: () => !isProduction,
 });
 const authLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 30,
   message: 'Too many authentication attempts, please try again later.',
+  skip: (req) => !isProduction || req.method === 'GET',
 });
 
 app.use('/api', apiLimiter);
@@ -62,7 +62,6 @@ app.use('/api/auth', authLimiter);
 
 // Middlewares
 app.use(compression());
-app.use(cookieParser());
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
@@ -158,11 +157,9 @@ const server = app.listen(PORT, () => {
   console.log(`Amrita Sai Study Hub Backend Server running`);
   console.log(`Port: ${PORT}`);
   console.log(`Health: http://localhost:${PORT}/api/health`);
-  initRedisCache();
 });
 
 const shutdown = async () => {
-  await closeRedisCache();
   server.close(() => process.exit(0));
 };
 

@@ -3,7 +3,6 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { supabase } from "./supabase.js";
 import { INITIAL_COURSES, INITIAL_LIBRARY_ITEMS, INITIAL_STUDENT_PERKS } from "./seedData.js";
-import { getCache, setCache, deleteCache } from "./redisCache.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -83,19 +82,13 @@ function saveLocalStore(data) {
 
 let memoryStore = loadLocalStore();
 
-const CACHE_TTL_SECONDS = 2 * 60;
-
-async function getCached(key) {
-  return getCache(`db:${key}`);
+async function getCached(_key) {
+  return null;
 }
 
-async function setCached(key, data) {
-  await setCache(`db:${key}`, data, CACHE_TTL_SECONDS);
-}
+async function setCached(_key, _data) {}
 
-async function invalidateCache(key) {
-  await deleteCache(`db:${key}`);
-}
+async function invalidateCache(_key) {}
 
 function filterCourses(list, department, search) {
   let results = list;

@@ -5,16 +5,13 @@ import {
   addStudentPerkToDB,
   deleteStudentPerkFromDB,
 } from "../services/dbStore.js";
-import { getOrSetCache, deleteCacheByPrefix } from "../services/redisCache.js";
 
 const router = Router();
 
 // GET /api/student-perks - List all student email perks & free AI tools
 router.get("/", async (_req, res) => {
   try {
-    const { data: items } = await getOrSetCache("student_perks:list", 120, () =>
-      getStudentPerksFromDB(),
-    );
+    const items = await getStudentPerksFromDB();
     res.json({
       success: true,
       count: items.length,
@@ -49,8 +46,6 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       url,
     });
 
-    await deleteCacheByPrefix("student_perks:");
-
     res.status(201).json({
       success: true,
       message: "Student perk added successfully",
@@ -69,7 +64,6 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     await deleteStudentPerkFromDB(id);
-    await deleteCacheByPrefix("student_perks:");
     res.json({
       success: true,
       message: "Student perk deleted successfully",

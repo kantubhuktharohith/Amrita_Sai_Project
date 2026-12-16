@@ -2,7 +2,6 @@ import { Router } from "express";
 import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
 import { getCoursesFromDB, addCourseToDB, deleteCourseFromDB } from "../services/dbStore.js";
 import { generateCourseModulesFromVideo } from "../services/courseModuleGenerator.js";
-import { getOrSetCache, deleteCacheByPrefix } from "../services/redisCache.js";
 
 const router = Router();
 
@@ -33,13 +32,7 @@ router.post("/generate-modules", requireAuth, async (req, res) => {
 router.get("/", async (req, res) => {
   try {
     const { department, search } = req.query;
-    const cacheKey = `courses:list:${JSON.stringify({
-      department: department || "",
-      search: search || "",
-    })}`;
-    const { data: courses } = await getOrSetCache(cacheKey, 120, () =>
-      getCoursesFromDB({ department, search }),
-    );
+    const courses = await getCoursesFromDB({ department, search });
     res.json({
       success: true,
       count: courses.length,
@@ -70,8 +63,6 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       youtube_url,
     });
 
-    await deleteCacheByPrefix("courses:");
-
     res.status(201).json({
       success: true,
       message: "Course created successfully",
@@ -88,7 +79,6 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     await deleteCourseFromDB(id);
-    await deleteCacheByPrefix("courses:");
     res.json({
       success: true,
       message: "Course deleted successfully",

@@ -7,10 +7,8 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import TopNavbar from "@/components/TopNavbar";
 import Sidebar from "@/components/Sidebar";
 import MobileBottomNav from "@/components/MobileBottomNav";
-import { getCookieConsent } from "@/lib/cookies";
 import HomePage from "./pages/HomePage";
 
-const CookieBanner = lazy(() => import("@/components/CookieBanner"));
 const Sonner = lazy(() =>
   import("@/components/ui/sonner").then((m) => ({ default: m.Toaster })),
 );
@@ -209,27 +207,6 @@ const AppContent = () => {
   );
 };
 
-const DeferredCookieBanner = () => {
-  const [shouldShow, setShouldShow] = useState(false);
-
-  useEffect(() => {
-    if (getCookieConsent()) return;
-    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(() => setShouldShow(true), { timeout: 2500 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const timer = setTimeout(() => setShouldShow(true), 1200);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (!shouldShow) return null;
-  return (
-    <Suspense fallback={null}>
-      <CookieBanner />
-    </Suspense>
-  );
-};
-
 const App = () => (
   <ThemeProvider>
     <QueryClientProvider client={queryClient}>
@@ -245,7 +222,6 @@ const App = () => (
         >
           <RouteMetadataUpdater />
           <AppContent />
-          <DeferredCookieBanner />
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>

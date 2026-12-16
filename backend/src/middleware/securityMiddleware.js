@@ -45,6 +45,7 @@ export const createRateLimiter = ({
   windowMs = 15 * 60 * 1000,
   max = 100,
   message = 'Too many requests, please try again later.',
+  skip,
 } = {}) => {
   const hits = new Map();
 
@@ -62,6 +63,9 @@ export const createRateLimiter = ({
   }
 
   return (req, res, next) => {
+    if (typeof skip === 'function' && skip(req)) {
+      return next();
+    }
     const key = req.ip || req.socket?.remoteAddress || 'unknown';
     const now = Date.now();
     let entry = hits.get(key);

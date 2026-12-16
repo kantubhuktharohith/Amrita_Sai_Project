@@ -18,6 +18,7 @@ const CoursesPage = () => {
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState(searchParams.get("search") || "");
   const [selectedDept, setSelectedDept] = useState("All");
+  const [courseTrack, setCourseTrack] = useState("all"); // "all" | "nptel"
 
   useEffect(() => {
     const urlSearch = searchParams.get("search");
@@ -40,11 +41,23 @@ const CoursesPage = () => {
     refetchOnMount: "always",
   });
 
+  const isNptelCourse = (course) => {
+    const text = `${course?.title || ""} ${course?.provider || ""} ${course?.level || ""}`.toLowerCase();
+    return text.includes("nptel");
+  };
+
   const allCourses = useMemo(() => dbCourses || [], [dbCourses]);
+
+  const nptelCount = useMemo(
+    () => allCourses.filter(isNptelCourse).length,
+    [allCourses]
+  );
 
   const filteredCourses = useMemo(() => {
     const q = search.trim().toLowerCase();
     return allCourses.filter((course) => {
+      if (courseTrack === "nptel" && !isNptelCourse(course)) return false;
+
       const isEnrolled = Boolean(progressMap[course.id]?.enrolled);
       const matchesDept =
         selectedDept === "All" ||
@@ -91,7 +104,7 @@ const CoursesPage = () => {
       }
       return matchesDept && matchesSearch;
     });
-  }, [allCourses, search, selectedDept, progressMap]);
+  }, [allCourses, search, selectedDept, progressMap, courseTrack]);
 
   const handleEnroll = (course) => {
     if (!user) {
@@ -130,6 +143,35 @@ const CoursesPage = () => {
         </div>
       </div>
 
+
+      {/* Separate Course Track Tabs: All vs NPTEL Video Courses */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-border/60 pb-3">
+        <Button
+          size="sm"
+          variant={courseTrack === "all" ? "default" : "outline"}
+          onClick={() => setCourseTrack("all")}
+          className={`text-xs rounded-xl ${
+            courseTrack === "all"
+              ? "bg-hero-gradient text-white border-transparent shadow-sm"
+              : ""
+          }`}
+        >
+          All Courses ({allCourses.length})
+        </Button>
+        <Button
+          size="sm"
+          variant={courseTrack === "nptel" ? "default" : "outline"}
+          onClick={() => setCourseTrack("nptel")}
+          className={`text-xs rounded-xl gap-1.5 ${
+            courseTrack === "nptel"
+              ? "bg-hero-gradient text-white border-transparent shadow-sm"
+              : ""
+          }`}
+        >
+          <Youtube className="h-3.5 w-3.5" />
+          NPTEL Video Courses ({nptelCount})
+        </Button>
+      </div>
 
       {/* Department Filter Pills */}
       <div className="flex flex-wrap gap-1.5 sm:gap-2">

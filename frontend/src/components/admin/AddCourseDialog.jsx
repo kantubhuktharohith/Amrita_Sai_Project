@@ -140,6 +140,9 @@ export function AddCourseDialog({ open, onOpenChange, onSuccess }) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Core Course">Core Course</SelectItem>
+                  <SelectItem value="NPTEL Video Course">
+                    NPTEL Video Course
+                  </SelectItem>
                   <SelectItem value="Elective Course">
                     Elective Course
                   </SelectItem>

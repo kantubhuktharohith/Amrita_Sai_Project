@@ -542,10 +542,15 @@ const AdminPanelPage = () => {
 
         {/* Courses Tab */}
         <TabsContent value="courses" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">
-              Curriculum & Technical Courses
-            </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-semibold">
+                Curriculum & Technical Courses
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Select &quot;NPTEL Video Course&quot; as the level when adding a course to list it under NPTEL Video Courses.
+              </p>
+            </div>
             <Button
               size="sm"
               onClick={() => setIsAddCourseOpen(true)}
@@ -582,7 +587,15 @@ const AdminPanelPage = () => {
                       {c.semester ? `Sem ${c.semester}` : "—"}
                     </TableCell>
                     <TableCell>
-                      <span className="inline-flex rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          `${c.title || ""} ${c.provider || ""} ${c.level || ""}`
+                            .toLowerCase()
+                            .includes("nptel")
+                            ? "bg-primary/15 text-primary"
+                            : "bg-muted"
+                        }`}
+                      >
                         {c.level || "Core"}
                       </span>
                     </TableCell>

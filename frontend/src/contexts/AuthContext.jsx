@@ -21,7 +21,8 @@ export const AuthProvider = ({ children }) => {
       const res = await api.auth.getSession();
       setSession(res.session || null);
     } catch {
-      setSession(null);
+      const cached = getStoredSession();
+      setSession(cached || null);
     } finally {
       setLoading(false);
     }

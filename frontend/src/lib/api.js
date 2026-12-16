@@ -142,18 +142,26 @@ export const api = {
 
     async getSession() {
       const token = getStoredToken();
-      if (!token) return { user: null, session: null };
+      const storedSession = getStoredSession();
+      const refreshToken = storedSession?.refresh_token;
+      if (!token && !refreshToken) return { user: null, session: null };
       try {
-        const res = await request("/auth/session");
+        const res = await request("/auth/session", {
+          headers: refreshToken ? { "X-Refresh-Token": refreshToken } : {},
+        });
         if (res.session) {
-          setStoredSession(res.session);
-        } else {
-          setStoredSession(null);
+          const mergedSession = {
+            ...res.session,
+            refresh_token: res.session.refresh_token || refreshToken,
+          };
+          setStoredSession(mergedSession);
+          return { ...res, session: mergedSession };
         }
-        return res;
-      } catch {
         setStoredSession(null);
-        return { user: null, session: null };
+        return res;
+      } catch (err) {
+        console.warn("[auth] Session verification failed, keeping cached session:", err?.message);
+        return { user: storedSession?.user || null, session: storedSession || null };
       }
     },
 

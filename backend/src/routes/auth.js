@@ -237,7 +237,7 @@ router.post('/logout', (_req, res) => {
   res.json({ success: true, message: 'Logged out successfully' });
 });
 
-// GET /api/auth/session - Verify session token and get user
+// GET /api/auth/session - Verify session token and refresh if expired
 router.get('/session', async (req, res) => {
   try {
     const authHeader = req.headers.authorization;
@@ -245,23 +245,41 @@ router.get('/session', async (req, res) => {
       ? authHeader.split(' ')[1]
       : null;
     const token = bearerToken || null;
-    if (!token) {
-      return res.json({ success: true, user: null, session: null });
-    }
-    const { data: { user }, error } = await supabase.auth.getUser(token);
+    const refreshToken = req.headers['x-refresh-token'] || null;
 
-    if (error || !user) {
+    if (!token && !refreshToken) {
       return res.json({ success: true, user: null, session: null });
     }
 
-    res.json({
-      success: true,
-      user,
-      session: {
-        access_token: token,
-        user,
-      },
-    });
+    if (token) {
+      const { data: { user }, error } = await supabase.auth.getUser(token);
+      if (!error && user) {
+        return res.json({
+          success: true,
+          user,
+          session: {
+            access_token: token,
+            ...(refreshToken ? { refresh_token: refreshToken } : {}),
+            user,
+          },
+        });
+      }
+    }
+
+    if (refreshToken) {
+      const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession({
+        refresh_token: refreshToken,
+      });
+      if (!refreshErr && refreshed?.session && refreshed?.user) {
+        return res.json({
+          success: true,
+          user: refreshed.user,
+          session: refreshed.session,
+        });
+      }
+    }
+
+    return res.json({ success: true, user: null, session: null });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }

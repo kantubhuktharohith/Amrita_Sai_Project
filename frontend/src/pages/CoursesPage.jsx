@@ -9,6 +9,7 @@ import { coursesStore } from "@/lib/coursesStore";
 import { getYouTubeInfo } from "@/data/youtubeCourses";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAllCourseProgress, getCourseProgress, enrollInCourse } from "@/lib/courseProgress";
+import { BRANCH_PILLS } from "@/data/academicConstants";
 import { toast } from "sonner";
 
 const CoursesPage = () => {
@@ -129,6 +130,37 @@ const CoursesPage = () => {
         </div>
       </div>
 
+
+      {/* Department Filter Pills */}
+      <div className="flex flex-wrap gap-1.5 sm:gap-2">
+        <Button
+          size="sm"
+          variant={selectedDept === "All" ? "default" : "outline"}
+          onClick={() => setSelectedDept("All")}
+          className={`text-xs rounded-xl ${
+            selectedDept === "All"
+              ? "bg-hero-gradient text-white border-transparent shadow-sm"
+              : ""
+          }`}
+        >
+          All
+        </Button>
+        {BRANCH_PILLS.map((b) => (
+          <Button
+            key={b.value}
+            size="sm"
+            variant={selectedDept === b.value ? "default" : "outline"}
+            onClick={() => setSelectedDept(b.value)}
+            className={`text-xs rounded-xl ${
+              selectedDept === b.value
+                ? "bg-hero-gradient text-white border-transparent shadow-sm"
+                : ""
+            }`}
+          >
+            {b.label}
+          </Button>
+        ))}
+      </div>
 
       {/* Course Grid */}
       {isLoading ? (

@@ -22,3 +22,16 @@ export const EXAM_TYPES = [
     { value: "internal", label: "Internal" },
 ];
 export const EXAM_YEARS = [2020, 2021, 2022, 2023, 2024, 2025, 2026];
+
+export const BRANCH_PILLS = [
+    { label: "CSE (Core)", value: "Computer Science & Engineering" },
+    { label: "CSE (AI & ML)", value: "Computer Science & Engineering (AI & ML)" },
+    { label: "CSE (AIDS)", value: "Computer Science & Engineering (AIDS)" },
+    { label: "CSE (Data Science)", value: "Computer Science & Engineering (Data Science)" },
+    { label: "CSE (Cyber Security)", value: "Computer Science & Engineering (Cyber Security)" },
+    { label: "CSE (Big Data)", value: "Computer Science & Engineering (Big Data Analytics)" },
+    { label: "ECE", value: "Electronics & Communication" },
+    { label: "EEE", value: "Electrical & Electronics" },
+    { label: "Mechanical", value: "Mechanical Engineering" },
+    { label: "Civil", value: "Civil Engineering" },
+];

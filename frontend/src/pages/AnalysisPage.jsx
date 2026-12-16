@@ -30,7 +30,7 @@ const AnalysisPage = () => {
   const { data: dbCourses = [] } = useQuery({
     queryKey: ["database-courses"],
     queryFn: () => coursesStore.fetchCourses(),
-    initialData: () => coursesStore.getCourses(),
+    placeholderData: () => coursesStore.getCourses(),
   });
 
   const allCourses = useMemo(() => dbCourses || [], [dbCourses]);
@@ -222,7 +222,7 @@ const AnalysisPage = () => {
                       <div className="flex-1 min-w-0 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                            {c.completed
+                            {c.progress.completed
                               ? "Completed"
                               : `${c.progress.progressPercent}% Complete`}
                           </span>
@@ -248,7 +248,7 @@ const AnalysisPage = () => {
                         <Link to={`/watch/${c.id}`}>
                           <Button size="sm" variant="outline" className="text-xs h-8 gap-1">
                             <Play className="h-3 w-3" />
-                            <span>{c.completed ? "Rewatch" : "Continue"}</span>
+                            <span>{c.progress.completed ? "Rewatch" : "Continue"}</span>
                           </Button>
                         </Link>
                         <Button

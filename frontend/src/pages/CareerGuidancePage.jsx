@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import { CareerPathCard } from "@/components/CareerComponents";
+import { BRANCH_PILLS } from "@/data/academicConstants";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { HelpCircle, Search } from "lucide-react";
@@ -10,6 +11,7 @@ import { HelpCircle, Search } from "lucide-react";
 const CareerGuidancePage = () => {
     const navigate = useNavigate();
     const [search, setSearch] = useState("");
+    const [selectedDept, setSelectedDept] = useState("All");
 
     const handleOpenDetail = (career) => {
         navigate(`/roadmap/${career.id}`);
@@ -29,15 +31,19 @@ const CareerGuidancePage = () => {
 
     const filteredCareers = useMemo(() => {
         const q = search.trim().toLowerCase();
-        if (!q) return allRoadmaps;
-
-        return allRoadmaps.filter((path) =>
-            path.title?.toLowerCase().includes(q) ||
-            (path.coreSkills || path.primarySkills || []).some((s) =>
-                s.toLowerCase().includes(q)
-            )
-        );
-    }, [search, allRoadmaps]);
+        return allRoadmaps.filter((path) => {
+            const matchesDept =
+                selectedDept === "All" ||
+                path.department === selectedDept;
+            const matchesSearch =
+                !q ||
+                path.title?.toLowerCase().includes(q) ||
+                (path.coreSkills || path.primarySkills || []).some((s) =>
+                    s.toLowerCase().includes(q)
+                );
+            return matchesDept && matchesSearch;
+        });
+    }, [search, selectedDept, allRoadmaps]);
 
   return (
     <div className="min-h-screen pb-16">
@@ -68,6 +74,37 @@ const CareerGuidancePage = () => {
         </div>
 
         <div className="space-y-6">
+            {/* Department Filter Pills */}
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
+              <Button
+                size="sm"
+                variant={selectedDept === "All" ? "default" : "outline"}
+                onClick={() => setSelectedDept("All")}
+                className={`text-xs rounded-xl ${
+                  selectedDept === "All"
+                    ? "bg-hero-gradient text-white border-transparent shadow-sm"
+                    : ""
+                }`}
+              >
+                All
+              </Button>
+              {BRANCH_PILLS.map((b) => (
+                <Button
+                  key={b.value}
+                  size="sm"
+                  variant={selectedDept === b.value ? "default" : "outline"}
+                  onClick={() => setSelectedDept(b.value)}
+                  className={`text-xs rounded-xl ${
+                    selectedDept === b.value
+                      ? "bg-hero-gradient text-white border-transparent shadow-sm"
+                      : ""
+                  }`}
+                >
+                  {b.label}
+                </Button>
+              ))}
+            </div>
+
             {/* Results Header */}
             <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
               <span>
@@ -78,11 +115,14 @@ const CareerGuidancePage = () => {
                 roadmaps
                 {search && ` matching "${search}"`}
               </span>
-              {search && (
+              {(search || selectedDept !== "All") && (
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => setSearch("")}
+                  onClick={() => {
+                    setSearch("");
+                    setSelectedDept("All");
+                  }}
                   className="h-7 text-xs text-amber-500 hover:bg-amber-500/10 font-medium"
                 >
                   Clear Filters
@@ -112,11 +152,14 @@ const CareerGuidancePage = () => {
                     ? `No career roadmaps found matching "${search}". Try adjusting your keywords.`
                     : "No career pathways published yet."}
                 </p>
-                {search && (
+                {(search || selectedDept !== "All") && (
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setSearch("")}
+                    onClick={() => {
+                      setSearch("");
+                      setSelectedDept("All");
+                    }}
                     className="text-xs"
                   >
                     Show all pathways

@@ -18,7 +18,7 @@ async function testDatabase() {
     process.exit(1);
   }
 
-  const tables = ['profiles', 'notes', 'exam_papers', 'community_posts', 'comments'];
+  const tables = ['profiles', 'notes', 'exam_papers', 'comments'];
   let allOk = true;
 
   for (const table of tables) {

@@ -4,7 +4,6 @@ import notesExamsImg from "@/assets/showcase/notes-exams.jpg";
 import coursesLibraryImg from "@/assets/showcase/courses-library.jpg";
 import roadmapsResumeImg from "@/assets/showcase/roadmaps-resume.jpg";
 import mockInterviewsImg from "@/assets/showcase/mock-interviews.jpg";
-import communityAnalyticsImg from "@/assets/showcase/community-analytics.jpg";
 
 const SHOWCASE_SLIDES = [
   {
@@ -46,16 +45,6 @@ const SHOWCASE_SLIDES = [
     to: "/mock-interview",
     image: mockInterviewsImg,
     alt: "Student practicing an AI mock interview with code snippets and readiness gauge",
-  },
-  {
-    step: "05",
-    tag: "COMMUNITY & STREAK",
-    title: "Solve doubts together & track your daily streak",
-    desc: "Ask questions in the campus community, help classmates, and monitor your learning analytics.",
-    action: "Join Student Community",
-    to: "/community",
-    image: communityAnalyticsImg,
-    alt: "Students collaborating in campus Q&A community with learning analytics and study streak",
   },
 ];
 

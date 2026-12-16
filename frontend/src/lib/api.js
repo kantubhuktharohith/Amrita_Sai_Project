@@ -257,34 +257,6 @@ export const api = {
         method: "PUT",
         body: JSON.stringify(data),
       }),
-    getActivity: (userId) => request(`/profiles/${userId}/activity`),
-  },
-
-  // Community API
-  community: {
-    getSubCommunities: () => request("/community/subcommunities"),
-    getInfo: () => request("/community/info"),
-    getPosts: (subCommunity) => {
-      const query = subCommunity
-        ? `?subCommunity=${encodeURIComponent(subCommunity)}`
-        : "";
-      return request(`/community/posts${query}`);
-    },
-    createPost: (data) =>
-      request("/community/posts", {
-        method: "POST",
-        body: JSON.stringify(data),
-      }),
-    createAnswer: (postId, content) =>
-      request(`/community/posts/${postId}/answers`, {
-        method: "POST",
-        body: JSON.stringify({ content }),
-      }),
-    vote: (targetId, targetType, delta = 1) =>
-      request("/community/vote", {
-        method: "POST",
-        body: JSON.stringify({ targetId, targetType, delta }),
-      }),
   },
 
   // Admin API

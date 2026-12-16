@@ -16,10 +16,7 @@ import services400Webp from "@/assets/cards/services-400.webp";
 import services640Webp from "@/assets/cards/services-640.webp";
 import services400Avif from "@/assets/cards/services-400.avif";
 import services640Avif from "@/assets/cards/services-640.avif";
-import community400Webp from "@/assets/cards/community-400.webp";
-import community640Webp from "@/assets/cards/community-640.webp";
-import community400Avif from "@/assets/cards/community-400.avif";
-import community640Avif from "@/assets/cards/community-640.avif";
+import mockInterviewsImg from "@/assets/showcase/mock-interviews.jpg";
 
 const cards = [
   {
@@ -58,15 +55,13 @@ const cards = [
     fallbackSrc: services640Webp,
   },
   {
-    tag: "GROW",
-    title: "Collaborate and Get support",
-    desc: "Build your skills. Find your future.",
-    action: "Access and get community support",
-    to: "/community",
-    alt: "Students discussing and supporting each other in the campus community",
-    avifSrcSet: `${community400Avif} 400w, ${community640Avif} 640w`,
-    webpSrcSet: `${community400Webp} 400w, ${community640Webp} 640w`,
-    fallbackSrc: community640Webp,
+    tag: "PREPARE",
+    title: "AI Mock Interviews",
+    desc: "Practice coding, system design, and behavioral interviews.",
+    action: "Start mock interview",
+    to: "/mock-interview",
+    alt: "Student practicing an AI mock interview with code snippets and readiness gauge",
+    fallbackSrc: mockInterviewsImg,
   },
 ];
 
@@ -78,10 +73,10 @@ const campusBoardUpdates = [
     to: "/browse",
   },
   {
-    tag: "CAMPUS LIFE",
-    title: "Find your people",
-    desc: "Explore student clubs, activities and opportunities to get involved.",
-    to: "/community",
+    tag: "COURSES",
+    title: "Learn at your own pace",
+    desc: "Explore structured video courses and track your learning progress.",
+    to: "/courses",
   },
   {
     tag: "CAREERS",
@@ -159,16 +154,20 @@ const HomePage = () => {
                   {/* Card Image with Tag Badge */}
                   <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-muted">
                     <picture className="block h-full w-full">
-                      <source
-                        type="image/avif"
-                        srcSet={card.avifSrcSet}
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-                      />
-                      <source
-                        type="image/webp"
-                        srcSet={card.webpSrcSet}
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-                      />
+                      {card.avifSrcSet && (
+                        <source
+                          type="image/avif"
+                          srcSet={card.avifSrcSet}
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+                        />
+                      )}
+                      {card.webpSrcSet && (
+                        <source
+                          type="image/webp"
+                          srcSet={card.webpSrcSet}
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+                        />
+                      )}
                       <img
                         src={card.fallbackSrc}
                         alt={card.alt}
@@ -261,10 +260,10 @@ const HomePage = () => {
                 Your campus team is here to help.
               </p>
               <Link
-                to="/community"
+                to="/roadmaps"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-400 hover:underline pt-1 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
               >
-                <span>Visit help &amp; support</span>
+                <span>Explore career &amp; study guides</span>
                 <ArrowRight className="h-3.5 w-3.5 transform group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
               </Link>
             </div>

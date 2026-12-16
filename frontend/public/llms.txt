@@ -11,4 +11,3 @@
 - [Digital Library](https://amritasaiinteractive.vercel.app/library): Reference textbooks, Open Library catalog, and open-access academic portals.
 - [Course & Career Roadmaps](https://amritasaiinteractive.vercel.app/roadmaps): Learning paths, interview preparation, and placement guidance.
 - [Interview Prep](https://amritasaiinteractive.vercel.app/interview-prep): Branch-wise placement preparation and frequently asked technical questions.
-- [Student Community](https://amritasaiinteractive.vercel.app/community): Peer Q&A, discussions, and campus academic support.

@@ -1,7 +1,6 @@
 import { api } from "@/lib/api";
-import { getCommunityQuestions } from "./communityQueries";
 
-const PUBLIC_PROFILES_KEY = "amrita_community_user_profiles_v1";
+const PUBLIC_PROFILES_KEY = "amrita_user_profiles_v1";
 
 const getStoredProfilesMap = () => {
   try {
@@ -45,7 +44,7 @@ export const getUserProfile = async (userId, fallbackMeta) => {
   if (fallbackMeta?.username || fallbackMeta?.department) {
     return {
       user_id: userId,
-      full_name: fallbackMeta.username ? fallbackMeta.username.replace(/^u\//, "") : "Community Member",
+      full_name: fallbackMeta.username ? fallbackMeta.username.replace(/^u\//, "") : "Student Member",
       department: fallbackMeta.department || "Computer Science & Engineering",
       year: fallbackMeta.year || 3,
       avatar_url: null,
@@ -90,37 +89,4 @@ export const saveUserProfile = async (userId, updates) => {
   localMap[userId] = updated;
   setStoredProfilesMap(localMap);
   return updated;
-};
-
-/**
- * Get community activity for a given user (Questions and Answers)
- */
-export const getUserCommunityActivity = async (userId) => {
-  try {
-    const res = await api.profiles.getActivity(userId);
-    if (res.data) return res.data;
-  } catch {
-    // fallback
-  }
-
-  const allQuestions = getCommunityQuestions();
-  const userQuestions = allQuestions.filter((q) => q.authorId === userId);
-  const userAnswers = [];
-  allQuestions.forEach((q) => {
-    q.answers?.forEach((a) => {
-      if (a.authorId === userId) {
-        userAnswers.push({
-          questionId: q.id,
-          questionTitle: q.title,
-          answer: a,
-        });
-      }
-    });
-  });
-
-  return {
-    questions: userQuestions,
-    answers: userAnswers,
-    totalContributions: userQuestions.length + userAnswers.length,
-  };
 };

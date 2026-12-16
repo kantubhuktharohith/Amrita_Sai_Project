@@ -84,33 +84,4 @@ router.put('/:userId', requireAuth, async (req, res) => {
         res.status(500).json({ success: false, error: error.message });
     }
 });
-// GET /api/profiles/:userId/activity - Get user's community activity
-router.get('/:userId/activity', async (req, res) => {
-    try {
-        const { userId } = req.params;
-        // Get questions by this user
-        const { data: questions } = await supabase
-            .from('community_posts')
-            .select('id, title, created_at')
-            .eq('user_id', userId)
-            .order('created_at', { ascending: false });
-        // Get answers by this user
-        const { data: answers } = await supabase
-            .from('community_answers')
-            .select('id, question_id, content, created_at')
-            .eq('user_id', userId)
-            .order('created_at', { ascending: false });
-        res.json({
-            success: true,
-            data: {
-                questions: questions || [],
-                answers: answers || [],
-                totalContributions: (questions?.length || 0) + (answers?.length || 0),
-            },
-        });
-    }
-    catch (error) {
-        res.status(500).json({ success: false, error: error.message });
-    }
-});
 export default router;

@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
-import { getUserProfile, saveUserProfile, getUserCommunityActivity } from "@/lib/profileService";
+import { getUserProfile, saveUserProfile } from "@/lib/profileService";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, User, Mail, Building, GraduationCap, Save, Camera, LogOut, Github, Linkedin, Twitter, Globe, ExternalLink, MessageSquare, Sparkles, ArrowLeft, Settings, ShieldCheck, Share2 } from "lucide-react";
+import { Loader2, User, Mail, Building, GraduationCap, Save, Camera, LogOut, Github, Linkedin, Twitter, Globe, ExternalLink, Sparkles, ArrowLeft, Settings, ShieldCheck, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { DEPARTMENTS } from "@/data/academicConstants";
 const ProfilePage = () => {
@@ -46,16 +46,6 @@ const ProfilePage = () => {
             return await getUserProfile(targetUserId);
         },
         enabled: !!targetUserId,
-    });
-    // Fetch community activity (questions & answers) for targetUserId
-    const { data: activity } = useQuery({
-        queryKey: ["user-activity", targetUserId],
-        queryFn: async () => {
-            if (!targetUserId) return { questions: [], answers: [], totalContributions: 0 };
-            return await getUserCommunityActivity(targetUserId);
-        },
-        enabled: !!targetUserId,
-        initialData: { questions: [], answers: [], totalContributions: 0 },
     });
     // Synchronize form when own profile is loaded
     useEffect(() => {
@@ -205,7 +195,7 @@ const ProfilePage = () => {
             {/* Name & Bio */}
             <div className="space-y-2 mb-5">
               <h2 className="text-2xl sm:text-3xl font-bold font-display text-foreground">
-                {data.full_name || "Community Member"}
+                {data.full_name || "Student Member"}
               </h2>
               <p className="text-sm text-muted-foreground whitespace-pre-line leading-relaxed max-w-2xl">
                 {data.bio || "No bio added yet. Student at Amrita Sai Institute of Science & Technology."}
@@ -242,56 +232,9 @@ const ProfilePage = () => {
               </div>)}
           </CardContent>
         </Card>
-
-        {/* Community Contributions & Activity Section */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold font-display text-foreground flex items-center gap-2">
-              <MessageSquare className="h-4 w-4 text-primary"/> Community Contributions
-            </h3>
-            <span className="text-xs text-muted-foreground">
-              {activity?.totalContributions || 0} total discussions & solutions
-            </span>
-          </div>
-
-          {/* Activity Cards */}
-          {(activity?.totalContributions || 0) === 0 ? (<div className="rounded-xl border bg-card p-6 text-center text-muted-foreground text-xs">
-              No questions or solutions posted in the Community yet.
-            </div>) : (<div className="space-y-3">
-              {/* Questions asked by this user */}
-              {(activity?.questions || []).map((q) => (<Link key={q.id} to={`/community/${q.id}`} className="block rounded-xl border bg-card p-4 hover:border-primary/40 transition-colors shadow-2xs">
-                  <div className="flex items-center gap-2 text-[11px] text-muted-foreground mb-1">
-                    <Badge variant="outline" className="text-[10px] py-0 h-4">
-                      Question
-                    </Badge>
-                    <span>•</span>
-                    <span className="font-semibold text-foreground">{q.subCommunity}</span>
-                    <span>•</span>
-                    <span>{q.answers?.length || 0} answers</span>
-                  </div>
-                  <h4 className="font-semibold text-sm text-foreground hover:text-primary transition-colors line-clamp-1">
-                    {q.title}
-                  </h4>
-                </Link>))}
-
-              {/* Answers shared by this user */}
-              {(activity?.answers || []).map((item, idx) => (<Link key={`${item.questionId}-${idx}`} to={`/community/${item.questionId}`} className="block rounded-xl border bg-card p-4 hover:border-primary/40 transition-colors shadow-2xs">
-                  <div className="flex items-center gap-2 text-[11px] text-muted-foreground mb-1">
-                    <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] py-0 h-4">
-                      Solution Shared
-                    </Badge>
-                    <span>•</span>
-                    <span>Answer on: &quot;{item.questionTitle}&quot;</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground line-clamp-2 mt-1">
-                    {item.answer.content}
-                  </p>
-                </Link>))}
-            </div>)}
-        </div>
       </div>);
     };
-    // If viewing another community member's profile
+    // If viewing another student's profile
     if (!isOwnProfile) {
         if (!profile) {
             return (<div className="container max-w-3xl py-12 text-center space-y-4">
@@ -300,8 +243,8 @@ const ProfilePage = () => {
           <p className="text-xs text-muted-foreground max-w-sm mx-auto">
             This student has not completed their public profile or the user identifier is invalid.
           </p>
-          <Button variant="outline" size="sm" onClick={() => navigate("/community")} className="gap-1.5 text-xs">
-            <ArrowLeft className="h-3.5 w-3.5"/> Back to Community
+          <Button variant="outline" size="sm" onClick={() => navigate("/")} className="gap-1.5 text-xs">
+            <ArrowLeft className="h-3.5 w-3.5"/> Back to Home
           </Button>
         </div>);
         }
@@ -324,7 +267,7 @@ const ProfilePage = () => {
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             {activeTab === "preview"
-            ? "This is your public student profile visible to the Amrita Sai community."
+            ? "This is your public student profile visible to other Amrita Sai students."
             : "Update your details, bio, and social profile links visible to other students."}
           </p>
         </div>
@@ -456,7 +399,7 @@ const ProfilePage = () => {
                   Social & Portfolio Links
                 </h3>
                 <p className="text-[11px] text-muted-foreground mt-0.5">
-                  These links will be clickable by other community members viewing your profile.
+                  These links will be clickable by other students viewing your profile.
                 </p>
               </div>
 

@@ -1,18 +1,5 @@
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
 import { supabase } from "./supabase.js";
 import { INITIAL_COURSES, INITIAL_LIBRARY_ITEMS, INITIAL_STUDENT_PERKS } from "./seedData.js";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const DATA_DIR = path.resolve(__dirname, "../../../db_data");
-const STORE_FILE = path.join(DATA_DIR, "db_store.json");
-
-// Ensure data directory exists
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-}
 
 const courseKey = (c) =>
   `${(c.title || "").trim().toLowerCase()}::${(c.dept || "").trim().toLowerCase()}`;
@@ -23,62 +10,17 @@ const libraryKey = (item) =>
 const studentPerkKey = (item) =>
   `${(item.name || "").trim().toLowerCase()}::${(item.url || "").trim().toLowerCase()}`;
 
-function deduplicateBy(list = [], keyFn) {
-  const seen = new Map();
-  for (const item of list) {
-    if (!item) continue;
-    const key = keyFn(item) || item.id;
-    if (!seen.has(key)) {
-      seen.set(key, item);
-    }
-  }
-  return Array.from(seen.values());
-}
-
 function loadLocalStore() {
-  try {
-    if (fs.existsSync(STORE_FILE)) {
-      const content = fs.readFileSync(STORE_FILE, "utf-8");
-      const parsed = JSON.parse(content);
-      return {
-        ...parsed,
-        courses: deduplicateBy(parsed.courses || [], courseKey),
-        roadmaps: deduplicateBy(parsed.roadmaps || [], roadmapKey),
-        library_items: deduplicateBy(parsed.library_items || [], libraryKey),
-        student_perks:
-          Array.isArray(parsed.student_perks) && parsed.student_perks.length > 0
-            ? deduplicateBy(parsed.student_perks, studentPerkKey)
-            : [...INITIAL_STUDENT_PERKS],
-      };
-    }
-  } catch (err) {
-    console.warn(
-      "[dbStore] Could not read local store, creating new one:",
-      err.message,
-    );
-  }
-
-  // Initialize with seed data
-  const initial = {
+  return {
     courses: [...INITIAL_COURSES],
     roadmaps: [],
     library_items: [...INITIAL_LIBRARY_ITEMS],
     student_perks: [...INITIAL_STUDENT_PERKS],
     updated_at: new Date().toISOString(),
   };
-
-  saveLocalStore(initial);
-  return initial;
 }
 
-function saveLocalStore(data) {
-  data.updated_at = new Date().toISOString();
-  fs.promises
-    .writeFile(STORE_FILE, JSON.stringify(data, null, 2), "utf-8")
-    .catch((err) => {
-      console.error("[dbStore] Failed to write local store:", err.message);
-    });
-}
+function saveLocalStore(_data) {}
 
 let memoryStore = loadLocalStore();
 

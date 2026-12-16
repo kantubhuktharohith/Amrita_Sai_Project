@@ -1,7 +1,5 @@
 import { api } from "@/lib/api";
 
-const STORAGE_KEY = "campusorbit_student_perks";
-
 export const DEFAULT_STUDENT_PERKS = [
   {
     id: "github-copilot",
@@ -156,46 +154,21 @@ export const DEFAULT_STUDENT_PERKS = [
 ];
 
 let inMemoryPerks = [...DEFAULT_STUDENT_PERKS];
-try {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored) {
-    const parsed = JSON.parse(stored);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      inMemoryPerks = parsed;
-    }
-  }
-} catch {
-  inMemoryPerks = [...DEFAULT_STUDENT_PERKS];
-}
 
 export const studentPerksStore = {
-  getStudentPerks: () => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
-        }
-      }
-    } catch {
-      /* ignore storage errors */
-    }
-    return inMemoryPerks;
-  },
+  getStudentPerks: () => inMemoryPerks,
 
   fetchStudentPerks: async () => {
     try {
       const res = await api.studentPerks.list();
       if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
         inMemoryPerks = res.data;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(res.data));
         return res.data;
       }
     } catch (err) {
-      console.warn("[studentPerksStore] Fetch failed, using cached perks:", err);
+      console.warn("[studentPerksStore] Fetch failed:", err);
     }
-    return studentPerksStore.getStudentPerks();
+    return inMemoryPerks;
   },
 
   addStudentPerk: async (perk) => {
@@ -209,22 +182,12 @@ export const studentPerksStore = {
       created,
       ...inMemoryPerks.filter((item) => item.id !== created.id),
     ];
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryPerks));
-    } catch {
-      /* ignore storage errors */
-    }
     return created;
   },
 
   deleteStudentPerk: async (id) => {
     await api.studentPerks.delete(id);
     inMemoryPerks = inMemoryPerks.filter((item) => item.id !== id);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(inMemoryPerks));
-    } catch {
-      /* ignore storage errors */
-    }
     return true;
   },
 };

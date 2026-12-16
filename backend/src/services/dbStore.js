@@ -178,11 +178,12 @@ export async function addCourseToDB(courseData) {
 }
 
 export async function deleteCourseFromDB(id) {
-  try {
-    await supabase.from("courses").delete().eq("id", id);
-  } catch {}
+  const { error } = await supabase.from("courses").delete().eq("id", id);
+  if (error) {
+    throw new Error(error.message || "Failed to delete course from database");
+  }
 
-  memoryStore.courses = memoryStore.courses.filter((c) => c.id !== id);
+  memoryStore.courses = (memoryStore.courses || []).filter((c) => c.id !== id);
   saveLocalStore(memoryStore);
   await invalidateCache("courses");
   return true;
@@ -447,11 +448,14 @@ export async function updateRoadmapInDB(id, updates = {}) {
 }
 
 export async function deleteRoadmapFromDB(id) {
-  try {
-    await supabase.from("roadmaps").delete().eq("id", id);
-  } catch {}
+  const { error } = await supabase.from("roadmaps").delete().eq("id", id);
+  if (error) {
+    throw new Error(error.message || "Failed to delete roadmap from database");
+  }
 
-  memoryStore.roadmaps = memoryStore.roadmaps.filter((r) => r.id !== id);
+  memoryStore.roadmaps = (memoryStore.roadmaps || []).filter(
+    (r) => r.id !== id,
+  );
   saveLocalStore(memoryStore);
   await invalidateCache("roadmaps");
   return true;
@@ -562,11 +566,12 @@ export async function addLibraryItemToDB(itemData) {
 }
 
 export async function deleteLibraryItemFromDB(id) {
-  try {
-    await supabase.from("library_items").delete().eq("id", id);
-  } catch {}
+  const { error } = await supabase.from("library_items").delete().eq("id", id);
+  if (error) {
+    throw new Error(error.message || "Failed to delete library item from database");
+  }
 
-  memoryStore.library_items = memoryStore.library_items.filter(
+  memoryStore.library_items = (memoryStore.library_items || []).filter(
     (l) => l.id !== id,
   );
   saveLocalStore(memoryStore);
@@ -662,9 +667,10 @@ export async function addStudentPerkToDB(perkData) {
 }
 
 export async function deleteStudentPerkFromDB(id) {
-  try {
-    await supabase.from("student_perks").delete().eq("id", id);
-  } catch {}
+  const { error } = await supabase.from("student_perks").delete().eq("id", id);
+  if (error) {
+    throw new Error(error.message || "Failed to delete student perk from database");
+  }
 
   memoryStore.student_perks = (memoryStore.student_perks || []).filter(
     (p) => p.id !== id,
@@ -767,9 +773,10 @@ export async function addStudentToDB(studentData) {
 }
 
 export async function deleteStudentFromDB(id) {
-  try {
-    await supabase.from("students").delete().eq("id", id);
-  } catch {}
+  const { error } = await supabase.from("students").delete().eq("id", id);
+  if (error) {
+    throw new Error(error.message || "Failed to delete student from database");
+  }
 
   memoryStore.students = (memoryStore.students || []).filter(
     (s) => s.id !== id,

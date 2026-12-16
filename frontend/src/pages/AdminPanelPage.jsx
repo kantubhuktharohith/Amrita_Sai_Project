@@ -242,32 +242,48 @@ const AdminPanelPage = () => {
   };
 
   const handleDeleteCourse = async (courseId) => {
-    await coursesStore.deleteCourse(courseId);
-    const updated = await coursesStore.fetchCourses();
-    setCoursesList(updated);
-    queryClient.invalidateQueries({ queryKey: ["database-courses"] });
-    toast.success("Course deleted successfully.");
+    try {
+      await coursesStore.deleteCourse(courseId);
+      setCoursesList((prev) => prev.filter((c) => c.id !== courseId));
+      const updated = await coursesStore.fetchCourses();
+      setCoursesList(updated);
+      queryClient.invalidateQueries({ queryKey: ["database-courses"] });
+      toast.success("Course deleted successfully.");
+    } catch (err) {
+      toast.error(err.message || "Failed to delete course.");
+    }
   };
 
   const handleDeleteRoadmap = async (roadmapId) => {
-    await roadmapsStore.deleteRoadmap(roadmapId);
-    const updated = await roadmapsStore.fetchRoadmaps();
-    setRoadmapsList(updated);
-    queryClient.invalidateQueries({ queryKey: ["database-roadmaps"] });
-    toast.success("Roadmap deleted successfully.");
+    try {
+      await roadmapsStore.deleteRoadmap(roadmapId);
+      setRoadmapsList((prev) => prev.filter((r) => r.id !== roadmapId));
+      const updated = await roadmapsStore.fetchRoadmaps();
+      setRoadmapsList(updated);
+      queryClient.invalidateQueries({ queryKey: ["database-roadmaps"] });
+      toast.success("Roadmap deleted successfully.");
+    } catch (err) {
+      toast.error(err.message || "Failed to delete roadmap.");
+    }
   };
 
   const handleDeleteLibraryItem = async (itemId) => {
-    await libraryStore.deleteLibraryItem(itemId);
-    const updated = await libraryStore.fetchLibraryItems();
-    setLibraryList(updated);
-    queryClient.invalidateQueries({ queryKey: ["database-library-items"] });
-    toast.success("Library item deleted successfully.");
+    try {
+      await libraryStore.deleteLibraryItem(itemId);
+      setLibraryList((prev) => prev.filter((item) => item.id !== itemId));
+      const updated = await libraryStore.fetchLibraryItems();
+      setLibraryList(updated);
+      queryClient.invalidateQueries({ queryKey: ["database-library-items"] });
+      toast.success("Library item deleted successfully.");
+    } catch (err) {
+      toast.error(err.message || "Failed to delete library item.");
+    }
   };
 
   const handleDeleteStudentPerk = async (perkId) => {
     try {
       await studentPerksStore.deleteStudentPerk(perkId);
+      setPerksList((prev) => prev.filter((p) => p.id !== perkId));
       const updated = await studentPerksStore.fetchStudentPerks();
       setPerksList(updated);
       queryClient.invalidateQueries({ queryKey: ["student-perks"] });

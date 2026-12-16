@@ -19,7 +19,11 @@ const CareerGuidancePage = () => {
     const { data: allRoadmaps = [] } = useQuery({
       queryKey: ["database-roadmaps"],
       queryFn: () => roadmapsStore.fetchRoadmaps(),
-      initialData: () => roadmapsStore.getRoadmaps(),
+      initialData: () => {
+        const cached = roadmapsStore.getRoadmaps();
+        return cached.length > 0 ? cached : undefined;
+      },
+      staleTime: 0,
       refetchOnMount: "always",
     });
 

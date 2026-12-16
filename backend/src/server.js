@@ -1,86 +1,93 @@
-import express from 'express';
-import cors from 'cors';
-import compression from 'compression';
-import dotenv from 'dotenv';
-import { securityHeaders, createRateLimiter } from './middleware/securityMiddleware.js';
-import healthRouter from './routes/health.js';
-import statsRouter from './routes/stats.js';
-import authRouter from './routes/auth.js';
-import uploadRouter from './routes/upload.js';
-import notesRouter from './routes/notes.js';
-import examPapersRouter from './routes/examPapers.js';
-import adminRouter from './routes/admin.js';
-import careerRouter from './routes/career.js';
-import profilesRouter from './routes/profiles.js';
-import newsRouter from './routes/news.js';
-import coursesRouter from './routes/courses.js';
-import libraryRouter from './routes/library.js';
-import studentPerksRouter from './routes/studentPerks.js';
+import express from "express";
+import cors from "cors";
+import compression from "compression";
+import dotenv from "dotenv";
+import {
+  securityHeaders,
+  createRateLimiter,
+} from "./middleware/securityMiddleware.js";
+import healthRouter from "./routes/health.js";
+import statsRouter from "./routes/stats.js";
+import authRouter from "./routes/auth.js";
+import uploadRouter from "./routes/upload.js";
+import notesRouter from "./routes/notes.js";
+import examPapersRouter from "./routes/examPapers.js";
+import adminRouter from "./routes/admin.js";
+import careerRouter from "./routes/career.js";
+import profilesRouter from "./routes/profiles.js";
+import newsRouter from "./routes/news.js";
+import coursesRouter from "./routes/courses.js";
+import libraryRouter from "./routes/library.js";
+import studentPerksRouter from "./routes/studentPerks.js";
 
 dotenv.config();
 
 const app = express();
-app.disable('x-powered-by');
-app.set('trust proxy', 1);
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
 
 const PORT = process.env.PORT || 5000;
-const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:8080';
-const isProduction = process.env.NODE_ENV === 'production';
+const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:8080";
+const isProduction = process.env.NODE_ENV === "production";
 
 const allowedOrigins = isProduction
   ? [CLIENT_URL].filter(Boolean)
-  : [CLIENT_URL, 'http://localhost:8080', 'http://127.0.0.1:8080', 'http://localhost:5173'];
+  : [
+      CLIENT_URL,
+      "http://localhost:8080",
+      "http://127.0.0.1:8080",
+      "http://localhost:5173",
+    ];
 
 // Security headers & method allowlist
 app.use(securityHeaders);
 
 // CORS configuration
-app.use(cors({
-  origin: allowedOrigins,
-  methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true,
-}));
+app.use(
+  cors({
+    origin: allowedOrigins,
+    methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  }),
+);
 
 // Rate limiters
 const apiLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 300,
-  message: 'Too many API requests, please slow down.',
+  message: "Too many API requests, please slow down.",
   skip: () => !isProduction,
 });
 const authLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 30,
-  message: 'Too many authentication attempts, please try again later.',
-  skip: (req) => !isProduction || req.method === 'GET',
+  message: "Too many authentication attempts, please try again later.",
+  skip: (req) => !isProduction || req.method === "GET",
 });
 
-app.use('/api', apiLimiter);
-app.use('/api/auth', authLimiter);
+app.use("/api", apiLimiter);
+app.use("/api/auth", authLimiter);
 
 // Middlewares
 app.use(compression());
-app.use(express.json({ limit: '25mb' }));
-app.use(express.urlencoded({ extended: true, limit: '25mb' }));
+app.use(express.json({ limit: "25mb" }));
+app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 
 // Cache-Control for public read-mostly GET endpoints
-const PUBLIC_CACHE_PREFIXES = [
-  '/api/career/categories',
-  '/api/news',
-];
+const PUBLIC_CACHE_PREFIXES = ["/api/career/categories", "/api/news"];
 app.use((req, res, next) => {
   if (
-    req.method === 'GET' &&
+    req.method === "GET" &&
     PUBLIC_CACHE_PREFIXES.some((prefix) => req.path.startsWith(prefix))
   ) {
-    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
   }
   next();
 });
 
 // Request logger middleware (dev only to avoid sync stdout overhead in production)
-if (process.env.NODE_ENV !== 'production') {
+if (process.env.NODE_ENV !== "production") {
   app.use((req, _res, next) => {
     const timestamp = new Date().toLocaleTimeString();
     console.log(`[${timestamp}] ${req.method} ${req.originalUrl}`);
@@ -89,42 +96,42 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 // API Routes
-app.use('/api/health', healthRouter);
-app.use('/api/stats', statsRouter);
-app.use('/api/auth', authRouter);
-app.use('/api/upload', uploadRouter);
-app.use('/api/notes', notesRouter);
-app.use('/api/exam-papers', examPapersRouter);
-app.use('/api/admin', adminRouter);
-app.use('/api/career', careerRouter);
-app.use('/api/roadmaps', careerRouter);
-app.use('/api/courses', coursesRouter);
-app.use('/api/library', libraryRouter);
-app.use('/api/student-perks', studentPerksRouter);
-app.use('/api/profiles', profilesRouter);
-app.use('/api/news', newsRouter);
+app.use("/api/health", healthRouter);
+app.use("/api/stats", statsRouter);
+app.use("/api/auth", authRouter);
+app.use("/api/upload", uploadRouter);
+app.use("/api/notes", notesRouter);
+app.use("/api/exam-papers", examPapersRouter);
+app.use("/api/admin", adminRouter);
+app.use("/api/career", careerRouter);
+app.use("/api/roadmaps", careerRouter);
+app.use("/api/courses", coursesRouter);
+app.use("/api/library", libraryRouter);
+app.use("/api/student-perks", studentPerksRouter);
+app.use("/api/profiles", profilesRouter);
+app.use("/api/news", newsRouter);
 
 // Root route
-app.get('/', (_req, res) => {
+app.get("/", (_req, res) => {
   res.json({
-    message: 'Welcome to Amrita Sai Study Hub Backend API',
+    message: "Welcome to Amrita Sai Study Hub Backend API",
     endpoints: {
-      health: '/api/health',
-      stats: '/api/stats',
-      auth: '/api/auth',
-      upload: '/api/upload',
-      notes: '/api/notes',
-      examPapers: '/api/exam-papers',
-      admin: '/api/admin',
-      career: '/api/career',
-      roadmaps: '/api/career/roadmaps',
-      courses: '/api/courses',
-      library: '/api/library',
-      studentPerks: '/api/student-perks',
-      profiles: '/api/profiles',
-      news: '/api/news',
+      health: "/api/health",
+      stats: "/api/stats",
+      auth: "/api/auth",
+      upload: "/api/upload",
+      notes: "/api/notes",
+      examPapers: "/api/exam-papers",
+      admin: "/api/admin",
+      career: "/api/career",
+      roadmaps: "/api/career/roadmaps",
+      courses: "/api/courses",
+      library: "/api/library",
+      studentPerks: "/api/student-perks",
+      profiles: "/api/profiles",
+      news: "/api/news",
     },
-    docs: 'https://github.com/amrita-study-hub',
+    docs: "https://github.com/amrita-study-hub",
   });
 });
 
@@ -138,10 +145,10 @@ app.use((req, res) => {
 
 // Global error handler
 app.use((err, _req, res, _next) => {
-  console.error('Unhandled server error:', err);
+  console.error("Unhandled server error:", err);
   res.status(err.status || 500).json({
     success: false,
-    error: err.message || 'Internal server error',
+    error: err.message || "Internal server error",
   });
 });
 
@@ -155,7 +162,7 @@ const shutdown = async () => {
   server.close(() => process.exit(0));
 };
 
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
 
 export default app;

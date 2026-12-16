@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import * as pdfjsLib from "pdfjs-dist";
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import {
   ChevronLeft,
   ChevronRight,
@@ -15,6 +16,7 @@ import {
   FileText,
   Loader2,
   X,
+  AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -30,18 +32,27 @@ if (typeof Promise.withResolvers === "undefined") {
   };
 }
 
-try {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version || "6.3.289"}/build/pdf.worker.min.mjs`;
-} catch (e) {
-  console.warn("Could not set PDF worker URL", e);
+if (typeof window !== "undefined") {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 }
 
-function PdfPageCanvas({ pdfDoc, pageNumber, scale, className = "" }) {
+function PdfPageCanvas({
+  pdfDoc,
+  pageNumber,
+  scale,
+  maxWidth,
+  className = "",
+}) {
   const canvasRef = useRef(null);
   const renderTaskRef = useRef(null);
 
   useEffect(() => {
-    if (!pdfDoc || !pageNumber || pageNumber < 1 || pageNumber > pdfDoc.numPages) {
+    if (
+      !pdfDoc ||
+      !pageNumber ||
+      pageNumber < 1 ||
+      pageNumber > pdfDoc.numPages
+    ) {
       return;
     }
 
@@ -64,8 +75,9 @@ function PdfPageCanvas({ pdfDoc, pageNumber, scale, className = "" }) {
         }
 
         const baseViewport = page.getViewport({ scale: 1 });
-        // Fit comfortably inside viewport height (~680px base) * user zoom scale
-        const fitScale = Math.min(1.5, Math.max(0.7, 640 / baseViewport.height));
+        const widthFit = maxWidth ? maxWidth / baseViewport.width : 1.5;
+        const heightFit = 640 / baseViewport.height;
+        const fitScale = Math.min(1.5, Math.max(0.35, Math.min(widthFit, heightFit)));
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const viewport = page.getViewport({ scale: fitScale * scale });
 
@@ -99,7 +111,7 @@ function PdfPageCanvas({ pdfDoc, pageNumber, scale, className = "" }) {
         }
       }
     };
-  }, [pdfDoc, pageNumber, scale]);
+  }, [pdfDoc, pageNumber, scale, maxWidth]);
 
   return (
     <canvas
@@ -118,6 +130,7 @@ export function InAppDocumentReader({
   onToggleFullscreen,
   fullHeight = false,
 }) {
+  const stageRef = useRef(null);
   const [pdfDoc, setPdfDoc] = useState(null);
   const [numPages, setNumPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
@@ -126,19 +139,23 @@ export function InAppDocumentReader({
     typeof window !== "undefined" ? window.innerWidth >= 768 : true
   );
   const [loading, setLoading] = useState(true);
-  const [fallbackIframe, setFallbackIframe] = useState(false);
+  const [useGviewFallback, setUseGviewFallback] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
   const [showMore, setShowMore] = useState(false);
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  const [stageWidth, setStageWidth] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth : 1024
   );
+  const isMobile = stageWidth < 768;
 
   useEffect(() => {
-    const onResize = () => {
-      setIsMobile(window.innerWidth < 768);
+    const updateWidth = () => {
+      const w = stageRef.current?.clientWidth || window.innerWidth;
+      setStageWidth(w);
     };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    updateWidth();
+    window.addEventListener("resize", updateWidth);
+    return () => window.removeEventListener("resize", updateWidth);
   }, []);
 
   const fileUrlLower = (url || "").toLowerCase();
@@ -159,14 +176,15 @@ export function InAppDocumentReader({
 
     let cancelled = false;
     setLoading(true);
-    setFallbackIframe(false);
+    setUseGviewFallback(false);
+    setLoadError(false);
     setPdfDoc(null);
     setCurrentPage(1);
 
     const loadPdf = async () => {
       try {
         let taskOptions = {
-          cMapUrl: `https://unpkg.com/pdfjs-dist@${pdfjsLib.version || "6.3.289"}/cmaps/`,
+          cMapUrl: `https://unpkg.com/pdfjs-dist@${pdfjsLib.version || "5.4.149"}/cmaps/`,
           cMapPacked: true,
         };
         try {
@@ -187,9 +205,9 @@ export function InAppDocumentReader({
         setNumPages(doc.numPages);
         setLoading(false);
       } catch (err) {
-        console.warn("Falling back to iframe PDF viewer:", err);
+        console.warn("PDF.js failed, switching to Google Docs in-app viewer:", err);
         if (!cancelled) {
-          setFallbackIframe(true);
+          setUseGviewFallback(true);
           setLoading(false);
         }
       }
@@ -203,6 +221,11 @@ export function InAppDocumentReader({
 
   const isSpread = bookMode && !isMobile && numPages > 1;
   const step = isSpread ? 2 : 1;
+
+  // Max width per page so mobile fits 100% cleanly without horizontal overflow
+  const perPageMaxWidth = isSpread
+    ? Math.max(260, Math.floor((stageWidth - 130) / 2))
+    : Math.max(260, Math.floor(stageWidth - (isMobile ? 32 : 120)));
 
   const goPrev = useCallback(() => {
     setCurrentPage((p) => Math.max(1, p - step));
@@ -255,13 +278,33 @@ export function InAppDocumentReader({
     );
   }
 
-  if (isOfficeDoc || fallbackIframe) {
-    const src = isOfficeDoc
-      ? `https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true`
-      : url;
+  // Use Google Docs Viewer for Office docs OR as PDF fallback (never raw PDF iframe, which triggers mobile download!)
+  if (isOfficeDoc || useGviewFallback) {
+    const gviewUrl = `https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true`;
     return (
-      <div className="flex-1 min-h-0 w-full bg-white dark:bg-neutral-900">
-        <iframe src={src} title={title} className="w-full h-full border-0" />
+      <div className="flex-1 min-h-0 w-full bg-white dark:bg-neutral-900 relative">
+        {loadError ? (
+          <div className="h-full flex flex-col items-center justify-center p-6 text-center gap-3">
+            <AlertCircle className="h-8 w-8 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">
+              Unable to preview this document inline.
+            </p>
+            <button
+              type="button"
+              onClick={() => onDownload?.()}
+              className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
+            >
+              Download PDF
+            </button>
+          </div>
+        ) : (
+          <iframe
+            src={gviewUrl}
+            title={title}
+            onError={() => setLoadError(true)}
+            className="w-full h-full border-0"
+          />
+        )}
       </div>
     );
   }
@@ -271,6 +314,7 @@ export function InAppDocumentReader({
 
   return (
     <div
+      ref={stageRef}
       className={`relative flex-1 min-h-0 w-full bg-[#f4f5f7] dark:bg-neutral-900 flex flex-col items-center justify-center overflow-hidden select-none ${
         fullHeight ? "" : "min-h-[78vh] rounded-2xl border border-border/80"
       }`}
@@ -285,13 +329,23 @@ export function InAppDocumentReader({
 
       {/* Book Spread Canvas Area */}
       {!loading && pdfDoc && (
-        <div className="relative w-full h-full flex items-center justify-center overflow-auto px-10 sm:px-14 pt-4 pb-20">
+        <div className="relative w-full h-full flex items-center justify-center overflow-auto px-3 sm:px-14 pt-3 pb-20">
           <div className="inline-flex items-stretch shadow-[0_12px_40px_rgba(0,0,0,0.14)] rounded-sm overflow-hidden border border-neutral-200 dark:border-neutral-700 bg-white">
-            <PdfPageCanvas pdfDoc={pdfDoc} pageNumber={leftPage} scale={zoom} />
+            <PdfPageCanvas
+              pdfDoc={pdfDoc}
+              pageNumber={leftPage}
+              scale={zoom}
+              maxWidth={perPageMaxWidth}
+            />
             {rightPage && (
               <>
                 <div className="w-[2px] bg-gradient-to-r from-neutral-300 via-neutral-200 to-neutral-300 shrink-0" />
-                <PdfPageCanvas pdfDoc={pdfDoc} pageNumber={rightPage} scale={zoom} />
+                <PdfPageCanvas
+                  pdfDoc={pdfDoc}
+                  pageNumber={rightPage}
+                  scale={zoom}
+                  maxWidth={perPageMaxWidth}
+                />
               </>
             )}
           </div>
@@ -305,9 +359,9 @@ export function InAppDocumentReader({
           onClick={goPrev}
           disabled={currentPage <= 1}
           aria-label="Previous page"
-          className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/90 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 shadow-md flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:bg-white hover:scale-105 transition disabled:opacity-30 disabled:pointer-events-none"
+          className="absolute left-1.5 sm:left-4 top-1/2 -translate-y-1/2 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-white/90 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 shadow-md flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:bg-white hover:scale-105 transition disabled:opacity-30 disabled:pointer-events-none"
         >
-          <ChevronLeft className="h-5 w-5" />
+          <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
         </button>
       )}
 
@@ -318,63 +372,58 @@ export function InAppDocumentReader({
           onClick={goNext}
           disabled={currentPage + step > numPages && (!isSpread || currentPage >= numPages)}
           aria-label="Next page"
-          className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/90 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 shadow-md flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:bg-white hover:scale-105 transition disabled:opacity-30 disabled:pointer-events-none"
+          className="absolute right-1.5 sm:right-4 top-1/2 -translate-y-1/2 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-white/90 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 shadow-md flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:bg-white hover:scale-105 transition disabled:opacity-30 disabled:pointer-events-none"
         >
-          <ChevronRight className="h-5 w-5" />
+          <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
         </button>
       )}
 
-      {/* Floating Bottom Control Bar (matching TopperWorld flipbook bar) */}
+      {/* Floating Bottom Control Bar */}
       {!loading && pdfDoc && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 rounded-lg border border-neutral-200 dark:border-neutral-700 shadow-lg px-1.5 py-1 gap-0.5">
-          {/* Page Indicator */}
+        <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 rounded-lg border border-neutral-200 dark:border-neutral-700 shadow-lg px-1 sm:px-1.5 py-1 gap-0.5 max-w-[95vw]">
           <button
             type="button"
             onClick={() => setShowGrid(true)}
-            className="px-3 py-1.5 text-xs font-medium bg-neutral-100 dark:bg-neutral-700/70 rounded-md hover:bg-neutral-200 dark:hover:bg-neutral-700 transition tabular-nums"
+            className="px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium bg-neutral-100 dark:bg-neutral-700/70 rounded-md hover:bg-neutral-200 dark:hover:bg-neutral-700 transition tabular-nums whitespace-nowrap"
             title="View all pages"
           >
             {rightPage ? `${leftPage}-${rightPage}` : leftPage}/{numPages}
           </button>
 
-          {/* Grid Thumbnails */}
           <button
             type="button"
             onClick={() => setShowGrid((v) => !v)}
-            className="p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
+            className="p-1.5 sm:p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
             title="Page Grid"
             aria-label="Toggle page grid"
           >
             <LayoutGrid className="h-4 w-4" />
           </button>
 
-          {/* Zoom In */}
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(2, Number((z + 0.15).toFixed(2))))}
-            className="p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
+            className="p-1.5 sm:p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
             title="Zoom In"
             aria-label="Zoom in"
           >
             <ZoomIn className="h-4 w-4" />
           </button>
 
-          {/* Zoom Out */}
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.15).toFixed(2))))}
-            className="p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
+            className="p-1.5 sm:p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
             title="Zoom Out"
             aria-label="Zoom out"
           >
             <ZoomOut className="h-4 w-4" />
           </button>
 
-          {/* Fullscreen */}
           <button
             type="button"
             onClick={onToggleFullscreen}
-            className="p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
+            className="p-1.5 sm:p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
             title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
             aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
           >
@@ -385,23 +434,21 @@ export function InAppDocumentReader({
             )}
           </button>
 
-          {/* Share */}
           <button
             type="button"
             onClick={handleShare}
-            className="p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
+            className="p-1.5 sm:p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
             title="Share"
             aria-label="Share"
           >
             <Share2 className="h-4 w-4" />
           </button>
 
-          {/* More Menu */}
           <div className="relative">
             <button
               type="button"
               onClick={() => setShowMore((v) => !v)}
-              className="p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
+              className="p-1.5 sm:p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
               title="More options"
               aria-label="More options"
             >

@@ -25,6 +25,7 @@ const CareerGuidancePage = lazy(() => import("./pages/CareerGuidancePage"));
 const InterviewPrepPage = lazy(() => import("./pages/InterviewPrepPage"));
 const MockInterviewPage = lazy(() => import("./pages/MockInterviewPage"));
 const MockInterviewSessionPage = lazy(() => import("./pages/MockInterviewSessionPage"));
+const MockVivaPage = lazy(() => import("./pages/MockVivaPage"));
 const ResumeBuilderPage = lazy(() => import("./pages/ResumeBuilderPage"));
 const RoadmapDetailPage = lazy(() => import("./pages/RoadmapDetailPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
@@ -51,6 +52,7 @@ const ROUTE_META = [
   { path: "/roadmaps", title: "Course & Career Roadmaps | Amrita Sai Interactive", desc: "Follow step-by-step developer and engineering career roadmaps." },
   { path: "/interview-prep", title: "Interview Preparation | Amrita Sai Interactive", desc: "Branch-wise campus placement preparation, recruiter insights, and technical interview questions." },
   { path: "/mock-interview", title: "AI Mock Interviews | Amrita Sai Interactive", desc: "Practice realistic coding, system design, and behavioral mock interviews." },
+  { path: "/mock-viva", title: "Mock Viva Questions | Amrita Sai Interactive", desc: "Practice branch-wise lab viva and final year project questions with examiner tips." },
   { path: "/resume-builder", title: "Resume Builder & ATS Analyzer | Amrita Sai Interactive", desc: "Build an ATS-friendly technical resume and get instant feedback." },
   { path: "/tech-news", title: "Tech News | Amrita Sai Interactive", desc: "Stay updated with curated engineering, AI, and technology news." },
   { path: "/analysis", title: "Learning Analysis | Amrita Sai Interactive", desc: "Track your courses, study streak, downloads, and interview readiness." },
@@ -184,6 +186,7 @@ const AppContent = () => {
                 <Route path="/interview-prep" element={<InterviewPrepPage />} />
                 <Route path="/mock-interview" element={<MockInterviewPage />} />
                 <Route path="/mock-interview/session" element={<MockInterviewSessionPage />} />
+                <Route path="/mock-viva" element={<MockVivaPage />} />
                 <Route path="/resume-builder" element={<ResumeBuilderPage />} />
                 <Route path="/student-perks" element={<StudentPerksPage />} />
                 <Route path="/tech-news" element={<TechNewsPage />} />

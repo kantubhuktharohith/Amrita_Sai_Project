@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, BookOpen, GraduationCap, Newspaper, Compass, Upload, FileText, FolderUp, User, Shield, LogOut, LogIn, X, Sparkles, BarChart3, BookMarked, Library, Briefcase, Bot, ScrollText, Award } from "lucide-react";
+import { Home, BookOpen, GraduationCap, Newspaper, Compass, Mic, Upload, FileText, FolderUp, User, Shield, LogOut, LogIn, X, Sparkles, BarChart3, BookMarked, Library, Briefcase, Bot, ScrollText, Award } from "lucide-react";
 import collegeLogo from "@/assets/college-logo.webp";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -65,6 +65,11 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
           label: "Mock Interviews",
           icon: Bot,
           isSpecial: true,
+        },
+        {
+          to: "/mock-viva",
+          label: "Mock Viva Questions",
+          icon: Mic,
         },
         {
           to: "/resume-builder",

@@ -160,8 +160,14 @@ export const api = {
         setStoredSession(null);
         return res;
       } catch (err) {
-        console.warn("[auth] Session verification failed, keeping cached session:", err?.message);
-        return { user: storedSession?.user || null, session: storedSession || null };
+        console.warn(
+          "[auth] Session verification failed, keeping cached session:",
+          err?.message,
+        );
+        return {
+          user: storedSession?.user || null,
+          session: storedSession || null,
+        };
       }
     },
 

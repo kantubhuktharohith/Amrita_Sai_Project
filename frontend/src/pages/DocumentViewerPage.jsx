@@ -1,12 +1,19 @@
 import { useState, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Download, Loader2, Maximize2, Minimize2, FileText } from "lucide-react";
+import {
+  ArrowLeft,
+  Download,
+  Loader2,
+  Maximize2,
+  Minimize2,
+  FileText,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
 import { fetchNoteById, fetchExamPaperById } from "@/lib/noteQueries";
-import PdfViewer from "@/components/PdfViewer";
+import { InAppDocumentReader } from "@/components/InAppDocumentReader";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -67,7 +74,9 @@ const DocumentViewerPage = () => {
       return;
     }
     try {
-      toast.info(isExamPaper ? "Downloading exam paper..." : "Downloading document...");
+      toast.info(
+        isExamPaper ? "Downloading exam paper..." : "Downloading document...",
+      );
       const response = await fetch(item.file_url);
       if (!response.ok) throw new Error("Download failed");
       const blob = await response.blob();
@@ -105,16 +114,6 @@ const DocumentViewerPage = () => {
     }
   };
 
-  const fileUrlLower = (item.file_url || "").toLowerCase();
-  const isImage =
-    item.file_type === "image" ||
-    ["png", "jpg", "jpeg", "webp", "gif"].some((ext) =>
-      fileUrlLower.includes(`.${ext}`)
-    );
-  const isOfficeDoc = ["doc", "docx", "ppt", "pptx", "xls", "xlsx"].some((ext) =>
-    fileUrlLower.includes(`.${ext}`)
-  );
-
   return (
     <div
       ref={viewerRef}
@@ -143,7 +142,10 @@ const DocumentViewerPage = () => {
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <Badge variant="secondary" className="hidden sm:inline-flex text-[10px] uppercase">
+          <Badge
+            variant="secondary"
+            className="hidden sm:inline-flex text-[10px] uppercase"
+          >
             {isExamPaper ? "Exam Paper" : "Note"}
           </Badge>
 
@@ -186,29 +188,15 @@ const DocumentViewerPage = () => {
       </div>
 
       {/* Full-Height Document Area */}
-      <div className="flex-1 min-h-0 w-full bg-neutral-900 flex justify-center overflow-auto">
-        {isImage ? (
-          <div className="w-full h-full flex items-center justify-center p-4 overflow-auto">
-            <img
-              src={item.file_url}
-              alt={item.title}
-              className="max-w-full max-h-full object-contain rounded-md shadow-lg"
-            />
-          </div>
-        ) : isOfficeDoc ? (
-          <iframe
-            src={`https://docs.google.com/gview?url=${encodeURIComponent(item.file_url)}&embedded=true`}
-            title={item.title}
-            className="w-full h-full border-0 bg-neutral-900"
-          />
-        ) : (
-          <PdfViewer
-            url={item.file_url}
-            title={item.title}
-            className="w-full h-full"
-          />
-        )}
-      </div>
+      <InAppDocumentReader
+        url={item.file_url}
+        title={item.title}
+        fileType={item.file_type}
+        onDownload={handleDownload}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={toggleFullscreen}
+        fullHeight
+      />
     </div>
   );
 };

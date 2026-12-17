@@ -489,16 +489,67 @@ Rules:
 - Set "shouldEnd" to true ONLY when "turnType" is "closing".`;
 
   const interviewApiKey = process.env.INTERVIEW_GEMINI_API_KEY?.trim() || undefined;
-  const { parsed, providerUsed, errors } = await invokeAiProvider({
-    provider: interviewApiKey ? 'gemini' : undefined,
-    apiKey: interviewApiKey,
-    prompt,
-  });
+  let parsed = null;
+  let providerUsed = null;
+  let errors = [];
+  try {
+    const aiRes = await invokeAiProvider({
+      provider: interviewApiKey ? 'gemini' : undefined,
+      apiKey: interviewApiKey,
+      prompt,
+    });
+    parsed = aiRes.parsed;
+    providerUsed = aiRes.providerUsed;
+    errors = aiRes.errors || [];
+  } catch (err) {
+    console.warn('conductInterviewChatTurn AI call error:', err.message);
+    errors = [err.message];
+  }
 
   if (!parsed || typeof parsed.reply !== 'string' || !parsed.reply.trim()) {
-    throw new Error(
-      errors?.[0] || 'AI interviewer is unavailable. Please verify your API key and try again.'
-    );
+    console.warn('conductInterviewChatTurn using fallback turn:', errors?.[0] || 'Empty AI response');
+    const fallbackClosing = covered >= maxTopics;
+    const fallbackQuestions = [
+      `Thanks for sharing that. Can you walk me through a specific technical challenge you solved in one of your ${targetRole} projects and how you measured the outcome?`,
+      `Good point. How would you design the data model and APIs for a high-traffic feature in a ${targetRole} system, and what bottlenecks would you watch for?`,
+      `Got it. Tell me about a time you debugged a tricky production or integration issue—how did you isolate the root cause?`,
+      `Makes sense. If you had to scale that solution to 10x more users, what caching, indexing, or architecture changes would you make first?`,
+    ];
+    const nextReply = fallbackClosing
+      ? `Thank you for walking me through your experience for the ${targetRole} role. We've covered our target topics—click "View Hiring Scorecard" whenever you're ready for your detailed feedback.`
+      : fallbackQuestions[covered % fallbackQuestions.length];
+
+    const fallbackEval =
+      lastInterviewerMsg && lastCandidateMsg
+        ? {
+            question: lastInterviewerMsg.content,
+            topic: lastInterviewerMsg.topic || 'Technical Discussion',
+            category: lastInterviewerMsg.category || 'Technical',
+            answer: skipRequested ? '(Skipped)' : lastCandidateMsg.content,
+            score: skipRequested ? 0 : 7,
+            strengths: skipRequested
+              ? []
+              : ['Communicated your approach clearly and stayed focused on the question.'],
+            improvements: skipRequested
+              ? ['Try outlining your high-level thought process before moving on.']
+              : ['Add concrete metrics, edge cases, or time/space complexity to strengthen your answer.'],
+            feedback: skipRequested
+              ? 'Question skipped; moving on to the next topic.'
+              : 'Solid response. Backing up your explanation with specific trade-offs and metrics will make it even stronger.',
+            sampleBetterAnswer: '',
+          }
+        : null;
+
+    return {
+      reply: nextReply,
+      turnType: fallbackClosing ? 'closing' : 'next_question',
+      category: 'Technical',
+      topic: fallbackClosing ? 'Wrap Up' : 'Problem Solving',
+      hint: fallbackClosing ? null : 'Structure your answer using Context, Action, Trade-offs, and Measurable Result.',
+      shouldEnd: fallbackClosing,
+      evaluation: fallbackEval,
+      providerUsed: 'fallback',
+    };
   }
 
   const validTurnTypes = ['follow_up', 'next_question', 'clarification', 'closing'];

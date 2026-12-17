@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Bot, Sparkles, ArrowLeft, RotateCcw, Lightbulb, Mic, MicOff, Volume2, VolumeX, Award, Loader2, Send, SkipForward, Clock, Video, VideoOff, User, Code2, PhoneOff, MessageSquare } from "lucide-react";
+import { Bot, Sparkles, ArrowLeft, RotateCcw, Lightbulb, Mic, MicOff, Volume2, VolumeX, Award, Loader2, Send, SkipForward, Clock, Video, VideoOff, User, Code2, PhoneOff, MessageSquare, Radio } from "lucide-react";
 import { toast } from "sonner";
 
 const CODE_LANGUAGES = [
@@ -74,6 +74,7 @@ const MockInterviewSessionPage = () => {
   const [sessionSeconds, setSessionSeconds] = useState(
     session?.sessionSeconds || 0,
   );
+  const [questionSeconds, setQuestionSeconds] = useState(0);
 
   // Camera
   const [cameraEnabled, setCameraEnabled] = useState(false);
@@ -81,9 +82,39 @@ const MockInterviewSessionPage = () => {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
 
-  // Voice STT
+  // Voice STT & Hands-Free Real-Time Call Mode
   const [isListening, setIsListening] = useState(false);
+  const [interimTranscript, setInterimTranscript] = useState("");
+  const [liveCallMode, setLiveCallMode] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      Boolean(window.SpeechRecognition || window.webkitSpeechRecognition) &&
+      "speechSynthesis" in window,
+  );
   const recognitionRef = useRef(null);
+  const silenceTimerRef = useRef(null);
+  const answerRef = useRef("");
+  const liveCallModeRef = useRef(liveCallMode);
+  const roomTabRef = useRef(roomTab);
+  const isBotTypingRef = useRef(isBotTyping);
+  const interviewEndedRef = useRef(interviewEnded);
+  const handleSendRef = useRef(null);
+
+  useEffect(() => {
+    answerRef.current = answer;
+  }, [answer]);
+  useEffect(() => {
+    liveCallModeRef.current = liveCallMode;
+  }, [liveCallMode]);
+  useEffect(() => {
+    roomTabRef.current = roomTab;
+  }, [roomTab]);
+  useEffect(() => {
+    isBotTypingRef.current = isBotTyping;
+  }, [isBotTyping]);
+  useEffect(() => {
+    interviewEndedRef.current = interviewEnded;
+  }, [interviewEnded]);
 
   // Summary
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
@@ -106,18 +137,133 @@ const MockInterviewSessionPage = () => {
     setCameraEnabled(false);
   }, []);
 
+  const stopVoiceInput = useCallback(() => {
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.onend = null;
+        recognitionRef.current.stop();
+      } catch {
+        // ignore stop errors
+      }
+      recognitionRef.current = null;
+    }
+    setIsListening(false);
+    setInterimTranscript("");
+  }, []);
+
+  const startVoiceInput = useCallback(() => {
+    if (!speechSupported || isBotTypingRef.current || interviewEndedRef.current) return;
+    if (recognitionRef.current) return;
+
+    if (ttsSupported) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+    }
+
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = true;
+    recognition.continuous = true;
+
+    const scheduleAutoSend = () => {
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      if (!liveCallModeRef.current || roomTabRef.current === "code") return;
+      silenceTimerRef.current = setTimeout(() => {
+        const text = answerRef.current.trim();
+        if (
+          text &&
+          text.split(/\s+/).length >= 2 &&
+          !isBotTypingRef.current &&
+          !interviewEndedRef.current
+        ) {
+          stopVoiceInput();
+          handleSendRef.current?.({ skip: false });
+        }
+      }, 2200);
+    };
+
+    recognition.onresult = (event) => {
+      let finalChunk = "";
+      let interimChunk = "";
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const piece = event.results[i][0]?.transcript || "";
+        if (event.results[i].isFinal) {
+          finalChunk += `${piece} `;
+        } else {
+          interimChunk += piece;
+        }
+      }
+
+      setInterimTranscript(interimChunk.trim());
+
+      if (finalChunk.trim()) {
+        setAnswer((prev) => {
+          const updated = prev ? `${prev.trim()} ${finalChunk.trim()}` : finalChunk.trim();
+          answerRef.current = updated;
+          return updated;
+        });
+        scheduleAutoSend();
+      } else if (interimChunk.trim() && silenceTimerRef.current) {
+        clearTimeout(silenceTimerRef.current);
+        silenceTimerRef.current = null;
+      }
+    };
+
+    recognition.onerror = () => {
+      recognitionRef.current = null;
+      setIsListening(false);
+      setInterimTranscript("");
+    };
+    recognition.onend = () => {
+      recognitionRef.current = null;
+      setIsListening(false);
+      setInterimTranscript("");
+    };
+
+    try {
+      recognitionRef.current = recognition;
+      recognition.start();
+      setIsListening(true);
+    } catch {
+      recognitionRef.current = null;
+      setIsListening(false);
+    }
+  }, [speechSupported, ttsSupported, stopVoiceInput]);
+
   const speakQuestion = useCallback(
     (text) => {
       if (!ttsSupported || !text) return;
+      stopVoiceInput();
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 1;
+      const voices = window.speechSynthesis.getVoices?.() || [];
+      const preferredVoice =
+        voices.find((v) => /en/i.test(v.lang) && /(natural|google|samantha|daniel|aria|jenny)/i.test(v.name)) ||
+        voices.find((v) => /en/i.test(v.lang));
+      if (preferredVoice) utterance.voice = preferredVoice;
+      utterance.rate = 1.02;
       utterance.onstart = () => setIsSpeaking(true);
-      utterance.onend = () => setIsSpeaking(false);
+      utterance.onend = () => {
+        setIsSpeaking(false);
+        if (
+          liveCallModeRef.current &&
+          speechSupported &&
+          !isBotTypingRef.current &&
+          !interviewEndedRef.current
+        ) {
+          setTimeout(() => startVoiceInput(), 250);
+        }
+      };
       utterance.onerror = () => setIsSpeaking(false);
       window.speechSynthesis.speak(utterance);
     },
-    [ttsSupported],
+    [ttsSupported, speechSupported, stopVoiceInput, startVoiceInput],
   );
 
   // Speak opening message once on mount if autoSpeak is on
@@ -159,6 +305,7 @@ const MockInterviewSessionPage = () => {
     }
     const timer = setInterval(() => {
       setSessionSeconds((prev) => prev + 1);
+      setQuestionSeconds((prev) => prev + 1);
     }, 1000);
     return () => clearInterval(timer);
   }, [session, stage, stopCamera]);
@@ -166,15 +313,13 @@ const MockInterviewSessionPage = () => {
   // Cleanup media & speech on unmount
   useEffect(() => {
     return () => {
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-      }
+      stopVoiceInput();
       if (ttsSupported) {
         window.speechSynthesis.cancel();
       }
       stopCamera();
     };
-  }, [ttsSupported, stopCamera]);
+  }, [ttsSupported, stopCamera, stopVoiceInput]);
 
   // Auto-scroll transcript
   useEffect(() => {
@@ -219,38 +364,10 @@ const MockInterviewSessionPage = () => {
   const toggleVoiceInput = () => {
     if (!speechSupported) return;
     if (isListening) {
-      recognitionRef.current?.stop();
-      setIsListening(false);
+      stopVoiceInput();
       return;
     }
-
-    const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
-    const recognition = new SpeechRecognition();
-    recognition.lang = "en-US";
-    recognition.interimResults = false;
-    recognition.continuous = true;
-
-    recognition.onresult = (event) => {
-      let transcript = "";
-      for (let i = event.resultIndex; i < event.results.length; i += 1) {
-        if (event.results[i].isFinal) {
-          transcript += `${event.results[i][0].transcript} `;
-        }
-      }
-      if (transcript.trim()) {
-        setAnswer((prev) =>
-          prev ? `${prev.trim()} ${transcript.trim()}` : transcript.trim(),
-        );
-      }
-    };
-
-    recognition.onerror = () => setIsListening(false);
-    recognition.onend = () => setIsListening(false);
-
-    recognitionRef.current = recognition;
-    recognition.start();
-    setIsListening(true);
+    startVoiceInput();
   };
 
   const finishInterview = async (updatedHistory) => {
@@ -311,8 +428,7 @@ const MockInterviewSessionPage = () => {
     }
 
     if (isListening) {
-      recognitionRef.current?.stop();
-      setIsListening(false);
+      stopVoiceInput();
     }
 
     const candidateText = skip
@@ -404,6 +520,7 @@ const MockInterviewSessionPage = () => {
       };
 
       setChatMessages((prev) => [...prev, botMsg]);
+      setQuestionSeconds(0);
 
       if (data.shouldEnd) {
         setInterviewEnded(true);
@@ -419,6 +536,8 @@ const MockInterviewSessionPage = () => {
       setIsBotTyping(false);
     }
   };
+
+  handleSendRef.current = handleSendChatMessage;
 
   const handleBackToSetup = () => {
     if (ttsSupported) window.speechSynthesis.cancel();
@@ -544,6 +663,13 @@ const MockInterviewSessionPage = () => {
               </div>
 
               <div className="flex items-center gap-2">
+                <Badge
+                  variant="outline"
+                  className="text-xs font-mono gap-1 py-1 px-2 text-muted-foreground"
+                  title="Time on current question"
+                >
+                  Q: {formatInterviewDuration(questionSeconds)}
+                </Badge>
                 <Badge
                   variant="secondary"
                   className="text-xs font-mono gap-1.5 py-1 px-2.5"
@@ -704,6 +830,11 @@ const MockInterviewSessionPage = () => {
                       {candidateSummary?.name || "You"}
                     </span>
                   </div>
+                  {isListening && (interimTranscript || answer.trim()) && (
+                    <div className="absolute bottom-9 left-2.5 right-2.5 rounded-lg bg-black/75 backdrop-blur-sm px-2.5 py-1.5 text-[11px] text-white line-clamp-2">
+                      {interimTranscript || answer.trim()}
+                    </div>
+                  )}
                 </div>
                 {cameraError && (
                   <p className="text-[11px] text-destructive">{cameraError}</p>
@@ -948,6 +1079,26 @@ const MockInterviewSessionPage = () => {
 
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
+                          {speechSupported && ttsSupported && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={liveCallMode ? "default" : "outline"}
+                              onClick={() => {
+                                const next = !liveCallMode;
+                                setLiveCallMode(next);
+                                if (!next && isListening) stopVoiceInput();
+                              }}
+                              className="h-8 rounded-full text-xs gap-1.5"
+                              title="Hands-free real-time voice-to-voice interview loop"
+                            >
+                              <Radio
+                                className={`h-3.5 w-3.5 ${liveCallMode ? "animate-pulse" : ""}`}
+                              />
+                              {liveCallMode ? "Live Call: ON" : "Live Call: OFF"}
+                            </Button>
+                          )}
+
                           {speechSupported && (
                             <Button
                               type="button"

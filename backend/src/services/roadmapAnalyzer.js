@@ -304,7 +304,10 @@ export function getAiStatus() {
 }
 
 async function callGeminiModel({ apiKey, prompt, base64, mimeType }) {
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const primaryModel = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const candidateModels = Array.from(
+    new Set([primaryModel, 'gemini-2.5-flash-lite', 'gemini-2.0-flash'])
+  );
   const parts = [{ text: prompt }];
   if (base64) {
     parts.push({
@@ -315,8 +318,7 @@ async function callGeminiModel({ apiKey, prompt, base64, mimeType }) {
     });
   }
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const buildBody = (includeThinkingConfig) =>
+  const buildBody = (model, includeThinkingConfig) =>
     JSON.stringify({
       contents: [{ parts }],
       generationConfig: {
@@ -328,33 +330,62 @@ async function callGeminiModel({ apiKey, prompt, base64, mimeType }) {
       },
     });
 
-  let res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: buildBody(true),
-  });
+  let lastError = null;
 
-  // Retry once without thinkingConfig if the selected Gemini model rejects it
-  if (!res.ok && res.status === 400 && model.includes('2.5')) {
-    res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: buildBody(false),
-    });
+  for (const model of candidateModels) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      let res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: buildBody(model, true),
+      });
+
+      // Retry once without thinkingConfig if the selected Gemini model rejects it
+      if (!res.ok && res.status === 400 && model.includes('2.5')) {
+        res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: buildBody(model, false),
+        });
+      }
+
+      if (res.ok) {
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          lastError = new Error('Gemini returned an empty response');
+          break;
+        }
+
+        const cleaned = stripMarkdownFences(rawText);
+        try {
+          return JSON.parse(cleaned);
+        } catch {
+          const firstBrace = cleaned.indexOf('{');
+          const lastBrace = cleaned.lastIndexOf('}');
+          if (firstBrace !== -1 && lastBrace > firstBrace) {
+            return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+          }
+          lastError = new Error('Gemini returned invalid JSON');
+          break;
+        }
+      }
+
+      const errText = await res.text().catch(() => res.statusText);
+      lastError = new Error(`Gemini error (${res.status}): ${errText}`);
+
+      // Retry briefly on transient overload/rate-limit, then fall back to next model
+      if ((res.status === 503 || res.status === 429 || res.status >= 500) && attempt === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        continue;
+      }
+      break;
+    }
   }
 
-  if (!res.ok) {
-    const errText = await res.text().catch(() => res.statusText);
-    throw new Error(`Gemini error (${res.status}): ${errText}`);
-  }
-
-  const data = await res.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) {
-    throw new Error('Gemini returned an empty response');
-  }
-
-  return JSON.parse(stripMarkdownFences(rawText));
+  throw lastError || new Error('Gemini request failed');
 }
 
 export async function invokeAiProvider({ apiKey, prompt, base64, mimeType }) {

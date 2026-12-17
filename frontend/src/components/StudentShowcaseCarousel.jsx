@@ -1,9 +1,5 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles } from "lucide-react";
-import notesExamsImg from "@/assets/showcase/notes-exams.jpg";
-import coursesLibraryImg from "@/assets/showcase/courses-library.jpg";
-import roadmapsResumeImg from "@/assets/showcase/roadmaps-resume.jpg";
-import mockInterviewsImg from "@/assets/showcase/mock-interviews.jpg";
 
 const SHOWCASE_SLIDES = [
   {
@@ -13,7 +9,7 @@ const SHOWCASE_SLIDES = [
     desc: "Browse organized, department-wise study notes and previous year question papers before every exam.",
     action: "Browse Notes & Papers",
     to: "/browse",
-    image: notesExamsImg,
+    image: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=800&auto=format&fit=crop&q=80",
     alt: "Students organizing semester notes and previous year exam papers on laptops and tablets",
   },
   {
@@ -23,7 +19,7 @@ const SHOWCASE_SLIDES = [
     desc: "Watch structured video courses, track your progress, and open reference textbooks anytime.",
     action: "Explore Free Courses",
     to: "/courses",
-    image: coursesLibraryImg,
+    image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=800&auto=format&fit=crop&q=80",
     alt: "Student watching structured video courses alongside digital library textbooks",
   },
   {
@@ -33,7 +29,7 @@ const SHOWCASE_SLIDES = [
     desc: "Follow step-by-step tech career roadmaps and build a recruiter-ready resume with instant feedback.",
     action: "View Career Roadmaps",
     to: "/roadmaps",
-    image: roadmapsResumeImg,
+    image: "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=800&auto=format&fit=crop&q=80",
     alt: "Step-by-step career roadmap milestones leading to an ATS-friendly resume",
   },
   {
@@ -43,7 +39,7 @@ const SHOWCASE_SLIDES = [
     desc: "Sharpen your coding and communication skills with AI mock interviews and placement prep.",
     action: "Try Mock Interviews",
     to: "/mock-interview",
-    image: mockInterviewsImg,
+    image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=800&auto=format&fit=crop&q=80",
     alt: "Student practicing an AI mock interview with code snippets and readiness gauge",
   },
 ];

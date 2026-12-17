@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Navigate, Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import NoteCard from "@/components/NoteCard";
@@ -9,16 +8,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
 import { fetchNotesWithProfiles, fetchExamPapersWithProfiles, } from "@/lib/noteQueries";
 import { api } from "@/lib/api";
-import { Loader2, Trash2, Pencil } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, } from "@/components/ui/alert-dialog";
-import EditNoteModal from "@/components/EditNoteModal";
-import EditExamPaperModal from "@/components/EditExamPaperModal";
 const MyUploadsPage = () => {
     const { user } = useAuth();
     const queryClient = useQueryClient();
-    const [editingNote, setEditingNote] = useState(null);
-    const [editingPaper, setEditingPaper] = useState(null);
     const { data: notes = [], isLoading: notesLoading } = useQuery({
         queryKey: ["my-notes", user?.id],
         queryFn: () => fetchNotesWithProfiles({ userId: user?.id }),
@@ -92,14 +87,6 @@ const MyUploadsPage = () => {
                     </Badge>)}
 
                   <div className="absolute bottom-2 right-2 flex items-center gap-1.5 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity z-10">
-                    <Button variant="secondary" size="icon" className="h-8 w-8 bg-background/90 hover:bg-background shadow-sm border" title="Edit note details" onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setEditingNote(note);
-                }}>
-                      <Pencil className="h-3.5 w-3.5 text-foreground"/>
-                    </Button>
-
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button variant="destructive" size="icon" className="h-8 w-8 shadow-sm" title="Delete note" onClick={(e) => e.stopPropagation()}>
@@ -145,14 +132,6 @@ const MyUploadsPage = () => {
                     </Badge>)}
 
                   <div className="absolute bottom-2 right-2 flex items-center gap-1.5 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity z-10">
-                    <Button variant="secondary" size="icon" className="h-8 w-8 bg-background/90 hover:bg-background shadow-sm border" title="Edit exam paper details" onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setEditingPaper(paper);
-                }}>
-                      <Pencil className="h-3.5 w-3.5 text-foreground"/>
-                    </Button>
-
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button variant="destructive" size="icon" className="h-8 w-8 shadow-sm" title="Delete exam paper" onClick={(e) => e.stopPropagation()}>
@@ -182,11 +161,6 @@ const MyUploadsPage = () => {
             </div>)}
         </TabsContent>
       </Tabs>
-
-      {/* Edit Dialogs */}
-      <EditNoteModal note={editingNote} open={!!editingNote} onOpenChange={(open) => !open && setEditingNote(null)}/>
-
-      <EditExamPaperModal paper={editingPaper} open={!!editingPaper} onOpenChange={(open) => !open && setEditingPaper(null)}/>
     </div>);
 };
 export default MyUploadsPage;

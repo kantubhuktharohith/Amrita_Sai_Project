@@ -94,23 +94,14 @@ const ResourcesPage = () => {
         </Suspense>
       ) : (
         <div className="container mx-auto max-w-7xl px-4 py-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="font-display text-2xl font-bold text-foreground">
+          
+            <div className="mb-6">
+              <h2 className="font-display text-3xl font-bold mb-1">
                 Question Bank
               </h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Semester-wise question banks, previous papers, and lab viva
-                question sets.
-              </p>
+              
             </div>
-            <Link to="/academics">
-              <Button variant="outline" size="sm" className="gap-1.5">
-                <BookOpen className="h-4 w-4" aria-hidden="true" />
-                Go to Class Notes
-              </Button>
-            </Link>
-          </div>
+          
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {QUESTION_BANK_CATEGORIES.map((item) => (

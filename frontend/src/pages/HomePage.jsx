@@ -16,7 +16,6 @@ import services400Webp from "@/assets/cards/services-400.webp";
 import services640Webp from "@/assets/cards/services-640.webp";
 import services400Avif from "@/assets/cards/services-400.avif";
 import services640Avif from "@/assets/cards/services-640.avif";
-import mockInterviewsImg from "@/assets/showcase/mock-interviews.jpg";
 
 const cards = [
   {
@@ -61,7 +60,7 @@ const cards = [
     action: "Start mock interview",
     to: "/mock-interview",
     alt: "Student practicing an AI mock interview with code snippets and readiness gauge",
-    fallbackSrc: mockInterviewsImg,
+    fallbackSrc: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=800&auto=format&fit=crop&q=80",
   },
 ];
 

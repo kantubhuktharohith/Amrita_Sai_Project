@@ -44,40 +44,16 @@ const CLASSROOM_PORTALS = [
 
 const TechmentClassPage = () => {
   return (
-    <div className="min-h-screen bg-background pb-20">
-      <div className="container mx-auto px-4 py-6 sm:py-8 max-w-6xl space-y-6">
+    
+      <div className="container mx-auto px-4 py-6 sm:py-8 max-w-8xl space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-5">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary mb-2">
-              <Video className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Academics &amp; Live Classroom</span>
-            </div>
-            <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">
+        
+          <div className="mb-6">
+            <h1 className="font-display text-3xl font-bold mb-1">
               Techment Class
             </h1>
-            <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-              Access your Teachmint online classrooms, live lecture sessions, and
-              recorded academic courses in one place.
-            </p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <Link to="/browse">
-              <Button variant="outline" size="sm" className="gap-1.5">
-                <BookOpen className="h-4 w-4" aria-hidden="true" />
-                Class Notes
-              </Button>
-            </Link>
-            <Link to="/exam-papers">
-              <Button variant="secondary" size="sm" className="gap-1.5">
-                <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                Exam Papers
-              </Button>
-            </Link>
-          </div>
-        </div>
-
+        
         {/* Classroom Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {CLASSROOM_PORTALS.map((portal) => (
@@ -147,7 +123,7 @@ const TechmentClassPage = () => {
             </div>
           ))}
         </div>
-      </div>
+      
     </div>
   );
 };

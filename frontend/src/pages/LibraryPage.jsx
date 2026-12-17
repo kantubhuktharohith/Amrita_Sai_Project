@@ -17,10 +17,6 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { libraryStore } from "@/lib/libraryStore";
-import library640Webp from "@/assets/cards/library-640.webp";
-import coursesLibraryImg from "@/assets/showcase/courses-library.jpg";
-import notesExamsImg from "@/assets/showcase/notes-exams.jpg";
-import services640Webp from "@/assets/cards/services-640.webp";
 
 // Verified National & Global Digital Repositories
 const DIGITAL_PORTALS = [
@@ -112,7 +108,7 @@ const LIBRARY_OVERVIEW_CARDS = [
     title: "IEEE",
     desc: "Access peer-reviewed engineering journals, IEEE conference papers, and technical standards.",
     action: "Explore IEEE",
-    image: library640Webp,
+    image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format&fit=crop&q=80",
   },
   {
     id: "portals",
@@ -120,7 +116,7 @@ const LIBRARY_OVERVIEW_CARDS = [
     title: "Online Resources",
     desc: "Discover NDLI, DOAB, MIT OpenCourseWare, and curated open-access academic portals.",
     action: "Explore Online Resources",
-    image: notesExamsImg,
+    image: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=800&auto=format&fit=crop&q=80",
   },
   {
     id: "nptel",
@@ -128,7 +124,7 @@ const LIBRARY_OVERVIEW_CARDS = [
     title: "NPTEL",
     desc: "Watch structured IIT & IISc video lectures, transcripts, and SWAYAM engineering courses.",
     action: "Explore NPTEL",
-    image: coursesLibraryImg,
+    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80",
   },
   {
     id: "openlibrary",
@@ -136,7 +132,7 @@ const LIBRARY_OVERVIEW_CARDS = [
     title: "Real Books & Textbooks",
     desc: "Search thousands of reference textbooks and save books directly to your personal shelf.",
     action: "Search textbooks",
-    image: services640Webp,
+    image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=800&auto=format&fit=crop&q=80",
   },
 ];
 
@@ -527,7 +523,7 @@ export const LibraryPage = () => {
           >
             <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-muted">
               <img
-                src={library640Webp}
+                src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format&fit=crop&q=80"
                 alt="IEEE Xplore Digital Library"
                 className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
               />
@@ -562,7 +558,7 @@ export const LibraryPage = () => {
           >
             <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-muted">
               <img
-                src={notesExamsImg}
+                src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=800&auto=format&fit=crop&q=80"
                 alt="IEEE Open Access Journals"
                 className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
               />
@@ -602,7 +598,7 @@ export const LibraryPage = () => {
           >
             <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-muted">
               <img
-                src={coursesLibraryImg}
+                src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80"
                 alt="NPTEL Official Portal"
                 className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
               />
@@ -635,7 +631,7 @@ export const LibraryPage = () => {
           >
             <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-muted">
               <img
-                src={services640Webp}
+                src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=800&auto=format&fit=crop&q=80"
                 alt="CampusOrbit NPTEL Video Courses"
                 className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
               />
@@ -673,10 +669,10 @@ export const LibraryPage = () => {
             const badge =
               portal.badge || portal.category || "Academic Resource";
             const portalImages = [
-              library640Webp,
-              coursesLibraryImg,
-              notesExamsImg,
-              services640Webp,
+              "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=800&auto=format&fit=crop&q=80",
+              "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80",
+              "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=800&auto=format&fit=crop&q=80",
+              "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format&fit=crop&q=80",
             ];
             const cardImage = portalImages[idx % portalImages.length];
             return (

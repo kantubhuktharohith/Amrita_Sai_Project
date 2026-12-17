@@ -10,10 +10,6 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import coursesLibraryImg from "@/assets/showcase/courses-library.jpg";
-import mockInterviewsImg from "@/assets/showcase/mock-interviews.jpg";
-import roadmapsResumeImg from "@/assets/showcase/roadmaps-resume.jpg";
-import services640Webp from "@/assets/cards/services-640.webp";
 
 const LAB_CATEGORIES = [
   { id: "all", label: "All Labs", icon: FlaskConical },
@@ -30,7 +26,7 @@ const OVERVIEW_CARDS = [
     title: "Programming",
     desc: "Practice full-stack web development, Git workflows, CI/CD, and cloud sandboxes.",
     action: "Explore Programming labs",
-    image: coursesLibraryImg,
+    image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&auto=format&fit=crop&q=80",
   },
   {
     id: "cyber",
@@ -38,7 +34,7 @@ const OVERVIEW_CARDS = [
     title: "Cyber",
     desc: "Hands-on ethical hacking rooms, Linux wargames, OWASP security, and CTF challenges.",
     action: "Explore Cyber labs",
-    image: mockInterviewsImg,
+    image: "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800&auto=format&fit=crop&q=80",
   },
   {
     id: "ai",
@@ -46,7 +42,7 @@ const OVERVIEW_CARDS = [
     title: "AI/ML",
     desc: "Interactive Python, Machine Learning, Deep Learning, and LLM notebooks with free GPUs.",
     action: "Explore AI/ML labs",
-    image: roadmapsResumeImg,
+    image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&auto=format&fit=crop&q=80",
   },
   {
     id: "stat",
@@ -54,7 +50,7 @@ const OVERVIEW_CARDS = [
     title: "Stat Simulation",
     desc: "Visual probability distributions, Monte Carlo models, RStudio cloud, and STEM simulations.",
     action: "Explore Stat Simulation labs",
-    image: services640Webp,
+    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80",
   },
 ];
 

@@ -57,7 +57,6 @@ const BrowseExamPapersPage = () => {
     return (<div className="container py-8">
       <div className="mb-6">
         <h1 className="font-display text-3xl font-bold mb-1">Exam Papers</h1>
-        <p className="text-sm text-muted-foreground">Browse previous exam papers by subject, type, or year</p>
       </div>
       <div className="mb-6 space-y-4">
         <SearchBar value={search} onChange={setSearch} placeholder="Search exam papers..."/>

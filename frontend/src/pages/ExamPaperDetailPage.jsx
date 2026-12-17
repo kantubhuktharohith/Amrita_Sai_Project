@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Download,
   Loader2,
-  Pencil,
   Calendar,
   Flag,
 } from "lucide-react";
@@ -15,17 +14,11 @@ import { fetchExamPaperById } from "@/lib/noteQueries";
 import { EXAM_TYPES } from "@/data/academicConstants";
 import { InAppDocumentReader } from "@/components/InAppDocumentReader";
 import { toast } from "sonner";
-import { useAuth } from "@/contexts/AuthContext";
-import { useIsAdmin } from "@/hooks/useIsAdmin";
-import { EditExamPaperModal } from "@/components/EditExamPaperModal";
 
 const ExamPaperDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { isAdmin } = useIsAdmin();
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
   const readerRef = useRef(null);
 
   const { data: paper, isLoading } = useQuery({
@@ -157,16 +150,6 @@ const ExamPaperDetailPage = () => {
             </div>
 
             <div className="flex items-center gap-2">
-              {(user?.id === paper.user_id || isAdmin) && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsEditing(true)}
-                  className="gap-1.5"
-                >
-                  <Pencil className="h-3.5 w-3.5" /> Edit
-                </Button>
-              )}
               <Button
                 size="sm"
                 className="bg-hero-gradient text-primary-foreground hover:opacity-90 gap-1.5"
@@ -185,12 +168,6 @@ const ExamPaperDetailPage = () => {
           </div>
         </div>
       </div>
-
-      <EditExamPaperModal
-        paper={paper}
-        open={isEditing}
-        onOpenChange={setIsEditing}
-      />
     </div>
   );
 };

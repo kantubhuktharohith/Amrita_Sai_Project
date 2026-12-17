@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Download,
   Loader2,
-  Pencil,
   Calendar,
   Flag,
 } from "lucide-react";
@@ -14,17 +13,11 @@ import { api } from "@/lib/api";
 import { fetchNoteById } from "@/lib/noteQueries";
 import { InAppDocumentReader } from "@/components/InAppDocumentReader";
 import { toast } from "sonner";
-import { useAuth } from "@/contexts/AuthContext";
-import { useIsAdmin } from "@/hooks/useIsAdmin";
-import { EditNoteModal } from "@/components/EditNoteModal";
 
 const NoteDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { isAdmin } = useIsAdmin();
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
   const readerRef = useRef(null);
 
   const { data: note, isLoading } = useQuery({
@@ -160,16 +153,6 @@ const NoteDetailPage = () => {
             </div>
 
             <div className="flex items-center gap-2">
-              {(user?.id === note.user_id || isAdmin) && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsEditing(true)}
-                  className="gap-1.5"
-                >
-                  <Pencil className="h-3.5 w-3.5" /> Edit
-                </Button>
-              )}
               <Button
                 size="sm"
                 className="bg-hero-gradient text-primary-foreground hover:opacity-90 gap-1.5"
@@ -190,8 +173,6 @@ const NoteDetailPage = () => {
           </div>
         </div>
       </div>
-
-      <EditNoteModal note={note} open={isEditing} onOpenChange={setIsEditing} />
     </div>
   );
 };

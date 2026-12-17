@@ -10,10 +10,6 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import mockInterviewsImg from "@/assets/showcase/mock-interviews.jpg";
-import roadmapsResumeImg from "@/assets/showcase/roadmaps-resume.jpg";
-import coursesLibraryImg from "@/assets/showcase/courses-library.jpg";
-import notesExamsImg from "@/assets/showcase/notes-exams.jpg";
 
 const MockVivaPage = lazy(() => import("@/pages/MockVivaPage"));
 const MockInterviewPage = lazy(() => import("@/pages/MockInterviewPage"));
@@ -34,7 +30,7 @@ const AI_TOOL_CARDS = [
     title: "Mock Lab Viva",
     desc: "Practice branch-wise lab viva and final-year project questions with AI examiner tips.",
     action: "Start mock lab viva",
-    image: notesExamsImg,
+    image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&auto=format&fit=crop&q=80",
     alt: "Students preparing for lab viva questions",
   },
   {
@@ -43,7 +39,7 @@ const AI_TOOL_CARDS = [
     title: "Mock Interview",
     desc: "Practice coding, system design, and behavioral interviews with real-time readiness feedback.",
     action: "Start mock interview",
-    image: mockInterviewsImg,
+    image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=800&auto=format&fit=crop&q=80",
     alt: "Student practicing an AI mock interview with readiness gauge",
   },
   {
@@ -52,7 +48,7 @@ const AI_TOOL_CARDS = [
     title: "Resume Builder",
     desc: "Create a clean, ATS-friendly engineering resume with live preview and instant PDF export.",
     action: "Open resume builder",
-    image: roadmapsResumeImg,
+    image: "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=800&auto=format&fit=crop&q=80",
     alt: "Engineering student building a technical resume",
   },
   {
@@ -61,7 +57,7 @@ const AI_TOOL_CARDS = [
     title: "Resume Analyzer",
     desc: "Upload your resume to get an instant ATS score, keyword gaps, and actionable improvements.",
     action: "Analyze your resume",
-    image: coursesLibraryImg,
+    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80",
     alt: "Resume ATS score analysis dashboard",
   },
 ];

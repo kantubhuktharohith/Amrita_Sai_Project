@@ -45,9 +45,11 @@ export default defineConfig(() => ({
           /^\/sitemap\.xml/,
           /^\/robots\.txt/,
         ],
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,avif,woff2}"],
+        globPatterns: ["**/*.{js,mjs,css,html,ico,png,svg,webp,avif,woff2}"],
         globIgnores: ["**/pdf-*.js"],
         cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
       },
       manifest: {
         name: "Amrita Sai Interactive — CampusOrbit",

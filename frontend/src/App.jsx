@@ -35,6 +35,11 @@ const TechNewsPage = lazy(() => import("./pages/TechNewsPage"));
 const AdminPanelPage = lazy(() => import("./pages/AdminPanelPage"));
 const CoursesPage = lazy(() => import("./pages/CoursesPage"));
 const CourseViewerPage = lazy(() => import("./pages/CourseViewerPage"));
+const GuidedLabsPage = lazy(() => import("./pages/GuidedLabsPage"));
+const TechmentClassPage = lazy(() => import("./pages/TechmentClassPage"));
+const AcademicsPage = lazy(() => import("./pages/AcademicsPage"));
+const ResourcesPage = lazy(() => import("./pages/ResourcesPage"));
+const AiToolsPage = lazy(() => import("./pages/AiToolsPage"));
 const LibraryPage = lazy(() => import("./pages/LibraryPage"));
 const StudentPerksPage = lazy(() => import("./pages/StudentPerksPage"));
 const AnalysisPage = lazy(() => import("./pages/AnalysisPage"));
@@ -44,9 +49,14 @@ const SITE_ORIGIN = "https://amritasaiinteractive.vercel.app";
 
 const ROUTE_META = [
   { path: "/", title: "Amrita Sai Interactive — CampusOrbit Student Portal", desc: "Access Amrita Sai Institute study notes, previous exam papers, free courses, digital library, and career roadmaps." },
+  { path: "/academics", title: "Academics | Amrita Sai Interactive", desc: "Access Class Notes and Techment Class live & recorded academic sessions." },
+  { path: "/resources", title: "Resources | Amrita Sai Interactive", desc: "Browse Exam Papers and Question Banks across engineering departments." },
+  { path: "/ai-tools", title: "AI Tools | Amrita Sai Interactive", desc: "Practice with Mock Lab Viva, Mock Interview, Resume Builder, and Resume Analyzer." },
   { path: "/browse", title: "Browse Academic Notes | Amrita Sai Interactive", desc: "Browse and download semester-wise study notes and academic materials for Amrita Sai Institute." },
+  { path: "/techment-class", title: "Techment Class | Amrita Sai Interactive", desc: "Join Teachmint online classrooms, live lectures, and recorded academic sessions." },
   { path: "/exam-papers", title: "Exam Papers Archive | Amrita Sai Interactive", desc: "Access previous year question papers and exam resources across engineering departments." },
   { path: "/courses", title: "Free Courses | Amrita Sai Interactive", desc: "Explore structured video courses and track your learning progress." },
+  { path: "/guided-labs", title: "Guided Labs | Amrita Sai Interactive", desc: "Practice with interactive cloud sandboxes, AI notebooks, coding labs, and virtual electronics simulators." },
   { path: "/library", title: "Digital Library | Amrita Sai Interactive", desc: "Discover reference textbooks, open-access digital repositories, and campus library resources." },
   { path: "/student-perks", title: "Student Email Perks & Free AI Tools | Amrita Sai Interactive", desc: "Explore free AI tools, cloud credits, developer packs, and software perks unlocked with your student email." },
   { path: "/roadmaps", title: "Course & Career Roadmaps | Amrita Sai Interactive", desc: "Follow step-by-step developer and engineering career roadmaps." },
@@ -54,7 +64,7 @@ const ROUTE_META = [
   { path: "/mock-interview", title: "AI Mock Interviews | Amrita Sai Interactive", desc: "Practice realistic coding, system design, and behavioral mock interviews." },
   { path: "/mock-viva", title: "Mock Viva Questions | Amrita Sai Interactive", desc: "Practice branch-wise lab viva and final year project questions with examiner tips." },
   { path: "/resume-builder", title: "Resume Builder & ATS Analyzer | Amrita Sai Interactive", desc: "Build an ATS-friendly technical resume and get instant feedback." },
-  { path: "/tech-news", title: "Tech News | Amrita Sai Interactive", desc: "Stay updated with curated engineering, AI, and technology news." },
+  { path: "/live-news", title: "Live News | Amrita Sai Interactive", desc: "Stay updated with real-time engineering, AI, and technology news." },
   { path: "/analysis", title: "Learning Analysis | Amrita Sai Interactive", desc: "Track your courses, study streak, downloads, and interview readiness." },
   { path: "/login", title: "Sign In | Amrita Sai Interactive", desc: "Sign in to your CampusOrbit student account." },
   { path: "/signup", title: "Create Account | Amrita Sai Interactive", desc: "Create a CampusOrbit student account at Amrita Sai Institute." },
@@ -200,7 +210,12 @@ const AppContent = () => {
 
                 <Route element={<RequireAuth />}>
                   <Route path="/" element={<HomePage />} />
+                  <Route path="/academics" element={<AcademicsPage />} />
+                  <Route path="/resources" element={<ResourcesPage />} />
+                  <Route path="/ai-tools" element={<AiToolsPage />} />
                   <Route path="/browse" element={<BrowsePage />} />
+                  <Route path="/techment-class" element={<TechmentClassPage />} />
+                  <Route path="/guided-labs" element={<GuidedLabsPage />} />
                   <Route path="/library" element={<LibraryPage />} />
                   <Route path="/exam-papers" element={<BrowseExamPapersPage />} />
                   <Route path="/courses" element={<CoursesPage />} />
@@ -222,7 +237,8 @@ const AppContent = () => {
                   <Route path="/mock-viva" element={<MockVivaPage />} />
                   <Route path="/resume-builder" element={<ResumeBuilderPage />} />
                   <Route path="/student-perks" element={<StudentPerksPage />} />
-                  <Route path="/tech-news" element={<TechNewsPage />} />
+                  <Route path="/live-news" element={<TechNewsPage />} />
+                  <Route path="/tech-news" element={<Navigate to="/live-news" replace />} />
                   <Route path="/admin" element={<AdminPanelPage />} />
                 </Route>
 

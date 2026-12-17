@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import ResumePreview from "@/components/ResumePreview";
 import ResumeAnalyzerPanel from "@/components/ResumeAnalyzerPanel";
@@ -23,9 +23,19 @@ const SKILL_CATEGORIES = [
 
 const ResumeBuilderPage = () => {
   const { user, loading: authLoading } = useAuth();
+  const [searchParams] = useSearchParams();
   const fileInputRef = useRef(null);
   const [isImporting, setIsImporting] = useState(false);
-  const [pageMode, setPageMode] = useState("builder");
+  const [pageMode, setPageMode] = useState(() =>
+    searchParams.get("mode") === "analyzer" ? "analyzer" : "builder"
+  );
+
+  useEffect(() => {
+    const mode = searchParams.get("mode");
+    if (mode === "analyzer" || mode === "builder") {
+      setPageMode(mode);
+    }
+  }, [searchParams]);
   const [mobileView, setMobileView] = useState("edit");
   const [activeSection, setActiveSection] = useState("personal");
   const [skillInputs, setSkillInputs] = useState({

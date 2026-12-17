@@ -1,0 +1,183 @@
+import { Suspense, lazy, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import {
+  Mic,
+  Bot,
+  ScrollText,
+  FileSearch,
+  Sparkles,
+  ArrowRight,
+  ArrowLeft,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import mockInterviewsImg from "@/assets/showcase/mock-interviews.jpg";
+import roadmapsResumeImg from "@/assets/showcase/roadmaps-resume.jpg";
+import coursesLibraryImg from "@/assets/showcase/courses-library.jpg";
+import notesExamsImg from "@/assets/showcase/notes-exams.jpg";
+
+const MockVivaPage = lazy(() => import("@/pages/MockVivaPage"));
+const MockInterviewPage = lazy(() => import("@/pages/MockInterviewPage"));
+const ResumeBuilderPage = lazy(() => import("@/pages/ResumeBuilderPage"));
+
+const TABS = [
+  { id: "overview", label: "All AI Tools", icon: Sparkles },
+  { id: "mock-viva", label: "Mock Lab Viva", icon: Mic },
+  { id: "mock-interview", label: "Mock Interview", icon: Bot },
+  { id: "resume-builder", label: "Resume Builder", icon: ScrollText },
+  { id: "resume-analyzer", label: "Resume Analyzer", icon: FileSearch },
+];
+
+const AI_TOOL_CARDS = [
+  {
+    id: "mock-viva",
+    tag: "VIVA PREP",
+    title: "Mock Lab Viva",
+    desc: "Practice branch-wise lab viva and final-year project questions with AI examiner tips.",
+    action: "Start mock lab viva",
+    image: notesExamsImg,
+    alt: "Students preparing for lab viva questions",
+  },
+  {
+    id: "mock-interview",
+    tag: "PREPARE",
+    title: "Mock Interview",
+    desc: "Practice coding, system design, and behavioral interviews with real-time readiness feedback.",
+    action: "Start mock interview",
+    image: mockInterviewsImg,
+    alt: "Student practicing an AI mock interview with readiness gauge",
+  },
+  {
+    id: "resume-builder",
+    tag: "BUILD",
+    title: "Resume Builder",
+    desc: "Create a clean, ATS-friendly engineering resume with live preview and instant PDF export.",
+    action: "Open resume builder",
+    image: roadmapsResumeImg,
+    alt: "Engineering student building a technical resume",
+  },
+  {
+    id: "resume-analyzer",
+    tag: "ANALYZE",
+    title: "Resume Analyzer",
+    desc: "Upload your resume to get an instant ATS score, keyword gaps, and actionable improvements.",
+    action: "Analyze your resume",
+    image: coursesLibraryImg,
+    alt: "Resume ATS score analysis dashboard",
+  },
+];
+
+const AiToolsPage = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = searchParams.get("tab") || "overview";
+  const [activeTab, setActiveTab] = useState(
+    TABS.some((t) => t.id === initialTab) ? initialTab : "overview"
+  );
+
+  useEffect(() => {
+    const urlTab = searchParams.get("tab") || "overview";
+    if (TABS.some((t) => t.id === urlTab)) {
+      setActiveTab(urlTab);
+    }
+  }, [searchParams]);
+
+  const handleTabChange = (tabId) => {
+    setActiveTab(tabId);
+    if (tabId === "resume-analyzer") {
+      setSearchParams({ tab: tabId, mode: "analyzer" });
+    } else if (tabId === "resume-builder") {
+      setSearchParams({ tab: tabId, mode: "builder" });
+    } else if (tabId === "overview") {
+      setSearchParams({});
+    } else {
+      setSearchParams({ tab: tabId });
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="border-b border-border bg-card/50">
+        <div className="container mx-auto max-w-7xl px-4 py-5">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">
+            AI Tools
+          </h1>
+        </div>
+      </div>
+
+      {activeTab === "overview" ? (
+        <div className="container mx-auto max-w-7xl px-4 py-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {AI_TOOL_CARDS.map((card, idx) => (
+              <button
+                key={card.id}
+                type="button"
+                onClick={() => handleTabChange(card.id)}
+                className="group text-left flex flex-col h-full rounded-2xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <div className="relative h-44 sm:h-52 w-full overflow-hidden bg-muted">
+                  <img
+                    src={card.image}
+                    alt={card.alt}
+                    className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
+                    loading={idx < 2 ? "eager" : "lazy"}
+                  />
+                  <div className="absolute top-3 left-3">
+                    <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
+                      {card.tag}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-5 flex flex-col justify-between flex-1 w-full">
+                  <div>
+                    <h2 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
+                      {card.title}
+                    </h2>
+                    <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                      {card.desc}
+                    </p>
+                  </div>
+
+                  <div className="pt-5 mt-auto flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors w-full">
+                    <span>{card.action}</span>
+                    <ArrowRight
+                      className="h-4 w-4 transform group-hover:translate-x-1 transition-transform"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="container mx-auto max-w-7xl px-4 pt-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => handleTabChange("overview")}
+            className="gap-1.5 text-muted-foreground hover:text-foreground -ml-2 mb-2"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to AI Tools
+          </Button>
+          <Suspense
+            fallback={
+              <div className="flex min-h-[40vh] items-center justify-center">
+                <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+              </div>
+            }
+          >
+            {activeTab === "mock-viva" && <MockVivaPage />}
+            {activeTab === "mock-interview" && <MockInterviewPage />}
+            {(activeTab === "resume-builder" ||
+              activeTab === "resume-analyzer") && (
+              <ResumeBuilderPage key={activeTab} />
+            )}
+          </Suspense>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default AiToolsPage;

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   BookOpen,
@@ -7,6 +8,8 @@ import {
   Layers,
   Bookmark,
   X,
+  ArrowRight,
+  ArrowLeft,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -14,6 +17,10 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { libraryStore } from "@/lib/libraryStore";
+import library640Webp from "@/assets/cards/library-640.webp";
+import coursesLibraryImg from "@/assets/showcase/courses-library.jpg";
+import notesExamsImg from "@/assets/showcase/notes-exams.jpg";
+import services640Webp from "@/assets/cards/services-640.webp";
 
 // Verified National & Global Digital Repositories
 const DIGITAL_PORTALS = [
@@ -98,8 +105,43 @@ const ACADEMIC_TOPICS = [
   },
 ];
 
+const LIBRARY_OVERVIEW_CARDS = [
+  {
+    id: "ieee",
+    tag: "IEEE XPLORE",
+    title: "IEEE",
+    desc: "Access peer-reviewed engineering journals, IEEE conference papers, and technical standards.",
+    action: "Explore IEEE",
+    image: library640Webp,
+  },
+  {
+    id: "portals",
+    tag: "DIGITAL REPOSITORIES",
+    title: "Online Resources",
+    desc: "Discover NDLI, DOAB, MIT OpenCourseWare, and curated open-access academic portals.",
+    action: "Explore Online Resources",
+    image: notesExamsImg,
+  },
+  {
+    id: "nptel",
+    tag: "IITs & IISc",
+    title: "NPTEL",
+    desc: "Watch structured IIT & IISc video lectures, transcripts, and SWAYAM engineering courses.",
+    action: "Explore NPTEL",
+    image: coursesLibraryImg,
+  },
+  {
+    id: "openlibrary",
+    tag: "OPEN LIBRARY",
+    title: "Real Books & Textbooks",
+    desc: "Search thousands of reference textbooks and save books directly to your personal shelf.",
+    action: "Search textbooks",
+    image: services640Webp,
+  },
+];
+
 export const LibraryPage = () => {
-  const [activeTab, setActiveTab] = useState("openlibrary"); // "openlibrary" | "campus" | "portals"
+  const [activeTab, setActiveTab] = useState("overview"); // "overview" | "ieee" | "portals" | "nptel" | "openlibrary"
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTopic, setSelectedTopic] = useState("computer_science");
   const [books, setBooks] = useState([]);
@@ -221,32 +263,66 @@ export const LibraryPage = () => {
         <h1 className="font-display text-3xl font-bold">Academic Library</h1>
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="flex border-b gap-2 pb-px overflow-x-auto scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-        <button
-          type="button"
-          onClick={() => setActiveTab("openlibrary")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition-all whitespace-nowrap ${
-            activeTab === "openlibrary"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <span>Real Books & Textbooks ({books.length})</span>
-        </button>
+      {activeTab !== "overview" && (
+        <div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setActiveTab("overview")}
+            className="gap-1.5 text-muted-foreground hover:text-foreground -ml-2"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to Library
+          </Button>
+        </div>
+      )}
 
-        <button
-          type="button"
-          onClick={() => setActiveTab("portals")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition-all whitespace-nowrap ${
-            activeTab === "portals"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <span>National & Global Repositories ({displayPortals.length})</span>
-        </button>
-      </div>
+      {/* TAB: Overview (2x2 Category Cards) */}
+      {activeTab === "overview" && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {LIBRARY_OVERVIEW_CARDS.map((card, idx) => (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => setActiveTab(card.id)}
+              className="group text-left flex flex-col h-full rounded-2xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <div className="relative h-44 sm:h-52 w-full overflow-hidden bg-muted">
+                <img
+                  src={card.image}
+                  alt={card.title}
+                  className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
+                  loading={idx < 2 ? "eager" : "lazy"}
+                />
+                <div className="absolute top-3 left-3">
+                  <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
+                    {card.tag}
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-5 flex flex-col justify-between flex-1 w-full">
+                <div>
+                  <h2 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
+                    {card.title}
+                  </h2>
+                  <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                    {card.desc}
+                  </p>
+                </div>
+
+                <div className="pt-5 mt-auto flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors w-full">
+                  <span>{card.action}</span>
+                  <ArrowRight
+                    className="h-4 w-4 transform group-hover:translate-x-1 transition-transform"
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* TAB 1: Real Books Live from Open Library */}
       {activeTab === "openlibrary" && (
@@ -440,46 +516,209 @@ export const LibraryPage = () => {
         </div>
       )}
 
+      {/* TAB: IEEE */}
+      {activeTab === "ieee" && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <a
+            href="https://ieeexplore.ieee.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex flex-col h-full rounded-2xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 transition-all duration-200"
+          >
+            <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-muted">
+              <img
+                src={library640Webp}
+                alt="IEEE Xplore Digital Library"
+                className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
+              />
+              <div className="absolute top-3 left-3">
+                <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
+                  IEEE XPLORE
+                </span>
+              </div>
+            </div>
+            <div className="p-5 flex flex-col justify-between flex-1">
+              <div>
+                <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
+                  IEEE Xplore Digital Library
+                </h3>
+                <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                  Search peer-reviewed engineering journals, IEEE conference
+                  papers, and international technical standards.
+                </p>
+              </div>
+              <div className="pt-5 mt-auto flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
+                <span>Access IEEE Xplore</span>
+                <ArrowRight className="h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
+              </div>
+            </div>
+          </a>
+
+          <a
+            href="https://ieeexplore.ieee.org/browse/periodicals/title"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex flex-col h-full rounded-2xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 transition-all duration-200"
+          >
+            <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-muted">
+              <img
+                src={notesExamsImg}
+                alt="IEEE Open Access Journals"
+                className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
+              />
+              <div className="absolute top-3 left-3">
+                <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
+                  OPEN ACCESS
+                </span>
+              </div>
+            </div>
+            <div className="p-5 flex flex-col justify-between flex-1">
+              <div>
+                <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
+                  IEEE Open Access Journals &amp; Transactions
+                </h3>
+                <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                  Browse open-access IEEE Access articles across AI, VLSI, Power
+                  Systems, IoT, Cybersecurity, and Communications.
+                </p>
+              </div>
+              <div className="pt-5 mt-auto flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
+                <span>Browse IEEE journals</span>
+                <ArrowRight className="h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
+              </div>
+            </div>
+          </a>
+        </div>
+      )}
+
+      {/* TAB: NPTEL */}
+      {activeTab === "nptel" && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <a
+            href="https://nptel.ac.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex flex-col h-full rounded-2xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 transition-all duration-200"
+          >
+            <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-muted">
+              <img
+                src={coursesLibraryImg}
+                alt="NPTEL Official Portal"
+                className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
+              />
+              <div className="absolute top-3 left-3">
+                <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
+                  IITs &amp; IISc
+                </span>
+              </div>
+            </div>
+            <div className="p-5 flex flex-col justify-between flex-1">
+              <div>
+                <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
+                  NPTEL Official Portal
+                </h3>
+                <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                  Access free video lectures, lecture transcripts, and
+                  downloadable course handouts from IITs and IISc.
+                </p>
+              </div>
+              <div className="pt-5 mt-auto flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
+                <span>Open NPTEL portal</span>
+                <ArrowRight className="h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
+              </div>
+            </div>
+          </a>
+
+          <Link
+            to="/courses?track=nptel"
+            className="group flex flex-col h-full rounded-2xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 transition-all duration-200"
+          >
+            <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-muted">
+              <img
+                src={services640Webp}
+                alt="CampusOrbit NPTEL Video Courses"
+                className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
+              />
+              <div className="absolute top-3 left-3">
+                <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
+                  IN-APP COURSES
+                </span>
+              </div>
+            </div>
+            <div className="p-5 flex flex-col justify-between flex-1">
+              <div>
+                <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
+                  CampusOrbit NPTEL Video Courses
+                </h3>
+                <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                  Watch curated NPTEL &amp; SWAYAM course playlists directly
+                  inside CampusOrbit and track your progress.
+                </p>
+              </div>
+              <div className="pt-5 mt-auto flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
+                <span>Browse NPTEL courses</span>
+                <ArrowRight className="h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
+              </div>
+            </div>
+          </Link>
+        </div>
+      )}
+
       {/* TAB 2: National & Global Digital Repositories */}
       {activeTab === "portals" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {displayPortals.map((portal) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {displayPortals.map((portal, idx) => {
             const title = portal.title || portal.name;
             const desc = portal.description || portal.desc;
             const badge =
               portal.badge || portal.category || "Academic Resource";
+            const portalImages = [
+              library640Webp,
+              coursesLibraryImg,
+              notesExamsImg,
+              services640Webp,
+            ];
+            const cardImage = portalImages[idx % portalImages.length];
             return (
               <a
                 key={portal.id || portal.name || portal.title}
                 href={portal.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group p-5 rounded-2xl border bg-card/60 hover:bg-card hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between"
+                className="group flex flex-col h-full rounded-2xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 transition-all duration-200"
               >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <Badge
-                      variant="secondary"
-                      className="text-[10px] font-semibold"
-                    >
+                <div className="relative h-40 w-full overflow-hidden bg-muted">
+                  <img
+                    src={cardImage}
+                    alt={title}
+                    className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
+                    loading="lazy"
+                  />
+                  <div className="absolute top-3 left-3">
+                    <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
                       {badge}
-                    </Badge>
-                    <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                    </span>
                   </div>
-                  <h3 className="font-bold text-sm text-foreground group-hover:text-primary transition-colors mb-1">
-                    {title}
-                  </h3>
-                  {portal.author && (
-                    <p className="text-[11px] text-muted-foreground font-medium mb-1.5">
-                      By {portal.author}
-                    </p>
-                  )}
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {desc}
-                  </p>
                 </div>
-                <div className="mt-4 pt-3 border-t text-[11px] font-semibold text-primary flex items-center gap-1">
-                  Open Repository / Book <ExternalLink className="h-3 w-3" />
+
+                <div className="p-5 flex flex-col justify-between flex-1">
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
+                      {title}
+                    </h3>
+                    {portal.author && (
+                      <p className="text-[11px] text-muted-foreground font-medium mt-1">
+                        By {portal.author}
+                      </p>
+                    )}
+                    <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                      {desc}
+                    </p>
+                  </div>
+                  <div className="pt-5 mt-auto flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
+                    <span>Access resource</span>
+                    <ArrowRight className="h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
+                  </div>
                 </div>
               </a>
             );

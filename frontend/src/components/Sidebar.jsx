@@ -1,6 +1,24 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, BookOpen, GraduationCap, Newspaper, Compass, Mic, Upload, FileText, FolderUp, User, Shield, LogOut, LogIn, X, Sparkles, BarChart3, BookMarked, Library, Briefcase, Bot, ScrollText, Award } from "lucide-react";
+import {
+  Home,
+  BookOpen,
+  Newspaper,
+  Compass,
+  Upload,
+  FileText,
+  FolderUp,
+  User,
+  Shield,
+  LogOut,
+  LogIn,
+  X,
+  FlaskConical,
+  BarChart3,
+  Library,
+  FolderKanban,
+  Sparkles,
+} from "lucide-react";
 import collegeLogo from "@/assets/college-logo.webp";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -32,62 +50,43 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
 
   const isActive = (path) => {
     if (path === "/") return location.pathname === "/";
+    if (path === "/academics") {
+      return (
+        location.pathname.startsWith("/academics") ||
+        location.pathname.startsWith("/browse") ||
+        location.pathname.startsWith("/techment-class")
+      );
+    }
+    if (path === "/resources") {
+      return (
+        location.pathname.startsWith("/resources") ||
+        location.pathname.startsWith("/exam-papers")
+      );
+    }
+    if (path === "/ai-tools") {
+      return (
+        location.pathname.startsWith("/ai-tools") ||
+        location.pathname.startsWith("/mock-viva") ||
+        location.pathname.startsWith("/mock-interview") ||
+        location.pathname.startsWith("/resume-builder")
+      );
+    }
     return location.pathname.startsWith(path);
   };
 
-  const navSections = [
-    {
-      title: "OVERVIEW",
-      items: [
-        { to: "/", label: "Home", icon: Home },
-        { to: "/analysis", label: "Analysis", icon: BarChart3 },
-        { to: "/browse", label: "Browse Notes", icon: BookOpen },
-        { to: "/exam-papers", label: "Exam Papers", icon: GraduationCap },
-      ],
-    },
-    {
-      title: "LEARNING",
-      items: [
-        { to: "/library", label: "Library", icon: Library },
-        { to: "/courses", label: "Free Courses", icon: BookMarked },
-        {
-          to: "/roadmaps",
-          label: "Course Roadmaps",
-          icon: Compass,
-        },
-        {
-          to: "/interview-prep",
-          label: "Interview Prep",
-          icon: Briefcase,
-        },
-        {
-          to: "/mock-interview",
-          label: "Mock Interviews",
-          icon: Bot,
-          isSpecial: true,
-        },
-        {
-          to: "/mock-viva",
-          label: "Mock Viva Questions",
-          icon: Mic,
-        },
-        {
-          to: "/resume-builder",
-          label: "Resume Builder",
-          icon: ScrollText,
-        },
-        {
-          to: "/student-perks",
-          label: "Student Email Perks",
-          icon: Award,
-        },
-        {
-          to: "/tech-news",
-          label: "Tech News",
-          icon: Newspaper,
-        },
-      ],
-    },
+  const navItems = [
+    { to: "/", label: "Home", icon: Home },
+    { to: "/analysis", label: "Analysis", icon: BarChart3 },
+    { to: "/academics", label: "Academics", icon: BookOpen },
+    { to: "/resources", label: "Resources", icon: FolderKanban },
+    { to: "/ai-tools", label: "AI Tools", icon: Sparkles },
+    { to: "/guided-labs", label: "Guided Labs", icon: FlaskConical },
+    { to: "/library", label: "Library", icon: Library },
+    { to: "/roadmaps", label: "Course Roadmaps", icon: Compass },
+    { to: "/live-news", label: "Live News", icon: Newspaper },
+  ];
+
+  const extraSections = [
     ...(isAdmin
       ? [
           {
@@ -122,34 +121,57 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
     },
   ];
 
-  // ================= EXPANDED VIEW (IMAGE 1) =================
+  // ================= EXPANDED VIEW =================
   const renderExpandedContent = () => (
     <div className="flex flex-col h-full justify-between overflow-hidden">
-      {/* Scrollbar-free smooth content */}
-      <div className="flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-2 px-3 space-y-3">
-        {navSections.map((section) => (
-          <div key={section.title} className="space-y-0.5">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-3 py-1">
-              {section.title}
-            </div>
-            {section.items.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(item.to);
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  target={item.openInNewWindow ? "_blank" : undefined}
-                  rel={item.openInNewWindow ? "noopener noreferrer" : undefined}
-                  className={`group flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-all ${
-                    active
-                      ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                      : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
+      <div className="flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-3 px-3 space-y-1">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = isActive(item.to);
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${
+                active
+                  ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                  : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+              }`}
+            >
+              <Icon
+                className={`h-4.5 w-4.5 shrink-0 transition-colors ${
+                  active
+                    ? "text-primary-foreground"
+                    : "text-muted-foreground group-hover:text-foreground"
+                }`}
+              />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+
+        {/* Admin & Account Sections */}
+        <div className="pt-3 space-y-3">
+          {extraSections.map((section) => (
+            <div key={section.title} className="space-y-0.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-3 py-1">
+                {section.title}
+              </div>
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item.to);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className={`group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all ${
+                      active
+                        ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                        : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                    }`}
+                  >
                     <Icon
-                      className={`h-4.5 w-4.5 transition-colors shrink-0 ${
+                      className={`h-4.5 w-4.5 shrink-0 transition-colors ${
                         active
                           ? "text-primary-foreground"
                           : item.isAdminItem
@@ -166,28 +188,15 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
                     >
                       {item.label}
                     </span>
-                  </div>
-
-                  {item.badge && (
-                    <span
-                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
-                        active
-                          ? "bg-primary-foreground/20 text-primary-foreground"
-                          : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                  
-                </Link>
-              );
-            })}
-          </div>
-        ))}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </div>
       </div>
 
-      {/* Bottom Log out button without border line */}
+      {/* Bottom Log out / Sign in button */}
       <div className="p-2.5">
         {user ? (
           <button
@@ -211,42 +220,55 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
     </div>
   );
 
-  // ================= COLLAPSED VIEW (IMAGE 2 - MINI ICON RAIL) =================
+  // ================= COLLAPSED VIEW (MINI ICON RAIL) =================
   const renderCollapsedContent = () => (
     <div className="flex flex-col h-full justify-between items-center py-2 overflow-hidden select-none">
-      {/* Scrollbar-free icon stack */}
-      <div className="flex-1 w-full space-y-2.5 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-2 flex flex-col items-center">
-        {navSections.map((section) => (
-          <div
-            key={section.title}
-            className="space-y-1 flex flex-col items-center w-full"
-          >
-            {section.items.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(item.to);
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  aria-label={item.label}
-                  title={item.label}
-                  target={item.openInNewWindow ? "_blank" : undefined}
-                  rel={item.openInNewWindow ? "noopener noreferrer" : undefined}
-                  className={`flex items-center justify-center w-9 h-9 rounded-xl ${
-                    active
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-                  }`}
-                >
-                  <Icon className="h-4.5 w-4.5" aria-hidden="true" />
-                </Link>
-              );
-            })}
-          </div>
-        ))}
+      <div className="flex-1 w-full space-y-1.5 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-2 flex flex-col items-center">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = isActive(item.to);
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              aria-label={item.label}
+              title={item.label}
+              className={`flex items-center justify-center w-9 h-9 rounded-xl ${
+                active
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+              }`}
+            >
+              <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+            </Link>
+          );
+        })}
+
+        <div className="w-6 border-t border-border/60 my-1" />
+
+        {extraSections.flatMap((section) =>
+          section.items.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.to);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                aria-label={item.label}
+                title={item.label}
+                className={`flex items-center justify-center w-9 h-9 rounded-xl ${
+                  active
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                }`}
+              >
+                <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+              </Link>
+            );
+          })
+        )}
       </div>
 
-      {/* Bottom logout icon without line */}
       <div className="pt-1 w-full flex justify-center">
         {user ? (
           <button
@@ -277,15 +299,12 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
       {/* ================= MOBILE DRAWER / OVERLAY ================= */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden animate-fade-in">
-          {/* Backdrop */}
           <div
             className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
             onClick={() => setMobileOpen && setMobileOpen(false)}
           />
 
-          {/* Drawer content without border line */}
           <aside className="relative flex h-full w-[280px] max-w-[85vw] flex-col bg-card shadow-2xl z-10 overflow-hidden">
-            {/* Header */}
             <div className="flex h-14 items-center justify-between border-b px-4">
               <Link to="/" className="flex items-center gap-2.5">
                 <img
@@ -317,7 +336,6 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
               </Button>
             </div>
 
-            {/* Content */}
             <div className="flex-1 overflow-hidden">
               {renderExpandedContent()}
             </div>
@@ -325,7 +343,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
         </div>
       )}
 
-      {/* ================= DESKTOP SIDEBAR WITHOUT BORDER LINE ================= */}
+      {/* ================= DESKTOP SIDEBAR ================= */}
       <aside
         className={`hidden md:flex flex-col sticky top-14 h-[calc(100vh-3.5rem)] shrink-0 bg-card/95 backdrop-blur-md z-30 transition-all duration-300 overflow-hidden ${
           isCollapsed ? "w-[72px]" : "w-64"

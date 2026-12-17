@@ -18,6 +18,8 @@ import {
   Library,
   FolderKanban,
   Sparkles,
+  Award,
+  Briefcase,
 } from "lucide-react";
 import collegeLogo from "@/assets/college-logo.webp";
 import { Button } from "@/components/ui/button";
@@ -82,6 +84,8 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
     { to: "/ai-tools", label: "AI Tools", icon: Sparkles },
     { to: "/guided-labs", label: "Guided Labs", icon: FlaskConical },
     { to: "/library", label: "Library", icon: Library },
+    { to: "/student-perks", label: "Student Perks", icon: Award },
+    { to: "/tech-jobs", label: "Tech Jobs", icon: Briefcase },
     { to: "/roadmaps", label: "Course Roadmaps", icon: Compass },
     { to: "/live-news", label: "Live News", icon: Newspaper },
   ];

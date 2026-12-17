@@ -9,6 +9,7 @@ import {
 import { getRoadmapsFromDB, addRoadmapToDB, updateRoadmapInDB, deleteRoadmapFromDB } from "../services/dbStore.js";
 import { analyzeRoadmapImage, generateRealtimeRoadmap, getAiStatus, VALID_CATEGORIES } from "../services/roadmapAnalyzer.js";
 import { startMockInterview, evaluateMockAnswer, generateInterviewSummary, suggestTargetRolesFromResume,conductInterviewChatTurn } from "../services/mockInterviewService.js";
+import { matchJobsFromResume, fetchLiveTechJobs } from "../services/jobMatcherService.js";
 
 const router = Router();
 const roadmapsRouter = Router();
@@ -295,6 +296,35 @@ router.post("/mock-interview/summary", requireAuth, limitMockInterviewAiCall, as
     res.status(400).json({
       success: false,
       error: error.message || "Failed to generate interview summary",
+    });
+  }
+});
+
+// POST /api/career/job-matches - Match resume to tech job roles & skills
+router.post("/job-matches", async (req, res) => {
+  try {
+    const data = await matchJobsFromResume(req.body || {});
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error("Error matching jobs from resume:", error);
+    res.status(400).json({
+      success: false,
+      error: error.message || "Failed to match jobs from resume",
+    });
+  }
+});
+
+// GET /api/career/live-jobs - Fetch & rank live remote tech jobs from Remotive
+router.get("/live-jobs", async (req, res) => {
+  try {
+    const { skills, role, limit } = req.query;
+    const data = await fetchLiveTechJobs({ skills, role, limit });
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error("Error fetching live tech jobs:", error);
+    res.status(502).json({
+      success: false,
+      error: "Live job feed is temporarily unavailable. You can still apply via the job portals above.",
     });
   }
 });

@@ -42,6 +42,7 @@ const ResourcesPage = lazy(() => import("./pages/ResourcesPage"));
 const AiToolsPage = lazy(() => import("./pages/AiToolsPage"));
 const LibraryPage = lazy(() => import("./pages/LibraryPage"));
 const StudentPerksPage = lazy(() => import("./pages/StudentPerksPage"));
+const TechJobsPage = lazy(() => import("./pages/TechJobsPage"));
 const AnalysisPage = lazy(() => import("./pages/AnalysisPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -59,6 +60,7 @@ const ROUTE_META = [
   { path: "/guided-labs", title: "Guided Labs | Amrita Sai Interactive", desc: "Practice with interactive cloud sandboxes, AI notebooks, coding labs, and virtual electronics simulators." },
   { path: "/library", title: "Digital Library | Amrita Sai Interactive", desc: "Discover reference textbooks, open-access digital repositories, and campus library resources." },
   { path: "/student-perks", title: "Student Email Perks & Free AI Tools | Amrita Sai Interactive", desc: "Explore free AI tools, cloud credits, developer packs, and software perks unlocked with your student email." },
+  { path: "/tech-jobs", title: "Tech Jobs & Resume Matcher | Amrita Sai Interactive", desc: "Upload your resume to get matched tech job roles, skill gaps, and live software job openings." },
   { path: "/roadmaps", title: "Course & Career Roadmaps | Amrita Sai Interactive", desc: "Follow step-by-step developer and engineering career roadmaps." },
   { path: "/interview-prep", title: "Interview Preparation | Amrita Sai Interactive", desc: "Branch-wise campus placement preparation, recruiter insights, and technical interview questions." },
   { path: "/mock-interview", title: "AI Mock Interviews | Amrita Sai Interactive", desc: "Practice realistic coding, system design, and behavioral mock interviews." },
@@ -237,6 +239,7 @@ const AppContent = () => {
                   <Route path="/mock-viva" element={<MockVivaPage />} />
                   <Route path="/resume-builder" element={<ResumeBuilderPage />} />
                   <Route path="/student-perks" element={<StudentPerksPage />} />
+                  <Route path="/tech-jobs" element={<TechJobsPage />} />
                   <Route path="/live-news" element={<TechNewsPage />} />
                   <Route path="/tech-news" element={<Navigate to="/live-news" replace />} />
                   <Route path="/admin" element={<AdminPanelPage />} />

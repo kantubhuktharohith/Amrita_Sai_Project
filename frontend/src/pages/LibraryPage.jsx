@@ -256,11 +256,11 @@ export const LibraryPage = () => {
   };
 
   return (
-    <div className="container max-w-7xl mx-auto px-4 py-5 space-y-8 animate-fade-in">
+    <div className="container max-w-7xl mx-auto px-4 py-4 space-y-4 animate-fade-in">
       {/* Header Banner */}
 
-      <div className="mb-6">
-        <h1 className="font-display text-3xl font-bold">Academic Library</h1>
+      <div>
+        <h1 className="font-display text-2xl font-bold">Academic Library</h1>
       </div>
 
       {activeTab !== "overview" && (
@@ -279,42 +279,42 @@ export const LibraryPage = () => {
 
       {/* TAB: Overview (2x2 Category Cards) */}
       {activeTab === "overview" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {LIBRARY_OVERVIEW_CARDS.map((card, idx) => (
             <button
               key={card.id}
               type="button"
               onClick={() => setActiveTab(card.id)}
-              className="group text-left flex flex-col h-full rounded-2xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group text-left flex flex-col h-full rounded-xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <div className="relative h-44 sm:h-52 w-full overflow-hidden bg-muted">
+              <div className="relative h-28 sm:h-32 w-full overflow-hidden bg-muted">
                 <img
                   src={card.image}
                   alt={card.title}
                   className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
                   loading={idx < 2 ? "eager" : "lazy"}
                 />
-                <div className="absolute top-3 left-3">
-                  <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
+                <div className="absolute top-2.5 left-2.5">
+                  <span className="rounded-md bg-white/95 dark:bg-black/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
                     {card.tag}
                   </span>
                 </div>
               </div>
 
-              <div className="p-5 flex flex-col justify-between flex-1 w-full">
+              <div className="p-3.5 flex flex-col justify-between flex-1 w-full">
                 <div>
-                  <h2 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
+                  <h2 className="font-display text-base font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
                     {card.title}
                   </h2>
-                  <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                  <p className="text-xs text-muted-foreground mt-1 leading-snug line-clamp-2">
                     {card.desc}
                   </p>
                 </div>
 
-                <div className="pt-5 mt-auto flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors w-full">
+                <div className="pt-3 mt-auto flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors w-full">
                   <span>{card.action}</span>
                   <ArrowRight
-                    className="h-4 w-4 transform group-hover:translate-x-1 transition-transform"
+                    className="h-3.5 w-3.5 transform group-hover:translate-x-1 transition-transform"
                     aria-hidden="true"
                   />
                 </div>

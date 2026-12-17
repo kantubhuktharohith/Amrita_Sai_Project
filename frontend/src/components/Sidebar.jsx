@@ -20,6 +20,7 @@ import {
   Sparkles,
   Award,
   Briefcase,
+  GraduationCap,
 } from "lucide-react";
 import collegeLogo from "@/assets/college-logo.webp";
 import { Button } from "@/components/ui/button";
@@ -73,6 +74,12 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
         location.pathname.startsWith("/resume-builder")
       );
     }
+    if (path === "/courses") {
+      return (
+        location.pathname.startsWith("/courses") ||
+        location.pathname.startsWith("/watch")
+      );
+    }
     return location.pathname.startsWith(path);
   };
 
@@ -80,6 +87,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
     { to: "/", label: "Home", icon: Home },
     { to: "/analysis", label: "Analysis", icon: BarChart3 },
     { to: "/academics", label: "Academics", icon: BookOpen },
+    { to: "/courses", label: "Free Courses", icon: GraduationCap },
     { to: "/resources", label: "Resources", icon: FolderKanban },
     { to: "/ai-tools", label: "AI Tools", icon: Sparkles },
     { to: "/guided-labs", label: "Guided Labs", icon: FlaskConical },

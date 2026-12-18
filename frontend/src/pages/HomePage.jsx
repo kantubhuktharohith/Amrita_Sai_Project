@@ -112,10 +112,7 @@ const HomePage = () => {
 
         {/* Right: Student Portal Badge */}
         <div className="flex items-center shrink-0">
-          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 shadow-xs">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
-            <span>Student portal</span>
-          </div>
+          
         </div>
       </div>
 
@@ -131,11 +128,6 @@ const HomePage = () => {
           <p className="text-sm text-muted-foreground mt-1">
             Explore your resources and make the most of college life.
           </p>
-        </div>
-        <div>
-          <span className="inline-flex items-center rounded-full bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-            QUICK ACCESS
-          </span>
         </div>
       </div>
 
@@ -221,9 +213,6 @@ const HomePage = () => {
                 <h3 className="font-display text-lg font-bold text-foreground">
                   Campus board
                 </h3>
-                <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                  SAMPLE UPDATES
-                </span>
               </div>
               <p className="text-xs text-muted-foreground">
                 A little closer to what&apos;s happening.

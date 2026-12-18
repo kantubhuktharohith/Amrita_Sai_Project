@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import {
   BookOpen,
   Search,
@@ -10,53 +9,15 @@ import {
   X,
   ArrowRight,
   ArrowLeft,
+  Copy,
+  Check,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { libraryStore } from "@/lib/libraryStore";
-
-// Verified National & Global Digital Repositories
-const DIGITAL_PORTALS = [
-  {
-    name: "National Digital Library of India (NDLI)",
-    desc: "Ministry of Education repository with 70M+ textbooks, thesis, journals, and questions.",
-    url: "https://ndl.iitkgp.ac.in/",
-    badge: "Govt of India",
-  },
-  {
-    name: "NPTEL / Swayam Library",
-    desc: "Free video lectures, lecture notes, and downloadable course handouts from top IITs and IISc.",
-    url: "https://nptel.ac.in/",
-    badge: "IITs / IISc",
-  },
-  {
-    name: "IEEE Xplore Open Access",
-    desc: "Peer-reviewed engineering research articles, international standards, and conference papers.",
-    url: "https://ieeexplore.ieee.org/",
-    badge: "Research",
-  },
-  {
-    name: "Directory of Open Access Books (DOAB)",
-    desc: "Over 80,000 academic peer-reviewed open access books and scholarly monographs.",
-    url: "https://www.doabooks.org/",
-    badge: "Open Access",
-  },
-  {
-    name: "arXiv Open Science Repository",
-    desc: "Free open-access distribution service for 2M+ scholarly articles in computer science, physics, and AI.",
-    url: "https://arxiv.org/",
-    badge: "Cornell / STEM",
-  },
-  {
-    name: "Internet Archive / Open Library",
-    desc: "Over 3 million open public digital books, reference editions, and historical research volumes.",
-    url: "https://openlibrary.org/",
-    badge: "Global Library",
-  },
-];
+import collegeLogo from "@/assets/college-logo.webp";
 
 const ACADEMIC_TOPICS = [
   {
@@ -101,40 +62,238 @@ const ACADEMIC_TOPICS = [
   },
 ];
 
-const LIBRARY_OVERVIEW_CARDS = [
+const IeeeIllustration = () => (
+  <div className="flex flex-col items-center justify-center gap-1" aria-hidden="true">
+    <svg viewBox="0 0 40 40" fill="none" className="h-11 w-11">
+      <path
+        d="M20 4L35 20L20 36L5 20L20 4Z"
+        fill="#00629B"
+      />
+      <path
+        d="M20 9.5V30.5M14 17.5C14 14.5 16.7 13 20 13C23.3 13 26 14.5 26 17.5C26 20.5 23.3 22 20 22C16.7 22 14 23.5 14 26.5"
+        stroke="#FFFFFF"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M15 20H25"
+        stroke="#FFFFFF"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+    <span className="text-[11px] font-extrabold tracking-wider text-[#00629B] dark:text-sky-400">
+      IEEE
+    </span>
+  </div>
+);
+
+const DelnetIllustration = () => (
+  <div className="flex flex-col items-center justify-center gap-1" aria-hidden="true">
+    <svg viewBox="0 0 44 44" fill="none" className="h-11 w-11">
+      <circle cx="22" cy="22" r="10" stroke="#1E3A5F" strokeWidth="1.8" />
+      <ellipse cx="22" cy="22" rx="5" ry="10" stroke="#1E3A5F" strokeWidth="1.4" />
+      <path d="M12 22h20" stroke="#1E3A5F" strokeWidth="1.4" />
+      <circle cx="22" cy="6" r="2.2" fill="#0284C7" />
+      <circle cx="36" cy="14" r="2.2" fill="#0284C7" />
+      <circle cx="36" cy="30" r="2.2" fill="#0284C7" />
+      <circle cx="22" cy="38" r="2.2" fill="#0284C7" />
+      <circle cx="8" cy="30" r="2.2" fill="#0284C7" />
+      <circle cx="8" cy="14" r="2.2" fill="#0284C7" />
+      <path d="M22 8v4M34 15l-3.5 2M34 29l-3.5-2M22 36v-4M10 29l3.5-2M10 15l3.5 2" stroke="#0284C7" strokeWidth="1.4" />
+    </svg>
+    <span className="text-[10px] font-extrabold tracking-wider text-[#1E3A5F] dark:text-sky-400">
+      DELNET
+    </span>
+  </div>
+);
+
+const MagzterIllustration = () => (
+  <div className="flex flex-col items-center justify-center gap-1" aria-hidden="true">
+    <svg viewBox="0 0 48 40" fill="none" className="h-10 w-12">
+      <path
+        d="M6 32L12 8h7l5 13 5-13h7l6 24h-7l-3.5-14-5.5 14h-4l-5.5-14L13 32H6Z"
+        fill="#E11D48"
+      />
+    </svg>
+    <span className="text-[10px] font-extrabold tracking-wider text-[#BE123C] dark:text-rose-400">
+      MAGZTER
+    </span>
+  </div>
+);
+
+const NdlIllustration = () => (
+  <div className="flex flex-col items-center justify-center gap-1" aria-hidden="true">
+    <svg viewBox="0 0 44 44" fill="none" className="h-11 w-11">
+      <circle cx="22" cy="22" r="16" stroke="#0F766E" strokeWidth="2" fill="#CCFBF1" fillOpacity="0.5" />
+      <path d="M13 24c3-2 6-2 9 0 3-2 6-2 9 0v7c-3-2-6-2-9 0-3-2-6-2-9 0v-7Z" fill="#0F766E" />
+      <circle cx="22" cy="14" r="3" fill="#0D9488" />
+    </svg>
+    <span className="text-[10px] font-extrabold tracking-wider text-[#0F766E] dark:text-teal-400">
+      NDL INDIA
+    </span>
+  </div>
+);
+
+const InflibnetIllustration = () => (
+  <div className="flex flex-col items-center justify-center gap-1" aria-hidden="true">
+    <svg viewBox="0 0 44 44" fill="none" className="h-11 w-11">
+      <circle cx="22" cy="13" r="7" stroke="#3730A3" strokeWidth="2" fill="#E0E7FF" />
+      <ellipse cx="22" cy="13" rx="3.5" ry="7" stroke="#3730A3" strokeWidth="1.4" />
+      <path d="M15 13h14" stroke="#3730A3" strokeWidth="1.4" />
+      <rect x="17" y="21" width="10" height="14" rx="1.5" fill="#4338CA" />
+      <path d="M14 35h16" stroke="#312E81" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+    <span className="text-[9.5px] font-extrabold tracking-wider text-[#3730A3] dark:text-indigo-400">
+      INFLIBNET
+    </span>
+  </div>
+);
+
+const NptelIllustration = () => (
+  <div className="flex flex-col items-center justify-center gap-1" aria-hidden="true">
+    <svg viewBox="0 0 44 44" fill="none" className="h-11 w-11">
+      <circle cx="22" cy="22" r="16" stroke="#D97706" strokeWidth="2.5" strokeDasharray="3 2" />
+      <ellipse cx="22" cy="22" rx="11" ry="4.5" transform="rotate(30 22 22)" stroke="#B91C1C" strokeWidth="1.6" />
+      <ellipse cx="22" cy="22" rx="11" ry="4.5" transform="rotate(-30 22 22)" stroke="#B91C1C" strokeWidth="1.6" />
+      <ellipse cx="22" cy="22" rx="11" ry="4.5" transform="rotate(90 22 22)" stroke="#B91C1C" strokeWidth="1.6" />
+      <circle cx="22" cy="22" r="2.5" fill="#B91C1C" />
+    </svg>
+    <span className="text-[11px] font-extrabold tracking-wider text-[#B91C1C] dark:text-rose-400">
+      NPTEL
+    </span>
+  </div>
+);
+
+const RealBooksIllustration = () => (
+  <img
+    src={collegeLogo}
+    alt="Amrita Sai Library Search"
+    className="h-16 w-16 object-contain"
+  />
+);
+
+const LIBRARY_OVERVIEW_ITEMS = [
   {
     id: "ieee",
-    tag: "IEEE XPLORE",
-    title: "IEEE",
-    desc: "Access peer-reviewed engineering journals, IEEE conference papers, and technical standards.",
-    action: "Explore IEEE",
-    image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format&fit=crop&q=80",
+    title: "IEEE Membership",
+    desc: "E-Books & E-Journals — access peer-reviewed engineering journals, IEEE conference papers, and technical standards.",
+    Illustration: IeeeIllustration,
+    tileClass:
+      "bg-emerald-50/90 border-emerald-100/90 hover:border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800/40 dark:hover:border-emerald-700/60",
   },
   {
-    id: "portals",
-    tag: "DIGITAL REPOSITORIES",
-    title: "Online Resources",
-    desc: "Discover NDLI, DOAB, MIT OpenCourseWare, and curated open-access academic portals.",
-    action: "Explore Online Resources",
-    image: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=800&auto=format&fit=crop&q=80",
+    id: "delnet",
+    title: "DELNET",
+    desc: "E-Books & E-Journals — Developing Library Network discovery portal for engineering and academic resources.",
+    Illustration: DelnetIllustration,
+    tileClass:
+      "bg-blue-50/90 border-blue-100/90 hover:border-blue-200 dark:bg-blue-950/30 dark:border-blue-800/40 dark:hover:border-blue-700/60",
+  },
+  {
+    id: "magzter",
+    title: "MAGZTER",
+    desc: "10,000+ Magazines, Newspapers and Curated Premium Stories across science, technology, and current affairs.",
+    Illustration: MagzterIllustration,
+    tileClass:
+      "bg-amber-50/90 border-amber-100/90 hover:border-amber-200 dark:bg-amber-950/30 dark:border-amber-800/40 dark:hover:border-amber-700/60",
+  },
+  {
+    id: "ndl",
+    title: "National Digital Library (NDL)",
+    desc: "One Library... A Million Possibilities — Ministry of Education repository of textbooks, theses, and journals.",
+    Illustration: NdlIllustration,
+    tileClass:
+      "bg-teal-50/90 border-teal-100/90 hover:border-teal-200 dark:bg-teal-950/30 dark:border-teal-800/40 dark:hover:border-teal-700/60",
+  },
+  {
+    id: "inflibnet",
+    title: "INFLIBNET (SHODH SINDHU)",
+    desc: "e-ShodhSindhu consortium for academic e-journals, research databases, and scholarly publications.",
+    Illustration: InflibnetIllustration,
+    tileClass:
+      "bg-indigo-50/90 border-indigo-100/90 hover:border-indigo-200 dark:bg-indigo-950/30 dark:border-indigo-800/40 dark:hover:border-indigo-700/60",
   },
   {
     id: "nptel",
-    tag: "IITs & IISc",
-    title: "NPTEL",
-    desc: "Watch structured IIT & IISc video lectures, transcripts, and SWAYAM engineering courses.",
-    action: "Explore NPTEL",
-    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80",
+    title: "SWAYAM NPTEL",
+    desc: "Videos, Books & E-Journals — structured IIT & IISc video lectures, transcripts, and engineering courses.",
+    Illustration: NptelIllustration,
+    tileClass:
+      "bg-rose-50/90 border-rose-100/90 hover:border-rose-200 dark:bg-rose-950/30 dark:border-rose-800/40 dark:hover:border-rose-700/60",
   },
   {
     id: "openlibrary",
-    tag: "OPEN LIBRARY",
-    title: "Real Books & Textbooks",
+    title: "Amrita Sai Library Search",
     desc: "Search thousands of reference textbooks and save books directly to your personal shelf.",
-    action: "Search textbooks",
-    image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=800&auto=format&fit=crop&q=80",
+    Illustration: RealBooksIllustration,
+    tileClass:
+      "bg-violet-50/90 border-violet-100/90 hover:border-violet-200 dark:bg-violet-950/30 dark:border-violet-800/40 dark:hover:border-violet-700/60",
   },
 ];
+
+const COLLEGE_RESOURCES = {
+  ieee: {
+    title: "IEEE Xplore",
+    scope: "E-Books, E-Journals, Conference Papers & Technical Standards",
+    primaryUrl: import.meta.env.VITE_IEEE_URL || "",
+    primaryLabel: "Access IEEE",
+    credentials: [],
+  },
+  delnet: {
+    title: "DELNET",
+    scope: "E-Books, E-Journals — Open: New discovery portal",
+    primaryUrl: "http://www.delnet.in",
+    primaryLabel: "Open DELNET Portal",
+    secondaryUrl: "http://164.100.247.30",
+    secondaryLabel: "Open Discovery Portal (164.100.247.30)",
+    credentials: [
+      { label: "Login ID", value: "apasist" },
+      { label: "Password", value: "asi5430" },
+    ],
+  },
+  magzter: {
+    title: "MAGZTER",
+    scope: "10,000+ Magazines, Newspapers and Curated Premium Stories",
+    primaryUrl: "https://www.magzter.com",
+    primaryLabel: "Open Magzter",
+    credentials: [
+      { label: "Login", value: "library@amritasai.org.in" },
+      { label: "Password", value: "Asist@2007" },
+    ],
+  },
+  ndl: {
+    title: "National Digital Library (NDL)",
+    scope: "One Library... A Million Possibilities...",
+    primaryUrl: "https://ndl.iitkgp.ac.in/account/registration",
+    primaryLabel: "Open NDL Registration",
+    secondaryUrl: "https://ndl.iitkgp.ac.in/",
+    secondaryLabel: "Open NDL Portal",
+    credentials: [
+      { label: "NDL Club Registration Number", value: "INAPNC3YXWZMRPQ" },
+      { label: "Passkey", value: "--41dc9bce-0115-43df-aa8d-04dd0c782cda" },
+    ],
+  },
+  inflibnet: {
+    title: "INFLIBNET (SHODH SINDHU)",
+    scope: "Research Made Easy",
+    primaryUrl: "https://www.inflibnet.ac.in",
+    primaryLabel: "Open INFLIBNET",
+    credentials: [
+      { label: "Login", value: "principalasist@gmail.com" },
+      { label: "Password", value: "asist@2007" },
+    ],
+  },
+  nptel: {
+    title: "SWAYAM NPTEL",
+    scope: "Videos, Books, E-Journals — Learn Anytime... Anywhere...",
+    primaryUrl: "https://swayam.gov.in/nc_details/NPTEL",
+    primaryLabel: "Open SWAYAM NPTEL",
+    internalLink: "/courses?track=nptel",
+    internalLabel: "Browse In-App NPTEL Courses",
+    credentials: [],
+  },
+};
 
 export const LibraryPage = () => {
   const [activeTab, setActiveTab] = useState("overview"); // "overview" | "ieee" | "portals" | "nptel" | "openlibrary"
@@ -151,18 +310,18 @@ export const LibraryPage = () => {
     }
   });
 
-  // Fetch verified digital repositories & textbooks from database
-  const { data: dbLibraryItems = [] } = useQuery({
-    queryKey: ["database-library-items"],
-    queryFn: () => libraryStore.fetchLibraryItems(),
-    initialData: () => libraryStore.getLibraryItems(),
-    staleTime: 5 * 60 * 1000,
-  });
+  const [copiedValue, setCopiedValue] = useState(null);
 
-  const displayPortals =
-    dbLibraryItems && dbLibraryItems.length > 0
-      ? dbLibraryItems
-      : DIGITAL_PORTALS;
+  const handleCopy = async (label, value) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedValue(value);
+      toast.success(`${label} copied`);
+      setTimeout(() => setCopiedValue(null), 1800);
+    } catch {
+      toast.error("Failed to copy to clipboard");
+    }
+  };
 
   // Fetch real books via backend Google Books API proxy (with Open Library fallback)
   const fetchRealBooks = useCallback(async (queryText) => {
@@ -252,68 +411,66 @@ export const LibraryPage = () => {
   };
 
   return (
-    <div className="container max-w-7xl mx-auto px-4 py-4 space-y-4 animate-fade-in">
+    <div
+      className={`container mx-auto px-4 animate-fade-in ${
+        activeTab === "overview" ? "max-w-6xl py-8 sm:py-10" : "max-w-7xl py-4 space-y-4"
+      }`}
+    >
       {/* Header Banner */}
-
-      <div>
-        <h1 className="font-display text-2xl font-bold">Academic Library</h1>
-      </div>
-
-      {activeTab !== "overview" && (
-        <div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setActiveTab("overview")}
-            className="gap-1.5 text-muted-foreground hover:text-foreground -ml-2"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Back to Library
-          </Button>
+      {activeTab === "overview" ? (
+        <div className="mb-7">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">
+            Academic Library
+          </h1>
+          <div className="mt-1.5 h-1 w-10 rounded-full bg-indigo-600 dark:bg-indigo-400" />
+          <p className="mt-3 text-sm sm:text-base text-muted-foreground">
+            Explore our curated academic resources and learning materials.
+          </p>
         </div>
+      ) : (
+        <>
+          <div>
+            <h1 className="font-display text-2xl font-bold">Academic Library</h1>
+          </div>
+          <div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setActiveTab("overview")}
+              className="gap-1.5 text-muted-foreground hover:text-foreground -ml-2"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Back to Library
+            </Button>
+          </div>
+        </>
       )}
 
-      {/* TAB: Overview (2x2 Category Cards) */}
+      {/* TAB: Overview (2x2 Horizontal Pastel Tiles) */}
       {activeTab === "overview" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {LIBRARY_OVERVIEW_CARDS.map((card, idx) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {LIBRARY_OVERVIEW_ITEMS.map(({ id, title, desc, Illustration, tileClass }) => (
             <button
-              key={card.id}
+              key={id}
               type="button"
-              onClick={() => setActiveTab(card.id)}
-              className="group text-left flex flex-col h-full rounded-xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => setActiveTab(id)}
+              className={`group flex items-center gap-4 sm:gap-5 rounded-2xl border p-5 sm:p-6 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tileClass}`}
             >
-              <div className="relative h-28 sm:h-32 w-full overflow-hidden bg-muted">
-                <img
-                  src={card.image}
-                  alt={card.title}
-                  className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
-                  loading={idx < 2 ? "eager" : "lazy"}
-                />
-                <div className="absolute top-2.5 left-2.5">
-                  <span className="rounded-md bg-white/95 dark:bg-black/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
-                    {card.tag}
-                  </span>
-                </div>
+              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-card/90 p-2 shadow-xs">
+                <Illustration />
               </div>
 
-              <div className="p-3.5 flex flex-col justify-between flex-1 w-full">
-                <div>
-                  <h2 className="font-display text-base font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
-                    {card.title}
-                  </h2>
-                  <p className="text-xs text-muted-foreground mt-1 leading-snug line-clamp-2">
-                    {card.desc}
-                  </p>
-                </div>
+              <div className="min-w-0 flex-1">
+                <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-foreground leading-snug">
+                  {title}
+                </h2>
+                <p className="mt-1.5 text-sm text-slate-600 dark:text-muted-foreground leading-relaxed">
+                  {desc}
+                </p>
+              </div>
 
-                <div className="pt-3 mt-auto flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors w-full">
-                  <span>{card.action}</span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 transform group-hover:translate-x-1 transition-transform"
-                    aria-hidden="true"
-                  />
-                </div>
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-card/90 text-slate-700 dark:text-foreground shadow-xs transition-transform duration-200 group-hover:translate-x-1">
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </div>
             </button>
           ))}
@@ -512,215 +669,116 @@ export const LibraryPage = () => {
         </div>
       )}
 
-      {/* TAB: IEEE */}
-      {activeTab === "ieee" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <a
-            href="https://ieeexplore.ieee.org/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex flex-col h-full rounded-2xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 transition-all duration-200"
-          >
-            <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-muted">
-              <img
-                src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format&fit=crop&q=80"
-                alt="IEEE Xplore Digital Library"
-                className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
-              />
-              <div className="absolute top-3 left-3">
-                <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
-                  IEEE XPLORE
-                </span>
-              </div>
-            </div>
-            <div className="p-5 flex flex-col justify-between flex-1">
-              <div>
-                <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
-                  IEEE Xplore Digital Library
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                  Search peer-reviewed engineering journals, IEEE conference
-                  papers, and international technical standards.
-                </p>
-              </div>
-              <div className="pt-5 mt-auto flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-                <span>Access IEEE Xplore</span>
-                <ArrowRight className="h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
-              </div>
-            </div>
-          </a>
-
-          <a
-            href="https://ieeexplore.ieee.org/browse/periodicals/title"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex flex-col h-full rounded-2xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 transition-all duration-200"
-          >
-            <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-muted">
-              <img
-                src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=800&auto=format&fit=crop&q=80"
-                alt="IEEE Open Access Journals"
-                className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
-              />
-              <div className="absolute top-3 left-3">
-                <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
-                  OPEN ACCESS
-                </span>
-              </div>
-            </div>
-            <div className="p-5 flex flex-col justify-between flex-1">
-              <div>
-                <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
-                  IEEE Open Access Journals &amp; Transactions
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                  Browse open-access IEEE Access articles across AI, VLSI, Power
-                  Systems, IoT, Cybersecurity, and Communications.
-                </p>
-              </div>
-              <div className="pt-5 mt-auto flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-                <span>Browse IEEE journals</span>
-                <ArrowRight className="h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
-              </div>
-            </div>
-          </a>
-        </div>
-      )}
-
-      {/* TAB: NPTEL */}
-      {activeTab === "nptel" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <a
-            href="https://nptel.ac.in/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex flex-col h-full rounded-2xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 transition-all duration-200"
-          >
-            <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-muted">
-              <img
-                src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80"
-                alt="NPTEL Official Portal"
-                className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
-              />
-              <div className="absolute top-3 left-3">
-                <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
-                  IITs &amp; IISc
-                </span>
-              </div>
-            </div>
-            <div className="p-5 flex flex-col justify-between flex-1">
-              <div>
-                <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
-                  NPTEL Official Portal
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                  Access free video lectures, lecture transcripts, and
-                  downloadable course handouts from IITs and IISc.
-                </p>
-              </div>
-              <div className="pt-5 mt-auto flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-                <span>Open NPTEL portal</span>
-                <ArrowRight className="h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
-              </div>
-            </div>
-          </a>
-
-          <Link
-            to="/courses?track=nptel"
-            className="group flex flex-col h-full rounded-2xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 transition-all duration-200"
-          >
-            <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-muted">
-              <img
-                src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=800&auto=format&fit=crop&q=80"
-                alt="CampusOrbit NPTEL Video Courses"
-                className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
-              />
-              <div className="absolute top-3 left-3">
-                <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
-                  IN-APP COURSES
-                </span>
-              </div>
-            </div>
-            <div className="p-5 flex flex-col justify-between flex-1">
-              <div>
-                <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
-                  CampusOrbit NPTEL Video Courses
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                  Watch curated NPTEL &amp; SWAYAM course playlists directly
-                  inside CampusOrbit and track your progress.
-                </p>
-              </div>
-              <div className="pt-5 mt-auto flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-                <span>Browse NPTEL courses</span>
-                <ArrowRight className="h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
-              </div>
-            </div>
-          </Link>
-        </div>
-      )}
-
-      {/* TAB 2: National & Global Digital Repositories */}
-      {activeTab === "portals" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {displayPortals.map((portal, idx) => {
-            const title = portal.title || portal.name;
-            const desc = portal.description || portal.desc;
-            const badge =
-              portal.badge || portal.category || "Academic Resource";
-            const portalImages = [
-              "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=800&auto=format&fit=crop&q=80",
-              "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80",
-              "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=800&auto=format&fit=crop&q=80",
-              "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format&fit=crop&q=80",
-            ];
-            const cardImage = portalImages[idx % portalImages.length];
-            return (
-              <a
-                key={portal.id || portal.name || portal.title}
-                href={portal.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col h-full rounded-2xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 transition-all duration-200"
-              >
-                <div className="relative h-40 w-full overflow-hidden bg-muted">
-                  <img
-                    src={cardImage}
-                    alt={title}
-                    className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
-                    loading="lazy"
-                  />
-                  <div className="absolute top-3 left-3">
-                    <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
-                      {badge}
-                    </span>
-                  </div>
+      {/* TAB: Institutional Digital Resource Details (No Fake Data) */}
+      {COLLEGE_RESOURCES[activeTab] && (() => {
+        const res = COLLEGE_RESOURCES[activeTab];
+        const overviewItem = LIBRARY_OVERVIEW_ITEMS.find((i) => i.id === activeTab);
+        const Illustration = overviewItem?.Illustration;
+        return (
+          <div className="max-w-3xl rounded-2xl border border-border/70 bg-card p-6 sm:p-8 shadow-xs space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+              {Illustration && (
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border bg-background p-2 shadow-xs">
+                  <Illustration />
                 </div>
+              )}
+              <div>
+                <h2 className="font-display text-2xl font-bold text-foreground">
+                  {res.title}
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">{res.scope}</p>
+                {res.primaryUrl && (
+                  <a
+                    href={res.primaryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline break-all"
+                  >
+                    <span>{res.primaryUrl}</span>
+                    <ExternalLink className="h-3 w-3 shrink-0" />
+                  </a>
+                )}
+              </div>
+            </div>
 
-                <div className="p-5 flex flex-col justify-between flex-1">
-                  <div>
-                    <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
-                      {title}
-                    </h3>
-                    {portal.author && (
-                      <p className="text-[11px] text-muted-foreground font-medium mt-1">
-                        By {portal.author}
-                      </p>
-                    )}
-                    <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                      {desc}
-                    </p>
-                  </div>
-                  <div className="pt-5 mt-auto flex items-center justify-between text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-                    <span>Access resource</span>
-                    <ArrowRight className="h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
-                  </div>
+            {res.credentials.length > 0 && (
+              <div className="space-y-2.5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Amrita Sai Institute Access Credentials
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {res.credentials.map((cred) => (
+                    <div
+                      key={cred.label}
+                      className="flex items-center justify-between gap-3 rounded-xl border bg-muted/40 px-4 py-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-medium text-muted-foreground">
+                          {cred.label}
+                        </p>
+                        <p className="text-sm font-semibold text-foreground break-all select-all">
+                          {cred.value}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleCopy(cred.label, cred.value)}
+                        aria-label={`Copy ${cred.label}`}
+                        className="shrink-0 h-8 w-8"
+                      >
+                        {copiedValue === cred.value ? (
+                          <Check className="h-4 w-4 text-emerald-600" />
+                        ) : (
+                          <Copy className="h-4 w-4 text-muted-foreground" />
+                        )}
+                      </Button>
+                    </div>
+                  ))}
                 </div>
-              </a>
-            );
-          })}
-        </div>
-      )}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              {res.primaryUrl && (
+                <Button asChild>
+                  <a
+                    href={res.primaryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="gap-2"
+                  >
+                    <span>{res.primaryLabel}</span>
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                </Button>
+              )}
+              {res.secondaryUrl && (
+                <Button variant="outline" asChild>
+                  <a
+                    href={res.secondaryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="gap-2"
+                  >
+                    <span>{res.secondaryLabel}</span>
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                </Button>
+              )}
+              {res.internalLink && (
+                <Button variant="outline" asChild>
+                  <Link to={res.internalLink} className="gap-2">
+                    <span>{res.internalLabel}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };

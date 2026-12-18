@@ -236,9 +236,14 @@ const COLLEGE_RESOURCES = {
   ieee: {
     title: "IEEE Xplore",
     scope: "E-Books, E-Journals, Conference Papers & Technical Standards",
-    primaryUrl: import.meta.env.VITE_IEEE_URL || "",
+    primaryUrl: import.meta.env.VITE_IEEE_URL || "https://ieeexplore.ieee.org",
     primaryLabel: "Access IEEE",
-    credentials: [],
+    secondaryUrl: "https://www.ieee.org/membership",
+    secondaryLabel: "Open IEEE Membership",
+    credentials: [
+      { label: "Login ID", value: "sai.kudaravalli@gmail.com" },
+      { label: "Password", value: "Amritasai2023!" },
+    ],
   },
   delnet: {
     title: "DELNET",

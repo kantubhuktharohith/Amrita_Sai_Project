@@ -9,6 +9,11 @@ import { toast } from "sonner";
 import collegeLogo from "@/assets/college-logo.webp";
 import { DEPARTMENTS } from "@/data/academicConstants";
 import { useAuth } from "@/contexts/AuthContext";
+import {
+  ALLOWED_COLLEGE_EMAIL_DOMAIN,
+  getCollegeEmailErrorMessage,
+  isCollegeEmail,
+} from "@/lib/collegeEmail";
 
 const SignupPage = () => {
   const navigate = useNavigate();
@@ -49,6 +54,11 @@ const SignupPage = () => {
 
     if (!cleanEmail || !cleanPassword || !cleanFullName) {
       toast.error("Please fill in all required fields.");
+      return;
+    }
+
+    if (!isCollegeEmail(cleanEmail)) {
+      toast.error(getCollegeEmailErrorMessage());
       return;
     }
 
@@ -106,18 +116,21 @@ const SignupPage = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">Email *</Label>
+              <Label htmlFor="email">College Email *</Label>
               <Input
                 id="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                placeholder={`you@${ALLOWED_COLLEGE_EMAIL_DOMAIN}`}
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}
                 autoComplete="email"
               />
+              <p className="text-xs text-muted-foreground">
+                Only @{ALLOWED_COLLEGE_EMAIL_DOMAIN} student emails can register.
+              </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password *</Label>

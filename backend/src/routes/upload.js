@@ -1,7 +1,10 @@
-import { Router } from 'express';
-import multer from 'multer';
-import { uploadToSupabaseStorage, deleteFromSupabaseStorage } from '../services/supabaseStorage.js';
-import { requireAuth } from '../middleware/authMiddleware.js';
+import { Router } from "express";
+import multer from "multer";
+import {
+  uploadToSupabaseStorage,
+  deleteFromSupabaseStorage,
+} from "../services/supabaseStorage.js";
+import { requireAuth } from "../middleware/authMiddleware.js";
 
 const router = Router();
 const upload = multer({
@@ -12,15 +15,17 @@ const upload = multer({
 });
 
 // POST /api/upload - Upload file to Supabase storage
-router.post('/', requireAuth, upload.single('file'), async (req, res) => {
+router.post("/", requireAuth, upload.single("file"), async (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ success: false, error: 'No file provided' });
+      return res
+        .status(400)
+        .json({ success: false, error: "No file provided" });
     }
 
-    const bucket = req.body.bucket || 'notes';
-    const originalName = req.file.originalname || 'document.pdf';
-    const ext = originalName.split('.').pop()?.toLowerCase() || 'pdf';
+    const bucket = req.body.bucket || "notes";
+    const originalName = req.file.originalname || "document.pdf";
+    const ext = originalName.split(".").pop()?.toLowerCase() || "pdf";
     const fileName = `${req.user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
 
     const authToken = req.headers.authorization;
@@ -28,7 +33,7 @@ router.post('/', requireAuth, upload.single('file'), async (req, res) => {
       bucket,
       key: fileName,
       body: req.file.buffer,
-      contentType: req.file.mimetype || 'application/octet-stream',
+      contentType: req.file.mimetype || "application/octet-stream",
       authToken,
     });
 
@@ -39,7 +44,12 @@ router.post('/', requireAuth, upload.single('file'), async (req, res) => {
       bucket: uploaded.bucket,
       fileName: originalName,
       fileSize: req.file.size,
-      fileType: ext === 'pdf' ? 'pdf' : ['png', 'jpg', 'jpeg', 'webp'].includes(ext) ? 'image' : 'doc',
+      fileType:
+        ext === "pdf"
+          ? "pdf"
+          : ["png", "jpg", "jpeg", "webp"].includes(ext)
+            ? "image"
+            : "doc",
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -47,17 +57,19 @@ router.post('/', requireAuth, upload.single('file'), async (req, res) => {
 });
 
 // DELETE /api/upload - Delete file from Supabase storage
-router.delete('/', requireAuth, async (req, res) => {
+router.delete("/", requireAuth, async (req, res) => {
   try {
-    const { bucket = 'notes', path } = req.body;
+    const { bucket = "notes", path } = req.body;
     if (!path) {
-      return res.status(400).json({ success: false, error: 'File path required' });
+      return res
+        .status(400)
+        .json({ success: false, error: "File path required" });
     }
 
     const authToken = req.headers.authorization;
     await deleteFromSupabaseStorage({ bucket, key: path, authToken });
 
-    res.json({ success: true, message: 'File deleted from storage' });
+    res.json({ success: true, message: "File deleted from storage" });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }

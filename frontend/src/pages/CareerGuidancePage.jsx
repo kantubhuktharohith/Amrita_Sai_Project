@@ -6,6 +6,13 @@ import { CareerPathCard } from "@/components/CareerComponents";
 import { BRANCH_PILLS } from "@/data/academicConstants";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { HelpCircle, Search } from "lucide-react";
 
 const CareerGuidancePage = () => {
@@ -58,7 +65,7 @@ const CareerGuidancePage = () => {
             
           </div>
 
-          {/* Search & Interview Prep Link */}
+          {/* Search & Department Dropdown */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
             <div className="relative w-full md:w-72">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -69,41 +76,24 @@ const CareerGuidancePage = () => {
                 className="pl-9 h-9 text-xs bg-card border-border/80"
               />
             </div>
-            
+
+            <Select value={selectedDept} onValueChange={setSelectedDept}>
+              <SelectTrigger className="w-full sm:w-56 h-9 text-xs bg-card border-border/80">
+                <SelectValue placeholder="All Departments" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="All">All Departments</SelectItem>
+                {BRANCH_PILLS.map((b) => (
+                  <SelectItem key={b.value} value={b.value}>
+                    {b.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
         <div className="space-y-6">
-            {/* Department Filter Pills */}
-            <div className="flex flex-wrap gap-1.5 sm:gap-2">
-              <Button
-                size="sm"
-                variant={selectedDept === "All" ? "default" : "outline"}
-                onClick={() => setSelectedDept("All")}
-                className={`text-xs rounded-xl ${
-                  selectedDept === "All"
-                    ? "bg-hero-gradient text-white border-transparent shadow-sm"
-                    : ""
-                }`}
-              >
-                All
-              </Button>
-              {BRANCH_PILLS.map((b) => (
-                <Button
-                  key={b.value}
-                  size="sm"
-                  variant={selectedDept === b.value ? "default" : "outline"}
-                  onClick={() => setSelectedDept(b.value)}
-                  className={`text-xs rounded-xl ${
-                    selectedDept === b.value
-                      ? "bg-hero-gradient text-white border-transparent shadow-sm"
-                      : ""
-                  }`}
-                >
-                  {b.label}
-                </Button>
-              ))}
-            </div>
 
             {/* Results Header */}
             <div className="flex items-center justify-between text-xs text-muted-foreground px-1">

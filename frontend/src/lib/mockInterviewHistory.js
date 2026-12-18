@@ -1,3 +1,5 @@
+import { api } from "@/lib/api";
+
 const STORAGE_PREFIX = "campusorbit_mock_interview_history_v1";
 
 function getStorageKey(userId) {
@@ -43,6 +45,9 @@ export function saveInterviewSession(userId, session) {
   } catch {
     // Ignore localStorage quota errors
   }
+  if (userId && userId !== "guest") {
+    api.profiles.syncActivity(userId, { interviewHistory: next }).catch(() => {});
+  }
   return next;
 }
 
@@ -53,6 +58,9 @@ export function deleteInterviewSession(userId, sessionId) {
     localStorage.setItem(getStorageKey(userId), JSON.stringify(next));
   } catch {
     // Ignore localStorage quota errors
+  }
+  if (userId && userId !== "guest") {
+    api.profiles.syncActivity(userId, { interviewHistory: next }).catch(() => {});
   }
   return next;
 }

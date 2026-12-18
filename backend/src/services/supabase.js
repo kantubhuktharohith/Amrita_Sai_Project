@@ -26,3 +26,30 @@ export const getSupabaseClient = (authHeaderOrToken) => {
   });
 };
 
+/**
+ * Returns a Supabase client authenticated with the service role key (if configured).
+ * Required for admin.createUser with immediate email confirmation.
+ */
+export const getSupabaseAdminClient = () => {
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceRoleKey) return null;
+  return createClient(supabaseUrl, serviceRoleKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+};
+
+/**
+ * Returns an isolated anon Supabase client that does not persist sessions.
+ */
+export const createEphemeralSupabaseClient = () => {
+  return createClient(supabaseUrl, supabaseKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+};
+

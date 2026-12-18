@@ -1,12 +1,7 @@
 import { useState, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Download,
-  Loader2,
-  Calendar,
-  Flag,
-} from "lucide-react";
+import { Download, Loader2, Calendar, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
@@ -14,10 +9,12 @@ import { fetchExamPaperById } from "@/lib/noteQueries";
 import { EXAM_TYPES } from "@/data/academicConstants";
 import { InAppDocumentReader } from "@/components/InAppDocumentReader";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 
 const ExamPaperDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [isFullscreen, setIsFullscreen] = useState(false);
   const readerRef = useRef(null);
 
@@ -64,7 +61,8 @@ const ExamPaperDetailPage = () => {
       const blobUrl = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = blobUrl;
-      a.download = paper.file_name || `${paper.title}.${paper.file_type || "pdf"}`;
+      a.download =
+        paper.file_name || `${paper.title}.${paper.file_type || "pdf"}`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -75,7 +73,8 @@ const ExamPaperDetailPage = () => {
       console.error("Download error:", err);
       const a = document.createElement("a");
       a.href = paper.file_url;
-      a.download = paper.file_name || `${paper.title}.${paper.file_type || "pdf"}`;
+      a.download =
+        paper.file_name || `${paper.title}.${paper.file_type || "pdf"}`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

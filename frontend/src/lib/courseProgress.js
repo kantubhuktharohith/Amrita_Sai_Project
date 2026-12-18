@@ -1,3 +1,5 @@
+import { api } from "@/lib/api";
+
 const getStorageKey = (userId) =>
   `campusorbit_course_progress_${userId || "guest"}`;
 
@@ -15,6 +17,9 @@ function writeMap(userId, map) {
     localStorage.setItem(getStorageKey(userId), JSON.stringify(map));
   } catch {
     // Ignore storage errors
+  }
+  if (userId && userId !== "guest") {
+    api.profiles.syncActivity(userId, { courseProgress: map }).catch(() => {});
   }
 }
 

@@ -77,7 +77,10 @@ function PdfPageCanvas({
         const baseViewport = page.getViewport({ scale: 1 });
         const widthFit = maxWidth ? maxWidth / baseViewport.width : 1.5;
         const heightFit = 640 / baseViewport.height;
-        const fitScale = Math.min(1.5, Math.max(0.35, Math.min(widthFit, heightFit)));
+        const fitScale = Math.min(
+          1.5,
+          Math.max(0.35, Math.min(widthFit, heightFit)),
+        );
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const viewport = page.getViewport({ scale: fitScale * scale });
 
@@ -136,7 +139,7 @@ export function InAppDocumentReader({
   const [currentPage, setCurrentPage] = useState(1);
   const [zoom, setZoom] = useState(1);
   const [bookMode, setBookMode] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth >= 768 : true
+    typeof window !== "undefined" ? window.innerWidth >= 768 : true,
   );
   const [loading, setLoading] = useState(true);
   const [useGviewFallback, setUseGviewFallback] = useState(false);
@@ -144,7 +147,7 @@ export function InAppDocumentReader({
   const [showGrid, setShowGrid] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const [stageWidth, setStageWidth] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth : 1024
+    typeof window !== "undefined" ? window.innerWidth : 1024,
   );
   const isMobile = stageWidth < 768;
 
@@ -162,10 +165,10 @@ export function InAppDocumentReader({
   const isImage =
     fileType === "image" ||
     ["png", "jpg", "jpeg", "webp", "gif"].some((ext) =>
-      fileUrlLower.includes(`.${ext}`)
+      fileUrlLower.includes(`.${ext}`),
     );
   const isOfficeDoc = ["doc", "docx", "ppt", "pptx", "xls", "xlsx"].some(
-    (ext) => fileUrlLower.includes(`.${ext}`)
+    (ext) => fileUrlLower.includes(`.${ext}`),
   );
 
   useEffect(() => {
@@ -205,7 +208,10 @@ export function InAppDocumentReader({
         setNumPages(doc.numPages);
         setLoading(false);
       } catch (err) {
-        console.warn("PDF.js failed, switching to Google Docs in-app viewer:", err);
+        console.warn(
+          "PDF.js failed, switching to Google Docs in-app viewer:",
+          err,
+        );
         if (!cancelled) {
           setUseGviewFallback(true);
           setLoading(false);
@@ -240,7 +246,8 @@ export function InAppDocumentReader({
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")
+        return;
       if (e.key === "ArrowLeft") goPrev();
       if (e.key === "ArrowRight") goNext();
     };
@@ -310,7 +317,8 @@ export function InAppDocumentReader({
   }
 
   const leftPage = currentPage;
-  const rightPage = isSpread && currentPage + 1 <= numPages ? currentPage + 1 : null;
+  const rightPage =
+    isSpread && currentPage + 1 <= numPages ? currentPage + 1 : null;
 
   return (
     <div
@@ -370,7 +378,10 @@ export function InAppDocumentReader({
         <button
           type="button"
           onClick={goNext}
-          disabled={currentPage + step > numPages && (!isSpread || currentPage >= numPages)}
+          disabled={
+            currentPage + step > numPages &&
+            (!isSpread || currentPage >= numPages)
+          }
           aria-label="Next page"
           className="absolute right-1.5 sm:right-4 top-1/2 -translate-y-1/2 h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-white/90 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 shadow-md flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:bg-white hover:scale-105 transition disabled:opacity-30 disabled:pointer-events-none"
         >
@@ -402,7 +413,9 @@ export function InAppDocumentReader({
 
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.min(2, Number((z + 0.15).toFixed(2))))}
+            onClick={() =>
+              setZoom((z) => Math.min(2, Number((z + 0.15).toFixed(2))))
+            }
             className="p-1.5 sm:p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
             title="Zoom In"
             aria-label="Zoom in"
@@ -412,7 +425,9 @@ export function InAppDocumentReader({
 
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.15).toFixed(2))))}
+            onClick={() =>
+              setZoom((z) => Math.max(0.6, Number((z - 0.15).toFixed(2))))
+            }
             className="p-1.5 sm:p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
             title="Zoom Out"
             aria-label="Zoom out"
@@ -511,27 +526,29 @@ export function InAppDocumentReader({
               </button>
             </div>
             <div className="p-4 overflow-y-auto grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2">
-              {Array.from({ length: numPages }, (_, i) => i + 1).map((pageNo) => {
-                const isActive =
-                  pageNo === leftPage || (rightPage && pageNo === rightPage);
-                return (
-                  <button
-                    key={pageNo}
-                    type="button"
-                    onClick={() => {
-                      setCurrentPage(pageNo);
-                      setShowGrid(false);
-                    }}
-                    className={`py-2.5 rounded-lg border text-xs font-semibold transition ${
-                      isActive
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-card hover:bg-muted border-border"
-                    }`}
-                  >
-                    Page {pageNo}
-                  </button>
-                );
-              })}
+              {Array.from({ length: numPages }, (_, i) => i + 1).map(
+                (pageNo) => {
+                  const isActive =
+                    pageNo === leftPage || (rightPage && pageNo === rightPage);
+                  return (
+                    <button
+                      key={pageNo}
+                      type="button"
+                      onClick={() => {
+                        setCurrentPage(pageNo);
+                        setShowGrid(false);
+                      }}
+                      className={`py-2.5 rounded-lg border text-xs font-semibold transition ${
+                        isActive
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-card hover:bg-muted border-border"
+                      }`}
+                    >
+                      Page {pageNo}
+                    </button>
+                  );
+                },
+              )}
             </div>
           </div>
         </div>

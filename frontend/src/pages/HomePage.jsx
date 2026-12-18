@@ -33,10 +33,10 @@ const cards = [
   },
   {
     tag: "DISCOVER",
-    title: "Library",
+    title: "Technical Bodies",
     desc: "A world of knowledge, always open.",
-    action: "Access library",
-    to: "/library",
+    action: "Explore technical bodies",
+    to: "/technical-bodies",
     alt: "Digital library shelves with textbooks and exam papers",
     avifSrcSet: `${library400Avif} 400w, ${library640Avif} 640w`,
     webpSrcSet: `${library400Webp} 400w, ${library640Webp} 640w`,

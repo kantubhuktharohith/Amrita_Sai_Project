@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, getStoredToken } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
-import { fetchNotesWithProfiles, fetchExamPapersWithProfiles } from "@/lib/noteQueries";
+import {
+  fetchNotesWithProfiles,
+  fetchExamPapersWithProfiles,
+} from "@/lib/noteQueries";
 import { coursesStore } from "@/lib/coursesStore";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import { libraryStore } from "@/lib/libraryStore";
@@ -16,20 +19,75 @@ import { AddRoadmapDialog } from "@/components/admin/AddRoadmapDialog";
 import { AddLibraryDialog } from "@/components/admin/AddLibraryDialog";
 import { AddStudentPerkDialog } from "@/components/admin/AddStudentPerkDialog";
 import { ImportStudentsDialog } from "@/components/admin/ImportStudentsDialog";
+import { AddUserDialog } from "@/components/admin/AddUserDialog";
+import { AddVisualRepresentDialog } from "@/components/admin/AddVisualRepresentDialog";
 import { DEPARTMENTS } from "@/components/admin/adminConstants";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Loader2, Trash2, Shield, FileText, Users, Lock, Eye, EyeOff, Plus, BookOpen, Compass, Library, ExternalLink, Sparkles, RefreshCw, Search, X, FileSpreadsheet } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import {
+  Loader2,
+  Trash2,
+  Shield,
+  FileText,
+  Users,
+  Lock,
+  Eye,
+  EyeOff,
+  Plus,
+  BookOpen,
+  Compass,
+  Library,
+  ExternalLink,
+  Sparkles,
+  RefreshCw,
+  Search,
+  X,
+  FileSpreadsheet,
+  TrendingUp,
+  UserPlus,
+  Presentation,
+} from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 
 const AdminPanelPage = () => {
   const { refreshSession, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get("tab") || "notes";
+  const handleTabChange = (value) => {
+    setSearchParams({ tab: value }, { replace: true });
+  };
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     return (
       sessionStorage.getItem("campusorbit_admin_auth") === "true" &&
@@ -50,9 +108,12 @@ const AdminPanelPage = () => {
   const [isAddLibraryOpen, setIsAddLibraryOpen] = useState(false);
   const [isAddPerkOpen, setIsAddPerkOpen] = useState(false);
   const [isImportStudentsOpen, setIsImportStudentsOpen] = useState(false);
+  const [isAddUserOpen, setIsAddUserOpen] = useState(false);
+  const [isAddVisualOpen, setIsAddVisualOpen] = useState(false);
   const [studentSearch, setStudentSearch] = useState("");
   const [studentDeptFilter, setStudentDeptFilter] = useState("all");
   const [studentYearFilter, setStudentYearFilter] = useState("all");
+  const [studentSourceFilter, setStudentSourceFilter] = useState("all");
   const [refreshingRoadmapId, setRefreshingRoadmapId] = useState(null);
 
   // Database lists for courses, roadmaps & library
@@ -129,6 +190,25 @@ const AdminPanelPage = () => {
     enabled: isAuthenticated,
   });
 
+  const { data: visualRepresentList = [] } = useQuery({
+    queryKey: ["visual-represent-items"],
+    queryFn: async () => {
+      const res = await api.visualRepresent.list();
+      return res?.data || [];
+    },
+    enabled: isAuthenticated,
+  });
+
+  const handleDeleteVisualItem = async (itemId) => {
+    try {
+      await api.visualRepresent.delete(itemId);
+      queryClient.invalidateQueries({ queryKey: ["visual-represent-items"] });
+      toast.success("Visual representation deleted.");
+    } catch (err) {
+      toast.error(err.message || "Failed to delete visual representation.");
+    }
+  };
+
   const { data: allProfiles = [], isLoading: profilesLoading } = useQuery({
     queryKey: ["admin-all-profiles"],
     queryFn: async () => {
@@ -138,16 +218,72 @@ const AdminPanelPage = () => {
     enabled: isAuthenticated,
   });
 
-  const { data: allStudents = [], isLoading: studentsLoading } = useQuery({
-    queryKey: ["admin-all-students"],
+  const { data: trackedStudents = [], isLoading: studentsLoading } = useQuery({
+    queryKey: ["admin-student-tracking"],
     queryFn: async () => {
-      const res = await api.admin.getStudents();
-      return res.data || [];
+      try {
+        const res = await api.admin.getStudentTracking();
+        if (Array.isArray(res?.data)) return res.data;
+      } catch (err) {
+        console.warn("Falling back to profiles + students list:", err?.message);
+      }
+      const [profilesRes, studentsRes] = await Promise.allSettled([
+        api.profiles.list(),
+        api.admin.getStudents(),
+      ]);
+      const profiles =
+        profilesRes.status === "fulfilled" ? profilesRes.value?.data || [] : [];
+      const students =
+        studentsRes.status === "fulfilled" ? studentsRes.value?.data || [] : [];
+      const mappedProfiles = profiles.map((p) => ({
+        id: p.user_id || p.id,
+        profile_id: p.id,
+        user_id: p.user_id,
+        source: "profile",
+        full_name: p.full_name || "Student Member",
+        department: p.department || "",
+        year: p.year || null,
+        avatar_url: p.avatar_url || null,
+        bio: p.bio || "",
+        skills: Array.isArray(p.skills) ? p.skills : [],
+        github_url: p.github_url || "",
+        linkedin_url: p.linkedin_url || "",
+        twitter_url: p.twitter_url || "",
+        website_url: p.website_url || "",
+        enrolled_courses: [],
+        tracking: {
+          profileCompletion: 0,
+          completedFieldsCount: 0,
+          totalFieldsCount: 10,
+          performanceScore: 0,
+          performanceTier: "Needs Attention",
+        },
+      }));
+      const mappedStudents = students.map((s) => ({
+        id: `dir_${s.id}`,
+        student_id: s.id,
+        source: "directory",
+        roll_number: s.roll_number || "",
+        full_name: s.full_name || "Student",
+        email: s.email || "",
+        phone_number: s.phone_number || "",
+        department: s.department || "",
+        year: s.year || null,
+        enrolled_courses: Array.isArray(s.enrolled_courses) ? s.enrolled_courses : [],
+        tracking: {
+          profileCompletion: 0,
+          completedFieldsCount: 0,
+          totalFieldsCount: 10,
+          performanceScore: 0,
+          performanceTier: "Needs Attention",
+        },
+      }));
+      return [...mappedProfiles, ...mappedStudents];
     },
     enabled: isAuthenticated,
   });
 
-  const filteredStudents = allStudents.filter((s) => {
+  const filteredStudents = trackedStudents.filter((s) => {
     const query = studentSearch.trim().toLowerCase();
     const matchesSearch =
       !query ||
@@ -157,6 +293,13 @@ const AdminPanelPage = () => {
       (s.phone_number || "").toLowerCase().includes(query) ||
       (s.department || "").toLowerCase().includes(query) ||
       (s.year ? `year ${s.year}` : "").includes(query) ||
+      (s.bio || "").toLowerCase().includes(query) ||
+      (s.github_url || "").toLowerCase().includes(query) ||
+      (s.linkedin_url || "").toLowerCase().includes(query) ||
+      (s.twitter_url || "").toLowerCase().includes(query) ||
+      (s.website_url || "").toLowerCase().includes(query) ||
+      (Array.isArray(s.skills) &&
+        s.skills.some((sk) => String(sk).toLowerCase().includes(query))) ||
       (Array.isArray(s.enrolled_courses) &&
         s.enrolled_courses.some((c) =>
           String(c).toLowerCase().includes(query),
@@ -168,13 +311,19 @@ const AdminPanelPage = () => {
     const matchesYear =
       studentYearFilter === "all" || String(s.year || "") === studentYearFilter;
 
-    return matchesSearch && matchesDept && matchesYear;
+    const matchesSource =
+      studentSourceFilter === "all" ||
+      (studentSourceFilter === "profile" && s.source !== "directory") ||
+      (studentSourceFilter === "directory" && s.source === "directory");
+
+    return matchesSearch && matchesDept && matchesYear && matchesSource;
   });
 
   const hasStudentFilters =
     studentSearch.trim() !== "" ||
     studentDeptFilter !== "all" ||
-    studentYearFilter !== "all";
+    studentYearFilter !== "all" ||
+    studentSourceFilter !== "all";
 
   const handleAdminLogin = async (e) => {
     e.preventDefault();
@@ -297,6 +446,7 @@ const AdminPanelPage = () => {
     try {
       await api.admin.deleteStudent(studentId);
       queryClient.invalidateQueries({ queryKey: ["admin-all-students"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-student-tracking"] });
       toast.success("Student deleted successfully.");
     } catch (err) {
       toast.error(err.message || "Failed to delete student.");
@@ -423,6 +573,15 @@ const AdminPanelPage = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <Button
+            variant={activeTab === "student-search" ? "default" : "outline"}
+            size="sm"
+            onClick={() => handleTabChange("student-search")}
+            className="gap-1.5"
+          >
+            <Search className="h-3.5 w-3.5" />
+            Student Search
+          </Button>
           <Button variant="outline" size="sm" onClick={handleAdminLogout}>
             Logout
           </Button>
@@ -470,8 +629,8 @@ const AdminPanelPage = () => {
       </div>
 
       {/* Main Tabs */}
-      <Tabs defaultValue="notes">
-        <TabsList className="mb-6 flex-wrap">
+      <Tabs value={activeTab} onValueChange={handleTabChange}>
+        <TabsList className="mb-6 flex-wrap h-auto min-h-10 gap-1 justify-start">
           <TabsTrigger value="notes">All Notes ({allNotes.length})</TabsTrigger>
           <TabsTrigger value="papers">
             All Papers ({allPapers.length})
@@ -488,8 +647,11 @@ const AdminPanelPage = () => {
           <TabsTrigger value="student-perks">
             Student Perks ({perksList.length})
           </TabsTrigger>
+          <TabsTrigger value="visual-represent">
+            Visual Represent ({visualRepresentList.length})
+          </TabsTrigger>
           <TabsTrigger value="student-search">
-            Student Search ({allStudents.length})
+            Student Search ({trackedStudents.length})
           </TabsTrigger>
           <TabsTrigger value="users">Users ({allProfiles.length})</TabsTrigger>
         </TabsList>
@@ -548,7 +710,8 @@ const AdminPanelPage = () => {
                 Curriculum & Technical Courses
               </h2>
               <p className="text-xs text-muted-foreground">
-                Select &quot;NPTEL Video Course&quot; as the level when adding a course to list it under NPTEL Video Courses.
+                Select &quot;NPTEL Video Course&quot; as the level when adding a
+                course to list it under NPTEL Video Courses.
               </p>
             </div>
             <Button
@@ -974,34 +1137,138 @@ const AdminPanelPage = () => {
           </div>
         </TabsContent>
 
+        {/* Visual Represent Tab */}
+        <TabsContent value="visual-represent" className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold flex items-center gap-2">
+              <Presentation className="h-5 w-5 text-primary" />
+              Visual Represent Resources
+            </h2>
+            <Button
+              size="sm"
+              onClick={() => setIsAddVisualOpen(true)}
+              className="gap-1.5"
+            >
+              <Plus className="h-4 w-4" /> Add Visual
+            </Button>
+          </div>
+          <div className="rounded-xl border bg-card overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Title</TableHead>
+                  <TableHead>Resource URL</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {visualRepresentList.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={3}
+                      className="text-center py-8 text-muted-foreground text-sm"
+                    >
+                      No visual representations added yet.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  visualRepresentList.map((item) => (
+                    <TableRow key={item.id}>
+                      <TableCell>
+                        <div className="font-medium text-sm">{item.title}</div>
+                      </TableCell>
+                      <TableCell>
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs text-primary hover:underline max-w-xs truncate"
+                        >
+                          <span className="truncate">{item.url}</span>
+                          <ExternalLink className="h-3 w-3 shrink-0" />
+                        </a>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-destructive hover:text-destructive"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>
+                                Delete Visual Representation?
+                              </AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This will remove &ldquo;{item.title}&rdquo; from
+                                the Visual Represent page.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                onClick={() => handleDeleteVisualItem(item.id)}
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </TabsContent>
+
         {/* Student Search Tab */}
         <TabsContent value="student-search" className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold">Student Search</h2>
+              <h2 className="text-lg font-semibold">
+                Student Search & Tracking
+              </h2>
               <p className="text-xs text-muted-foreground">
-                Search students by roll number, name, email, phone, department,
-                year, or enrolled courses.
+                Search students across all profile inputs (name, department,
+                year, bio, skills, GitHub/LinkedIn/portfolio) & directory
+                records, and view complete performance tracking below their
+                profile.
               </p>
             </div>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setIsImportStudentsOpen(true)}
-              className="gap-1.5 self-start sm:self-auto"
-            >
-              <FileSpreadsheet className="h-4 w-4 text-emerald-600" /> Import
-              Excel
-            </Button>
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              <Button
+                size="sm"
+                onClick={() => setIsAddUserOpen(true)}
+                className="gap-1.5"
+              >
+                <UserPlus className="h-4 w-4" /> Create User
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setIsImportStudentsOpen(true)}
+                className="gap-1.5"
+              >
+                <FileSpreadsheet className="h-4 w-4 text-emerald-600" /> Import
+                Excel
+              </Button>
+            </div>
           </div>
 
           {/* Student Search & Filters */}
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              ``
               <Input
-                placeholder="Search by roll number, name, email, phone, department, or courses..."
+                placeholder="Search by name, roll no, skills, bio, department, GitHub, LinkedIn, email, or courses..."
                 value={studentSearch}
                 onChange={(e) => setStudentSearch(e.target.value)}
                 className="pl-9 pr-9"
@@ -1022,7 +1289,7 @@ const AdminPanelPage = () => {
               value={studentDeptFilter}
               onValueChange={setStudentDeptFilter}
             >
-              <SelectTrigger className="w-full md:w-[230px]">
+              <SelectTrigger className="w-full md:w-[210px]">
                 <SelectValue placeholder="All Departments" />
               </SelectTrigger>
               <SelectContent>
@@ -1039,7 +1306,7 @@ const AdminPanelPage = () => {
               value={studentYearFilter}
               onValueChange={setStudentYearFilter}
             >
-              <SelectTrigger className="w-full md:w-[140px]">
+              <SelectTrigger className="w-full md:w-[130px]">
                 <SelectValue placeholder="All Years" />
               </SelectTrigger>
               <SelectContent>
@@ -1050,12 +1317,26 @@ const AdminPanelPage = () => {
                 <SelectItem value="4">Year 4</SelectItem>
               </SelectContent>
             </Select>
+
+            <Select
+              value={studentSourceFilter}
+              onValueChange={setStudentSourceFilter}
+            >
+              <SelectTrigger className="w-full md:w-[160px]">
+                <SelectValue placeholder="All Sources" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Students</SelectItem>
+                <SelectItem value="profile">Registered Profiles</SelectItem>
+                <SelectItem value="directory">Directory Only</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           {hasStudentFilters && (
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>
-                Showing {filteredStudents.length} of {allStudents.length}{" "}
+                Showing {filteredStudents.length} of {trackedStudents.length}{" "}
                 students
               </span>
               <button
@@ -1064,6 +1345,7 @@ const AdminPanelPage = () => {
                   setStudentSearch("");
                   setStudentDeptFilter("all");
                   setStudentYearFilter("all");
+                  setStudentSourceFilter("all");
                 }}
                 className="text-primary hover:underline font-medium"
               >
@@ -1075,116 +1357,193 @@ const AdminPanelPage = () => {
           {studentsLoading ? (
             <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
           ) : (
-            <div className="overflow-x-auto rounded-lg border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Roll Number</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Phone Number</TableHead>
-                    <TableHead>Department</TableHead>
-                    <TableHead>Year</TableHead>
-                    <TableHead>Enrolled Courses</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredStudents.length === 0 ? (
+            <div className="space-y-6">
+              <div className="overflow-x-auto rounded-lg border">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell
-                        colSpan={8}
-                        className="text-center py-8 text-muted-foreground"
-                      >
-                        {hasStudentFilters
-                          ? "No students match your search criteria."
-                          : 'No student details added yet. Click "Import Excel" to upload student details.'}
-                      </TableCell>
+                      <TableHead>Student</TableHead>
+                      <TableHead>Department & Year</TableHead>
+                      <TableHead>Skills & Bio</TableHead>
+                      <TableHead>Profile Inputs</TableHead>
+                      <TableHead>Performance</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
-                  ) : (
-                    filteredStudents.map((s) => (
-                      <TableRow key={s.id}>
-                        <TableCell className="font-mono font-semibold text-primary whitespace-nowrap">
-                          {s.roll_number || "—"}
-                        </TableCell>
-                        <TableCell className="font-medium whitespace-nowrap">
-                          {s.full_name || "—"}
-                        </TableCell>
-                        <TableCell className="text-sm">
-                          {s.email || "—"}
-                        </TableCell>
-                        <TableCell className="text-sm whitespace-nowrap">
-                          {s.phone_number || "—"}
-                        </TableCell>
-                        <TableCell className="text-sm max-w-[200px] truncate">
-                          {s.department || "—"}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          {s.year ? `Year ${s.year}` : "—"}
-                        </TableCell>
-                        <TableCell className="max-w-[240px]">
-                          {Array.isArray(s.enrolled_courses) &&
-                          s.enrolled_courses.length > 0 ? (
-                            <div className="flex flex-wrap gap-1">
-                              {s.enrolled_courses.slice(0, 3).map((course) => (
-                                <span
-                                  key={course}
-                                  className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium"
-                                >
-                                  {course}
-                                </span>
-                              ))}
-                              {s.enrolled_courses.length > 3 && (
-                                <span className="text-[11px] text-muted-foreground">
-                                  +{s.enrolled_courses.length - 3}
-                                </span>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-sm text-muted-foreground">
-                              —
-                            </span>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                                title="Delete Student"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>
-                                  Delete "{s.full_name}" ({s.roll_number})?
-                                </AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  This will remove this student record from
-                                  Student Search.
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction
-                                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                  onClick={() => handleDeleteStudent(s.id)}
-                                >
-                                  Delete
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredStudents.length === 0 ? (
+                      <TableRow>
+                        <TableCell
+                          colSpan={6}
+                          className="text-center py-8 text-muted-foreground"
+                        >
+                          {hasStudentFilters
+                            ? "No students match your search criteria."
+                            : 'No student profiles or records found yet. Students appear here as they register or when you click "Import Excel".'}
                         </TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
+                    ) : (
+                      filteredStudents.map((s) => {
+                        const studentDetailUrl = `/admin/students/${encodeURIComponent(s.id)}`;
+                        const initials = (s.full_name || "ST")
+                          .split(" ")
+                          .map((n) => n[0])
+                          .join("")
+                          .toUpperCase()
+                          .slice(0, 2);
+                        return (
+                          <TableRow
+                            key={s.id}
+                            onClick={() => navigate(studentDetailUrl)}
+                            className="cursor-pointer transition-colors hover:bg-muted/40"
+                          >
+                            <TableCell>
+                              <div className="flex items-center gap-3 min-w-[200px]">
+                                <Avatar className="h-9 w-9 border">
+                                  <AvatarImage
+                                    src={s.avatar_url || undefined}
+                                    className="object-cover"
+                                  />
+                                  <AvatarFallback className="text-xs font-semibold bg-primary/10 text-primary">
+                                    {initials}
+                                  </AvatarFallback>
+                                </Avatar>
+                                <div className="min-w-0">
+                                  <div className="font-medium truncate">
+                                    {s.full_name || "—"}
+                                  </div>
+                                  <div className="text-[11px] text-muted-foreground truncate">
+                                    {s.roll_number ? (
+                                      <span className="font-mono text-primary mr-1.5">
+                                        {s.roll_number}
+                                      </span>
+                                    ) : null}
+                                    {s.email ||
+                                      (s.source === "directory"
+                                        ? "Directory record"
+                                        : "Registered user")}
+                                  </div>
+                                </div>
+                              </div>
+                            </TableCell>
+                            <TableCell className="text-sm max-w-[200px]">
+                              <div className="truncate">
+                                {s.department || "—"}
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                {s.year ? `Year ${s.year}` : "Year not set"}
+                              </div>
+                            </TableCell>
+                            <TableCell className="max-w-[240px]">
+                              {Array.isArray(s.skills) &&
+                              s.skills.length > 0 ? (
+                                <div className="flex flex-wrap gap-1">
+                                  {s.skills.slice(0, 3).map((skill) => (
+                                    <span
+                                      key={skill}
+                                      className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium"
+                                    >
+                                      {skill}
+                                    </span>
+                                  ))}
+                                  {s.skills.length > 3 && (
+                                    <span className="text-[11px] text-muted-foreground">
+                                      +{s.skills.length - 3}
+                                    </span>
+                                  )}
+                                </div>
+                              ) : (
+                                <span className="text-xs text-muted-foreground truncate block">
+                                  {s.bio || "—"}
+                                </span>
+                              )}
+                            </TableCell>
+                            <TableCell className="whitespace-nowrap">
+                              <Badge
+                                variant="outline"
+                                className="text-xs font-medium"
+                              >
+                                {s.tracking?.profileCompletion ?? 0}% (
+                                {s.tracking?.completedFieldsCount ?? 0}/
+                                {s.tracking?.totalFieldsCount ?? 10})
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="whitespace-nowrap">
+                              <div className="flex items-center gap-1.5">
+                                <TrendingUp className="h-3.5 w-3.5 text-primary" />
+                                <span className="font-semibold text-sm tabular-nums">
+                                  {s.tracking?.performanceScore ?? 0}/100
+                                </span>
+                                <Badge
+                                  variant="secondary"
+                                  className="text-[10px]"
+                                >
+                                  {s.tracking?.performanceTier ||
+                                    "Needs Attention"}
+                                </Badge>
+                              </div>
+                            </TableCell>
+                            <TableCell
+                              className="text-right whitespace-nowrap"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <div className="inline-flex items-center gap-1">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="h-7 text-xs px-2.5"
+                                  onClick={() => navigate(studentDetailUrl)}
+                                >
+                                  Profile &amp; Track
+                                </Button>
+                                {s.student_id && (
+                                  <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                                        title="Delete Directory Record"
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                      <AlertDialogHeader>
+                                        <AlertDialogTitle>
+                                          Delete "{s.full_name}" (
+                                          {s.roll_number})?
+                                        </AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                          This will remove this student
+                                          directory record from Student Search.
+                                        </AlertDialogDescription>
+                                      </AlertDialogHeader>
+                                      <AlertDialogFooter>
+                                        <AlertDialogCancel>
+                                          Cancel
+                                        </AlertDialogCancel>
+                                        <AlertDialogAction
+                                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                          onClick={() =>
+                                            handleDeleteStudent(s.student_id)
+                                          }
+                                        >
+                                          Delete
+                                        </AlertDialogAction>
+                                      </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                  </AlertDialog>
+                                )}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
             </div>
           )}
         </TabsContent>
@@ -1300,6 +1659,31 @@ const AdminPanelPage = () => {
         onOpenChange={setIsImportStudentsOpen}
         onSuccess={() => {
           queryClient.invalidateQueries({ queryKey: ["admin-all-students"] });
+          queryClient.invalidateQueries({
+            queryKey: ["admin-student-tracking"],
+          });
+        }}
+      />
+
+      {/* ================= MODAL: CREATE STUDENT USER ================= */}
+      <AddUserDialog
+        open={isAddUserOpen}
+        onOpenChange={setIsAddUserOpen}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ["admin-all-profiles"] });
+          queryClient.invalidateQueries({ queryKey: ["admin-all-students"] });
+          queryClient.invalidateQueries({
+            queryKey: ["admin-student-tracking"],
+          });
+        }}
+      />
+
+      {/* ================= MODAL: ADD VISUAL REPRESENT ================= */}
+      <AddVisualRepresentDialog
+        open={isAddVisualOpen}
+        onOpenChange={setIsAddVisualOpen}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ["visual-represent-items"] });
         }}
       />
     </div>

@@ -425,7 +425,7 @@ export const LibraryPage = () => {
       {activeTab === "overview" ? (
         <div className="mb-7">
           <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">
-            Academic Library
+            Technical Bodies
           </h1>
           <div className="mt-1.5 h-1 w-10 rounded-full bg-indigo-600 dark:bg-indigo-400" />
           <p className="mt-3 text-sm sm:text-base text-muted-foreground">
@@ -435,7 +435,7 @@ export const LibraryPage = () => {
       ) : (
         <>
           <div>
-            <h1 className="font-display text-2xl font-bold">Academic Library</h1>
+            <h1 className="font-display text-2xl font-bold">Technical Bodies</h1>
           </div>
           <div>
             <Button
@@ -445,7 +445,7 @@ export const LibraryPage = () => {
               className="gap-1.5 text-muted-foreground hover:text-foreground -ml-2"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Back to Library
+              Back to Technical Bodies
             </Button>
           </div>
         </>

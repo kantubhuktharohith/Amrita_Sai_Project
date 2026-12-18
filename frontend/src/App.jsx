@@ -33,9 +33,12 @@ const SignupPage = lazy(() => import("./pages/SignupPage"));
 const AuthCallbackPage = lazy(() => import("./pages/AuthCallbackPage"));
 const TechNewsPage = lazy(() => import("./pages/TechNewsPage"));
 const AdminPanelPage = lazy(() => import("./pages/AdminPanelPage"));
+const AdminStudentDetailPage = lazy(() => import("./pages/AdminStudentDetailPage"));
 const CoursesPage = lazy(() => import("./pages/CoursesPage"));
 const CourseViewerPage = lazy(() => import("./pages/CourseViewerPage"));
 const GuidedLabsPage = lazy(() => import("./pages/GuidedLabsPage"));
+const VirtualLabsPage = lazy(() => import("./pages/VirtualLabsPage"));
+const VisualRepresentPage = lazy(() => import("./pages/VisualRepresentPage"));
 const TechmentClassPage = lazy(() => import("./pages/TechmentClassPage"));
 const AcademicsPage = lazy(() => import("./pages/AcademicsPage"));
 const ResourcesPage = lazy(() => import("./pages/ResourcesPage"));
@@ -58,7 +61,9 @@ const ROUTE_META = [
   { path: "/exam-papers", title: "Exam Papers Archive | Amrita Sai Interactive", desc: "Access previous year question papers and exam resources across engineering departments." },
   { path: "/courses", title: "Free Courses | Amrita Sai Interactive", desc: "Explore structured video courses and track your learning progress." },
   { path: "/guided-labs", title: "Guided Labs | Amrita Sai Interactive", desc: "Practice with interactive cloud sandboxes, AI notebooks, coding labs, and virtual electronics simulators." },
-  { path: "/library", title: "Digital Library | Amrita Sai Interactive", desc: "Discover reference textbooks, open-access digital repositories, and campus library resources." },
+  { path: "/virtual-labs", title: "Virtual Labs | Amrita Sai Interactive", desc: "Run engineering virtual labs, circuit simulators, IoT boards, and science experiments online." },
+  { path: "/visual-represent", title: "Visual Represent | Amrita Sai Interactive", desc: "Explore interactive visual diagrams, algorithm animations, and concept explainers." },
+  { path: "/technical-bodies", title: "Technical Bodies | Amrita Sai Interactive", desc: "Discover technical bodies, reference repositories, and campus resources." },
   { path: "/student-perks", title: "Student Email Perks & Free AI Tools | Amrita Sai Interactive", desc: "Explore free AI tools, cloud credits, developer packs, and software perks unlocked with your student email." },
   { path: "/tech-jobs", title: "Tech Jobs & Resume Matcher | Amrita Sai Interactive", desc: "Upload your resume to get matched tech job roles, skill gaps, and live software job openings." },
   { path: "/roadmaps", title: "Course & Career Roadmaps | Amrita Sai Interactive", desc: "Follow step-by-step developer and engineering career roadmaps." },
@@ -207,8 +212,9 @@ const AppContent = () => {
             >
               <Routes>
                 <Route path="/login" element={<LoginPage />} />
-                <Route path="/signup" element={<SignupPage />} />
-                <Route path="/auth/callback" element={<AuthCallbackPage />} />
+                <Route path="/signup" element={<Navigate to="/login" replace />} />
+                <Route path="/auth/callback" element={<Navigate to="/login" replace />} />
+                <Route path="/admin" element={<AdminPanelPage />} />
 
                 <Route element={<RequireAuth />}>
                   <Route path="/" element={<HomePage />} />
@@ -218,7 +224,10 @@ const AppContent = () => {
                   <Route path="/browse" element={<BrowsePage />} />
                   <Route path="/techment-class" element={<TechmentClassPage />} />
                   <Route path="/guided-labs" element={<GuidedLabsPage />} />
-                  <Route path="/library" element={<LibraryPage />} />
+                  <Route path="/virtual-labs" element={<VirtualLabsPage />} />
+                  <Route path="/visual-represent" element={<VisualRepresentPage />} />
+                  <Route path="/technical-bodies" element={<LibraryPage />} />
+                  <Route path="/library" element={<Navigate to="/technical-bodies" replace />} />
                   <Route path="/exam-papers" element={<BrowseExamPapersPage />} />
                   <Route path="/courses" element={<CoursesPage />} />
                   <Route path="/watch/:id" element={<CourseViewerPage />} />
@@ -242,7 +251,7 @@ const AppContent = () => {
                   <Route path="/tech-jobs" element={<TechJobsPage />} />
                   <Route path="/live-news" element={<TechNewsPage />} />
                   <Route path="/tech-news" element={<Navigate to="/live-news" replace />} />
-                  <Route path="/admin" element={<AdminPanelPage />} />
+                  <Route path="/admin/students/:studentId" element={<AdminStudentDetailPage />} />
                 </Route>
 
                 <Route path="*" element={<NotFound />} />

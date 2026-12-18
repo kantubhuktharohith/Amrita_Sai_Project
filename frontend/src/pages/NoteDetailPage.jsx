@@ -1,22 +1,19 @@
 import { useState, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Download,
-  Loader2,
-  Calendar,
-  Flag,
-} from "lucide-react";
+import { Download, Loader2, Calendar, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
 import { fetchNoteById } from "@/lib/noteQueries";
 import { InAppDocumentReader } from "@/components/InAppDocumentReader";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 
 const NoteDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [isFullscreen, setIsFullscreen] = useState(false);
   const readerRef = useRef(null);
 

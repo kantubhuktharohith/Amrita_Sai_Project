@@ -5,6 +5,13 @@ import { BookOpen, Search, CheckCircle2, Loader2, Play, ExternalLink, Youtube, C
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { coursesStore } from "@/lib/coursesStore";
 import { getYouTubeInfo } from "@/data/youtubeCourses";
 import { useAuth } from "@/contexts/AuthContext";
@@ -144,64 +151,49 @@ const CoursesPage = () => {
       </div>
 
 
-      {/* Separate Course Track Tabs: All vs NPTEL Video Courses */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-border/60 pb-3">
-        <Button
-          size="sm"
-          variant={courseTrack === "all" ? "default" : "outline"}
-          onClick={() => setCourseTrack("all")}
-          className={`text-xs rounded-xl ${
-            courseTrack === "all"
-              ? "bg-hero-gradient text-white border-transparent shadow-sm"
-              : ""
-          }`}
-        >
-          All Courses ({allCourses.length})
-        </Button>
-        <Button
-          size="sm"
-          variant={courseTrack === "nptel" ? "default" : "outline"}
-          onClick={() => setCourseTrack("nptel")}
-          className={`text-xs rounded-xl gap-1.5 ${
-            courseTrack === "nptel"
-              ? "bg-hero-gradient text-white border-transparent shadow-sm"
-              : ""
-          }`}
-        >
-          <Youtube className="h-3.5 w-3.5" />
-          NPTEL Video Courses ({nptelCount})
-        </Button>
-      </div>
-
-      {/* Department Filter Pills */}
-      <div className="flex flex-wrap gap-1.5 sm:gap-2">
-        <Button
-          size="sm"
-          variant={selectedDept === "All" ? "default" : "outline"}
-          onClick={() => setSelectedDept("All")}
-          className={`text-xs rounded-xl ${
-            selectedDept === "All"
-              ? "bg-hero-gradient text-white border-transparent shadow-sm"
-              : ""
-          }`}
-        >
-          All
-        </Button>
-        {BRANCH_PILLS.map((b) => (
+      {/* Course Track Tabs & Department Dropdown */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-3">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
-            key={b.value}
             size="sm"
-            variant={selectedDept === b.value ? "default" : "outline"}
-            onClick={() => setSelectedDept(b.value)}
+            variant={courseTrack === "all" ? "default" : "outline"}
+            onClick={() => setCourseTrack("all")}
             className={`text-xs rounded-xl ${
-              selectedDept === b.value
+              courseTrack === "all"
                 ? "bg-hero-gradient text-white border-transparent shadow-sm"
                 : ""
             }`}
           >
-            {b.label}
+            All Courses ({allCourses.length})
           </Button>
-        ))}
+          <Button
+            size="sm"
+            variant={courseTrack === "nptel" ? "default" : "outline"}
+            onClick={() => setCourseTrack("nptel")}
+            className={`text-xs rounded-xl gap-1.5 ${
+              courseTrack === "nptel"
+                ? "bg-hero-gradient text-white border-transparent shadow-sm"
+                : ""
+            }`}
+          >
+            <Youtube className="h-3.5 w-3.5" />
+            NPTEL Video Courses ({nptelCount})
+          </Button>
+        </div>
+
+        <Select value={selectedDept} onValueChange={setSelectedDept}>
+          <SelectTrigger className="w-full sm:w-64 h-9 text-xs bg-card">
+            <SelectValue placeholder="All Departments" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="All">All Departments</SelectItem>
+            {BRANCH_PILLS.map((b) => (
+              <SelectItem key={b.value} value={b.value}>
+                {b.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Course Grid */}

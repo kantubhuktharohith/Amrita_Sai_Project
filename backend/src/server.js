@@ -19,6 +19,7 @@ import newsRouter from "./routes/news.js";
 import coursesRouter from "./routes/courses.js";
 import libraryRouter from "./routes/library.js";
 import studentPerksRouter from "./routes/studentPerks.js";
+import visualRepresentRouter from "./routes/visualRepresent.js";
 
 dotenv.config();
 
@@ -108,6 +109,7 @@ app.use("/api/roadmaps", careerRouter);
 app.use("/api/courses", coursesRouter);
 app.use("/api/library", libraryRouter);
 app.use("/api/student-perks", studentPerksRouter);
+app.use("/api/visual-represent", visualRepresentRouter);
 app.use("/api/profiles", profilesRouter);
 app.use("/api/news", newsRouter);
 
@@ -128,6 +130,7 @@ app.get("/", (_req, res) => {
       courses: "/api/courses",
       library: "/api/library",
       studentPerks: "/api/student-perks",
+      visualRepresent: "/api/visual-represent",
       profiles: "/api/profiles",
       news: "/api/news",
     },

@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
   full_name TEXT NOT NULL DEFAULT '',
+  email TEXT,
   department TEXT,
   year INTEGER,
   avatar_url TEXT,
@@ -52,7 +53,7 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  INSERT INTO public.profiles (user_id, full_name, avatar_url, department, year)
+  INSERT INTO public.profiles (user_id, full_name, email, avatar_url, department, year)
   VALUES (
     NEW.id,
     COALESCE(
@@ -60,6 +61,7 @@ BEGIN
       NEW.raw_user_meta_data->>'name',
       split_part(NEW.email, '@', 1)
     ),
+    NEW.email,
     COALESCE(
       NEW.raw_user_meta_data->>'avatar_url',
       NEW.raw_user_meta_data->>'picture',
@@ -69,6 +71,7 @@ BEGIN
     NULLIF(NEW.raw_user_meta_data->>'year', '')::integer
   )
   ON CONFLICT (user_id) DO UPDATE SET
+    email = COALESCE(EXCLUDED.email, public.profiles.email),
     full_name = CASE 
       WHEN public.profiles.full_name = '' OR public.profiles.full_name IS NULL 
       THEN EXCLUDED.full_name 
@@ -238,6 +241,40 @@ CREATE POLICY "Authenticated users can insert comments" ON public.comments FOR I
 CREATE POLICY "Users can update their own comments" ON public.comments FOR UPDATE TO authenticated USING (auth.uid() = user_id);
 CREATE POLICY "Users can delete their own comments" ON public.comments FOR DELETE TO authenticated USING (auth.uid() = user_id);
 
+-- 7. STUDENT ACTIVITY TABLE (Courses, Study Time, Mock Interviews, Note Downloads)
+CREATE TABLE IF NOT EXISTS public.student_activity (
+  id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
+  course_progress JSONB NOT NULL DEFAULT '{}'::jsonb,
+  interview_history JSONB NOT NULL DEFAULT '[]'::jsonb,
+  note_downloads JSONB NOT NULL DEFAULT '{"totalDownloads":0,"noteIds":[]}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.student_activity ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Anyone can view student activity" ON public.student_activity;
+CREATE POLICY "Anyone can view student activity"
+  ON public.student_activity FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Users can insert their own activity" ON public.student_activity;
+CREATE POLICY "Users can insert their own activity"
+  ON public.student_activity FOR INSERT TO authenticated
+  WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can update their own activity" ON public.student_activity;
+CREATE POLICY "Users can update their own activity"
+  ON public.student_activity FOR UPDATE TO authenticated
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+DROP TRIGGER IF EXISTS update_student_activity_updated_at ON public.student_activity;
+CREATE TRIGGER update_student_activity_updated_at
+  BEFORE UPDATE ON public.student_activity
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
 -- ==========================================================
 -- 8. COURSES, ROADMAPS, AND LIBRARY ITEMS
 -- ==========================================================
@@ -380,4 +417,37 @@ CREATE POLICY "Users can delete own storage objects"
   USING (
     bucket_id IN ('notes', 'exam-papers', 'avatars')
     AND (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+-- ============================================================
+-- VISUAL REPRESENTATIONS TABLE
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.visual_representations (
+  id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
+  title TEXT NOT NULL,
+  url TEXT NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.visual_representations ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Visual representations are viewable by everyone" ON public.visual_representations;
+CREATE POLICY "Visual representations are viewable by everyone"
+  ON public.visual_representations FOR SELECT
+  USING (true);
+
+DROP POLICY IF EXISTS "Admins can manage visual representations" ON public.visual_representations;
+CREATE POLICY "Admins can manage visual representations"
+  ON public.visual_representations FOR ALL
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.user_roles ur
+      WHERE ur.user_id = auth.uid() AND ur.role = 'admin'
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.user_roles ur
+      WHERE ur.user_id = auth.uid() AND ur.role = 'admin'
+    )
   );

@@ -9,8 +9,22 @@ import { getInterviewHistory } from "@/lib/mockInterviewHistory";
 import { getUserNoteDownloads } from "@/lib/noteDownloadHistory";
 import DailyStreakCard from "@/components/DailyStreakCard";
 import { toast } from "sonner";
-import { Clock, BookOpen, GraduationCap, Sparkles, Play, Bot } from "lucide-react";
+import {
+  Clock,
+  BookOpen,
+  GraduationCap,
+  Sparkles,
+  Play,
+  Bot,
+  ArrowRight,
+  CheckCircle2,
+  Circle,
+  TrendingUp,
+  BarChart3,
+  FileText,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const AnalysisPage = () => {
   const { user } = useAuth();
@@ -20,14 +34,14 @@ const AnalysisPage = () => {
     user?.user_metadata?.full_name ||
     (user?.email ? user.email.split("@")[0] : "Student");
 
-  const { data: statsData } = useQuery({
+  const { data: statsData, isLoading: isStatsLoading } = useQuery({
     queryKey: ["app-stats"],
     queryFn: () => api.getStats(),
     staleTime: 60 * 1000,
   });
   const stats = statsData?.data || { totalNotes: 0 };
 
-  const { data: dbCourses = [] } = useQuery({
+  const { data: dbCourses = [], isLoading: isCoursesLoading } = useQuery({
     queryKey: ["database-courses"],
     queryFn: () => coursesStore.fetchCourses(),
     placeholderData: () => coursesStore.getCourses(),
@@ -46,9 +60,22 @@ const AnalysisPage = () => {
   );
 
   useEffect(() => {
-    setProgressMap(getAllCourseProgress(user?.id));
-    setInterviewHistory(getInterviewHistory(user?.id));
-    setNoteDownloads(getUserNoteDownloads());
+    const progress = getAllCourseProgress(user?.id);
+    const interviews = getInterviewHistory(user?.id);
+    const downloads = getUserNoteDownloads();
+    setProgressMap(progress);
+    setInterviewHistory(interviews);
+    setNoteDownloads(downloads);
+
+    if (user?.id) {
+      api.profiles
+        .syncActivity(user.id, {
+          courseProgress: progress,
+          interviewHistory: interviews,
+          noteDownloads: downloads,
+        })
+        .catch(() => {});
+    }
   }, [user?.id]);
 
   const enrolledCourses = useMemo(() => {
@@ -89,8 +116,22 @@ const AnalysisPage = () => {
   };
 
   const recommendedCourses = useMemo(() => {
-    return allCourses.slice(0, 3);
-  }, [allCourses]);
+    const unenrolled = allCourses.filter((c) => !progressMap[c.id]?.enrolled);
+    return (unenrolled.length > 0 ? unenrolled : allCourses).slice(0, 3);
+  }, [allCourses, progressMap]);
+
+  const studyBreakdownCourses = useMemo(() => {
+    return [...enrolledCourses]
+      .sort((a, b) => (b.progress.studySeconds || 0) - (a.progress.studySeconds || 0))
+      .slice(0, 4);
+  }, [enrolledCourses]);
+
+  const maxCourseStudySeconds = useMemo(() => {
+    return Math.max(
+      1,
+      ...studyBreakdownCourses.map((c) => Number(c.progress.studySeconds) || 0)
+    );
+  }, [studyBreakdownCourses]);
 
   const averageInterviewScore = useMemo(() => {
     if (interviewHistory.length === 0) return 0;
@@ -103,6 +144,42 @@ const AnalysisPage = () => {
 
   const latestReadiness = interviewHistory[0]?.readinessLevel || "Ready to start";
 
+  const readinessChecklist = useMemo(() => {
+    const items = [
+      {
+        label: "Enroll in a course",
+        done: enrolledCourses.length > 0,
+        to: "/courses",
+      },
+      {
+        label: "Complete a course",
+        done: completedCoursesCount > 0,
+        to: "/courses",
+      },
+      {
+        label: "Download study notes",
+        done: noteDownloads.totalDownloads > 0,
+        to: "/browse",
+      },
+      {
+        label: "Complete a mock interview",
+        done: interviewHistory.length > 0,
+        to: "/ai-tools?tab=mock-interview",
+      },
+    ];
+    const doneCount = items.filter((i) => i.done).length;
+    return {
+      items,
+      doneCount,
+      percent: Math.round((doneCount / items.length) * 100),
+    };
+  }, [
+    enrolledCourses.length,
+    completedCoursesCount,
+    noteDownloads.totalDownloads,
+    interviewHistory.length,
+  ]);
+
   const statCards = [
     {
       title: "FREE COURSES",
@@ -111,6 +188,8 @@ const AnalysisPage = () => {
       icon: BookOpen,
       color: "text-emerald-600 dark:text-emerald-400",
       bg: "bg-emerald-500/10",
+      to: "/courses",
+      loading: isCoursesLoading && allCourses.length === 0,
     },
     {
       title: "NOTES REPOSITORY",
@@ -119,6 +198,8 @@ const AnalysisPage = () => {
       icon: GraduationCap,
       color: "text-blue-600 dark:text-blue-400",
       bg: "bg-blue-500/10",
+      to: "/browse",
+      loading: isStatsLoading,
     },
     {
       title: "INTERVIEW ANALYSIS",
@@ -133,6 +214,8 @@ const AnalysisPage = () => {
       icon: Bot,
       color: "text-amber-600 dark:text-amber-400",
       bg: "bg-amber-500/10",
+      to: "/ai-tools?tab=mock-interview",
+      loading: false,
     },
     {
       title: "COURSE STUDY TIME",
@@ -144,6 +227,8 @@ const AnalysisPage = () => {
       icon: Clock,
       color: "text-purple-600 dark:text-purple-400",
       bg: "bg-purple-500/10",
+      to: "#study-breakdown",
+      loading: false,
     },
   ];
 
@@ -158,7 +243,7 @@ const AnalysisPage = () => {
             Welcome back, {studentName}
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Track your enrolled YouTube courses, study hours, and topic completion progress.
+            Track your enrolled courses, study hours, downloaded notes, and AI mock interview readiness.
           </p>
           <div className="pt-2 flex flex-wrap gap-2.5">
             <Link to="/courses">
@@ -171,31 +256,59 @@ const AnalysisPage = () => {
                 Browse Notes
               </Button>
             </Link>
+            <Link to="/ai-tools?tab=mock-interview">
+              <Button size="sm" variant="outline" className="text-xs gap-1.5">
+                <Bot className="h-3.5 w-3.5" />
+                AI Mock Interview
+              </Button>
+            </Link>
+            <Link to="/ai-tools?tab=resume-builder">
+              <Button size="sm" variant="ghost" className="text-xs gap-1.5">
+                <FileText className="h-3.5 w-3.5" />
+                Resume Builder
+              </Button>
+            </Link>
           </div>
         </div>
       </div>
 
       {/* ================= 4 STAT METRICS ================= */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {statCards.map((card) => (
-          <div
-            key={card.title}
-            className="rounded-2xl border border-border/70 bg-card p-5 shadow-xs flex items-start justify-between animate-fade-in"
-          >
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                {card.title}
-              </span>
-              <p className="text-2xl font-bold text-foreground font-display">
-                {card.value}
-              </p>
-              <p className="text-[11px] text-muted-foreground">{card.subtext}</p>
+        {statCards.map((card) => {
+          const content = (
+            <div className="group rounded-2xl border border-border/70 bg-card p-5 shadow-xs hover:shadow-md hover:border-primary/30 transition-all flex items-start justify-between animate-fade-in h-full">
+              <div className="space-y-1 min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  {card.title}
+                </span>
+                {card.loading ? (
+                  <Skeleton className="h-7 w-28 my-1" />
+                ) : (
+                  <p className="text-2xl font-bold text-foreground font-display truncate">
+                    {card.value}
+                  </p>
+                )}
+                <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+                  <span className="truncate">{card.subtext}</span>
+                  <ArrowRight className="h-3 w-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
+                </p>
+              </div>
+              <div className={`p-2.5 rounded-xl shrink-0 ${card.bg} ${card.color}`}>
+                <card.icon className="h-5 w-5" />
+              </div>
             </div>
-            <div className={`p-2.5 rounded-xl ${card.bg} ${card.color}`}>
-              <card.icon className="h-5 w-5" />
-            </div>
-          </div>
-        ))}
+          );
+
+          return card.to.startsWith("#") ? (
+            <a key={card.title} href={card.to} className="block">
+              {content}
+            </a>
+          ) : (
+            <Link key={card.title} to={card.to} className="block">
+              {content}
+            </Link>
+          );
+        })}
       </div>
 
       {/* ================= TWO COLUMN LAYOUT: COURSES & ACTIVITY ================= */}
@@ -281,6 +394,152 @@ const AnalysisPage = () => {
             )}
           </div>
 
+          {/* Study Time by Course Breakdown */}
+          <div
+            id="study-breakdown"
+            className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg font-bold text-foreground flex items-center gap-2">
+                  <BarChart3 className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                  Study Time by Course
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Distribution of your study hours across enrolled courses.
+                </p>
+              </div>
+              <span className="text-xs font-semibold text-muted-foreground">
+                Total: {formatStudyHours(totalStudySeconds)}
+              </span>
+            </div>
+
+            {studyBreakdownCourses.length > 0 ? (
+              <div className="space-y-3">
+                {studyBreakdownCourses.map((course) => {
+                  const secs = Number(course.progress.studySeconds) || 0;
+                  const barWidth =
+                    totalStudySeconds > 0
+                      ? Math.max(6, Math.round((secs / maxCourseStudySeconds) * 100))
+                      : 0;
+                  return (
+                    <div key={course.id} className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-foreground truncate">
+                          {course.title}
+                        </span>
+                        <span className="text-muted-foreground shrink-0">
+                          {formatStudyHours(secs)} • {course.progress.completedTopics}/{course.progress.totalTopics} topics
+                        </span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-purple-600 dark:bg-purple-400 transition-all duration-300"
+                          style={{ width: `${barWidth}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-border/80 p-6 text-center text-xs text-muted-foreground">
+                Enroll and watch a course to see your study time breakdown here.
+              </div>
+            )}
+          </div>
+
+          {/* Interview Analysis & Score Trend */}
+          <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg font-bold text-foreground flex items-center gap-2">
+                  <TrendingUp className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                  Mock Interview Analysis
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Recent AI mock interview scores and readiness progression.
+                </p>
+              </div>
+              <Link to="/ai-tools?tab=mock-interview">
+                <Button size="sm" variant="outline" className="text-xs h-8 gap-1.5">
+                  <Bot className="h-3.5 w-3.5" />
+                  Practice Interview
+                </Button>
+              </Link>
+            </div>
+
+            {interviewHistory.length > 0 ? (
+              <div className="space-y-4">
+                <div className="flex items-end gap-2 h-24 rounded-xl border border-border/60 bg-muted/20 p-3">
+                  {interviewHistory
+                    .slice(0, 6)
+                    .reverse()
+                    .map((session) => {
+                      const score = Math.max(0, Math.min(100, Number(session.overallScore) || 0));
+                      return (
+                        <div
+                          key={session.id}
+                          className="flex-1 flex flex-col items-center justify-end gap-1 h-full"
+                          title={`${session.targetRole}: ${score}/100`}
+                        >
+                          <span className="text-[10px] font-bold text-foreground">
+                            {score}
+                          </span>
+                          <div className="w-full max-w-[32px] flex-1 flex items-end">
+                            <div
+                              className="w-full rounded-t-md bg-amber-500/80 dark:bg-amber-400/80 transition-all duration-300"
+                              style={{ height: `${Math.max(12, score)}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+
+                <div className="divide-y divide-border/60">
+                  {interviewHistory.slice(0, 3).map((session, idx) => (
+                    <div
+                      key={session.id}
+                      className={`flex items-center justify-between gap-3 ${
+                        idx > 0 ? "pt-3" : ""
+                      } ${idx < Math.min(3, interviewHistory.length) - 1 ? "pb-3" : ""}`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-foreground truncate">
+                          {session.targetRole}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {session.interviewType} • {session.difficulty} •{" "}
+                          {new Date(session.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className="text-sm font-bold text-foreground">
+                          {session.overallScore}/100
+                        </p>
+                        <p className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
+                          {session.readinessLevel}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-border/80 p-6 text-center space-y-2.5">
+                <p className="text-xs text-muted-foreground">
+                  No mock interviews completed yet. Practice coding, system design, or behavioral rounds to track your readiness score.
+                </p>
+                <Link to="/ai-tools?tab=mock-interview" className="inline-block">
+                  <Button size="sm" variant="outline" className="text-xs">
+                    Start Your First Mock Interview
+                  </Button>
+                </Link>
+              </div>
+            )}
+          </div>
+
           {/* Daily Study Streak Heatmap */}
           <DailyStreakCard userId={user?.id} interviewHistory={interviewHistory} />
         </div>
@@ -351,6 +610,52 @@ const AnalysisPage = () => {
                 Explore All Courses
               </Button>
             </Link>
+          </div>
+
+          {/* Placement & Study Readiness Checklist */}
+          <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-3.5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-display text-base font-bold text-foreground">
+                  Placement &amp; Study Readiness
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Key milestones across courses, notes &amp; interviews
+                </p>
+              </div>
+              <span className="text-xs font-bold text-primary">
+                {readinessChecklist.percent}%
+              </span>
+            </div>
+
+            <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
+              <div
+                className="bg-primary h-1.5 rounded-full transition-all duration-500"
+                style={{ width: `${readinessChecklist.percent}%` }}
+              />
+            </div>
+
+            <div className="space-y-2 pt-1">
+              {readinessChecklist.items.map((item) => (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs hover:bg-muted/60 transition-colors"
+                >
+                  <span className="flex items-center gap-2 text-foreground font-medium">
+                    {item.done ? (
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    ) : (
+                      <Circle className="h-4 w-4 text-muted-foreground shrink-0" />
+                    )}
+                    <span className={item.done ? "line-through text-muted-foreground" : ""}>
+                      {item.label}
+                    </span>
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                </Link>
+              ))}
+            </div>
           </div>
 
           <div className="rounded-2xl border border-emerald-200/70 dark:border-emerald-800/40 bg-emerald-50/60 dark:bg-emerald-950/20 p-5 space-y-2.5">

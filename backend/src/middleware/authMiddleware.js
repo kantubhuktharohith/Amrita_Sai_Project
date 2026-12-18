@@ -1,4 +1,9 @@
 import { supabase } from '../services/supabase.js';
+import {
+    getCollegeEmailErrorMessage,
+    isAllowedEmailOrAdmin,
+    isUserAdmin,
+} from '../utils/collegeEmail.js';
 /**
  * Middleware that requires a valid Supabase JWT.
  * Returns 401 if token is missing or invalid.
@@ -19,6 +24,13 @@ export const requireAuth = async (req, res, next) => {
             req.resume();
             return res.status(401).json({ success: false, error: 'Invalid or expired token' });
         }
+        if (!(await isAllowedEmailOrAdmin(user))) {
+            req.resume();
+            return res.status(403).json({
+                success: false,
+                error: getCollegeEmailErrorMessage(),
+            });
+        }
         req.user = {
             id: user.id,
             email: user.email,
@@ -38,13 +50,12 @@ export const requireAdmin = async (req, res, next) => {
         return res.status(401).json({ success: false, error: 'Authentication required' });
     }
     try {
-        const { data, error } = await supabase
-            .from('user_roles')
-            .select('role')
-            .eq('user_id', req.user.id)
-            .eq('role', 'admin')
-            .maybeSingle();
-        if (error || !data) {
+        const allowed = await isUserAdmin(
+            req.user.id,
+            req.headers.authorization,
+            req.user.email
+        );
+        if (!allowed) {
             return res.status(403).json({ success: false, error: 'Admin access required' });
         }
         req.user.role = 'admin';

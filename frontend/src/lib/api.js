@@ -263,6 +263,12 @@ export const api = {
         method: "PUT",
         body: JSON.stringify(data),
       }),
+    getActivity: (userId) => request(`/profiles/${userId}/activity`),
+    syncActivity: (userId, data) =>
+      request(`/profiles/${userId}/activity`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
   },
 
   // Admin API
@@ -279,6 +285,7 @@ export const api = {
         body: JSON.stringify({ status }),
       }),
     getStudents: () => request("/admin/students"),
+    getStudentTracking: () => request("/admin/student-tracking"),
     createStudent: (data) =>
       request("/admin/students", {
         method: "POST",
@@ -294,6 +301,23 @@ export const api = {
     },
     deleteStudent: (id) =>
       request(`/admin/students/${id}`, { method: "DELETE" }),
+    createUser: (data) =>
+      request("/admin/create-user", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+  },
+
+  // Visual Represent API
+  visualRepresent: {
+    list: () => request("/visual-represent"),
+    create: (data) =>
+      request("/visual-represent", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    delete: (id) =>
+      request(`/visual-represent/${id}`, { method: "DELETE" }),
   },
 
   // Career & Roadmaps API

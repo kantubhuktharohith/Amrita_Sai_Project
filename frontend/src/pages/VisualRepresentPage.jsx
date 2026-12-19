@@ -62,7 +62,7 @@ const VisualCard = ({ item }) => {
           <img
             src={screenshotUrl}
             alt={item.title}
-            className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+            className="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.02]"
             loading="lazy"
             onError={() => setImgStage(faviconUrl ? "favicon" : "icon")}
           />

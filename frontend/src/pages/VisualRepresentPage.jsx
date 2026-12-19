@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { Input } from "@/components/ui/input";
 import {
-  ExternalLink,
   Globe,
   Loader2,
   Presentation,
@@ -50,12 +49,7 @@ const VisualCard = ({ item }) => {
     : "";
 
   return (
-    <a
-      href={item.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group flex flex-col rounded-2xl border bg-card overflow-hidden shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
+    <div className="group flex flex-col rounded-2xl border bg-card overflow-hidden shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
       {/* Website Preview Image */}
       <div className="relative aspect-video w-full overflow-hidden bg-muted/40 border-b flex items-center justify-center">
         {imgStage === "screenshot" ? (
@@ -67,48 +61,28 @@ const VisualCard = ({ item }) => {
             onError={() => setImgStage(faviconUrl ? "favicon" : "icon")}
           />
         ) : imgStage === "favicon" && faviconUrl ? (
-          <div className="flex flex-col items-center justify-center gap-2 p-4 bg-gradient-to-br from-primary/5 to-primary/15 w-full h-full">
+          <div className="flex flex-col items-center justify-center p-4 bg-gradient-to-br from-primary/5 to-primary/15 w-full h-full">
             <img
               src={faviconUrl}
-              alt={domain}
+              alt={item.title}
               className="h-12 w-12 rounded-xl shadow-xs bg-white p-1.5"
               onError={() => setImgStage("icon")}
             />
-            <span className="text-xs font-medium text-muted-foreground">
-              {domain}
-            </span>
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center gap-2 p-4 bg-gradient-to-br from-primary/5 to-primary/15 w-full h-full">
+          <div className="flex flex-col items-center justify-center p-4 bg-gradient-to-br from-primary/5 to-primary/15 w-full h-full">
             <Globe className="h-10 w-10 text-primary/60" aria-hidden="true" />
-            {domain && (
-              <span className="text-xs font-medium text-muted-foreground">
-                {domain}
-              </span>
-            )}
           </div>
         )}
       </div>
 
       {/* Card Body */}
-      <div className="p-4 flex items-center justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <h2 className="font-display text-base font-bold text-foreground leading-snug truncate group-hover:text-primary transition-colors">
-            {item.title}
-          </h2>
-          {domain && (
-            <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground max-w-full">
-              <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">{domain}</span>
-            </p>
-          )}
-        </div>
-        <ExternalLink
-          className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary transition-colors"
-          aria-hidden="true"
-        />
+      <div className="p-4">
+        <h2 className="font-display text-base font-bold text-foreground leading-snug truncate">
+          {item.title}
+        </h2>
       </div>
-    </a>
+    </div>
   );
 };
 

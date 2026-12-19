@@ -22,38 +22,6 @@ import { ImportStudentsDialog } from "@/components/admin/ImportStudentsDialog";
 import { AddUserDialog } from "@/components/admin/AddUserDialog";
 import { AddVisualRepresentDialog } from "@/components/admin/AddVisualRepresentDialog";
 import { DEPARTMENTS } from "@/components/admin/adminConstants";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import {
   Loader2,
   Trash2,
@@ -110,6 +78,7 @@ const AdminPanelPage = () => {
   const [isImportStudentsOpen, setIsImportStudentsOpen] = useState(false);
   const [isAddUserOpen, setIsAddUserOpen] = useState(false);
   const [isAddVisualOpen, setIsAddVisualOpen] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [studentSearch, setStudentSearch] = useState("");
   const [studentDeptFilter, setStudentDeptFilter] = useState("all");
   const [studentYearFilter, setStudentYearFilter] = useState("all");
@@ -484,33 +453,33 @@ const AdminPanelPage = () => {
 
             <form onSubmit={handleAdminLogin} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="admin-id" className="text-sm font-medium">
+                <label htmlFor="admin-id" className="text-sm font-medium leading-none">
                   Admin ID / Email
-                </Label>
-                <Input
+                </label>
+                <input
                   id="admin-id"
                   type="text"
                   placeholder="Enter admin email or ID"
                   value={adminId}
                   onChange={(e) => setAdminId(e.target.value)}
-                  className="h-10"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                   autoFocus
                   required
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="admin-password" className="text-sm font-medium">
+                <label htmlFor="admin-password" className="text-sm font-medium leading-none">
                   Password
-                </Label>
+                </label>
                 <div className="relative">
-                  <Input
+                  <input
                     id="admin-password"
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter password"
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
-                    className="h-10 pr-10"
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                     required
                   />
                   <button
@@ -533,10 +502,10 @@ const AdminPanelPage = () => {
                 </p>
               )}
 
-              <Button
+              <button
                 type="submit"
                 disabled={isLoggingIn}
-                className="w-full bg-hero-gradient text-white font-semibold h-10"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 px-4 py-2 w-full bg-hero-gradient text-white font-semibold h-10"
               >
                 {isLoggingIn ? (
                   <>
@@ -549,7 +518,7 @@ const AdminPanelPage = () => {
                     Login to Admin Panel
                   </>
                 )}
-              </Button>
+              </button>
             </form>
 
             <div className="text-center">
@@ -584,18 +553,25 @@ const AdminPanelPage = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            variant={activeTab === "student-search" ? "default" : "outline"}
-            size="sm"
+          <button
+            type="button"
             onClick={() => handleTabChange("student-search")}
-            className="gap-1.5"
+            className={`inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 rounded-md px-3 gap-1.5 ${
+              activeTab === "student-search"
+                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
+            }`}
           >
             <Search className="h-3.5 w-3.5" />
             Student Search
-          </Button>
-          <Button variant="outline" size="sm" onClick={handleAdminLogout}>
+          </button>
+          <button
+            type="button"
+            onClick={handleAdminLogout}
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3"
+          >
             Logout
-          </Button>
+          </button>
         </div>
       </div>
 
@@ -640,963 +616,915 @@ const AdminPanelPage = () => {
       </div>
 
       {/* Main Tabs */}
-      <Tabs value={activeTab} onValueChange={handleTabChange}>
-        <TabsList className="mb-6 flex-wrap h-auto min-h-10 gap-1 justify-start">
-          <TabsTrigger value="notes">All Notes ({allNotes.length})</TabsTrigger>
-          <TabsTrigger value="papers">
-            All Papers ({allPapers.length})
-          </TabsTrigger>
-          <TabsTrigger value="courses">
-            Courses ({coursesList.length})
-          </TabsTrigger>
-          <TabsTrigger value="roadmaps">
-            Roadmaps ({roadmapsList.length})
-          </TabsTrigger>
-          <TabsTrigger value="library">
-            Library ({libraryList.length})
-          </TabsTrigger>
-          <TabsTrigger value="student-perks">
-            Student Perks ({perksList.length})
-          </TabsTrigger>
-          <TabsTrigger value="visual-represent">
-            Visual Represent ({visualRepresentList.length})
-          </TabsTrigger>
-          <TabsTrigger value="student-search">
-            Student Search ({trackedStudents.length})
-          </TabsTrigger>
-          <TabsTrigger value="users">Users ({allProfiles.length})</TabsTrigger>
-        </TabsList>
+      <div>
+        <div
+          role="tablist"
+          className="inline-flex items-center rounded-md bg-muted p-1 text-muted-foreground mb-6 flex-wrap h-auto min-h-10 gap-1 justify-start"
+        >
+          {[
+            { value: "notes", label: `All Notes (${allNotes.length})` },
+            { value: "papers", label: `All Papers (${allPapers.length})` },
+            { value: "courses", label: `Courses (${coursesList.length})` },
+            { value: "roadmaps", label: `Roadmaps (${roadmapsList.length})` },
+            { value: "library", label: `Library (${libraryList.length})` },
+            { value: "student-perks", label: `Student Perks (${perksList.length})` },
+            { value: "visual-represent", label: `Visual Represent (${visualRepresentList.length})` },
+            { value: "student-search", label: `Student Search (${trackedStudents.length})` },
+            { value: "users", label: `Users (${allProfiles.length})` },
+          ].map((tab) => (
+            <button
+              key={tab.value}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.value}
+              onClick={() => handleTabChange(tab.value)}
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                activeTab === tab.value
+                  ? "bg-background text-foreground shadow-sm"
+                  : "hover:text-foreground"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
         {/* All Notes Tab */}
-        <TabsContent value="notes" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Uploaded Study Notes</h2>
-            <Button
-              size="sm"
-              onClick={() => setIsAddNoteOpen(true)}
-              className="gap-1.5"
-            >
-              <Plus className="h-4 w-4" /> Upload Note
-            </Button>
+        {activeTab === "notes" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold">Uploaded Study Notes</h2>
+              <button
+                type="button"
+                onClick={() => setIsAddNoteOpen(true)}
+                className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
+              >
+                <Plus className="h-4 w-4" /> Upload Note
+              </button>
+            </div>
+            {notesLoading ? (
+              <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+            ) : (
+              <ContentTable
+                items={allNotes}
+                type="notes"
+                onDelete={handleDeleteNote}
+              />
+            )}
           </div>
-          {notesLoading ? (
-            <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
-          ) : (
-            <ContentTable
-              items={allNotes}
-              type="notes"
-              onDelete={handleDeleteNote}
-            />
-          )}
-        </TabsContent>
+        )}
 
         {/* All Papers Tab */}
-        <TabsContent value="papers" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Previous Exam Papers</h2>
-            <Button
-              size="sm"
-              onClick={() => setIsAddPaperOpen(true)}
-              className="gap-1.5"
-            >
-              <Plus className="h-4 w-4" /> Upload Exam Paper
-            </Button>
+        {activeTab === "papers" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold">Previous Exam Papers</h2>
+              <button
+                type="button"
+                onClick={() => setIsAddPaperOpen(true)}
+                className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
+              >
+                <Plus className="h-4 w-4" /> Upload Exam Paper
+              </button>
+            </div>
+            {papersLoading ? (
+              <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+            ) : (
+              <ContentTable
+                items={allPapers}
+                type="papers"
+                onDelete={handleDeletePaper}
+              />
+            )}
           </div>
-          {papersLoading ? (
-            <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
-          ) : (
-            <ContentTable
-              items={allPapers}
-              type="papers"
-              onDelete={handleDeletePaper}
-            />
-          )}
-        </TabsContent>
+        )}
 
         {/* Courses Tab */}
-        <TabsContent value="courses" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-lg font-semibold">
-                Curriculum & Technical Courses
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Select &quot;NPTEL Video Course&quot; as the level when adding a
-                course to list it under NPTEL Video Courses.
-              </p>
+        {activeTab === "courses" && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-semibold">
+                  Curriculum & Technical Courses
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Select &quot;NPTEL Video Course&quot; as the level when adding a
+                  course to list it under NPTEL Video Courses.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAddCourseOpen(true)}
+                className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
+              >
+                <Plus className="h-4 w-4" /> Add New Course
+              </button>
             </div>
-            <Button
-              size="sm"
-              onClick={() => setIsAddCourseOpen(true)}
-              className="gap-1.5"
-            >
-              <Plus className="h-4 w-4" /> Add New Course
-            </Button>
+            <div className="overflow-x-auto rounded-lg border">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b transition-colors hover:bg-muted/50">
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Course Code</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Title</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Department</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Semester</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Level</th>
+                    <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {coursesList.map((c) => (
+                    <tr key={c.id} className="border-b transition-colors hover:bg-muted/50">
+                      <td className="p-4 align-middle font-mono font-semibold text-primary">
+                        {c.code || "—"}
+                      </td>
+                      <td className="p-4 align-middle font-medium max-w-[220px] truncate">
+                        {c.title}
+                      </td>
+                      <td className="p-4 align-middle text-sm max-w-[200px] truncate">
+                        {c.dept}
+                      </td>
+                      <td className="p-4 align-middle text-sm">
+                        {c.semester ? `Sem ${c.semester}` : "—"}
+                      </td>
+                      <td className="p-4 align-middle">
+                        <span
+                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                            `${c.title || ""} ${c.provider || ""} ${c.level || ""}`
+                              .toLowerCase()
+                              .includes("nptel")
+                              ? "bg-primary/15 text-primary"
+                              : "bg-muted"
+                          }`}
+                        >
+                          {c.level || "Core"}
+                        </span>
+                      </td>
+                      <td className="p-4 align-middle text-right">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDeleteConfirm({
+                              title: `Delete "${c.title}"?`,
+                              description:
+                                "This will remove this course from the courses catalog.",
+                              destructive: false,
+                              onConfirm: () => handleDeleteCourse(c.id),
+                            })
+                          }
+                          className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 w-8 text-destructive hover:bg-destructive/10"
+                          title="Delete Course"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div className="overflow-x-auto rounded-lg border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Course Code</TableHead>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Department</TableHead>
-                  <TableHead>Semester</TableHead>
-                  <TableHead>Level</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {coursesList.map((c) => (
-                  <TableRow key={c.id}>
-                    <TableCell className="font-mono font-semibold text-primary">
-                      {c.code || "—"}
-                    </TableCell>
-                    <TableCell className="font-medium max-w-[220px] truncate">
-                      {c.title}
-                    </TableCell>
-                    <TableCell className="text-sm max-w-[200px] truncate">
-                      {c.dept}
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {c.semester ? `Sem ${c.semester}` : "—"}
-                    </TableCell>
-                    <TableCell>
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                          `${c.title || ""} ${c.provider || ""} ${c.level || ""}`
-                            .toLowerCase()
-                            .includes("nptel")
-                            ? "bg-primary/15 text-primary"
-                            : "bg-muted"
-                        }`}
-                      >
-                        {c.level || "Core"}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                            title="Delete Course"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>
-                              Delete "{c.title}"?
-                            </AlertDialogTitle>
-                            <AlertDialogDescription>
-                              This will remove this course from the courses
-                              catalog.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                              onClick={() => handleDeleteCourse(c.id)}
-                            >
-                              Delete
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </TabsContent>
+        )}
 
         {/* Roadmaps Tab */}
-        <TabsContent value="roadmaps" className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-semibold">
-                Career & Learning Roadmaps
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Generate real-time skills roadmaps via AI.
-              </p>
+        {activeTab === "roadmaps" && (
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold">
+                  Career & Learning Roadmaps
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Generate real-time skills roadmaps via AI.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAddRoadmapOpen(true)}
+                  className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5 text-xs bg-hero-gradient text-white"
+                >
+                  <Sparkles className="h-3.5 w-3.5" /> AI Generate Roadmap
+                </button>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                size="sm"
-                onClick={() => setIsAddRoadmapOpen(true)}
-                className="gap-1.5 text-xs bg-hero-gradient text-white"
-              >
-                <Sparkles className="h-3.5 w-3.5" /> AI Generate Roadmap
-              </Button>
-            </div>
-          </div>
-          <div className="overflow-x-auto rounded-lg border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Role Title</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Roadmap Steps</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {roadmapsList.map((r) => (
-                  <TableRow key={r.id}>
-                    <TableCell className="font-medium max-w-[220px] truncate">
-                      {r.title}
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      <span className="inline-flex rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">
-                        {r.category || "Engineering"}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {Array.isArray(r.roadmapSteps) &&
-                      r.roadmapSteps.length > 0 ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                          <Sparkles className="h-3 w-3" />{" "}
-                          {r.roadmapSteps.length} Steps
+            <div className="overflow-x-auto rounded-lg border">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b transition-colors hover:bg-muted/50">
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Role Title</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Category</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Roadmap Steps</th>
+                    <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {roadmapsList.map((r) => (
+                    <tr key={r.id} className="border-b transition-colors hover:bg-muted/50">
+                      <td className="p-4 align-middle font-medium max-w-[220px] truncate">
+                        {r.title}
+                      </td>
+                      <td className="p-4 align-middle text-sm">
+                        <span className="inline-flex rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">
+                          {r.category || "Engineering"}
                         </span>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">
-                          No steps yet
-                        </span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          disabled={refreshingRoadmapId === r.id}
-                          className="h-8 w-8 text-amber-600 hover:bg-amber-500/10"
-                          title="Generate / Refresh Real-Time AI Skills Roadmap"
-                          onClick={() => handleRefreshRoadmapWithAI(r)}
-                        >
-                          {refreshingRoadmapId === r.id ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <RefreshCw className="h-4 w-4" />
-                          )}
-                        </Button>
-                        <Link to={`/roadmap/${r.id}`} target="_blank">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                      </td>
+                      <td className="p-4 align-middle text-sm">
+                        {Array.isArray(r.roadmapSteps) &&
+                        r.roadmapSteps.length > 0 ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                            <Sparkles className="h-3 w-3" />{" "}
+                            {r.roadmapSteps.length} Steps
+                          </span>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">
+                            No steps yet
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-4 align-middle text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            disabled={refreshingRoadmapId === r.id}
+                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 w-8 text-amber-600 hover:bg-amber-500/10"
+                            title="Generate / Refresh Real-Time AI Skills Roadmap"
+                            onClick={() => handleRefreshRoadmapWithAI(r)}
+                          >
+                            {refreshingRoadmapId === r.id ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <RefreshCw className="h-4 w-4" />
+                            )}
+                          </button>
+                          <Link
+                            to={`/roadmap/${r.id}`}
+                            target="_blank"
+                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-8 w-8 text-muted-foreground hover:text-foreground"
                             title="View on Roadmaps Page"
                           >
                             <ExternalLink className="h-4 w-4" />
-                          </Button>
-                        </Link>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                              title="Delete Roadmap"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>
-                                Delete "{r.title}"?
-                              </AlertDialogTitle>
-                              <AlertDialogDescription>
-                                This will remove this roadmap from the career
-                                guidance portal.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction
-                                onClick={() => handleDeleteRoadmap(r.id)}
-                              >
-                                Delete
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDeleteConfirm({
+                                title: `Delete "${r.title}"?`,
+                                description:
+                                  "This will remove this roadmap from the career guidance portal.",
+                                destructive: false,
+                                onConfirm: () => handleDeleteRoadmap(r.id),
+                              })
+                            }
+                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 w-8 text-destructive hover:bg-destructive/10"
+                            title="Delete Roadmap"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </TabsContent>
+        )}
 
         {/* Library Tab */}
-        <TabsContent value="library" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">
-              Academic Library & Digital Resources
-            </h2>
-            <Button
-              size="sm"
-              onClick={() => setIsAddLibraryOpen(true)}
-              className="gap-1.5"
-            >
-              <Plus className="h-4 w-4" /> Add Library Resource
-            </Button>
+        {activeTab === "library" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold">
+                Academic Library & Digital Resources
+              </h2>
+              <button
+                type="button"
+                onClick={() => setIsAddLibraryOpen(true)}
+                className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
+              >
+                <Plus className="h-4 w-4" /> Add Library Resource
+              </button>
+            </div>
+            <div className="overflow-x-auto rounded-lg border">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b transition-colors hover:bg-muted/50">
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Title</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Author / Org</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Type</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Department</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Category / Badge</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">URL</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground w-[80px]">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {libraryList.length === 0 ? (
+                    <tr className="border-b transition-colors hover:bg-muted/50">
+                      <td
+                        colSpan={7}
+                        className="p-4 align-middle text-center py-8 text-muted-foreground"
+                      >
+                        No library resources in database yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    libraryList.map((item) => (
+                      <tr key={item.id} className="border-b transition-colors hover:bg-muted/50">
+                        <td className="p-4 align-middle font-medium max-w-[220px] truncate">
+                          {item.title}
+                        </td>
+                        <td className="p-4 align-middle text-sm max-w-[160px] truncate">
+                          {item.author || "—"}
+                        </td>
+                        <td className="p-4 align-middle">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-muted">
+                            {item.resource_type || item.resourceType || "book"}
+                          </span>
+                        </td>
+                        <td className="p-4 align-middle text-sm max-w-[160px] truncate">
+                          {item.department || "All Departments"}
+                        </td>
+                        <td className="p-4 align-middle text-sm">
+                          {item.badge || item.category || "—"}
+                        </td>
+                        <td className="p-4 align-middle text-xs text-primary max-w-[150px] truncate">
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:underline"
+                          >
+                            {item.url}
+                          </a>
+                        </td>
+                        <td className="p-4 align-middle">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDeleteConfirm({
+                                title: "Delete Library Resource?",
+                                description: `This will remove "${item.title}" from the database library catalog.`,
+                                destructive: true,
+                                onConfirm: () => handleDeleteLibraryItem(item.id),
+                              })
+                            }
+                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-10 w-10 text-destructive hover:bg-destructive/10"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div className="overflow-x-auto rounded-lg border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Author / Org</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Department</TableHead>
-                  <TableHead>Category / Badge</TableHead>
-                  <TableHead>URL</TableHead>
-                  <TableHead className="w-[80px]">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {libraryList.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={7}
-                      className="text-center py-8 text-muted-foreground"
-                    >
-                      No library resources in database yet.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  libraryList.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell className="font-medium max-w-[220px] truncate">
-                        {item.title}
-                      </TableCell>
-                      <TableCell className="text-sm max-w-[160px] truncate">
-                        {item.author || "—"}
-                      </TableCell>
-                      <TableCell>
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-muted">
-                          {item.resource_type || item.resourceType || "book"}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-sm max-w-[160px] truncate">
-                        {item.department || "All Departments"}
-                      </TableCell>
-                      <TableCell className="text-sm">
-                        {item.badge || item.category || "—"}
-                      </TableCell>
-                      <TableCell className="text-xs text-primary max-w-[150px] truncate">
-                        <a
-                          href={item.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="hover:underline"
-                        >
-                          {item.url}
-                        </a>
-                      </TableCell>
-                      <TableCell>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="text-destructive hover:bg-destructive/10"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>
-                                Delete Library Resource?
-                              </AlertDialogTitle>
-                              <AlertDialogDescription>
-                                This will remove &ldquo;{item.title}&rdquo; from
-                                the database library catalog.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction
-                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                onClick={() => handleDeleteLibraryItem(item.id)}
-                              >
-                                Delete
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </TabsContent>
+        )}
 
         {/* Student Perks Tab */}
-        <TabsContent value="student-perks" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">
-              Student Email Perks &amp; Free AI Tools
-            </h2>
-            <Button
-              size="sm"
-              onClick={() => setIsAddPerkOpen(true)}
-              className="gap-1.5"
-            >
-              <Plus className="h-4 w-4" /> Add Student Perk
-            </Button>
+        {activeTab === "student-perks" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold">
+                Student Email Perks &amp; Free AI Tools
+              </h2>
+              <button
+                type="button"
+                onClick={() => setIsAddPerkOpen(true)}
+                className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
+              >
+                <Plus className="h-4 w-4" /> Add Student Perk
+              </button>
+            </div>
+            <div className="rounded-xl border bg-card overflow-hidden">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b transition-colors hover:bg-muted/50">
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Tool / Offer</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Category</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Badge</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">URL</th>
+                    <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {perksList.length === 0 ? (
+                    <tr className="border-b transition-colors hover:bg-muted/50">
+                      <td
+                        colSpan={5}
+                        className="p-4 align-middle text-center py-8 text-muted-foreground text-sm"
+                      >
+                        No student perks in database yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    perksList.map((perk) => (
+                      <tr key={perk.id} className="border-b transition-colors hover:bg-muted/50">
+                        <td className="p-4 align-middle">
+                          <div className="font-medium text-sm">{perk.name}</div>
+                          {perk.provider && (
+                            <div className="text-xs text-muted-foreground">
+                              {perk.provider}
+                            </div>
+                          )}
+                        </td>
+                        <td className="p-4 align-middle">
+                          <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium uppercase">
+                            {perk.category || "ai"}
+                          </span>
+                        </td>
+                        <td className="p-4 align-middle text-xs text-muted-foreground">
+                          {perk.badge || "Free for Students"}
+                        </td>
+                        <td className="p-4 align-middle">
+                          <a
+                            href={perk.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                          >
+                            <span>Open</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        </td>
+                        <td className="p-4 align-middle text-right">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDeleteConfirm({
+                                title: "Delete Student Perk?",
+                                description: `This will remove "${perk.name}" from the Student Email Perks page.`,
+                                destructive: true,
+                                onConfirm: () => handleDeleteStudentPerk(perk.id),
+                              })
+                            }
+                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-8 w-8 text-destructive hover:text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div className="rounded-xl border bg-card overflow-hidden">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Tool / Offer</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Badge</TableHead>
-                  <TableHead>URL</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {perksList.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={5}
-                      className="text-center py-8 text-muted-foreground text-sm"
-                    >
-                      No student perks in database yet.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  perksList.map((perk) => (
-                    <TableRow key={perk.id}>
-                      <TableCell>
-                        <div className="font-medium text-sm">{perk.name}</div>
-                        {perk.provider && (
-                          <div className="text-xs text-muted-foreground">
-                            {perk.provider}
-                          </div>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium uppercase">
-                          {perk.category || "ai"}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {perk.badge || "Free for Students"}
-                      </TableCell>
-                      <TableCell>
-                        <a
-                          href={perk.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
-                        >
-                          <span>Open</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-destructive hover:text-destructive"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>
-                                Delete Student Perk?
-                              </AlertDialogTitle>
-                              <AlertDialogDescription>
-                                This will remove &ldquo;{perk.name}&rdquo; from
-                                the Student Email Perks page.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction
-                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                onClick={() => handleDeleteStudentPerk(perk.id)}
-                              >
-                                Delete
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </TabsContent>
+        )}
 
         {/* Visual Represent Tab */}
-        <TabsContent value="visual-represent" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold flex items-center gap-2">
-              <Presentation className="h-5 w-5 text-primary" />
-              Visual Represent Resources
-            </h2>
-            <Button
-              size="sm"
-              onClick={() => setIsAddVisualOpen(true)}
-              className="gap-1.5"
-            >
-              <Plus className="h-4 w-4" /> Add Visual
-            </Button>
+        {activeTab === "visual-represent" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold flex items-center gap-2">
+                <Presentation className="h-5 w-5 text-primary" />
+                Visual Represent Resources
+              </h2>
+              <button
+                type="button"
+                onClick={() => setIsAddVisualOpen(true)}
+                className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
+              >
+                <Plus className="h-4 w-4" /> Add Visual
+              </button>
+            </div>
+            <div className="rounded-xl border bg-card overflow-hidden">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b transition-colors hover:bg-muted/50">
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Title</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Resource URL</th>
+                    <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visualRepresentList.length === 0 ? (
+                    <tr className="border-b transition-colors hover:bg-muted/50">
+                      <td
+                        colSpan={3}
+                        className="p-4 align-middle text-center py-8 text-muted-foreground text-sm"
+                      >
+                        No visual representations added yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    visualRepresentList.map((item) => (
+                      <tr key={item.id} className="border-b transition-colors hover:bg-muted/50">
+                        <td className="p-4 align-middle">
+                          <div className="font-medium text-sm">{item.title}</div>
+                        </td>
+                        <td className="p-4 align-middle">
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs text-primary hover:underline max-w-xs truncate"
+                          >
+                            <span className="truncate">{item.url}</span>
+                            <ExternalLink className="h-3 w-3 shrink-0" />
+                          </a>
+                        </td>
+                        <td className="p-4 align-middle text-right">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDeleteConfirm({
+                                title: "Delete Visual Representation?",
+                                description: `This will remove "${item.title}" from the Visual Represent page.`,
+                                destructive: true,
+                                onConfirm: () => handleDeleteVisualItem(item.id),
+                              })
+                            }
+                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-8 w-8 text-destructive hover:text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div className="rounded-xl border bg-card overflow-hidden">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Resource URL</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {visualRepresentList.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={3}
-                      className="text-center py-8 text-muted-foreground text-sm"
-                    >
-                      No visual representations added yet.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  visualRepresentList.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell>
-                        <div className="font-medium text-sm">{item.title}</div>
-                      </TableCell>
-                      <TableCell>
-                        <a
-                          href={item.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-primary hover:underline max-w-xs truncate"
-                        >
-                          <span className="truncate">{item.url}</span>
-                          <ExternalLink className="h-3 w-3 shrink-0" />
-                        </a>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-destructive hover:text-destructive"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>
-                                Delete Visual Representation?
-                              </AlertDialogTitle>
-                              <AlertDialogDescription>
-                                This will remove &ldquo;{item.title}&rdquo; from
-                                the Visual Represent page.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction
-                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                onClick={() => handleDeleteVisualItem(item.id)}
-                              >
-                                Delete
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </TabsContent>
+        )}
 
         {/* Student Search Tab */}
-        <TabsContent value="student-search" className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-semibold">
-                Student Search & Tracking
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Search students across all profile inputs (name, department,
-                year, bio, skills, GitHub/LinkedIn/portfolio) & directory
-                records, and view complete performance tracking below their
-                profile.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-              <Button
-                size="sm"
-                onClick={() => setIsAddUserOpen(true)}
-                className="gap-1.5"
-              >
-                <UserPlus className="h-4 w-4" /> Create User
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setIsImportStudentsOpen(true)}
-                className="gap-1.5"
-              >
-                <FileSpreadsheet className="h-4 w-4 text-emerald-600" /> Import
-                Excel
-              </Button>
-            </div>
-          </div>
-
-          {/* Student Search & Filters */}
-          <div className="flex flex-col md:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search by name, roll no, skills, bio, department, GitHub, LinkedIn, email, or courses..."
-                value={studentSearch}
-                onChange={(e) => setStudentSearch(e.target.value)}
-                className="pl-9 pr-9"
-              />
-              {studentSearch && (
+        {activeTab === "student-search" && (
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold">
+                  Student Search & Tracking
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Search students across all profile inputs (name, department,
+                  year, bio, skills, GitHub/LinkedIn/portfolio) & directory
+                  records, and view complete performance tracking below their
+                  profile.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
                 <button
                   type="button"
-                  onClick={() => setStudentSearch("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  aria-label="Clear search"
+                  onClick={() => setIsAddUserOpen(true)}
+                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
                 >
-                  <X className="h-4 w-4" />
+                  <UserPlus className="h-4 w-4" /> Create User
                 </button>
-              )}
+                <button
+                  type="button"
+                  onClick={() => setIsImportStudentsOpen(true)}
+                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 gap-1.5"
+                >
+                  <FileSpreadsheet className="h-4 w-4 text-emerald-600" /> Import
+                  Excel
+                </button>
+              </div>
             </div>
 
-            <Select
-              value={studentDeptFilter}
-              onValueChange={setStudentDeptFilter}
-            >
-              <SelectTrigger className="w-full md:w-[210px]">
-                <SelectValue placeholder="All Departments" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Departments</SelectItem>
+            {/* Student Search & Filters */}
+            <div className="flex flex-col md:flex-row gap-3">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <input
+                  placeholder="Search by name, roll no, skills, bio, department, GitHub, LinkedIn, email, or courses..."
+                  value={studentSearch}
+                  onChange={(e) => setStudentSearch(e.target.value)}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 pl-9 pr-9 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                />
+                {studentSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setStudentSearch("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    aria-label="Clear search"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+
+              <select
+                value={studentDeptFilter}
+                onChange={(e) => setStudentDeptFilter(e.target.value)}
+                aria-label="Filter by department"
+                className="flex h-10 w-full md:w-[210px] rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <option value="all">All Departments</option>
                 {DEPARTMENTS.map((dept) => (
-                  <SelectItem key={dept} value={dept}>
+                  <option key={dept} value={dept}>
                     {dept}
-                  </SelectItem>
+                  </option>
                 ))}
-              </SelectContent>
-            </Select>
+              </select>
 
-            <Select
-              value={studentYearFilter}
-              onValueChange={setStudentYearFilter}
-            >
-              <SelectTrigger className="w-full md:w-[130px]">
-                <SelectValue placeholder="All Years" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Years</SelectItem>
-                <SelectItem value="1">Year 1</SelectItem>
-                <SelectItem value="2">Year 2</SelectItem>
-                <SelectItem value="3">Year 3</SelectItem>
-                <SelectItem value="4">Year 4</SelectItem>
-              </SelectContent>
-            </Select>
+              <select
+                value={studentYearFilter}
+                onChange={(e) => setStudentYearFilter(e.target.value)}
+                aria-label="Filter by year"
+                className="flex h-10 w-full md:w-[130px] rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <option value="all">All Years</option>
+                <option value="1">Year 1</option>
+                <option value="2">Year 2</option>
+                <option value="3">Year 3</option>
+                <option value="4">Year 4</option>
+              </select>
 
-            <Select
-              value={studentSourceFilter}
-              onValueChange={setStudentSourceFilter}
-            >
-              <SelectTrigger className="w-full md:w-[160px]">
-                <SelectValue placeholder="All Sources" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Students</SelectItem>
-                <SelectItem value="profile">Registered Profiles</SelectItem>
-                <SelectItem value="directory">Directory Only</SelectItem>
-              </SelectContent>
-            </Select>
+              <select
+                value={studentSourceFilter}
+                onChange={(e) => setStudentSourceFilter(e.target.value)}
+                aria-label="Filter by source"
+                className="flex h-10 w-full md:w-[160px] rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <option value="all">All Students</option>
+                <option value="profile">Registered Profiles</option>
+                <option value="directory">Directory Only</option>
+              </select>
+            </div>
+
+            {hasStudentFilters && (
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>
+                  Showing {filteredStudents.length} of {trackedStudents.length}{" "}
+                  students
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStudentSearch("");
+                    setStudentDeptFilter("all");
+                    setStudentYearFilter("all");
+                    setStudentSourceFilter("all");
+                  }}
+                  className="text-primary hover:underline font-medium"
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
+
+            {studentsLoading ? (
+              <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+            ) : (
+              <div className="space-y-6">
+                <div className="overflow-x-auto rounded-lg border">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b transition-colors hover:bg-muted/50">
+                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Student</th>
+                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Department & Year</th>
+                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Skills & Bio</th>
+                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Profile Inputs</th>
+                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Performance</th>
+                        <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredStudents.length === 0 ? (
+                        <tr className="border-b transition-colors hover:bg-muted/50">
+                          <td
+                            colSpan={6}
+                            className="p-4 align-middle text-center py-8 text-muted-foreground"
+                          >
+                            {hasStudentFilters
+                              ? "No students match your search criteria."
+                              : 'No student profiles or records found yet. Students appear here as they register or when you click "Import Excel".'}
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredStudents.map((s) => {
+                          const studentDetailUrl = `/admin/students/${encodeURIComponent(s.id)}`;
+                          const initials = (s.full_name || "ST")
+                            .split(" ")
+                            .map((n) => n[0])
+                            .join("")
+                            .toUpperCase()
+                            .slice(0, 2);
+                          return (
+                            <tr
+                              key={s.id}
+                              onClick={() => navigate(studentDetailUrl)}
+                              className="border-b cursor-pointer transition-colors hover:bg-muted/40"
+                            >
+                              <td className="p-4 align-middle">
+                                <div className="flex items-center gap-3 min-w-[200px]">
+                                  <div className="relative flex shrink-0 overflow-hidden rounded-full h-9 w-9 border">
+                                    {s.avatar_url ? (
+                                      <img
+                                        src={s.avatar_url}
+                                        alt={s.full_name || "Student"}
+                                        className="aspect-square h-full w-full object-cover"
+                                      />
+                                    ) : (
+                                      <span className="flex h-full w-full items-center justify-center rounded-full text-xs font-semibold bg-primary/10 text-primary">
+                                        {initials}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="min-w-0">
+                                    <div className="font-medium truncate">
+                                      {s.full_name || "—"}
+                                    </div>
+                                    <div className="text-[11px] text-muted-foreground truncate">
+                                      {s.roll_number ? (
+                                        <span className="font-mono text-primary mr-1.5">
+                                          {s.roll_number}
+                                        </span>
+                                      ) : null}
+                                      {s.email ||
+                                        (s.source === "directory"
+                                          ? "Directory record"
+                                          : "Registered user")}
+                                    </div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="p-4 align-middle text-sm max-w-[200px]">
+                                <div className="truncate">
+                                  {s.department || "—"}
+                                </div>
+                                <div className="text-xs text-muted-foreground">
+                                  {s.year ? `Year ${s.year}` : "Year not set"}
+                                </div>
+                              </td>
+                              <td className="p-4 align-middle max-w-[240px]">
+                                {Array.isArray(s.skills) &&
+                                s.skills.length > 0 ? (
+                                  <div className="flex flex-wrap gap-1">
+                                    {s.skills.slice(0, 3).map((skill) => (
+                                      <span
+                                        key={skill}
+                                        className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium"
+                                      >
+                                        {skill}
+                                      </span>
+                                    ))}
+                                    {s.skills.length > 3 && (
+                                      <span className="text-[11px] text-muted-foreground">
+                                        +{s.skills.length - 3}
+                                      </span>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <span className="text-xs text-muted-foreground truncate block">
+                                    {s.bio || "—"}
+                                  </span>
+                                )}
+                              </td>
+                              <td className="p-4 align-middle whitespace-nowrap">
+                                <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors text-foreground text-xs font-medium">
+                                  {s.tracking?.profileCompletion ?? 0}% (
+                                  {s.tracking?.completedFieldsCount ?? 0}/
+                                  {s.tracking?.totalFieldsCount ?? 10})
+                                </span>
+                              </td>
+                              <td className="p-4 align-middle whitespace-nowrap">
+                                <div className="flex items-center gap-1.5">
+                                  <TrendingUp className="h-3.5 w-3.5 text-primary" />
+                                  <span className="font-semibold text-sm tabular-nums">
+                                    {s.tracking?.performanceScore ?? 0}/100
+                                  </span>
+                                  <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors border-transparent bg-secondary text-secondary-foreground text-[10px]">
+                                    {s.tracking?.performanceTier ||
+                                      "Needs Attention"}
+                                  </span>
+                                </div>
+                              </td>
+                              <td
+                                className="p-4 align-middle text-right whitespace-nowrap"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <div className="inline-flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md h-7 text-xs px-2.5"
+                                    onClick={() => navigate(studentDetailUrl)}
+                                  >
+                                    Profile &amp; Track
+                                  </button>
+                                  {s.student_id && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setDeleteConfirm({
+                                          title: `Delete "${s.full_name}" (${s.roll_number})?`,
+                                          description:
+                                            "This will remove this student directory record from Student Search.",
+                                          destructive: true,
+                                          onConfirm: () =>
+                                            handleDeleteStudent(s.student_id),
+                                        })
+                                      }
+                                      className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 w-8 text-destructive hover:bg-destructive/10"
+                                      title="Delete Directory Record"
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
           </div>
+        )}
 
-          {hasStudentFilters && (
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>
-                Showing {filteredStudents.length} of {trackedStudents.length}{" "}
-                students
-              </span>
+        {/* Users Tab */}
+        {activeTab === "users" && (
+          <div>
+            {profilesLoading ? (
+              <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+            ) : (
+              <div className="overflow-x-auto rounded-lg border">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b transition-colors hover:bg-muted/50">
+                      <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Name</th>
+                      <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Department</th>
+                      <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Year</th>
+                      <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Joined</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {allProfiles.map((p) => (
+                      <tr key={p.id} className="border-b transition-colors hover:bg-muted/50">
+                        <td className="p-4 align-middle font-medium">
+                          {p.full_name || "—"}
+                        </td>
+                        <td className="p-4 align-middle text-sm">
+                          {p.department || "—"}
+                        </td>
+                        <td className="p-4 align-middle">{p.year ? `Year ${p.year}` : "—"}</td>
+                        <td className="p-4 align-middle text-sm text-muted-foreground">
+                          {p.created_at
+                            ? format(new Date(p.created_at), "dd MMM yyyy")
+                            : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {deleteConfirm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+          onClick={() => setDeleteConfirm(null)}
+        >
+          <div
+            className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border bg-card p-6 shadow-xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-2">
+              <h3 className="text-lg font-semibold text-foreground">
+                {deleteConfirm.title}
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                {deleteConfirm.description}
+              </p>
+            </div>
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 gap-2 sm:gap-0">
+              <button
+                type="button"
+                onClick={() => setDeleteConfirm(null)}
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
+              >
+                Cancel
+              </button>
               <button
                 type="button"
                 onClick={() => {
-                  setStudentSearch("");
-                  setStudentDeptFilter("all");
-                  setStudentYearFilter("all");
-                  setStudentSourceFilter("all");
+                  const confirmFn = deleteConfirm.onConfirm;
+                  setDeleteConfirm(null);
+                  confirmFn();
                 }}
-                className="text-primary hover:underline font-medium"
+                className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2 ${
+                  deleteConfirm.destructive
+                    ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    : "bg-primary text-primary-foreground hover:bg-primary/90"
+                }`}
               >
-                Clear filters
+                Delete
               </button>
             </div>
-          )}
-
-          {studentsLoading ? (
-            <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
-          ) : (
-            <div className="space-y-6">
-              <div className="overflow-x-auto rounded-lg border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Student</TableHead>
-                      <TableHead>Department & Year</TableHead>
-                      <TableHead>Skills & Bio</TableHead>
-                      <TableHead>Profile Inputs</TableHead>
-                      <TableHead>Performance</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredStudents.length === 0 ? (
-                      <TableRow>
-                        <TableCell
-                          colSpan={6}
-                          className="text-center py-8 text-muted-foreground"
-                        >
-                          {hasStudentFilters
-                            ? "No students match your search criteria."
-                            : 'No student profiles or records found yet. Students appear here as they register or when you click "Import Excel".'}
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      filteredStudents.map((s) => {
-                        const studentDetailUrl = `/admin/students/${encodeURIComponent(s.id)}`;
-                        const initials = (s.full_name || "ST")
-                          .split(" ")
-                          .map((n) => n[0])
-                          .join("")
-                          .toUpperCase()
-                          .slice(0, 2);
-                        return (
-                          <TableRow
-                            key={s.id}
-                            onClick={() => navigate(studentDetailUrl)}
-                            className="cursor-pointer transition-colors hover:bg-muted/40"
-                          >
-                            <TableCell>
-                              <div className="flex items-center gap-3 min-w-[200px]">
-                                <Avatar className="h-9 w-9 border">
-                                  <AvatarImage
-                                    src={s.avatar_url || undefined}
-                                    className="object-cover"
-                                  />
-                                  <AvatarFallback className="text-xs font-semibold bg-primary/10 text-primary">
-                                    {initials}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <div className="min-w-0">
-                                  <div className="font-medium truncate">
-                                    {s.full_name || "—"}
-                                  </div>
-                                  <div className="text-[11px] text-muted-foreground truncate">
-                                    {s.roll_number ? (
-                                      <span className="font-mono text-primary mr-1.5">
-                                        {s.roll_number}
-                                      </span>
-                                    ) : null}
-                                    {s.email ||
-                                      (s.source === "directory"
-                                        ? "Directory record"
-                                        : "Registered user")}
-                                  </div>
-                                </div>
-                              </div>
-                            </TableCell>
-                            <TableCell className="text-sm max-w-[200px]">
-                              <div className="truncate">
-                                {s.department || "—"}
-                              </div>
-                              <div className="text-xs text-muted-foreground">
-                                {s.year ? `Year ${s.year}` : "Year not set"}
-                              </div>
-                            </TableCell>
-                            <TableCell className="max-w-[240px]">
-                              {Array.isArray(s.skills) &&
-                              s.skills.length > 0 ? (
-                                <div className="flex flex-wrap gap-1">
-                                  {s.skills.slice(0, 3).map((skill) => (
-                                    <span
-                                      key={skill}
-                                      className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium"
-                                    >
-                                      {skill}
-                                    </span>
-                                  ))}
-                                  {s.skills.length > 3 && (
-                                    <span className="text-[11px] text-muted-foreground">
-                                      +{s.skills.length - 3}
-                                    </span>
-                                  )}
-                                </div>
-                              ) : (
-                                <span className="text-xs text-muted-foreground truncate block">
-                                  {s.bio || "—"}
-                                </span>
-                              )}
-                            </TableCell>
-                            <TableCell className="whitespace-nowrap">
-                              <Badge
-                                variant="outline"
-                                className="text-xs font-medium"
-                              >
-                                {s.tracking?.profileCompletion ?? 0}% (
-                                {s.tracking?.completedFieldsCount ?? 0}/
-                                {s.tracking?.totalFieldsCount ?? 10})
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="whitespace-nowrap">
-                              <div className="flex items-center gap-1.5">
-                                <TrendingUp className="h-3.5 w-3.5 text-primary" />
-                                <span className="font-semibold text-sm tabular-nums">
-                                  {s.tracking?.performanceScore ?? 0}/100
-                                </span>
-                                <Badge
-                                  variant="secondary"
-                                  className="text-[10px]"
-                                >
-                                  {s.tracking?.performanceTier ||
-                                    "Needs Attention"}
-                                </Badge>
-                              </div>
-                            </TableCell>
-                            <TableCell
-                              className="text-right whitespace-nowrap"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <div className="inline-flex items-center gap-1">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="h-7 text-xs px-2.5"
-                                  onClick={() => navigate(studentDetailUrl)}
-                                >
-                                  Profile &amp; Track
-                                </Button>
-                                {s.student_id && (
-                                  <AlertDialog>
-                                    <AlertDialogTrigger asChild>
-                                      <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                                        title="Delete Directory Record"
-                                      >
-                                        <Trash2 className="h-4 w-4" />
-                                      </Button>
-                                    </AlertDialogTrigger>
-                                    <AlertDialogContent>
-                                      <AlertDialogHeader>
-                                        <AlertDialogTitle>
-                                          Delete "{s.full_name}" (
-                                          {s.roll_number})?
-                                        </AlertDialogTitle>
-                                        <AlertDialogDescription>
-                                          This will remove this student
-                                          directory record from Student Search.
-                                        </AlertDialogDescription>
-                                      </AlertDialogHeader>
-                                      <AlertDialogFooter>
-                                        <AlertDialogCancel>
-                                          Cancel
-                                        </AlertDialogCancel>
-                                        <AlertDialogAction
-                                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                          onClick={() =>
-                                            handleDeleteStudent(s.student_id)
-                                          }
-                                        >
-                                          Delete
-                                        </AlertDialogAction>
-                                      </AlertDialogFooter>
-                                    </AlertDialogContent>
-                                  </AlertDialog>
-                                )}
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-            </div>
-          )}
-        </TabsContent>
-
-        {/* Users Tab */}
-        <TabsContent value="users">
-          {profilesLoading ? (
-            <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
-          ) : (
-            <div className="overflow-x-auto rounded-lg border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Department</TableHead>
-                    <TableHead>Year</TableHead>
-                    <TableHead>Joined</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {allProfiles.map((p) => (
-                    <TableRow key={p.id}>
-                      <TableCell className="font-medium">
-                        {p.full_name || "—"}
-                      </TableCell>
-                      <TableCell className="text-sm">
-                        {p.department || "—"}
-                      </TableCell>
-                      <TableCell>{p.year ? `Year ${p.year}` : "—"}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {p.created_at
-                          ? format(new Date(p.created_at), "dd MMM yyyy")
-                          : "—"}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </TabsContent>
-      </Tabs>
+          </div>
+        </div>
+      )}
 
       {/* ================= MODAL: ADD NOTE ================= */}
       <AddNoteDialog

@@ -1,10 +1,5 @@
 import { useState } from "react";
 import { api } from "@/lib/api";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { DEPARTMENTS } from "./adminConstants";
@@ -54,19 +49,28 @@ export function AddExamPaperDialog({ open, onOpenChange, onSuccess }) {
     }
   };
 
+  if (!open) return null;
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Upload Exam Paper</DialogTitle>
-          <DialogDescription>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+      onClick={() => onOpenChange(false)}
+    >
+      <div
+        className="relative w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border bg-card p-6 shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex flex-col space-y-1.5 text-center sm:text-left">
+          <h2 className="text-lg font-semibold leading-none tracking-tight">Upload Exam Paper</h2>
+          <p className="text-sm text-muted-foreground">
             Add mid-term or semester previous question papers.
-          </DialogDescription>
-        </DialogHeader>
+          </p>
+        </div>
         <form onSubmit={handleSubmit} className="space-y-3.5 mt-2">
           <div className="space-y-1">
-            <Label className="text-xs font-medium">Paper Title *</Label>
-            <Input
+            <label className="leading-none text-xs font-medium">Paper Title *</label>
+            <input
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               placeholder="e.g. Mid-1 DBMS Question Paper 2026"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -75,8 +79,9 @@ export function AddExamPaperDialog({ open, onOpenChange, onSuccess }) {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label className="text-xs font-medium">Subject *</Label>
-              <Input
+              <label className="leading-none text-xs font-medium">Subject *</label>
+              <input
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="e.g. DBMS"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
@@ -84,39 +89,38 @@ export function AddExamPaperDialog({ open, onOpenChange, onSuccess }) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs font-medium">Exam Type</Label>
-              <Select value={examType} onValueChange={setExamType}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="mid">Mid Exam</SelectItem>
-                  <SelectItem value="semester">Semester End Exam</SelectItem>
-                  <SelectItem value="regular">Regular</SelectItem>
-                </SelectContent>
-              </Select>
+              <label className="leading-none text-xs font-medium">Exam Type</label>
+              <select
+                value={examType}
+                onChange={(e) => setExamType(e.target.value)}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <option value="mid">Mid Exam</option>
+                <option value="semester">Semester End Exam</option>
+                <option value="regular">Regular</option>
+              </select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label className="text-xs font-medium">Semester</Label>
-              <Select value={semester} onValueChange={setSemester}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                    <SelectItem key={s} value={String(s)}>
-                      Semester {s}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <label className="leading-none text-xs font-medium">Semester</label>
+              <select
+                value={semester}
+                onChange={(e) => setSemester(e.target.value)}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                  <option key={s} value={String(s)}>
+                    Semester {s}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs font-medium">Exam Year</Label>
-              <Input
+              <label className="leading-none text-xs font-medium">Exam Year</label>
+              <input
                 type="number"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="2026"
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
@@ -125,44 +129,48 @@ export function AddExamPaperDialog({ open, onOpenChange, onSuccess }) {
             </div>
           </div>
           <div className="space-y-1">
-            <Label className="text-xs font-medium">Department</Label>
-            <Select value={department} onValueChange={setDepartment}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {DEPARTMENTS.map((d) => (
-                  <SelectItem key={d} value={d}>
-                    {d}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <label className="leading-none text-xs font-medium">Department</label>
+            <select
+              value={department}
+              onChange={(e) => setDepartment(e.target.value)}
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {DEPARTMENTS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="space-y-1">
-            <Label className="text-xs font-medium">Question Paper File *</Label>
-            <Input
+            <label className="leading-none text-xs font-medium">Question Paper File *</label>
+            <input
               type="file"
               accept=".pdf,.png,.jpg,.jpeg"
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               onChange={(e) => setFile(e.target.files?.[0] || null)}
               required
             />
           </div>
-          <DialogFooter className="mt-4">
-            <Button
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 mt-4">
+            <button
               type="button"
-              variant="outline"
               onClick={() => onOpenChange(false)}
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
             >
               Cancel
-            </Button>
-            <Button type="submit" disabled={loading} className="gap-2">
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 gap-2"
+            >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               Save Exam Paper
-            </Button>
-          </DialogFooter>
+            </button>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </div>
   );
 }

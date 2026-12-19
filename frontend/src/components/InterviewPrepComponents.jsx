@@ -1,6 +1,4 @@
 import React, { useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { BRANCH_INTERVIEW_PREP } from "@/data/careerData";
 
 const BRANCHES = [
@@ -38,19 +36,18 @@ export const BranchInterviewPrepView = () => {
         {/* Branch Buttons */}
         <div className="flex flex-wrap gap-1.5 sm:gap-2">
           {BRANCHES.map((b) => (
-            <Button
+            <button
               key={b.value}
-              size="sm"
-              variant={selectedBranch === b.value ? "default" : "outline"}
+              type="button"
               onClick={() => setSelectedBranch(b.value)}
-              className={`text-xs ${
+              className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 px-3 text-xs ${
                 selectedBranch === b.value
-                  ? "bg-hero-gradient text-white border-transparent shadow-sm"
-                  : ""
+                  ? "bg-primary text-primary-foreground hover:bg-primary/90 bg-hero-gradient text-white border-transparent shadow-sm"
+                  : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
               }`}
             >
               {b.label}
-            </Button>
+            </button>
           ))}
         </div>
       </div>
@@ -68,13 +65,12 @@ export const BranchInterviewPrepView = () => {
               </div>
               <div className="flex flex-wrap gap-2">
                 {prep.topRecruiters.map((company, idx) => (
-                  <Badge
+                  <span
                     key={idx}
-                    variant="secondary"
-                    className="text-xs py-1 px-3 bg-muted/60 hover:bg-muted font-medium"
+                    className="inline-flex items-center rounded-full border transition-colors border-transparent text-secondary-foreground text-xs py-1 px-3 bg-muted/60 hover:bg-muted font-medium"
                   >
                     {company}
-                  </Badge>
+                  </span>
                 ))}
               </div>
             </div>
@@ -92,9 +88,9 @@ export const BranchInterviewPrepView = () => {
                   className="rounded-xl border bg-card p-4 shadow-card hover:border-primary/40 transition-all flex flex-col justify-between"
                 >
                   <div>
-                    <Badge className="mb-2 bg-primary/15 text-primary border-primary/20 text-[11px] font-semibold">
+                    <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors mb-2 bg-primary/15 text-primary border-primary/20 text-[11px] font-semibold">
                       Stage {idx + 1}
-                    </Badge>
+                    </span>
                     <h5 className="font-semibold text-sm text-foreground mb-1.5">
                       {r.round}
                     </h5>

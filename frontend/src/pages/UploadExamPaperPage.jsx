@@ -1,11 +1,6 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Upload, FileText, Loader2, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
 import { SEMESTERS } from "@/data/academicConstants";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -113,27 +108,29 @@ const UploadExamPaperPage = () => {
       >
         {/* Title */}
         <div className="space-y-2">
-          <Label htmlFor="title" className="text-sm font-medium">
+          <label htmlFor="title" className="text-sm font-medium leading-none">
             Title *
-          </Label>
-          <Input
+          </label>
+          <input
             id="title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
           />
         </div>
 
         {/* Subject */}
         <div className="space-y-2">
-          <Label htmlFor="subject" className="text-sm font-medium">
+          <label htmlFor="subject" className="text-sm font-medium leading-none">
             Subject *
-          </Label>
-          <Input
+          </label>
+          <input
             id="subject"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             required
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
           />
         </div>
 
@@ -141,38 +138,38 @@ const UploadExamPaperPage = () => {
         <div className="grid gap-4 sm:grid-cols-3">
           {/* Semester */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium">Semester *</Label>
-            <Select value={semester} onValueChange={setSemester}>
-              <SelectTrigger className="bg-background">
-                <SelectValue placeholder="Semester" />
-              </SelectTrigger>
-              <SelectContent>
-                {SEMESTERS.map((s) => (
-                  <SelectItem key={s} value={String(s)}>
-                    Semester {s}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <label className="text-sm font-medium leading-none">Semester *</label>
+            <select
+              value={semester}
+              onChange={(e) => setSemester(e.target.value)}
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {SEMESTERS.map((s) => (
+                <option key={s} value={String(s)}>
+                  Semester {s}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
         {/* Description */}
         <div className="space-y-2">
-          <Label htmlFor="description" className="text-sm font-medium">
+          <label htmlFor="description" className="text-sm font-medium leading-none">
             Description / Notes (optional)
-          </Label>
-          <Textarea
+          </label>
+          <textarea
             id="description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
+            className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
           />
         </div>
 
         {/* File Selection */}
         <div className="space-y-2">
-          <Label className="text-sm font-medium">Question Paper File *</Label>
+          <label className="text-sm font-medium leading-none">Question Paper File *</label>
           {file ? (
             <div className="flex items-center justify-between p-4 rounded-lg border bg-primary/5 border-primary/20">
               <div className="flex items-center gap-3 min-w-0">
@@ -189,16 +186,14 @@ const UploadExamPaperPage = () => {
                   </p>
                 </div>
               </div>
-              <Button
+              <button
                 type="button"
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-10 w-10 h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
                 onClick={() => setFile(null)}
                 title="Remove file"
               >
                 <X className="h-4 w-4" />
-              </Button>
+              </button>
             </div>
           ) : (
             <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed bg-background p-8 transition-colors hover:border-primary/50">
@@ -224,9 +219,9 @@ const UploadExamPaperPage = () => {
         </div>
 
         {/* Submit Button */}
-        <Button
+        <button
           type="submit"
-          className="w-full bg-hero-gradient text-primary-foreground hover:opacity-90 h-11 text-sm font-semibold"
+          className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 w-full bg-hero-gradient text-primary-foreground hover:opacity-90 h-11 text-sm font-semibold"
           disabled={uploading}
         >
           {uploading ? (
@@ -239,7 +234,7 @@ const UploadExamPaperPage = () => {
               <Upload className="mr-2 h-4 w-4" /> Upload Exam Paper
             </>
           )}
-        </Button>
+        </button>
       </form>
     </div>
   );

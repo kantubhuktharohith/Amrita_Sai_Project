@@ -5,12 +5,6 @@ import ResumePreview from "@/components/ResumePreview";
 import ResumeAnalyzerPanel from "@/components/ResumeAnalyzerPanel";
 import { extractLinesFromPdf, parseResumeLines } from "@/lib/resumeParser";
 import { RESUME_STORAGE_KEY, RESUME_TEMPLATES, ACCENT_COLORS, SUGGESTED_SKILLS, SUMMARY_STARTERS, createEmptyResume, calculateAtsScore} from "@/data/resumeBuilderData";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, Printer, Plus, Trash2, CheckCircle2, AlertCircle, Eye, PenLine, User, GraduationCap, Code2, FolderGit2, Briefcase, Award, X, Palette, Upload, Loader2, FileSearch } from "lucide-react";
 import { toast } from "sonner";
 
@@ -301,12 +295,11 @@ const ResumeBuilderPage = () => {
               className="hidden"
               onChange={handleResumeFileChange}
             />
-            <Button
-              variant="outline"
-              size="sm"
+            <button
+              type="button"
               disabled={isImporting}
               onClick={() => fileInputRef.current?.click()}
-              className="gap-1.5"
+              className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 gap-1.5"
             >
               {isImporting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
@@ -314,15 +307,15 @@ const ResumeBuilderPage = () => {
                 <Upload className="h-3.5 w-3.5 text-primary" />
               )}
               {isImporting ? "Importing..." : "Upload Resume"}
-            </Button>
-            <Button
-              size="sm"
+            </button>
+            <button
+              type="button"
               onClick={handlePrintPdf}
-              className="gap-1.5 bg-primary text-primary-foreground shadow-sm"
+              className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-primary/90 h-9 px-3 gap-1.5 bg-primary text-primary-foreground shadow-sm"
             >
               <Printer className="h-3.5 w-3.5" />
               Download PDF / Print
-            </Button>
+            </button>
           </div>
         </div>
 
@@ -428,592 +421,608 @@ const ResumeBuilderPage = () => {
 
             {/* Section Tabs */}
             <div className="rounded-2xl border bg-card p-4 sm:p-5 shadow-card">
-              <Tabs
-                value={activeSection}
-                onValueChange={setActiveSection}
-                className="w-full space-y-4"
-              >
-                <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 h-auto gap-1 bg-muted/60 p-1">
-                  <TabsTrigger value="personal" className="gap-1 py-1.5 text-xs">
-                    <User className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Info</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="education" className="gap-1 py-1.5 text-xs">
-                    <GraduationCap className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Edu</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="skills" className="gap-1 py-1.5 text-xs">
-                    <Code2 className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Skills</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="projects" className="gap-1 py-1.5 text-xs">
-                    <FolderGit2 className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Projects</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="experience" className="gap-1 py-1.5 text-xs">
-                    <Briefcase className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Exp</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="certs" className="gap-1 py-1.5 text-xs">
-                    <Award className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Certs</span>
-                  </TabsTrigger>
-                </TabsList>
-
-                {/* 1. PERSONAL & SUMMARY */}
-                <TabsContent value="personal" className="space-y-4 mt-0">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <Label className="text-xs">Full Name *</Label>
-                      <Input
-                        placeholder="e.g. Aarav Sharma"
-                        value={resume.personal.fullName}
-                        onChange={(e) => updatePersonal("fullName", e.target.value)}
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label className="text-xs">Target Role / Headline</Label>
-                      <Input
-                        placeholder="e.g. Full Stack Developer | B.Tech CSE"
-                        value={resume.personal.headline}
-                        onChange={(e) => updatePersonal("headline", e.target.value)}
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label className="text-xs">Email *</Label>
-                      <Input
-                        type="email"
-                        placeholder="you@example.com"
-                        value={resume.personal.email}
-                        onChange={(e) => updatePersonal("email", e.target.value)}
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label className="text-xs">Phone *</Label>
-                      <Input
-                        placeholder="+91 98765 43210"
-                        value={resume.personal.phone}
-                        onChange={(e) => updatePersonal("phone", e.target.value)}
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label className="text-xs">Location</Label>
-                      <Input
-                        placeholder="Vijayawada, AP"
-                        value={resume.personal.location}
-                        onChange={(e) => updatePersonal("location", e.target.value)}
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label className="text-xs">LinkedIn</Label>
-                      <Input
-                        placeholder="linkedin.com/in/username"
-                        value={resume.personal.linkedin}
-                        onChange={(e) => updatePersonal("linkedin", e.target.value)}
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label className="text-xs">GitHub</Label>
-                      <Input
-                        placeholder="github.com/username"
-                        value={resume.personal.github}
-                        onChange={(e) => updatePersonal("github", e.target.value)}
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label className="text-xs">Portfolio / Website</Label>
-                      <Input
-                        placeholder="yourname.dev"
-                        value={resume.personal.portfolio}
-                        onChange={(e) => updatePersonal("portfolio", e.target.value)}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2 pt-2 border-t">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Label className="text-xs font-semibold">
-                        Professional Summary
-                      </Label>
-                      <div className="flex flex-wrap gap-1">
-                        {SUMMARY_STARTERS.map((starter) => (
-                          <button
-                            key={starter.label}
-                            type="button"
-                            onClick={() =>
-                              setResume((prev) => ({
-                                ...prev,
-                                summary: starter.text,
-                              }))
-                            }
-                            className="rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary hover:bg-primary/20 transition"
-                          >
-                            + {starter.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <Textarea
-                      rows={4}
-                      placeholder="Write 2–3 concise sentences highlighting your degree, core skills, and key projects..."
-                      value={resume.summary}
-                      onChange={(e) =>
-                        setResume((prev) => ({ ...prev, summary: e.target.value }))
-                      }
-                    />
-                  </div>
-                </TabsContent>
-
-                {/* 2. EDUCATION */}
-                <TabsContent value="education" className="space-y-3 mt-0">
-                  {(resume.education || []).map((edu, index) => (
-                    <div
-                      key={edu.id}
-                      className="rounded-xl border bg-muted/20 p-3.5 space-y-2.5"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-foreground">
-                          Education #{index + 1}
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                          onClick={() => removeItem("education", edu.id)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <Input
-                          placeholder="Institution / College Name"
-                          value={edu.institution}
-                          onChange={(e) =>
-                            updateItem("education", edu.id, "institution", e.target.value)
-                          }
-                        />
-                        <Input
-                          placeholder="Degree & Branch (e.g. B.Tech CSE)"
-                          value={edu.degree}
-                          onChange={(e) =>
-                            updateItem("education", edu.id, "degree", e.target.value)
-                          }
-                        />
-                        <Input
-                          placeholder="Duration (e.g. 2022 – 2026)"
-                          value={edu.duration}
-                          onChange={(e) =>
-                            updateItem("education", edu.id, "duration", e.target.value)
-                          }
-                        />
-                        <Input
-                          placeholder="CGPA / Percentage (e.g. 8.85 CGPA)"
-                          value={edu.score}
-                          onChange={(e) =>
-                            updateItem("education", edu.id, "score", e.target.value)
-                          }
-                        />
-                      </div>
-                      <Input
-                        placeholder="Relevant Coursework (optional, e.g. DSA, DBMS, OS)"
-                        value={edu.coursework}
-                        onChange={(e) =>
-                          updateItem("education", edu.id, "coursework", e.target.value)
-                        }
-                      />
-                    </div>
-                  ))}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="w-full gap-1.5"
-                    onClick={() =>
-                      addItem("education", () => ({
-                        id: `edu-${Date.now()}`,
-                        institution: "",
-                        degree: "",
-                        duration: "",
-                        score: "",
-                        coursework: "",
-                      }))
-                    }
-                  >
-                    <Plus className="h-4 w-4" />
-                    Add Education
-                  </Button>
-                </TabsContent>
-
-                {/* 3. SKILLS */}
-                <TabsContent value="skills" className="space-y-4 mt-0">
-                  {SKILL_CATEGORIES.map((cat) => {
-                    const currentSkills = resume.skills?.[cat.key] || [];
-                    const suggestions = (SUGGESTED_SKILLS[cat.key] || []).filter(
-                      (s) => !currentSkills.includes(s)
-                    );
+              <div className="w-full space-y-4">
+                <div className="grid w-full grid-cols-3 sm:grid-cols-6 h-auto gap-1 rounded-md bg-muted/60 p-1 text-muted-foreground">
+                  {[
+                    { id: "personal", label: "Info", icon: User },
+                    { id: "education", label: "Edu", icon: GraduationCap },
+                    { id: "skills", label: "Skills", icon: Code2 },
+                    { id: "projects", label: "Projects", icon: FolderGit2 },
+                    { id: "experience", label: "Exp", icon: Briefcase },
+                    { id: "certs", label: "Certs", icon: Award },
+                  ].map((tab) => {
+                    const Icon = tab.icon;
+                    const active = activeSection === tab.id;
                     return (
-                      <div key={cat.key} className="space-y-2 rounded-xl border bg-muted/20 p-3">
-                        <Label className="text-xs font-bold">{cat.label}</Label>
-                        <div className="flex gap-2">
-                          <Input
-                            placeholder={cat.placeholder}
-                            value={skillInputs[cat.key]}
-                            onChange={(e) =>
-                              setSkillInputs((prev) => ({
-                                ...prev,
-                                [cat.key]: e.target.value,
-                              }))
-                            }
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault();
-                                addSkill(cat.key, skillInputs[cat.key]);
-                              }
-                            }}
-                          />
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => addSkill(cat.key, skillInputs[cat.key])}
-                          >
-                            Add
-                          </Button>
-                        </div>
-
-                        {currentSkills.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5 pt-1">
-                            {currentSkills.map((skill) => (
-                              <Badge
-                                key={skill}
-                                variant="secondary"
-                                className="gap-1 pr-1.5 text-xs"
-                              >
-                                {skill}
-                                <button
-                                  type="button"
-                                  onClick={() => removeSkill(cat.key, skill)}
-                                  className="rounded-full p-0.5 hover:bg-muted-foreground/20"
-                                >
-                                  <X className="h-3 w-3" />
-                                </button>
-                              </Badge>
-                            ))}
-                          </div>
-                        )}
-
-                        {suggestions.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-1 pt-1">
-                            <span className="text-[10px] text-muted-foreground mr-1">
-                              Quick add:
-                            </span>
-                            {suggestions.slice(0, 5).map((sug) => (
-                              <button
-                                key={sug}
-                                type="button"
-                                onClick={() => addSkill(cat.key, sug)}
-                                className="rounded-md border bg-background px-1.5 py-0.5 text-[10px] text-muted-foreground hover:border-primary hover:text-primary transition"
-                              >
-                                + {sug}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveSection(tab.id)}
+                        className={`inline-flex items-center justify-center whitespace-nowrap rounded-sm px-2 font-medium transition-all gap-1 py-1.5 text-xs ${
+                          active
+                            ? "bg-background text-foreground shadow-sm"
+                            : "hover:text-foreground"
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                        <span className="hidden sm:inline">{tab.label}</span>
+                      </button>
                     );
                   })}
-                </TabsContent>
+                </div>
 
-                {/* 4. PROJECTS */}
-                <TabsContent value="projects" className="space-y-3 mt-0">
-                  {(resume.projects || []).map((proj, index) => (
-                    <div
-                      key={proj.id}
-                      className="rounded-xl border bg-muted/20 p-3.5 space-y-2.5"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-foreground">
-                          Project #{index + 1}
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                          onClick={() => removeItem("projects", proj.id)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <Input
-                          placeholder="Project Title"
-                          value={proj.title}
-                          onChange={(e) =>
-                            updateItem("projects", proj.id, "title", e.target.value)
-                          }
-                        />
-                        <Input
-                          placeholder="Tech Stack (e.g. React, Node.js)"
-                          value={proj.techStack}
-                          onChange={(e) =>
-                            updateItem("projects", proj.id, "techStack", e.target.value)
-                          }
-                        />
-                        <Input
-                          placeholder="Duration (e.g. Jan 2026 – Mar 2026)"
-                          value={proj.duration}
-                          onChange={(e) =>
-                            updateItem("projects", proj.id, "duration", e.target.value)
-                          }
-                        />
-                        <Input
-                          placeholder="GitHub / Live URL"
-                          value={proj.link}
-                          onChange={(e) =>
-                            updateItem("projects", proj.id, "link", e.target.value)
-                          }
+                {/* 1. PERSONAL & SUMMARY */}
+                {activeSection === "personal" && (
+                  <div className="space-y-4 mt-0">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1.5">
+                        <label className="font-medium leading-none text-xs">Full Name *</label>
+                        <input
+                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                          placeholder="e.g. Aarav Sharma"
+                          value={resume.personal.fullName}
+                          onChange={(e) => updatePersonal("fullName", e.target.value)}
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <Label className="text-[11px] text-muted-foreground">
-                          Impact Bullet Points (start with action verbs)
-                        </Label>
-                        {(proj.bullets || [""]).map((bullet, bIdx) => (
-                          <div key={bIdx} className="flex gap-1.5">
-                            <Input
-                              placeholder="e.g. Built REST APIs reducing latency by 35%..."
-                              value={bullet}
-                              onChange={(e) =>
-                                updateBullet("projects", proj.id, bIdx, e.target.value)
-                              }
-                            />
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
-                              onClick={() => removeBullet("projects", proj.id, bIdx)}
-                            >
-                              <X className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        ))}
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 px-2 text-xs text-primary"
-                          onClick={() => addBullet("projects", proj.id)}
-                        >
-                          <Plus className="h-3 w-3 mr-1" />
-                          Add bullet
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="w-full gap-1.5"
-                    onClick={() =>
-                      addItem("projects", () => ({
-                        id: `proj-${Date.now()}`,
-                        title: "",
-                        techStack: "",
-                        duration: "",
-                        link: "",
-                        bullets: [""],
-                      }))
-                    }
-                  >
-                    <Plus className="h-4 w-4" />
-                    Add Project
-                  </Button>
-                </TabsContent>
-
-                {/* 5. EXPERIENCE */}
-                <TabsContent value="experience" className="space-y-3 mt-0">
-                  {(resume.experience || []).length === 0 && (
-                    <p className="text-xs text-muted-foreground text-center py-3">
-                      Add internships, part-time roles, or campus leadership positions.
-                    </p>
-                  )}
-                  {(resume.experience || []).map((exp, index) => (
-                    <div
-                      key={exp.id}
-                      className="rounded-xl border bg-muted/20 p-3.5 space-y-2.5"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-foreground">
-                          Experience #{index + 1}
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                          onClick={() => removeItem("experience", exp.id)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <Input
-                          placeholder="Role / Title (e.g. SWE Intern)"
-                          value={exp.role}
-                          onChange={(e) =>
-                            updateItem("experience", exp.id, "role", e.target.value)
-                          }
-                        />
-                        <Input
-                          placeholder="Company / Organization"
-                          value={exp.company}
-                          onChange={(e) =>
-                            updateItem("experience", exp.id, "company", e.target.value)
-                          }
-                        />
-                        <Input
-                          placeholder="Duration (e.g. May 2025 – Jul 2025)"
-                          value={exp.duration}
-                          onChange={(e) =>
-                            updateItem("experience", exp.id, "duration", e.target.value)
-                          }
-                        />
-                        <Input
-                          placeholder="Location (e.g. Hyderabad / Remote)"
-                          value={exp.location}
-                          onChange={(e) =>
-                            updateItem("experience", exp.id, "location", e.target.value)
-                          }
+                        <label className="font-medium leading-none text-xs">Target Role / Headline</label>
+                        <input
+                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                          placeholder="e.g. Full Stack Developer | B.Tech CSE"
+                          value={resume.personal.headline}
+                          onChange={(e) => updatePersonal("headline", e.target.value)}
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <Label className="text-[11px] text-muted-foreground">
-                          Key Contributions
-                        </Label>
-                        {(exp.bullets || [""]).map((bullet, bIdx) => (
-                          <div key={bIdx} className="flex gap-1.5">
-                            <Input
-                              placeholder="e.g. Developed 6 reusable React components..."
-                              value={bullet}
-                              onChange={(e) =>
-                                updateBullet("experience", exp.id, bIdx, e.target.value)
-                              }
-                            />
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
-                              onClick={() => removeBullet("experience", exp.id, bIdx)}
-                            >
-                              <X className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        ))}
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 px-2 text-xs text-primary"
-                          onClick={() => addBullet("experience", exp.id)}
-                        >
-                          <Plus className="h-3 w-3 mr-1" />
-                          Add bullet
-                        </Button>
+                        <label className="font-medium leading-none text-xs">Email *</label>
+                        <input
+                          type="email"
+                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                          placeholder="you@example.com"
+                          value={resume.personal.email}
+                          onChange={(e) => updatePersonal("email", e.target.value)}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="font-medium leading-none text-xs">Phone *</label>
+                        <input
+                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                          placeholder="+91 98765 43210"
+                          value={resume.personal.phone}
+                          onChange={(e) => updatePersonal("phone", e.target.value)}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="font-medium leading-none text-xs">Location</label>
+                        <input
+                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                          placeholder="Vijayawada, AP"
+                          value={resume.personal.location}
+                          onChange={(e) => updatePersonal("location", e.target.value)}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="font-medium leading-none text-xs">LinkedIn</label>
+                        <input
+                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                          placeholder="linkedin.com/in/username"
+                          value={resume.personal.linkedin}
+                          onChange={(e) => updatePersonal("linkedin", e.target.value)}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="font-medium leading-none text-xs">GitHub</label>
+                        <input
+                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                          placeholder="github.com/username"
+                          value={resume.personal.github}
+                          onChange={(e) => updatePersonal("github", e.target.value)}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="font-medium leading-none text-xs">Portfolio / Website</label>
+                        <input
+                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                          placeholder="yourname.dev"
+                          value={resume.personal.portfolio}
+                          onChange={(e) => updatePersonal("portfolio", e.target.value)}
+                        />
                       </div>
                     </div>
-                  ))}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="w-full gap-1.5"
-                    onClick={() =>
-                      addItem("experience", () => ({
-                        id: `exp-${Date.now()}`,
-                        role: "",
-                        company: "",
-                        duration: "",
-                        location: "",
-                        bullets: [""],
-                      }))
-                    }
-                  >
-                    <Plus className="h-4 w-4" />
-                    Add Experience / Internship
-                  </Button>
-                </TabsContent>
 
-                {/* 6. CERTIFICATIONS */}
-                <TabsContent value="certs" className="space-y-3 mt-0">
-                  {(resume.certifications || []).length === 0 && (
-                    <p className="text-xs text-muted-foreground text-center py-3">
-                      Add NPTEL, AWS, Coursera, hackathon wins, or coding achievements.
-                    </p>
-                  )}
-                  {(resume.certifications || []).map((cert, index) => (
-                    <div
-                      key={cert.id}
-                      className="rounded-xl border bg-muted/20 p-3 space-y-2"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-foreground">
-                          Certification #{index + 1}
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                          onClick={() => removeItem("certifications", cert.id)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
+                    <div className="space-y-2 pt-2 border-t">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="leading-none text-xs font-semibold">
+                          Professional Summary
+                        </label>
+                        <div className="flex flex-wrap gap-1">
+                          {SUMMARY_STARTERS.map((starter) => (
+                            <button
+                              key={starter.label}
+                              type="button"
+                              onClick={() =>
+                                setResume((prev) => ({
+                                  ...prev,
+                                  summary: starter.text,
+                                }))
+                              }
+                              className="rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary hover:bg-primary/20 transition"
+                            >
+                              + {starter.label}
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                      <Input
-                        placeholder="Certificate / Achievement Title"
-                        value={cert.title}
+                      <textarea
+                        rows={4}
+                        className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                        placeholder="Write 2–3 concise sentences highlighting your degree, core skills, and key projects..."
+                        value={resume.summary}
                         onChange={(e) =>
-                          updateItem("certifications", cert.id, "title", e.target.value)
+                          setResume((prev) => ({ ...prev, summary: e.target.value }))
                         }
                       />
-                      <div className="grid grid-cols-2 gap-2">
-                        <Input
-                          placeholder="Issuer (e.g. NPTEL, AWS)"
-                          value={cert.issuer}
+                    </div>
+                  </div>
+                )}
+
+                {/* 2. EDUCATION */}
+                {activeSection === "education" && (
+                  <div className="space-y-3 mt-0">
+                    {(resume.education || []).map((edu, index) => (
+                      <div
+                        key={edu.id}
+                        className="rounded-xl border bg-muted/20 p-3.5 space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-foreground">
+                            Education #{index + 1}
+                          </span>
+                          <button
+                            type="button"
+                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-7 w-7 text-muted-foreground hover:text-destructive"
+                            onClick={() => removeItem("education", edu.id)}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <input
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="Institution / College Name"
+                            value={edu.institution}
+                            onChange={(e) =>
+                              updateItem("education", edu.id, "institution", e.target.value)
+                            }
+                          />
+                          <input
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="Degree & Branch (e.g. B.Tech CSE)"
+                            value={edu.degree}
+                            onChange={(e) =>
+                              updateItem("education", edu.id, "degree", e.target.value)
+                            }
+                          />
+                          <input
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="Duration (e.g. 2022 – 2026)"
+                            value={edu.duration}
+                            onChange={(e) =>
+                              updateItem("education", edu.id, "duration", e.target.value)
+                            }
+                          />
+                          <input
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="CGPA / Percentage (e.g. 8.85 CGPA)"
+                            value={edu.score}
+                            onChange={(e) =>
+                              updateItem("education", edu.id, "score", e.target.value)
+                            }
+                          />
+                        </div>
+                        <input
+                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                          placeholder="Relevant Coursework (optional, e.g. DSA, DBMS, OS)"
+                          value={edu.coursework}
                           onChange={(e) =>
-                            updateItem("certifications", cert.id, "issuer", e.target.value)
-                          }
-                        />
-                        <Input
-                          placeholder="Year (e.g. 2025)"
-                          value={cert.year}
-                          onChange={(e) =>
-                            updateItem("certifications", cert.id, "year", e.target.value)
+                            updateItem("education", edu.id, "coursework", e.target.value)
                           }
                         />
                       </div>
-                    </div>
-                  ))}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="w-full gap-1.5"
-                    onClick={() =>
-                      addItem("certifications", () => ({
-                        id: `cert-${Date.now()}`,
-                        title: "",
-                        issuer: "",
-                        year: "",
-                      }))
-                    }
-                  >
-                    <Plus className="h-4 w-4" />
-                    Add Certification / Achievement
-                  </Button>
-                </TabsContent>
-              </Tabs>
+                    ))}
+                    <button
+                      type="button"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 w-full gap-1.5"
+                      onClick={() =>
+                        addItem("education", () => ({
+                          id: `edu-${Date.now()}`,
+                          institution: "",
+                          degree: "",
+                          duration: "",
+                          score: "",
+                          coursework: "",
+                        }))
+                      }
+                    >
+                      <Plus className="h-4 w-4" />
+                      Add Education
+                    </button>
+                  </div>
+                )}
+
+                {/* 3. SKILLS */}
+                {activeSection === "skills" && (
+                  <div className="space-y-4 mt-0">
+                    {SKILL_CATEGORIES.map((cat) => {
+                      const currentSkills = resume.skills?.[cat.key] || [];
+                      const suggestions = (SUGGESTED_SKILLS[cat.key] || []).filter(
+                        (s) => !currentSkills.includes(s)
+                      );
+                      return (
+                        <div key={cat.key} className="space-y-2 rounded-xl border bg-muted/20 p-3">
+                          <label className="leading-none text-xs font-bold">{cat.label}</label>
+                          <div className="flex gap-2">
+                            <input
+                              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                              placeholder={cat.placeholder}
+                              value={skillInputs[cat.key]}
+                              onChange={(e) =>
+                                setSkillInputs((prev) => ({
+                                  ...prev,
+                                  [cat.key]: e.target.value,
+                                }))
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  e.preventDefault();
+                                  addSkill(cat.key, skillInputs[cat.key]);
+                                }
+                              }}
+                            />
+                            <button
+                              type="button"
+                              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-9 px-3"
+                              onClick={() => addSkill(cat.key, skillInputs[cat.key])}
+                            >
+                              Add
+                            </button>
+                          </div>
+
+                          {currentSkills.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {currentSkills.map((skill) => (
+                                <span
+                                  key={skill}
+                                  className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 font-semibold transition-colors gap-1 pr-1.5 text-xs"
+                                >
+                                  {skill}
+                                  <button
+                                    type="button"
+                                    onClick={() => removeSkill(cat.key, skill)}
+                                    className="rounded-full p-0.5 hover:bg-muted-foreground/20"
+                                  >
+                                    <X className="h-3 w-3" />
+                                  </button>
+                                </span>
+                              ))}
+                            </div>
+                          )}
+
+                          {suggestions.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1 pt-1">
+                              <span className="text-[10px] text-muted-foreground mr-1">
+                                Quick add:
+                              </span>
+                              {suggestions.slice(0, 5).map((sug) => (
+                                <button
+                                  key={sug}
+                                  type="button"
+                                  onClick={() => addSkill(cat.key, sug)}
+                                  className="rounded-md border bg-background px-1.5 py-0.5 text-[10px] text-muted-foreground hover:border-primary hover:text-primary transition"
+                                >
+                                  + {sug}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* 4. PROJECTS */}
+                {activeSection === "projects" && (
+                  <div className="space-y-3 mt-0">
+                    {(resume.projects || []).map((proj, index) => (
+                      <div
+                        key={proj.id}
+                        className="rounded-xl border bg-muted/20 p-3.5 space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-foreground">
+                            Project #{index + 1}
+                          </span>
+                          <button
+                            type="button"
+                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-7 w-7 text-muted-foreground hover:text-destructive"
+                            onClick={() => removeItem("projects", proj.id)}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <input
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="Project Title"
+                            value={proj.title}
+                            onChange={(e) =>
+                              updateItem("projects", proj.id, "title", e.target.value)
+                            }
+                          />
+                          <input
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="Tech Stack (e.g. React, Node.js)"
+                            value={proj.techStack}
+                            onChange={(e) =>
+                              updateItem("projects", proj.id, "techStack", e.target.value)
+                            }
+                          />
+                          <input
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="Duration (e.g. Jan 2026 – Mar 2026)"
+                            value={proj.duration}
+                            onChange={(e) =>
+                              updateItem("projects", proj.id, "duration", e.target.value)
+                            }
+                          />
+                          <input
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="GitHub / Live URL"
+                            value={proj.link}
+                            onChange={(e) =>
+                              updateItem("projects", proj.id, "link", e.target.value)
+                            }
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <label className="font-medium leading-none text-[11px] text-muted-foreground">
+                            Impact Bullet Points (start with action verbs)
+                          </label>
+                          {(proj.bullets || [""]).map((bullet, bIdx) => (
+                            <div key={bIdx} className="flex gap-1.5">
+                              <input
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                                placeholder="e.g. Built REST APIs reducing latency by 35%..."
+                                value={bullet}
+                                onChange={(e) =>
+                                  updateBullet("projects", proj.id, bIdx, e.target.value)
+                                }
+                              />
+                              <button
+                                type="button"
+                                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
+                                onClick={() => removeBullet("projects", proj.id, bIdx)}
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                          <button
+                            type="button"
+                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-7 px-2 text-xs text-primary"
+                            onClick={() => addBullet("projects", proj.id)}
+                          >
+                            <Plus className="h-3 w-3 mr-1" />
+                            Add bullet
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 w-full gap-1.5"
+                      onClick={() =>
+                        addItem("projects", () => ({
+                          id: `proj-${Date.now()}`,
+                          title: "",
+                          techStack: "",
+                          duration: "",
+                          link: "",
+                          bullets: [""],
+                        }))
+                      }
+                    >
+                      <Plus className="h-4 w-4" />
+                      Add Project
+                    </button>
+                  </div>
+                )}
+
+                {/* 5. EXPERIENCE */}
+                {activeSection === "experience" && (
+                  <div className="space-y-3 mt-0">
+                    {(resume.experience || []).length === 0 && (
+                      <p className="text-xs text-muted-foreground text-center py-3">
+                        Add internships, part-time roles, or campus leadership positions.
+                      </p>
+                    )}
+                    {(resume.experience || []).map((exp, index) => (
+                      <div
+                        key={exp.id}
+                        className="rounded-xl border bg-muted/20 p-3.5 space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-foreground">
+                            Experience #{index + 1}
+                          </span>
+                          <button
+                            type="button"
+                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-7 w-7 text-muted-foreground hover:text-destructive"
+                            onClick={() => removeItem("experience", exp.id)}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <input
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="Role / Title (e.g. SWE Intern)"
+                            value={exp.role}
+                            onChange={(e) =>
+                              updateItem("experience", exp.id, "role", e.target.value)
+                            }
+                          />
+                          <input
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="Company / Organization"
+                            value={exp.company}
+                            onChange={(e) =>
+                              updateItem("experience", exp.id, "company", e.target.value)
+                            }
+                          />
+                          <input
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="Duration (e.g. May 2025 – Jul 2025)"
+                            value={exp.duration}
+                            onChange={(e) =>
+                              updateItem("experience", exp.id, "duration", e.target.value)
+                            }
+                          />
+                          <input
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="Location (e.g. Hyderabad / Remote)"
+                            value={exp.location}
+                            onChange={(e) =>
+                              updateItem("experience", exp.id, "location", e.target.value)
+                            }
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <label className="font-medium leading-none text-[11px] text-muted-foreground">
+                            Key Contributions
+                          </label>
+                          {(exp.bullets || [""]).map((bullet, bIdx) => (
+                            <div key={bIdx} className="flex gap-1.5">
+                              <input
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                                placeholder="e.g. Developed 6 reusable React components..."
+                                value={bullet}
+                                onChange={(e) =>
+                                  updateBullet("experience", exp.id, bIdx, e.target.value)
+                                }
+                              />
+                              <button
+                                type="button"
+                                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
+                                onClick={() => removeBullet("experience", exp.id, bIdx)}
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                          <button
+                            type="button"
+                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-7 px-2 text-xs text-primary"
+                            onClick={() => addBullet("experience", exp.id)}
+                          >
+                            <Plus className="h-3 w-3 mr-1" />
+                            Add bullet
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 w-full gap-1.5"
+                      onClick={() =>
+                        addItem("experience", () => ({
+                          id: `exp-${Date.now()}`,
+                          role: "",
+                          company: "",
+                          duration: "",
+                          location: "",
+                          bullets: [""],
+                        }))
+                      }
+                    >
+                      <Plus className="h-4 w-4" />
+                      Add Experience / Internship
+                    </button>
+                  </div>
+                )}
+
+                {/* 6. CERTIFICATIONS */}
+                {activeSection === "certs" && (
+                  <div className="space-y-3 mt-0">
+                    {(resume.certifications || []).length === 0 && (
+                      <p className="text-xs text-muted-foreground text-center py-3">
+                        Add NPTEL, AWS, Coursera, hackathon wins, or coding achievements.
+                      </p>
+                    )}
+                    {(resume.certifications || []).map((cert, index) => (
+                      <div
+                        key={cert.id}
+                        className="rounded-xl border bg-muted/20 p-3 space-y-2"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-foreground">
+                            Certification #{index + 1}
+                          </span>
+                          <button
+                            type="button"
+                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-7 w-7 text-muted-foreground hover:text-destructive"
+                            onClick={() => removeItem("certifications", cert.id)}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        <input
+                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                          placeholder="Certificate / Achievement Title"
+                          value={cert.title}
+                          onChange={(e) =>
+                            updateItem("certifications", cert.id, "title", e.target.value)
+                          }
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="Issuer (e.g. NPTEL, AWS)"
+                            value={cert.issuer}
+                            onChange={(e) =>
+                              updateItem("certifications", cert.id, "issuer", e.target.value)
+                            }
+                          />
+                          <input
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="Year (e.g. 2025)"
+                            value={cert.year}
+                            onChange={(e) =>
+                              updateItem("certifications", cert.id, "year", e.target.value)
+                            }
+                          />
+                        </div>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 w-full gap-1.5"
+                      onClick={() =>
+                        addItem("certifications", () => ({
+                          id: `cert-${Date.now()}`,
+                          title: "",
+                          issuer: "",
+                          year: "",
+                        }))
+                      }
+                    >
+                      <Plus className="h-4 w-4" />
+                      Add Certification / Achievement
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* ATS Readiness Checklist */}

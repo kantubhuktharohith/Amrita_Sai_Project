@@ -4,14 +4,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { getUserProfile, saveUserProfile } from "@/lib/profileService";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, User, Mail, Building, GraduationCap, Save, Camera, LogOut, Github, Linkedin, Twitter, Globe, ExternalLink, Sparkles, ArrowLeft, Settings, ShieldCheck, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { DEPARTMENTS } from "@/data/academicConstants";
@@ -155,40 +147,43 @@ const ProfilePage = () => {
             .slice(0, 2) || "AS";
         return (<div className="space-y-6">
         {/* Main Header Card */}
-        <Card className="shadow-card overflow-hidden border-border/80">
+        <div className="rounded-lg border bg-card text-card-foreground shadow-card overflow-hidden border-border/80">
           {/* Top Banner Accent */}
           <div className="h-24 sm:h-32 bg-hero-gradient relative">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.2),transparent)]"/>
             <div className="absolute top-3 right-3 flex items-center gap-2">
-              <Button variant="secondary" size="sm" onClick={handleShareProfile} className="h-8 text-xs bg-card/80 backdrop-blur-xs text-foreground hover:bg-card gap-1.5 shadow-xs">
+              <button type="button" onClick={handleShareProfile} className="inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-8 text-xs bg-card/80 backdrop-blur-xs text-foreground hover:bg-card gap-1.5 shadow-xs">
                 <Share2 className="h-3.5 w-3.5"/> Share Profile
-              </Button>
+              </button>
             </div>
           </div>
 
-          <CardContent className="pt-0 relative px-4 sm:px-6 pb-6">
+          <div className="pt-0 relative px-4 sm:px-6 pb-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 sm:-mt-14 mb-4">
               {/* Avatar with Ring */}
               <div className="relative">
-                <Avatar className="h-24 w-24 sm:h-28 sm:w-28 border-4 border-background shadow-md">
-                  <AvatarImage src={data.avatar_url || undefined} className="object-cover"/>
-                  <AvatarFallback className="bg-primary/10 text-2xl font-bold text-primary">
-                    {initials}
-                  </AvatarFallback>
-                </Avatar>
+                <div className="relative flex shrink-0 overflow-hidden rounded-full h-24 w-24 sm:h-28 sm:w-28 border-4 border-background shadow-md">
+                  {data.avatar_url ? (
+                    <img src={data.avatar_url} alt={data.full_name || "Avatar"} className="aspect-square h-full w-full object-cover"/>
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center rounded-full bg-primary/10 text-2xl font-bold text-primary">
+                      {initials}
+                    </span>
+                  )}
+                </div>
               </div>
 
               {/* Department & Year Badges */}
               <div className="flex flex-wrap items-center gap-2">
-                {data.department && (<Badge variant="outline" className="text-xs bg-primary/5 text-primary border-primary/20 py-1">
+                {data.department && (<span className="inline-flex items-center rounded-full border px-2.5 font-semibold transition-colors text-xs bg-primary/5 text-primary border-primary/20 py-1">
                     <Building className="h-3.5 w-3.5 mr-1"/> {data.department}
-                  </Badge>)}
-                {data.year && (<Badge variant="secondary" className="text-xs py-1">
+                  </span>)}
+                {data.year && (<span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 font-semibold transition-colors text-xs py-1">
                     <GraduationCap className="h-3.5 w-3.5 mr-1"/> Year {data.year}
-                  </Badge>)}
-                <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs py-1 flex items-center gap-1">
+                  </span>)}
+                <span className="rounded-full px-2.5 font-semibold transition-colors bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs py-1 flex items-center gap-1">
                   <ShieldCheck className="h-3.5 w-3.5"/> Verified Student
-                </Badge>
+                </span>
               </div>
             </div>
 
@@ -225,13 +220,13 @@ const ProfilePage = () => {
             {data.skills && data.skills.length > 0 && (<div className="mt-4 pt-3 border-t">
                 <span className="text-xs font-semibold text-muted-foreground block mb-2">Skills & Tech Stack:</span>
                 <div className="flex flex-wrap gap-1.5">
-                  {data.skills.map((skill) => (<Badge key={skill} variant="secondary" className="text-xs py-0.5 px-2 font-normal bg-muted">
+                  {data.skills.map((skill) => (<span key={skill} className="inline-flex items-center rounded-full border border-transparent text-secondary-foreground transition-colors text-xs py-0.5 px-2 font-normal bg-muted">
                       {skill}
-                    </Badge>))}
+                    </span>))}
                 </div>
               </div>)}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>);
     };
     // If viewing another student's profile
@@ -243,16 +238,16 @@ const ProfilePage = () => {
           <p className="text-xs text-muted-foreground max-w-sm mx-auto">
             This student has not completed their public profile or the user identifier is invalid.
           </p>
-          <Button variant="outline" size="sm" onClick={() => navigate("/")} className="gap-1.5 text-xs">
+          <button type="button" onClick={() => navigate("/")} className="inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 gap-1.5 text-xs">
             <ArrowLeft className="h-3.5 w-3.5"/> Back to Home
-          </Button>
+          </button>
         </div>);
         }
         return (<div className="container max-w-3xl py-8">
         <div className="mb-4">
-          <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="text-xs gap-1.5 text-muted-foreground hover:text-foreground h-8 px-2.5">
+          <button type="button" onClick={() => navigate(-1)} className="inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent text-xs gap-1.5 text-muted-foreground hover:text-foreground h-8 px-2.5">
             <ArrowLeft className="h-3.5 w-3.5"/> Back
-          </Button>
+          </button>
         </div>
         {renderPublicCard(profile)}
       </div>);
@@ -272,11 +267,11 @@ const ProfilePage = () => {
           </p>
         </div>
 
-        {activeTab === "preview" ? (<Button variant="outline" size="icon" onClick={() => setActiveTab("edit")} className="h-9 w-9 shrink-0 bg-card shadow-2xs hover:bg-primary hover:text-primary-foreground transition-colors" title="Settings" aria-label="Settings">
+        {activeTab === "preview" ? (<button type="button" onClick={() => setActiveTab("edit")} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input h-9 w-9 shrink-0 bg-card shadow-2xs hover:bg-primary hover:text-primary-foreground transition-colors" title="Settings" aria-label="Settings">
             <Settings className="h-4 w-4"/>
-          </Button>) : (<Button variant="outline" size="sm" onClick={() => setActiveTab("preview")} className="gap-1.5 text-xs h-9 shrink-0">
+          </button>) : (<button type="button" onClick={() => setActiveTab("preview")} className="inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground px-3 gap-1.5 text-xs h-9 shrink-0">
             <ArrowLeft className="h-3.5 w-3.5"/> Back to Profile
-          </Button>)}
+          </button>)}
       </div>
 
       {activeTab === "preview" ? (
@@ -294,17 +289,20 @@ const ProfilePage = () => {
             website_url: websiteUrl || null,
         }))) : (
         // EDIT MODE FORM
-        <Card className="shadow-card border-border/80">
-          <CardHeader className="pb-4">
+        <div className="rounded-lg border bg-card text-card-foreground shadow-card border-border/80">
+          <div className="flex flex-col space-y-1.5 p-6 pb-4">
             <div className="flex items-center gap-4">
               {/* Avatar Upload */}
               <div className="relative group">
-                <Avatar className="h-20 w-20 border-2 border-primary/20">
-                  <AvatarImage src={profile?.avatar_url || undefined} className="object-cover"/>
-                  <AvatarFallback className="bg-primary/10 text-xl font-bold text-primary">
-                    {fullName.charAt(0).toUpperCase() || "U"}
-                  </AvatarFallback>
-                </Avatar>
+                <div className="relative flex shrink-0 overflow-hidden rounded-full h-20 w-20 border-2 border-primary/20">
+                  {profile?.avatar_url ? (
+                    <img src={profile.avatar_url} alt={fullName || "Avatar"} className="aspect-square h-full w-full object-cover"/>
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center rounded-full bg-primary/10 text-xl font-bold text-primary">
+                      {fullName.charAt(0).toUpperCase() || "U"}
+                    </span>
+                  )}
+                </div>
                 <button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploadingAvatar} className="absolute inset-0 flex items-center justify-center rounded-full bg-foreground/50 opacity-0 group-hover:opacity-100 transition-opacity" title="Upload profile photo">
                   {uploadingAvatar ? (<Loader2 className="h-5 w-5 animate-spin text-background"/>) : (<Camera className="h-5 w-5 text-background"/>)}
                 </button>
@@ -312,19 +310,19 @@ const ProfilePage = () => {
               </div>
 
               <div>
-                <CardTitle className="text-xl font-bold">{fullName || "Student"}</CardTitle>
-                <CardDescription className="flex items-center gap-1.5 text-xs mt-0.5">
+                <h3 className="tracking-tight text-xl font-bold">{fullName || "Student"}</h3>
+                <p className="text-muted-foreground flex items-center gap-1.5 text-xs mt-0.5">
                   <Mail className="h-3.5 w-3.5 text-muted-foreground"/>
                   {user?.email}
-                </CardDescription>
+                </p>
                 <button type="button" onClick={() => fileInputRef.current?.click()} className="text-xs text-primary hover:underline font-medium mt-1 inline-flex items-center gap-1">
                   <Camera className="h-3 w-3"/> Change Photo
                 </button>
               </div>
             </div>
-          </CardHeader>
+          </div>
 
-          <CardContent className="space-y-6 pt-2">
+          <div className="p-6 space-y-6 pt-2">
             {/* Basic Information */}
             <div className="space-y-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -332,63 +330,55 @@ const ProfilePage = () => {
               </h3>
 
               <div className="space-y-2">
-                <Label htmlFor="fullName" className="flex items-center gap-1.5 text-xs font-semibold">
+                <label htmlFor="fullName" className="leading-none flex items-center gap-1.5 text-xs font-semibold">
                   <User className="h-3.5 w-3.5 text-muted-foreground"/> Full Name
-                </Label>
-                <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="e.g. Rahul Varma" maxLength={100}/>
+                </label>
+                <input id="fullName" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="e.g. Rahul Varma" maxLength={100}/>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="flex items-center gap-1.5 text-xs font-semibold">
+                  <label className="leading-none flex items-center gap-1.5 text-xs font-semibold">
                     <Building className="h-3.5 w-3.5 text-muted-foreground"/> Department / Branch
-                  </Label>
-                  <Select value={department} onValueChange={setDepartment}>
-                    <SelectTrigger className="bg-background">
-                      <SelectValue placeholder="Select department"/>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {DEPARTMENTS.map((d) => (<SelectItem key={d} value={d}>
-                          {d}
-                        </SelectItem>))}
-                    </SelectContent>
-                  </Select>
+                  </label>
+                  <select value={department} onChange={(e) => setDepartment(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50">
+                    <option value="">Select department</option>
+                    {DEPARTMENTS.map((d) => (<option key={d} value={d}>
+                        {d}
+                      </option>))}
+                  </select>
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="flex items-center gap-1.5 text-xs font-semibold">
+                  <label className="leading-none flex items-center gap-1.5 text-xs font-semibold">
                     <GraduationCap className="h-3.5 w-3.5 text-muted-foreground"/> Year of Study
-                  </Label>
-                  <Select value={year} onValueChange={setYear}>
-                    <SelectTrigger className="bg-background">
-                      <SelectValue placeholder="Select year"/>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {[1, 2, 3, 4].map((y) => (<SelectItem key={y} value={String(y)}>
-                          Year {y}
-                        </SelectItem>))}
-                    </SelectContent>
-                  </Select>
+                  </label>
+                  <select value={year} onChange={(e) => setYear(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50">
+                    <option value="">Select year</option>
+                    {[1, 2, 3, 4].map((y) => (<option key={y} value={String(y)}>
+                        Year {y}
+                      </option>))}
+                  </select>
                 </div>
               </div>
 
               {/* Bio */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="bio" className="text-xs font-semibold">
+                  <label htmlFor="bio" className="leading-none text-xs font-semibold">
                     Bio / About Me
-                  </Label>
+                  </label>
                   <span className="text-[11px] text-muted-foreground">{bio.length}/300</span>
                 </div>
-                <Textarea id="bio" rows={3} maxLength={300} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Write a brief intro about yourself, your career focus, tech stack, or campus achievements..." className="text-xs"/>
+                <textarea id="bio" rows={3} maxLength={300} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Write a brief intro about yourself, your career focus, tech stack, or campus achievements..." className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 text-xs"/>
               </div>
 
               {/* Skills */}
               <div className="space-y-2">
-                <Label htmlFor="skills" className="flex items-center gap-1.5 text-xs font-semibold">
+                <label htmlFor="skills" className="leading-none flex items-center gap-1.5 text-xs font-semibold">
                   <Sparkles className="h-3.5 w-3.5 text-primary"/> Skills & Tech Stack (comma separated)
-                </Label>
-                <Input id="skills" value={skillsInput} onChange={(e) => setSkillsInput(e.target.value)} placeholder="e.g. Java, Python, React, Spring Boot, DSA, Machine Learning"/>
+                </label>
+                <input id="skills" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" value={skillsInput} onChange={(e) => setSkillsInput(e.target.value)} placeholder="e.g. Java, Python, React, Spring Boot, DSA, Machine Learning"/>
               </div>
             </div>
 
@@ -406,54 +396,54 @@ const ProfilePage = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* GitHub */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="github" className="flex items-center gap-1.5 text-xs font-semibold">
+                  <label htmlFor="github" className="leading-none flex items-center gap-1.5 text-xs font-semibold">
                     <Github className="h-3.5 w-3.5 text-foreground"/> GitHub Profile
-                  </Label>
-                  <Input id="github" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)} placeholder="https://github.com/username" className="text-xs"/>
+                  </label>
+                  <input id="github" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)} placeholder="https://github.com/username" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 text-xs"/>
                 </div>
 
                 {/* LinkedIn */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="linkedin" className="flex items-center gap-1.5 text-xs font-semibold">
+                  <label htmlFor="linkedin" className="leading-none flex items-center gap-1.5 text-xs font-semibold">
                     <Linkedin className="h-3.5 w-3.5 text-[#0A66C2]"/> LinkedIn Profile
-                  </Label>
-                  <Input id="linkedin" value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} placeholder="https://linkedin.com/in/username" className="text-xs"/>
+                  </label>
+                  <input id="linkedin" value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} placeholder="https://linkedin.com/in/username" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 text-xs"/>
                 </div>
 
                 {/* Twitter / X */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="twitter" className="flex items-center gap-1.5 text-xs font-semibold">
+                  <label htmlFor="twitter" className="leading-none flex items-center gap-1.5 text-xs font-semibold">
                     <Twitter className="h-3.5 w-3.5 text-foreground"/> Twitter / X Profile
-                  </Label>
-                  <Input id="twitter" value={twitterUrl} onChange={(e) => setTwitterUrl(e.target.value)} placeholder="https://x.com/username" className="text-xs"/>
+                  </label>
+                  <input id="twitter" value={twitterUrl} onChange={(e) => setTwitterUrl(e.target.value)} placeholder="https://x.com/username" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 text-xs"/>
                 </div>
 
                 {/* Personal Website / Portfolio */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="website" className="flex items-center gap-1.5 text-xs font-semibold">
+                  <label htmlFor="website" className="leading-none flex items-center gap-1.5 text-xs font-semibold">
                     <Globe className="h-3.5 w-3.5 text-primary"/> Portfolio / Website
-                  </Label>
-                  <Input id="website" value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} placeholder="https://yourportfolio.dev" className="text-xs"/>
+                  </label>
+                  <input id="website" value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} placeholder="https://yourportfolio.dev" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 text-xs"/>
                 </div>
               </div>
             </div>
 
             {/* Actions */}
             <div className="pt-4 border-t space-y-3">
-              <Button className="w-full bg-hero-gradient text-primary-foreground hover:opacity-90 font-semibold" onClick={() => updateProfileMutation.mutate()} disabled={updateProfileMutation.isPending || !fullName.trim()}>
+              <button type="button" className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2 w-full bg-hero-gradient text-primary-foreground hover:opacity-90 font-semibold" onClick={() => updateProfileMutation.mutate()} disabled={updateProfileMutation.isPending || !fullName.trim()}>
                 {updateProfileMutation.isPending ? (<Loader2 className="mr-2 h-4 w-4 animate-spin"/>) : (<Save className="mr-2 h-4 w-4"/>)}
                 Save Profile Changes
-              </Button>
+              </button>
 
-              <Button type="button" variant="outline" className="w-full border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive gap-2" onClick={async () => {
+              <button type="button" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border bg-background h-10 px-4 py-2 w-full border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive gap-2" onClick={async () => {
                 await signOut();
                 toast.success("Signed out successfully");
             }}>
                 <LogOut className="h-4 w-4"/> Log Out
-              </Button>
+              </button>
             </div>
-          </CardContent>
-        </Card>)}
+          </div>
+        </div>)}
     </div>);
 };
 export default ProfilePage;

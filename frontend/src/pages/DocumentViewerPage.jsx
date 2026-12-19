@@ -9,8 +9,6 @@ import {
   Minimize2,
   FileText,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
 import { fetchNoteById, fetchExamPaperById } from "@/lib/noteQueries";
 import { InAppDocumentReader } from "@/components/InAppDocumentReader";
@@ -38,7 +36,12 @@ const DocumentViewerPage = () => {
       <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-6 text-center">
         <p className="text-muted-foreground mb-4">Invalid document type.</p>
         <Link to="/browse">
-          <Button variant="outline">Back to Browse</Button>
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
+          >
+            Back to Browse
+          </button>
         </Link>
       </div>
     );
@@ -59,9 +62,12 @@ const DocumentViewerPage = () => {
           {isExamPaper ? "Exam paper not found." : "Note not found."}
         </p>
         <Link to={isExamPaper ? "/exam-papers" : "/browse"}>
-          <Button variant="outline">
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
+          >
             {isExamPaper ? "Back to Exam Papers" : "Back to Browse"}
-          </Button>
+          </button>
         </Link>
       </div>
     );
@@ -122,15 +128,14 @@ const DocumentViewerPage = () => {
       {/* Dedicated Top Reader Bar */}
       <div className="shrink-0 flex items-center justify-between gap-2 px-3 py-2 bg-neutral-900 border-b border-neutral-800 shadow-sm">
         <div className="flex items-center gap-2 min-w-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-white hover:bg-neutral-800 hover:text-white rounded-full h-9 w-9 shrink-0"
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 text-white hover:bg-neutral-800 hover:text-white rounded-full h-9 w-9 shrink-0"
             onClick={() => navigate(-1)}
             aria-label="Back"
           >
             <ArrowLeft className="h-5 w-5" />
-          </Button>
+          </button>
           <div className="min-w-0">
             <h1 className="text-sm sm:text-base font-semibold text-neutral-100 truncate">
               {item.title}
@@ -142,38 +147,34 @@ const DocumentViewerPage = () => {
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <Badge
-            variant="secondary"
-            className="hidden sm:inline-flex text-[10px] uppercase"
+          <span
+            className="hidden sm:inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 font-semibold transition-colors text-[10px] uppercase"
           >
             {isExamPaper ? "Exam Paper" : "Note"}
-          </Badge>
+          </span>
 
           <Link to={`/${type}/${id}`}>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-neutral-200 hover:bg-neutral-800 hover:text-white border border-neutral-700 h-9 gap-1.5"
+            <button
+              type="button"
+              className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 text-neutral-200 hover:bg-neutral-800 hover:text-white border border-neutral-700 h-9 gap-1.5"
             >
               <FileText className="h-4 w-4" />
               <span className="hidden sm:inline">Details</span>
-            </Button>
+            </button>
           </Link>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-white hover:bg-neutral-800 rounded-md border border-neutral-700 h-9 w-9"
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 text-white hover:bg-neutral-800 rounded-md border border-neutral-700 h-9 w-9"
             onClick={handleDownload}
             title="Download"
           >
             <Download className="h-4 w-4" />
-          </Button>
+          </button>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-white hover:bg-neutral-800 rounded-md h-9 w-9"
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 text-white hover:bg-neutral-800 rounded-md h-9 w-9"
             onClick={toggleFullscreen}
             title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
             aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
@@ -183,7 +184,7 @@ const DocumentViewerPage = () => {
             ) : (
               <Maximize2 className="h-4 w-4" />
             )}
-          </Button>
+          </button>
         </div>
       </div>
 

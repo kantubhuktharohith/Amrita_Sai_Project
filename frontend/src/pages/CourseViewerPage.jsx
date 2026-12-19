@@ -2,8 +2,6 @@ import { useState, useRef, useMemo, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLink, Loader2, Maximize2, Minimize2, Youtube, CheckCircle2, Circle, Check, ListChecks } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { coursesStore } from "@/lib/coursesStore";
 import { getYouTubeInfo } from "@/data/youtubeCourses";
 import { useAuth } from "@/contexts/AuthContext";
@@ -259,7 +257,12 @@ const CourseViewerPage = () => {
       <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-6 text-center">
         <p className="text-muted-foreground mb-4">Course not found.</p>
         <Link to="/courses">
-          <Button variant="outline">Back to Courses</Button>
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
+          >
+            Back to Courses
+          </button>
         </Link>
       </div>
     );
@@ -273,15 +276,14 @@ const CourseViewerPage = () => {
       {/* Top Full-Mode Course Bar */}
       <div className="shrink-0 flex items-center justify-between gap-2 px-3 py-2 bg-neutral-900 border-b border-neutral-800 shadow-sm">
         <div className="flex items-center gap-2 min-w-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-white hover:bg-neutral-800 hover:text-white rounded-full h-9 w-9 shrink-0"
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 text-white hover:bg-neutral-800 hover:text-white rounded-full h-9 w-9 shrink-0"
             onClick={() => navigate(-1)}
             aria-label="Back"
           >
             <ArrowLeft className="h-5 w-5" />
-          </Button>
+          </button>
           <div className="min-w-0">
             <h1 className="text-sm sm:text-base font-semibold text-neutral-100 truncate">
               {course.title}
@@ -295,17 +297,20 @@ const CourseViewerPage = () => {
 
         <div className="flex items-center gap-1.5 shrink-0">
           {!progress.enrolled ? (
-            <Button size="sm" className="h-8 text-xs" onClick={handleEnroll}>
+            <button
+              type="button"
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 px-3 h-8 text-xs"
+              onClick={handleEnroll}
+            >
               Enroll Free
-            </Button>
+            </button>
           ) : (
-            <Button
-              size="sm"
-              variant={progress.completed ? "default" : "outline"}
-              className={`h-8 text-xs gap-1 ${
+            <button
+              type="button"
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-8 text-xs gap-1 ${
                 progress.completed
                   ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                  : "border-neutral-700 text-neutral-100 hover:bg-neutral-800"
+                  : "border bg-background border-neutral-700 text-neutral-100 hover:bg-neutral-800"
               }`}
               onClick={handleToggleComplete}
             >
@@ -315,13 +320,12 @@ const CourseViewerPage = () => {
                   ? "Completed"
                   : `Complete (${progress.progressPercent}%)`}
               </span>
-            </Button>
+            </button>
           )}
 
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-neutral-200 hover:bg-neutral-800 hover:text-white border border-neutral-700 h-8 gap-1.5"
+          <button
+            type="button"
+            className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 text-neutral-200 hover:bg-neutral-800 hover:text-white border border-neutral-700 h-8 gap-1.5"
             onClick={() => setShowTracker((s) => !s)}
             title="Toggle Course Progress Tracker"
           >
@@ -329,7 +333,7 @@ const CourseViewerPage = () => {
             <span className="hidden md:inline text-xs">
               {showTracker ? "Hide Tracker" : "Track Progress"}
             </span>
-          </Button>
+          </button>
 
           {course.youtube_url && (
             <a
@@ -337,21 +341,19 @@ const CourseViewerPage = () => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-neutral-200 hover:bg-neutral-800 hover:text-white border border-neutral-700 h-8 w-8"
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 text-neutral-200 hover:bg-neutral-800 hover:text-white border border-neutral-700 h-8 w-8"
                 title="Open on YouTube"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-              </Button>
+              </button>
             </a>
           )}
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-white hover:bg-neutral-800 rounded-md h-8 w-8"
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 text-white hover:bg-neutral-800 rounded-md h-8 w-8"
             onClick={toggleFullscreen}
             title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
           >
@@ -360,7 +362,7 @@ const CourseViewerPage = () => {
             ) : (
               <Maximize2 className="h-4 w-4" />
             )}
-          </Button>
+          </button>
         </div>
       </div>
 
@@ -409,14 +411,15 @@ const CourseViewerPage = () => {
                 <span className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
                   Course Progress
                 </span>
-                <Badge
-                  variant={progress.completed ? "default" : "secondary"}
-                  className={
-                    progress.completed ? "bg-emerald-600 text-white text-[10px]" : "text-[10px]"
-                  }
+                <span
+                  className={`inline-flex items-center rounded-full border border-transparent px-2.5 py-0.5 font-semibold transition-colors text-[10px] ${
+                    progress.completed
+                      ? "bg-emerald-600 text-white"
+                      : "bg-secondary text-secondary-foreground"
+                  }`}
                 >
                   {progress.progressPercent}% Complete
-                </Badge>
+                </span>
               </div>
               <div className="h-2 w-full rounded-full bg-neutral-800 overflow-hidden">
                 <div

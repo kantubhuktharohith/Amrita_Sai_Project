@@ -11,8 +11,6 @@ import {
   ArrowLeft,
   ExternalLink,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
 const VlabIllustration = () => (
   <svg viewBox="0 0 48 48" fill="none" className="h-11 w-11" aria-hidden="true">
@@ -249,15 +247,14 @@ const VirtualLabsPage = () => {
 
           <div className="container mx-auto max-w-4xl px-4 py-6 space-y-6">
             <div>
-              <Button
-                variant="ghost"
-                size="sm"
+              <button
+                type="button"
                 onClick={() => handleSelectLab("all")}
-                className="gap-1.5 text-muted-foreground hover:text-foreground -ml-2"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 gap-1.5 text-muted-foreground hover:text-foreground -ml-2"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Back to Virtual Labs
-              </Button>
+              </button>
             </div>
 
             <div className={`rounded-2xl border p-6 sm:p-8 shadow-xs space-y-5 ${activeLab.tileClass}`}>
@@ -268,7 +265,7 @@ const VirtualLabsPage = () => {
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <Badge variant="secondary">{activeLab.tag}</Badge>
+                      <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors border-transparent bg-secondary text-secondary-foreground">{activeLab.tag}</span>
                       <span className="text-xs font-medium text-muted-foreground">
                         {activeLab.level}
                       </span>
@@ -297,16 +294,15 @@ const VirtualLabsPage = () => {
               </div>
 
               <div className="pt-2">
-                <Button asChild size="lg" className="gap-2">
-                  <a
-                    href={activeLab.labUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {activeLab.labLabel}
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                </Button>
+                <a
+                  href={activeLab.labUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-11 rounded-md px-8 gap-2"
+                >
+                  {activeLab.labLabel}
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
               </div>
             </div>
           </div>

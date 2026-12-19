@@ -3,7 +3,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api, getStoredToken } from "@/lib/api";
 import { StudentProfileTrackingCard } from "@/components/admin/StudentProfileTrackingCard";
-import { Button } from "@/components/ui/button";
 import { ArrowLeft, Loader2, Shield, UserX } from "lucide-react";
 
 const AdminStudentDetailPage = () => {
@@ -48,15 +47,14 @@ const AdminStudentDetailPage = () => {
     <div className="container py-8 max-w-5xl space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-4">
         <div className="flex items-center gap-3">
-          <Button
-            variant="outline"
-            size="sm"
+          <button
+            type="button"
             onClick={handleBack}
-            className="gap-1.5"
+            className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 gap-1.5"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Student Search
-          </Button>
+          </button>
           <div className="flex items-center gap-2">
             <Shield className="h-4 w-4 text-primary" />
             <h1 className="font-display text-xl font-bold">
@@ -80,10 +78,14 @@ const AdminStudentDetailPage = () => {
           <p className="text-xs text-muted-foreground max-w-md mx-auto">
             We could not find a student profile or directory record matching this ID.
           </p>
-          <Button variant="outline" size="sm" onClick={handleBack} className="gap-1.5">
+          <button
+            type="button"
+            onClick={handleBack}
+            className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 gap-1.5"
+          >
             <ArrowLeft className="h-3.5 w-3.5" />
             Return to Student Search
-          </Button>
+          </button>
         </div>
       ) : (
         <StudentProfileTrackingCard student={student} />

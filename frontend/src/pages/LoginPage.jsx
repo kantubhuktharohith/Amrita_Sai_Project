@@ -2,9 +2,6 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { api } from "@/lib/api";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import collegeLogo from "@/assets/college-logo.webp";
 import { useAuth } from "@/contexts/AuthContext";
@@ -80,8 +77,8 @@ const LoginPage = () => {
         <div className="space-y-4 rounded-lg border bg-card p-6 shadow-card">
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">College Email</Label>
-              <Input
+              <label htmlFor="email" className="text-sm font-medium leading-none">College Email</label>
+              <input
                 id="email"
                 type="email"
                 value={email}
@@ -91,22 +88,23 @@ const LoginPage = () => {
                 autoCorrect="off"
                 spellCheck={false}
                 autoComplete="email"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               />
               <p className="text-xs text-muted-foreground">
                 Use your @{ALLOWED_COLLEGE_EMAIL_DOMAIN} student email.
               </p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <label htmlFor="password" className="text-sm font-medium leading-none">Password</label>
               <div className="relative">
-                <Input
+                <input
                   id="password"
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   autoComplete="current-password"
-                  className="pr-10"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                 />
                 <button
                   type="button"
@@ -122,13 +120,13 @@ const LoginPage = () => {
                 </button>
               </div>
             </div>
-            <Button
+            <button
               type="submit"
-              className="w-full bg-hero-gradient text-primary-foreground hover:opacity-90"
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground h-10 px-4 py-2 w-full bg-hero-gradient hover:opacity-90"
               disabled={loading}
             >
               {loading ? "Signing in..." : "Sign In"}
-            </Button>
+            </button>
           </form>
         </div>
 

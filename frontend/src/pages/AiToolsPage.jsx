@@ -9,7 +9,6 @@ import {
   ArrowRight,
   ArrowLeft,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 const MockVivaPage = lazy(() => import("@/pages/MockVivaPage"));
 const MockInterviewPage = lazy(() => import("@/pages/MockInterviewPage"));
@@ -253,15 +252,14 @@ const AiToolsPage = () => {
             </div>
           </div>
           <div className="container mx-auto max-w-7xl px-4 pt-4">
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
+              type="button"
               onClick={() => handleTabChange("overview")}
-              className="gap-1.5 text-muted-foreground hover:text-foreground -ml-2 mb-2"
+              className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-9 rounded-md px-3 gap-1.5 text-muted-foreground hover:text-foreground -ml-2 mb-2"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Back to AI Tools
-            </Button>
+            </button>
             <Suspense
               fallback={
                 <div className="flex min-h-[40vh] items-center justify-center">

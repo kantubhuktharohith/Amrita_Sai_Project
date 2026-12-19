@@ -2,9 +2,6 @@ import React, { useState, useEffect } from "react";
 import { Zap ,ChevronRight ,ChevronLeft ,ExternalLink ,Bookmark ,Share2 ,Flame ,Clock ,Heart ,Sparkles ,Lightbulb ,CheckCircle2 ,HelpCircle ,User ,Newspaper } from "lucide-react";
 import { toast } from "sonner";
 import { toggleBookmarkNews, toggleLikeNews } from "@/data/techNewsData";
-import { Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
 const CATEGORY_STYLES = {
   ai: {
@@ -406,11 +403,19 @@ export const TechNewsDetailModal = ({
     : [];
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto p-0 rounded-2xl border bg-card text-foreground shadow-2xl focus:outline-none">
-        <DialogHeader className="sr-only">
-          <DialogTitle>{news.title}</DialogTitle>
-        </DialogHeader>
+    <>
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+          onClick={onClose}
+        >
+          <div
+            className="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto p-0 rounded-2xl border bg-card text-foreground shadow-2xl focus:outline-none"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sr-only">
+              <h2>{news.title}</h2>
+            </div>
 
         {/* Top Hero Image Header */}
         <div className="relative w-full aspect-[16/9] max-h-72 sm:max-h-84 overflow-hidden bg-muted">
@@ -486,15 +491,13 @@ export const TechNewsDetailModal = ({
 
             {/* Quick Actions */}
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              <Button
+              <button
                 type="button"
-                variant={isLiked ? "default" : "outline"}
-                size="sm"
                 onClick={handleLike}
-                className={`h-8 px-2.5 text-xs gap-1.5 ${
+                className={`inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-2.5 text-xs gap-1.5 ${
                   isLiked
                     ? "bg-red-500 hover:bg-red-600 text-white border-transparent"
-                    : ""
+                    : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
                 }`}
                 title="Like article"
               >
@@ -502,15 +505,15 @@ export const TechNewsDetailModal = ({
                   className={`h-3.5 w-3.5 ${isLiked ? "fill-current" : ""}`}
                 />
                 <span>{currentLikes}</span>
-              </Button>
+              </button>
 
-              <Button
+              <button
                 type="button"
-                variant={isBookmarked ? "secondary" : "outline"}
-                size="sm"
                 onClick={handleBookmark}
-                className={`h-8 px-2.5 text-xs gap-1.5 ${
-                  isBookmarked ? "text-primary font-semibold" : ""
+                className={`inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-2.5 text-xs gap-1.5 ${
+                  isBookmarked
+                    ? "bg-secondary text-secondary-foreground hover:bg-secondary/80 text-primary font-semibold"
+                    : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
                 }`}
                 title="Save article"
               >
@@ -522,19 +525,17 @@ export const TechNewsDetailModal = ({
                 <span className="hidden sm:inline">
                   {isBookmarked ? "Saved" : "Save"}
                 </span>
-              </Button>
+              </button>
 
-              <Button
+              <button
                 type="button"
-                variant="outline"
-                size="sm"
                 onClick={handleShare}
-                className="h-8 px-2.5 text-xs gap-1.5"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 px-2.5 text-xs gap-1.5"
                 title="Share article"
               >
                 <Share2 className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Share</span>
-              </Button>
+              </button>
             </div>
           </div>
 
@@ -630,13 +631,12 @@ export const TechNewsDetailModal = ({
               Tags:
             </span>
             {news.tags.map((tag) => (
-              <Badge
+              <span
                 key={tag}
-                variant="secondary"
-                className="text-[11px] font-normal"
+                className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors border-transparent bg-secondary text-secondary-foreground text-[11px] font-normal"
               >
                 #{tag}
-              </Badge>
+              </span>
             ))}
           </div>
 
@@ -648,33 +648,29 @@ export const TechNewsDetailModal = ({
             </p>
 
             <div className="flex items-center gap-2 w-full sm:w-auto order-1 sm:order-2">
-              <Button
-                variant="outline"
-                size="sm"
+              <button
+                type="button"
                 onClick={onClose}
-                className="flex-1 sm:flex-none text-xs"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 flex-1 sm:flex-none text-xs"
               >
                 Close
-              </Button>
+              </button>
 
               <a
                 href={news.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 sm:flex-none"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 px-3 w-full gap-1.5 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
               >
-                <Button
-                  size="sm"
-                  className="w-full gap-1.5 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
-                >
-                  <span>Visit Official Source</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </Button>
+                <span>Visit Official Source</span>
+                <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+          </div>
+        </div>
+      )}
+    </>
   );
 };

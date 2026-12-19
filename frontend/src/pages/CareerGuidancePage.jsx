@@ -4,15 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import { CareerPathCard } from "@/components/CareerComponents";
 import { BRANCH_PILLS } from "@/data/academicConstants";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { HelpCircle, Search } from "lucide-react";
 
 const CareerGuidancePage = () => {
@@ -69,27 +60,27 @@ const CareerGuidancePage = () => {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
             <div className="relative w-full md:w-72">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
+              <input
                 placeholder="Search roadmaps, roles, or skills..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 h-9 text-xs bg-card border-border/80"
+                className="flex w-full rounded-md border px-3 py-2 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pl-9 h-9 text-xs bg-card border-border/80"
               />
             </div>
 
-            <Select value={selectedDept} onValueChange={setSelectedDept}>
-              <SelectTrigger className="w-full sm:w-56 h-9 text-xs bg-card border-border/80">
-                <SelectValue placeholder="All Departments" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="All">All Departments</SelectItem>
-                {BRANCH_PILLS.map((b) => (
-                  <SelectItem key={b.value} value={b.value}>
-                    {b.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <select
+              value={selectedDept}
+              onChange={(e) => setSelectedDept(e.target.value)}
+              aria-label="All Departments"
+              className="flex rounded-md border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 w-full sm:w-56 h-9 text-xs bg-card border-border/80"
+            >
+              <option value="All">All Departments</option>
+              {BRANCH_PILLS.map((b) => (
+                <option key={b.value} value={b.value}>
+                  {b.label}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -106,17 +97,16 @@ const CareerGuidancePage = () => {
                 {search && ` matching "${search}"`}
               </span>
               {(search || selectedDept !== "All") && (
-                <Button
-                  variant="ghost"
-                  size="sm"
+                <button
+                  type="button"
                   onClick={() => {
                     setSearch("");
                     setSelectedDept("All");
                   }}
-                  className="h-7 text-xs text-amber-500 hover:bg-amber-500/10 font-medium"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-7 text-xs text-amber-500 hover:bg-amber-500/10 font-medium"
                 >
                   Clear Filters
-                </Button>
+                </button>
               )}
             </div>
 
@@ -143,17 +133,16 @@ const CareerGuidancePage = () => {
                     : "No career pathways published yet."}
                 </p>
                 {(search || selectedDept !== "All") && (
-                  <Button
-                    variant="outline"
-                    size="sm"
+                  <button
+                    type="button"
                     onClick={() => {
                       setSearch("");
                       setSelectedDept("All");
                     }}
-                    className="text-xs"
+                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 text-xs"
                   >
                     Show all pathways
-                  </Button>
+                  </button>
                 )}
               </div>
             )}

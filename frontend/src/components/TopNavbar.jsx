@@ -2,7 +2,6 @@ import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { Menu } from "lucide-react";
 import collegeLogo from "@/assets/college-logo.webp";
-import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 
@@ -16,16 +15,15 @@ const TopNavbar = ({ onToggleSidebar }) => {
     <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur-md">
       {/* Left: Hamburger menu toggle + College Logo & App Brand */}
       <div className="flex items-center gap-3">
-        <Button
-          variant="ghost"
-          size="icon"
+        <button
+          type="button"
           onClick={onToggleSidebar}
-          className="h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+          className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
           title="Toggle sidebar (Expand / Collapse)"
           aria-label="Toggle sidebar"
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
-        </Button>
+        </button>
 
         <Link to="/" className="flex items-center gap-2.5 group">
           <img
@@ -60,17 +58,20 @@ const TopNavbar = ({ onToggleSidebar }) => {
         ) : (
           <div className="flex items-center gap-2">
             <Link to="/login">
-              <Button variant="ghost" size="sm" className="h-8 text-xs">
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground px-3 h-8 text-xs"
+              >
                 Sign In
-              </Button>
+              </button>
             </Link>
             <Link to="/signup">
-              <Button
-                size="sm"
-                className="h-8 text-xs bg-hero-gradient text-primary-foreground hover:opacity-90"
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-8 text-xs bg-hero-gradient text-primary-foreground hover:opacity-90"
               >
                 Sign Up
-              </Button>
+              </button>
             </Link>
           </div>
         )}

@@ -14,9 +14,6 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 const CATEGORIES = [
@@ -118,12 +115,9 @@ const StudentPerksPage = () => {
                         <Icon className="h-4 w-4" aria-hidden="true" />
                       </div>
                       <div>
-                        <Badge
-                          variant="secondary"
-                          className="text-[10px] font-semibold"
-                        >
+                        <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors border-transparent bg-secondary text-secondary-foreground text-[10px] font-semibold">
                           {perk.badge}
-                        </Badge>
+                        </span>
                         <p className="text-[11px] text-muted-foreground mt-0.5">
                           {perk.provider}
                         </p>
@@ -190,17 +184,16 @@ const StudentPerksPage = () => {
           <p className="text-xs text-muted-foreground mt-1">
             Try clearing your search or switching back to All Perks.
           </p>
-          <Button
-            variant="outline"
-            size="sm"
+          <button
+            type="button"
             onClick={() => {
               setSelectedCategory("all");
               setSearchQuery("");
             }}
-            className="mt-3 rounded-xl"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 mt-3 rounded-xl"
           >
             Show All Perks
-          </Button>
+          </button>
         </div>
       )}
     </div>

@@ -1,9 +1,5 @@
 import React, { useState, useMemo } from "react";
 import { analyzeResume } from "@/lib/resumeAnalyzer";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { CheckCircle2, AlertTriangle, Sparkles, Target, FileSearch, PenLine, Upload, TrendingUp } from "lucide-react";
 
 const ResumeAnalyzerPanel = ({ resume, onSwitchToBuilder, onTriggerUpload }) => {
@@ -39,9 +35,9 @@ const ResumeAnalyzerPanel = ({ resume, onSwitchToBuilder, onTriggerUpload }) => 
               <FileSearch className="h-4 w-4 text-primary" />
               <span>Resume Health Score</span>
             </div>
-            <Badge variant="outline" className={`text-xs font-semibold ${scoreBadgeClass}`}>
+            <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors text-xs font-semibold ${scoreBadgeClass}`}>
               {analysis.grade}
-            </Badge>
+            </span>
           </div>
 
           <div className="flex items-center gap-5">
@@ -80,23 +76,22 @@ const ResumeAnalyzerPanel = ({ resume, onSwitchToBuilder, onTriggerUpload }) => 
           </div>
 
           <div className="flex flex-wrap gap-2 pt-1">
-            <Button
-              size="sm"
-              variant="outline"
+            <button
+              type="button"
               onClick={onTriggerUpload}
-              className="flex-1 gap-1.5"
+              className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 flex-1 gap-1.5"
             >
               <Upload className="h-3.5 w-3.5 text-primary" />
               Upload Another
-            </Button>
-            <Button
-              size="sm"
+            </button>
+            <button
+              type="button"
               onClick={onSwitchToBuilder}
-              className="flex-1 gap-1.5"
+              className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3 flex-1 gap-1.5"
             >
               <PenLine className="h-3.5 w-3.5" />
               Edit Resume
-            </Button>
+            </button>
           </div>
         </div>
 
@@ -185,9 +180,8 @@ const ResumeAnalyzerPanel = ({ resume, onSwitchToBuilder, onTriggerUpload }) => 
             </p>
           </div>
           {analysis.jdMatch && (
-            <Badge
-              variant="outline"
-              className={`text-xs font-bold py-1 px-3 ${
+            <span
+              className={`inline-flex items-center rounded-full border transition-colors text-xs font-bold py-1 px-3 ${
                 analysis.jdMatch.percent >= 70
                   ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                   : "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
@@ -195,18 +189,19 @@ const ResumeAnalyzerPanel = ({ resume, onSwitchToBuilder, onTriggerUpload }) => 
             >
               <Sparkles className="h-3.5 w-3.5 mr-1" />
               JD Match: {analysis.jdMatch.percent}%
-            </Badge>
+            </span>
           )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className="lg:col-span-5 space-y-1.5">
-            <Label className="text-xs">Target Job Description</Label>
-            <Textarea
+            <label className="font-medium leading-none text-xs">Target Job Description</label>
+            <textarea
               rows={6}
               placeholder="Paste the job description here (e.g. 'Looking for a Full Stack Developer skilled in React, Node.js, SQL, REST APIs, Docker...')"
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
+              className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
 
@@ -224,13 +219,12 @@ const ResumeAnalyzerPanel = ({ resume, onSwitchToBuilder, onTriggerUpload }) => 
                   <div className="flex flex-wrap gap-1.5">
                     {analysis.jdMatch.matched.length ? (
                       analysis.jdMatch.matched.map((kw) => (
-                        <Badge
+                        <span
                           key={kw}
-                          variant="outline"
-                          className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px]"
+                          className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px]"
                         >
                           {kw}
-                        </Badge>
+                        </span>
                       ))
                     ) : (
                       <span className="text-xs text-muted-foreground">None matched yet</span>
@@ -245,13 +239,12 @@ const ResumeAnalyzerPanel = ({ resume, onSwitchToBuilder, onTriggerUpload }) => 
                   <div className="flex flex-wrap gap-1.5">
                     {analysis.jdMatch.missing.length ? (
                       analysis.jdMatch.missing.map((kw) => (
-                        <Badge
+                        <span
                           key={kw}
-                          variant="outline"
-                          className="border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-[11px]"
+                          className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-[11px]"
                         >
                           {kw}
-                        </Badge>
+                        </span>
                       ))
                     ) : (
                       <span className="text-xs text-emerald-600">

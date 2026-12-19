@@ -1,6 +1,5 @@
 import { FileText, Image, File, Download } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Badge } from "@/components/ui/badge";
 
 const fileIcons = {
   pdf: FileText,
@@ -20,9 +19,9 @@ const NoteCard = ({ note }) => {
         <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10">
           <Icon className="h-5 w-5 text-primary" />
         </div>
-        <Badge variant="secondary" className="text-xs">
+        <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors border-transparent bg-secondary text-secondary-foreground text-xs">
           {note.file_type.toUpperCase()}
-        </Badge>
+        </span>
       </div>
 
       <h3 className="mb-1 font-display text-sm font-semibold leading-tight group-hover:text-primary transition-colors line-clamp-2">
@@ -32,16 +31,15 @@ const NoteCard = ({ note }) => {
 
       <div className="flex flex-wrap gap-1.5 mb-3">
         {note.semester && note.semester > 0 ? (
-          <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+          <span className="inline-flex items-center rounded-full border font-semibold transition-colors text-foreground text-[10px] px-1.5 py-0">
             Sem {note.semester}
-          </Badge>
+          </span>
         ) : (
-          <Badge
-            variant="secondary"
-            className="text-[10px] px-1.5 py-0 bg-primary/10 text-primary font-medium"
+          <span
+            className="inline-flex items-center rounded-full border transition-colors border-transparent bg-primary/10 text-primary text-[10px] px-1.5 py-0 font-medium"
           >
             Skill / Tech
-          </Badge>
+          </span>
         )}
       </div>
 

@@ -1,10 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "@/lib/api";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import collegeLogo from "@/assets/college-logo.webp";
 import { DEPARTMENTS } from "@/data/academicConstants";
@@ -106,18 +102,19 @@ const SignupPage = () => {
         <div className="space-y-4 rounded-lg border bg-card p-6 shadow-card">
           <form onSubmit={handleSignup} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Full Name *</Label>
-              <Input
+              <label htmlFor="name" className="text-sm font-medium leading-none">Full Name *</label>
+              <input
                 id="name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Your full name"
                 autoComplete="name"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">College Email *</Label>
-              <Input
+              <label htmlFor="email" className="text-sm font-medium leading-none">College Email *</label>
+              <input
                 id="email"
                 type="email"
                 value={email}
@@ -127,59 +124,63 @@ const SignupPage = () => {
                 autoCorrect="off"
                 spellCheck={false}
                 autoComplete="email"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               />
               <p className="text-xs text-muted-foreground">
                 Only @{ALLOWED_COLLEGE_EMAIL_DOMAIN} student emails can register.
               </p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password *</Label>
-              <Input
+              <label htmlFor="password" className="text-sm font-medium leading-none">Password *</label>
+              <input
                 id="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 6 characters"
                 autoComplete="new-password"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               />
             </div>
             <div className="space-y-2">
-              <Label>Department</Label>
-              <Select value={department} onValueChange={setDepartment}>
-                <SelectTrigger className="bg-background">
-                  <SelectValue placeholder="Select department" />
-                </SelectTrigger>
-                <SelectContent>
-                  {DEPARTMENTS.map((d) => (
-                    <SelectItem key={d} value={d}>
-                      {d}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <label htmlFor="department" className="text-sm font-medium leading-none">Department</label>
+              <select
+                id="department"
+                value={department}
+                onChange={(e) => setDepartment(e.target.value)}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <option value="">Select department</option>
+                {DEPARTMENTS.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="space-y-2">
-              <Label>Year</Label>
-              <Select value={year} onValueChange={setYear}>
-                <SelectTrigger className="bg-background">
-                  <SelectValue placeholder="Select year" />
-                </SelectTrigger>
-                <SelectContent>
-                  {[1, 2, 3, 4].map((y) => (
-                    <SelectItem key={y} value={String(y)}>
-                      Year {y}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <label htmlFor="year" className="text-sm font-medium leading-none">Year</label>
+              <select
+                id="year"
+                value={year}
+                onChange={(e) => setYear(e.target.value)}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <option value="">Select year</option>
+                {[1, 2, 3, 4].map((y) => (
+                  <option key={y} value={String(y)}>
+                    Year {y}
+                  </option>
+                ))}
+              </select>
             </div>
-            <Button
+            <button
               type="submit"
-              className="w-full bg-hero-gradient text-primary-foreground hover:opacity-90"
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary h-10 px-4 py-2 w-full bg-hero-gradient text-primary-foreground hover:opacity-90"
               disabled={loading || googleLoading}
             >
               {loading ? "Creating account..." : "Create Account"}
-            </Button>
+            </button>
           </form>
 
           <div className="relative my-4">
@@ -191,10 +192,9 @@ const SignupPage = () => {
             </div>
           </div>
 
-          <Button
+          <button
             type="button"
-            variant="outline"
-            className="w-full flex items-center justify-center gap-2.5 font-medium hover:bg-muted"
+            className="inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:text-accent-foreground h-10 px-4 py-2 w-full font-medium hover:bg-muted"
             onClick={handleGoogleSignIn}
             disabled={loading || googleLoading}
           >
@@ -217,7 +217,7 @@ const SignupPage = () => {
               />
             </svg>
             {googleLoading ? "Connecting to Google..." : "Continue with Google"}
-          </Button>
+          </button>
         </div>
 
         <p className="text-center text-sm text-muted-foreground">

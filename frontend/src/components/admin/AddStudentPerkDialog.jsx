@@ -1,24 +1,5 @@
 import { useState } from "react";
 import { studentPerksStore } from "@/lib/studentPerksStore";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { toast } from "sonner";
 
 export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
@@ -71,19 +52,28 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
     }
   };
 
+  if (!open) return null;
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Add Student Email Perk</DialogTitle>
-          <DialogDescription>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+      onClick={() => onOpenChange(false)}
+    >
+      <div
+        className="relative w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border bg-card p-6 shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex flex-col space-y-1.5 text-center sm:text-left">
+          <h2 className="text-lg font-semibold leading-none tracking-tight">Add Student Email Perk</h2>
+          <p className="text-sm text-muted-foreground">
             Add a new free AI tool, cloud credit, or software offer available with a student email.
-          </DialogDescription>
-        </DialogHeader>
+          </p>
+        </div>
         <form onSubmit={handleSubmit} className="space-y-3.5 mt-2">
           <div className="space-y-1">
-            <Label className="text-xs font-medium">Tool / Offer Name *</Label>
-            <Input
+            <label className="leading-none text-xs font-medium">Tool / Offer Name *</label>
+            <input
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               placeholder="e.g. Windsurf Student Pro"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -93,42 +83,44 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label className="text-xs font-medium">Provider</Label>
-              <Input
+              <label className="leading-none text-xs font-medium">Provider</label>
+              <input
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="e.g. Codeium / Google"
                 value={provider}
                 onChange={(e) => setProvider(e.target.value)}
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs font-medium">Category</Label>
-              <Select value={category} onValueChange={setCategory}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ai">AI Tools</SelectItem>
-                  <SelectItem value="dev">Developer &amp; Coding</SelectItem>
-                  <SelectItem value="cloud">Cloud &amp; Hosting</SelectItem>
-                  <SelectItem value="design">Design &amp; Productivity</SelectItem>
-                </SelectContent>
-              </Select>
+              <label className="leading-none text-xs font-medium">Category</label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <option value="ai">AI Tools</option>
+                <option value="dev">Developer &amp; Coding</option>
+                <option value="cloud">Cloud &amp; Hosting</option>
+                <option value="design">Design &amp; Productivity</option>
+              </select>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label className="text-xs font-medium">Badge Label</Label>
-              <Input
+              <label className="leading-none text-xs font-medium">Badge Label</label>
+              <input
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="e.g. Free 1 Year"
                 value={badge}
                 onChange={(e) => setBadge(e.target.value)}
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs font-medium">Official Offer URL *</Label>
-              <Input
+              <label className="leading-none text-xs font-medium">Official Offer URL *</label>
+              <input
                 type="url"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="https://..."
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
@@ -138,9 +130,10 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
           </div>
 
           <div className="space-y-1">
-            <Label className="text-xs font-medium">What Students Get</Label>
-            <Textarea
+            <label className="leading-none text-xs font-medium">What Students Get</label>
+            <textarea
               rows={2}
+              className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               placeholder="Short description of the free benefit..."
               value={benefit}
               onChange={(e) => setBenefit(e.target.value)}
@@ -148,28 +141,33 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
           </div>
 
           <div className="space-y-1">
-            <Label className="text-xs font-medium">How to Claim</Label>
-            <Input
+            <label className="leading-none text-xs font-medium">How to Claim</label>
+            <input
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               placeholder="e.g. Verify your college email on the official student page"
               value={howToClaim}
               onChange={(e) => setHowToClaim(e.target.value)}
             />
           </div>
 
-          <DialogFooter className="pt-2">
-            <Button
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 pt-2">
+            <button
               type="button"
-              variant="outline"
               onClick={() => onOpenChange(false)}
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
             >
               Cancel
-            </Button>
-            <Button type="submit" disabled={submitting}>
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2"
+            >
               {submitting ? "Saving..." : "Add Perk"}
-            </Button>
-          </DialogFooter>
+            </button>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </div>
   );
 }

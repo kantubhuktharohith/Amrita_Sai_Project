@@ -5,12 +5,6 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { getInterviewHistory, deleteInterviewSession, formatInterviewDuration } from "@/lib/mockInterviewHistory";
 import { saveActiveInterviewSession } from "@/lib/mockInterviewSessionStore";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Upload, Sparkles, ArrowLeft, RotateCcw, Loader2, X, History, Trash2, Eye } from "lucide-react";
 import { toast } from "sonner";
 
@@ -333,22 +327,24 @@ const MockInterviewPage = () => {
 
           <div className="flex items-center gap-2 self-start sm:self-center">
             {usage && (
-              <Badge
-                variant={usage.remainingSessions > 0 ? "secondary" : "destructive"}
-                className="text-xs font-medium"
+              <span
+                className={`inline-flex items-center rounded-full border border-transparent px-2.5 py-0.5 text-xs font-medium transition-colors ${
+                  usage.remainingSessions > 0
+                    ? "bg-secondary text-secondary-foreground"
+                    : "bg-destructive text-destructive-foreground"
+                }`}
               >
                 Daily Limit: {usage.remainingSessions}/{usage.sessionsLimit} left
-              </Badge>
+              </span>
             )}
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
+              type="button"
               onClick={() => navigate("/")}
-              className="text-xs gap-1.5 text-muted-foreground hover:text-foreground"
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-foreground h-9 px-3 text-muted-foreground"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to Home
-            </Button>
+            </button>
           </div>
         </div>
 
@@ -366,7 +362,7 @@ const MockInterviewPage = () => {
                     1. Upload Your Resume
                   </h2>
                   {resumeFileName && (
-                    <Badge variant="secondary" className="text-xs gap-1">
+                    <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 text-xs font-semibold transition-colors gap-1">
                       {resumeFileName}
                       <button
                         type="button"
@@ -382,7 +378,7 @@ const MockInterviewPage = () => {
                       >
                         <X className="h-3 w-3" />
                       </button>
-                    </Badge>
+                    </span>
                   )}
                 </div>
 
@@ -430,19 +426,19 @@ const MockInterviewPage = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label
+                  <label
                     htmlFor="resume-text"
-                    className="text-xs font-semibold"
+                    className="text-xs font-semibold leading-none"
                   >
                     Resume Content (auto-filled from PDF/TXT, or paste directly)
-                  </Label>
-                  <Textarea
+                  </label>
+                  <textarea
                     id="resume-text"
                     value={resumeText}
                     onChange={(e) => setResumeText(e.target.value)}
                     placeholder="Your extracted resume text will appear here. You can also paste your skills, projects, and experience directly..."
                     rows={8}
-                    className="text-xs leading-relaxed"
+                    className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-xs leading-relaxed placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                   />
                 </div>
               </div>
@@ -456,9 +452,9 @@ const MockInterviewPage = () => {
 
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <Label className="text-xs font-semibold">
+                      <label className="text-xs font-semibold leading-none">
                         Target Role
-                      </Label>
+                      </label>
                       {(resumeText.trim().length >= 30 ||
                         resumeImageBase64) && (
                         <button
@@ -487,56 +483,39 @@ const MockInterviewPage = () => {
                         </button>
                       )}
                     </div>
-                    <Select value={targetRole} onValueChange={setTargetRole}>
-                      <SelectTrigger className="text-xs">
-                        <SelectValue placeholder="Select role" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {suggestedRoles.length > 0 && (
-                          <>
-                            <SelectGroup>
-                              <SelectLabel className="text-[11px] font-semibold text-primary">
-                                Recommended from Resume
-                              </SelectLabel>
-                              {suggestedRoles.map((role) => (
-                                <SelectItem
-                                  key={`rec-${role}`}
-                                  value={role}
-                                  className="text-xs"
-                                >
-                                  {role}
-                                </SelectItem>
-                              ))}
-                            </SelectGroup>
-                            <SelectSeparator />
-                          </>
-                        )}
-                        <SelectGroup>
-                          {suggestedRoles.length > 0 && (
-                            <SelectLabel className="text-[11px] font-semibold text-muted-foreground">
-                              Standard Roles
-                            </SelectLabel>
-                          )}
+                    <select
+                      value={targetRole}
+                      onChange={(e) => setTargetRole(e.target.value)}
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {suggestedRoles.length > 0 && (
+                        <optgroup label="Recommended from Resume">
+                          {suggestedRoles.map((role) => (
+                            <option key={`rec-${role}`} value={role}>
+                              {role}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                      {suggestedRoles.length > 0 ? (
+                        <optgroup label="Standard Roles">
                           {TARGET_ROLES.filter(
                             (role) => !suggestedRoles.includes(role),
                           ).map((role) => (
-                            <SelectItem
-                              key={role}
-                              value={role}
-                              className="text-xs"
-                            >
+                            <option key={role} value={role}>
                               {role}
-                            </SelectItem>
+                            </option>
                           ))}
-                        </SelectGroup>
-                        <SelectItem
-                          value="__custom__"
-                          className="text-xs font-medium text-primary"
-                        >
-                          Custom Role...
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
+                        </optgroup>
+                      ) : (
+                        TARGET_ROLES.map((role) => (
+                          <option key={role} value={role}>
+                            {role}
+                          </option>
+                        ))
+                      )}
+                      <option value="__custom__">Custom Role...</option>
+                    </select>
                     {suggestedRoles.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5 pt-1">
                         <span className="text-[10px] font-medium text-muted-foreground">
@@ -562,96 +541,73 @@ const MockInterviewPage = () => {
                       </div>
                     )}
                     {targetRole === "__custom__" && (
-                      <Input
+                      <input
                         value={customRole}
                         onChange={(e) => setCustomRole(e.target.value)}
                         placeholder="e.g. React Native Developer"
-                        className="text-xs mt-1.5"
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-xs mt-1.5 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                       />
                     )}
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold">
+                    <label className="text-xs font-semibold leading-none">
                       Interview Focus
-                    </Label>
-                    <Select
+                    </label>
+                    <select
                       value={interviewType}
-                      onValueChange={setInterviewType}
+                      onChange={(e) => setInterviewType(e.target.value)}
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      <SelectTrigger className="text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {INTERVIEW_TYPES.map((type) => (
-                          <SelectItem
-                            key={type}
-                            value={type}
-                            className="text-xs"
-                          >
-                            {type}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      {INTERVIEW_TYPES.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-semibold">
+                      <label className="text-xs font-semibold leading-none">
                         Difficulty
-                      </Label>
-                      <Select value={difficulty} onValueChange={setDifficulty}>
-                        <SelectTrigger className="text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {DIFFICULTIES.map((lvl) => (
-                            <SelectItem
-                              key={lvl}
-                              value={lvl}
-                              className="text-xs"
-                            >
-                              {lvl}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      </label>
+                      <select
+                        value={difficulty}
+                        onChange={(e) => setDifficulty(e.target.value)}
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {DIFFICULTIES.map((lvl) => (
+                          <option key={lvl} value={lvl}>
+                            {lvl}
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-semibold">Questions</Label>
-                      <Select
+                      <label className="text-xs font-semibold leading-none">Questions</label>
+                      <select
                         value={questionCount}
-                        onValueChange={setQuestionCount}
+                        onChange={(e) => setQuestionCount(e.target.value)}
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        <SelectTrigger className="text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="3" className="text-xs">
-                            3 Questions
-                          </SelectItem>
-                          <SelectItem value="5" className="text-xs">
-                            5 Questions
-                          </SelectItem>
-                          <SelectItem value="8" className="text-xs">
-                            8 Questions
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
+                        <option value="3">3 Questions</option>
+                        <option value="5">5 Questions</option>
+                        <option value="8">8 Questions</option>
+                      </select>
                     </div>
                   </div>
                 </div>
 
-                <Button
+                <button
                   type="submit"
                   disabled={
                     isStarting ||
                     isParsingFile ||
                     (!resumeText.trim() && !resumeImageBase64)
                   }
-                  className="w-full bg-hero-gradient text-white text-xs sm:text-sm h-10 gap-2 mt-4"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-xs sm:text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 px-4 py-2 w-full bg-hero-gradient text-white h-10 mt-4"
                 >
                   {isStarting ? (
                     <>
@@ -664,7 +620,7 @@ const MockInterviewPage = () => {
                       Start AI Mock Interview
                     </>
                   )}
-                </Button>
+                </button>
               </div>
             </form>
 
@@ -676,9 +632,9 @@ const MockInterviewPage = () => {
                     <History className="h-4 w-4 text-primary" /> Past Mock
                     Interviews
                   </h2>
-                  <Badge variant="secondary" className="text-xs">
+                  <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 text-xs font-semibold transition-colors">
                     {history.length} saved
-                  </Badge>
+                  </span>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -692,9 +648,9 @@ const MockInterviewPage = () => {
                           <span className="font-semibold text-xs sm:text-sm text-foreground truncate">
                             {item.targetRole}
                           </span>
-                          <Badge variant="outline" className="text-[10px]">
+                          <span className="inline-flex items-center rounded-full border text-foreground px-2.5 py-0.5 text-[10px] font-semibold transition-colors">
                             {item.overallScore}/100
-                          </Badge>
+                          </span>
                         </div>
                         <div className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-2">
                           <span>
@@ -710,26 +666,22 @@ const MockInterviewPage = () => {
                       </div>
 
                       <div className="flex items-center gap-1 shrink-0">
-                        <Button
+                        <button
                           type="button"
-                          variant="ghost"
-                          size="sm"
                           onClick={() => handleViewHistoryReport(item)}
-                          className="h-8 px-2 text-xs gap-1"
+                          className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-8 px-2"
                           title="View Report"
                         >
                           <Eye className="h-3.5 w-3.5" /> View
-                        </Button>
-                        <Button
+                        </button>
+                        <button
                           type="button"
-                          variant="ghost"
-                          size="sm"
                           onClick={() => handleDeleteHistory(item.id)}
-                          className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
+                          className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
                           title="Delete"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -746,12 +698,12 @@ const MockInterviewPage = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-2">
-                    <Badge className="bg-primary/15 text-primary border-primary/20 text-xs">
+                    <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors bg-primary/15 text-primary border-primary/20">
                       {finalReport.readinessLevel}
-                    </Badge>
+                    </span>
                     {finalReport.hireSignal && (
-                      <Badge
-                        className={`text-xs font-semibold ${
+                      <span
+                        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors ${
                           finalReport.hireSignal.includes("Strong") ||
                           finalReport.hireSignal === "Hire"
                             ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
@@ -759,7 +711,7 @@ const MockInterviewPage = () => {
                         }`}
                       >
                         Hiring Signal: {finalReport.hireSignal}
-                      </Badge>
+                      </span>
                     )}
                   </div>
                   <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">
@@ -874,9 +826,9 @@ const MockInterviewPage = () => {
                     <span className="text-xs font-semibold text-primary">
                       Q{idx + 1} • {item.topic}
                     </span>
-                    <Badge variant="secondary" className="text-xs">
+                    <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 text-xs font-semibold transition-colors">
                       {item.score}/10
-                    </Badge>
+                    </span>
                   </div>
                   <p className="text-xs sm:text-sm font-semibold text-foreground">
                     {item.question}
@@ -892,12 +844,13 @@ const MockInterviewPage = () => {
             </div>
 
             <div className="flex justify-end">
-              <Button
+              <button
+                type="button"
                 onClick={resetToSetup}
-                className="bg-hero-gradient text-white text-xs sm:text-sm gap-1.5"
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs sm:text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 h-10 px-4 py-2 bg-hero-gradient text-white"
               >
                 <RotateCcw className="h-4 w-4" /> Start Another Mock Interview
-              </Button>
+              </button>
             </div>
           </div>
         )}

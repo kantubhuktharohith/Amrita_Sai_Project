@@ -7,11 +7,8 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import TopNavbar from "@/components/TopNavbar";
 import Sidebar from "@/components/Sidebar";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import { Toaster } from "sonner";
 import HomePage from "./pages/HomePage";
-
-const Sonner = lazy(() =>
-  import("@/components/ui/sonner").then((m) => ({ default: m.Toaster })),
-);
 const BrowsePage = lazy(() => import("./pages/BrowsePage"));
 const BrowseExamPapersPage = lazy(() => import("./pages/BrowseExamPapersPage"));
 const UploadPage = lazy(() => import("./pages/UploadPage"));
@@ -269,9 +266,7 @@ const App = () => (
   <ThemeProvider>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <Suspense fallback={null}>
-          <Sonner />
-        </Suspense>
+        <Toaster richColors position="top-right" />
         <BrowserRouter
           future={{
             v7_startTransition: true,

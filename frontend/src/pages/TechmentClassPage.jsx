@@ -8,8 +8,6 @@ import {
   Users,
   CheckCircle2,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
 const CLASSROOM_PORTALS = [
   {
@@ -67,9 +65,9 @@ const TechmentClassPage = () => {
                     <Users className="h-4 w-4" aria-hidden="true" />
                     <span>Amrita Sai Classroom</span>
                   </div>
-                  <Badge variant="secondary" className="text-[11px] font-semibold">
+                  <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors border-transparent bg-secondary text-secondary-foreground text-[11px] font-semibold">
                     {portal.badge}
-                  </Badge>
+                  </span>
                 </div>
 
                 <h2 className="font-display text-xl font-bold text-foreground">

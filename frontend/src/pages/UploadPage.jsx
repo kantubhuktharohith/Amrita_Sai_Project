@@ -1,11 +1,6 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Upload, FileText, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
 import { SEMESTERS } from "@/data/academicConstants";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -90,62 +85,65 @@ const UploadPage = () => {
       >
         {/* Title */}
         <div className="space-y-2">
-          <Label htmlFor="title">Title *</Label>
-          <Input
+          <label htmlFor="title" className="text-sm font-medium leading-none">Title *</label>
+          <input
             id="title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
           />
         </div>
         {/* Subject / Language */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label htmlFor="subject">Subject / Programming Language *</Label>
+            <label htmlFor="subject" className="text-sm font-medium leading-none">Subject / Programming Language *</label>
           </div>
-          <Input
+          <input
             id="subject"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             required
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
           />
         </div>
 
         {/* Semester - Optional for Non-syllabus/programming */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label>Semester (optional)</Label>
+            <label className="text-sm font-medium leading-none">Semester (optional)</label>
           </div>
-          <Select value={semester} onValueChange={setSemester}>
-            <SelectTrigger className="bg-background">
-              <SelectValue placeholder="Optional (Non-Syllabus)" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="0">Skill / Non-Syllabus (None)</SelectItem>
-              {SEMESTERS.map((s) => (
-                <SelectItem key={s} value={String(s)}>
-                  Semester {s}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <select
+            value={semester}
+            onChange={(e) => setSemester(e.target.value)}
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <option value="">Optional (Non-Syllabus)</option>
+            <option value="0">Skill / Non-Syllabus (None)</option>
+            {SEMESTERS.map((s) => (
+              <option key={s} value={String(s)}>
+                Semester {s}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Description */}
         <div className="space-y-2">
-          <Label htmlFor="description">Description (optional)</Label>
-          <Textarea
+          <label htmlFor="description" className="text-sm font-medium leading-none">Description (optional)</label>
+          <textarea
             id="description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Brief overview of the material, covered topics, or installation guide..."
             rows={3}
+            className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
           />
         </div>
 
         {/* File Upload */}
         <div className="space-y-2">
-          <Label>File *</Label>
+          <label className="text-sm font-medium leading-none">File *</label>
           <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed bg-background p-8 transition-colors hover:border-primary/50">
             {file ? (
               <div className="flex items-center gap-2 text-sm font-medium text-primary">
@@ -172,9 +170,9 @@ const UploadPage = () => {
           </label>
         </div>
 
-        <Button
+        <button
           type="submit"
-          className="w-full bg-hero-gradient text-primary-foreground hover:opacity-90 font-medium py-2.5"
+          className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 w-full bg-hero-gradient text-primary-foreground hover:opacity-90 font-medium py-2.5"
           disabled={uploading}
         >
           {uploading ? (
@@ -186,7 +184,7 @@ const UploadPage = () => {
               <Upload className="mr-2 h-4 w-4" /> Upload Notes
             </>
           )}
-        </Button>
+        </button>
       </form>
     </div>
   );

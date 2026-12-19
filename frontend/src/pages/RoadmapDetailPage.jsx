@@ -3,8 +3,6 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import RoadmapShFlowchart, { resolveRoadmapSteps } from "@/components/RoadmapShFlowchart";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Briefcase, Building2, TrendingUp, BookOpen, Share2, Compass, Loader2, ChevronRight, Image as ImageIcon, CheckCircle2, Wrench, Sparkles, ExternalLink, Download } from "lucide-react";
 import { toast } from "sonner";
 
@@ -85,10 +83,11 @@ const RoadmapDetailPage = () => {
         <p className="text-xs text-muted-foreground mb-6">
           The career pathway you are looking for does not exist or may have been updated.
         </p>
-        <Link to="/roadmaps">
-          <Button variant="outline" className="gap-2 text-xs">
-            <ArrowLeft className="h-4 w-4" /> Back to Roadmaps
-          </Button>
+        <Link
+          to="/roadmaps"
+          className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
+        >
+          <ArrowLeft className="h-4 w-4" /> Back to Roadmaps
         </Link>
       </div>
     );
@@ -106,15 +105,14 @@ const RoadmapDetailPage = () => {
       <div className="border-b bg-card/60 backdrop-blur-md sticky top-0 z-30">
         <div className="container max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
+              type="button"
               onClick={() => navigate("/roadmaps")}
-              className="text-xs gap-1.5 h-7 px-2 text-muted-foreground hover:text-foreground font-medium"
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-7 px-2 text-muted-foreground hover:text-foreground"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Roadmaps</span>
-            </Button>
+            </button>
             <span>/</span>
             <span className="font-semibold text-foreground truncate max-w-[200px]">
               {career.title}
@@ -124,45 +122,52 @@ const RoadmapDetailPage = () => {
           <div className="flex items-center gap-2">
             {validImageUrl && resolvedSteps.length > 0 && (
               <div className="inline-flex rounded-lg border bg-muted/50 p-0.5">
-                <Button
+                <button
                   type="button"
-                  variant={viewMode === "flowchart" ? "secondary" : "ghost"}
-                  size="sm"
                   onClick={() => setViewMode("flowchart")}
-                  className="h-7 px-2.5 text-xs gap-1"
+                  className={`inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 ${
+                    viewMode === "flowchart"
+                      ? "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                      : "hover:bg-accent hover:text-accent-foreground"
+                  }`}
                 >
                   <Sparkles className="h-3.5 w-3.5 text-primary" />
                   <span className="hidden sm:inline">Flowchart</span>
-                </Button>
-                <Button
+                </button>
+                <button
                   type="button"
-                  variant={viewMode === "image" ? "secondary" : "ghost"}
-                  size="sm"
                   onClick={() => setViewMode("image")}
-                  className="h-7 px-2.5 text-xs gap-1"
+                  className={`inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 ${
+                    viewMode === "image"
+                      ? "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                      : "hover:bg-accent hover:text-accent-foreground"
+                  }`}
                 >
                   <ImageIcon className="h-3.5 w-3.5 text-emerald-600" />
                   <span className="hidden sm:inline">Uploaded Image</span>
-                </Button>
+                </button>
               </div>
             )}
             {validImageUrl && (
-              <a href={validImageUrl} download={career.file_name || `${career.title}-roadmap`} target="_blank" rel="noreferrer">
-                <Button variant="outline" size="sm" className="h-8 text-xs gap-1.5">
-                  <Download className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Download</span>
-                </Button>
+              <a
+                href={validImageUrl}
+                download={career.file_name || `${career.title}-roadmap`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 px-3"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Download</span>
               </a>
             )}
-            <Button
-              variant="outline"
-              size="sm"
+            <button
+              type="button"
               onClick={handleShare}
-              className="h-8 text-xs gap-1.5"
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 px-3"
             >
               <Share2 className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Share</span>
-            </Button>
+            </button>
           </div>
         </div>
       </div>
@@ -172,19 +177,19 @@ const RoadmapDetailPage = () => {
         <div className="space-y-3 pb-6 border-b border-border/60">
           <div className="flex flex-wrap items-center gap-2">
             {career.department && (
-              <Badge variant="outline" className="text-xs font-medium border-primary/20 bg-primary/5 text-primary">
+              <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors border-primary/20 bg-primary/5 text-primary">
                 {career.department}
-              </Badge>
+              </span>
             )}
             {career.category && career.category !== career.department && (
-              <Badge variant="secondary" className="text-xs font-medium">
+              <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors border-transparent bg-secondary text-secondary-foreground">
                 {career.category}
-              </Badge>
+              </span>
             )}
             {career.demandLevel && (
-              <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[11px] font-medium">
+              <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[11px] font-medium">
                 <TrendingUp className="h-3 w-3 mr-1" /> Demand: {career.demandLevel}
-              </Badge>
+              </span>
             )}
           </div>
 
@@ -236,15 +241,13 @@ const RoadmapDetailPage = () => {
                   Uploaded Roadmap Diagram
                 </h2>
                 <div className="flex items-center gap-2">
-                  <Button
+                  <button
                     type="button"
-                    size="sm"
-                    variant="outline"
                     onClick={() => setViewMode("flowchart")}
-                    className="h-7 text-xs gap-1"
+                    className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-7 px-3"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-primary" /> Back to Interactive Flowchart
-                  </Button>
+                  </button>
                   <a
                     href={validImageUrl}
                     target="_blank"
@@ -290,10 +293,11 @@ const RoadmapDetailPage = () => {
                 <BookOpen className="h-4 w-4 text-primary" />
                 Semester Subjects Connected to this Roadmap
               </h3>
-              <Link to="/browse">
-                <Button variant="ghost" size="sm" className="h-7 text-xs text-primary hover:bg-primary/10">
-                  Browse Notes →
-                </Button>
+              <Link
+                to="/browse"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 text-primary hover:bg-primary/10 h-7 px-3"
+              >
+                Browse Notes →
               </Link>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
@@ -301,13 +305,12 @@ const RoadmapDetailPage = () => {
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               {collegeCourses.map((subject, idx) => (
-                <Badge
+                <span
                   key={idx}
-                  variant="outline"
-                  className="text-xs py-1 px-3 border-border/80 hover:border-primary/60 transition-colors"
+                  className="inline-flex items-center rounded-full border font-semibold text-foreground text-xs py-1 px-3 border-border/80 hover:border-primary/60 transition-colors"
                 >
                   {subject}
-                </Badge>
+                </span>
               ))}
             </div>
           </div>
@@ -366,10 +369,11 @@ const RoadmapDetailPage = () => {
                   Other {career.department || "Engineering"} Roadmaps
                 </h3>
               </div>
-              <Link to="/roadmaps">
-                <Button variant="ghost" size="sm" className="text-xs text-primary">
-                  View all roadmaps →
-                </Button>
+              <Link
+                to="/roadmaps"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 px-3 text-primary"
+              >
+                View all roadmaps →
               </Link>
             </div>
 

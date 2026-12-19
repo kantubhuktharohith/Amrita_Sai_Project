@@ -5,8 +5,6 @@ import SearchBar from "@/components/SearchBar";
 import FilterPanel from "@/components/FilterPanel";
 import NoteCard from "@/components/NoteCard";
 import { fetchNotesWithProfiles } from "@/lib/noteQueries";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
 import { Loader2, ArrowUpDown, X, SlidersHorizontal } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 const BrowsePage = () => {
@@ -75,48 +73,68 @@ const BrowsePage = () => {
       <div className="mb-6 space-y-4">
         <SearchBar value={search} onChange={setSearch}/>
         <div className="flex items-center gap-2 md:hidden">
-          <Button variant="outline" size="sm" onClick={() => setFiltersOpen(!filtersOpen)} className="gap-1.5">
+          <button
+            type="button"
+            onClick={() => setFiltersOpen(!filtersOpen)}
+            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3"
+          >
             <SlidersHorizontal className="h-3.5 w-3.5"/> Filters
             {hasActiveFilters && <span className="ml-1 h-2 w-2 rounded-full bg-primary"/>}
-          </Button>
-          <Select value={sort} onValueChange={(v) => setSort(v)}>
-            <SelectTrigger className="w-[150px] bg-card">
-              <ArrowUpDown className="mr-1.5 h-3.5 w-3.5 text-muted-foreground"/>
-              <SelectValue placeholder="Sort by"/>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="newest">Newest First</SelectItem>
-              <SelectItem value="oldest">Oldest First</SelectItem>
-              <SelectItem value="most-downloaded">Most Downloaded</SelectItem>
-              <SelectItem value="title-az">Title A → Z</SelectItem>
-              <SelectItem value="title-za">Title Z → A</SelectItem>
-            </SelectContent>
-          </Select>
-          {hasActiveFilters && (<Button variant="ghost" size="sm" onClick={clearFilters} className="text-muted-foreground">
+          </button>
+          <div className="relative w-[150px]">
+            <ArrowUpDown className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground"/>
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              aria-label="Sort by"
+              className="flex h-10 w-full rounded-md border border-input bg-card pl-8 pr-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="most-downloaded">Most Downloaded</option>
+              <option value="title-az">Title A → Z</option>
+              <option value="title-za">Title Z → A</option>
+            </select>
+          </div>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 px-3 text-muted-foreground"
+            >
               <X className="h-3.5 w-3.5"/>
-            </Button>)}
+            </button>
+          )}
         </div>
         {(filtersOpen || !isMobile) && (
           <div className="overflow-hidden animate-fade-in">
               <div className="flex flex-wrap items-center gap-3">
                 <FilterPanel department={department} semester={semester} year={year} onDepartmentChange={setDepartment} onSemesterChange={setSemester} onYearChange={setYear}/>
                 <div className="hidden md:flex md:items-center md:gap-3">
-                  <Select value={sort} onValueChange={(v) => setSort(v)}>
-                    <SelectTrigger className="w-[170px] bg-card">
-                      <ArrowUpDown className="mr-1.5 h-3.5 w-3.5 text-muted-foreground"/>
-                      <SelectValue placeholder="Sort by"/>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="newest">Newest First</SelectItem>
-                      <SelectItem value="oldest">Oldest First</SelectItem>
-                      <SelectItem value="most-downloaded">Most Downloaded</SelectItem>
-                      <SelectItem value="title-az">Title A → Z</SelectItem>
-                      <SelectItem value="title-za">Title Z → A</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {hasActiveFilters && (<Button variant="ghost" size="sm" onClick={clearFilters} className="text-muted-foreground">
+                  <div className="relative w-[170px]">
+                    <ArrowUpDown className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground"/>
+                    <select
+                      value={sort}
+                      onChange={(e) => setSort(e.target.value)}
+                      aria-label="Sort by"
+                      className="flex h-10 w-full rounded-md border border-input bg-card pl-8 pr-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <option value="newest">Newest First</option>
+                      <option value="oldest">Oldest First</option>
+                      <option value="most-downloaded">Most Downloaded</option>
+                      <option value="title-az">Title A → Z</option>
+                      <option value="title-za">Title Z → A</option>
+                    </select>
+                  </div>
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 px-3 text-muted-foreground"
+                    >
                       <X className="mr-1 h-3.5 w-3.5"/> Clear filters
-                    </Button>)}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>)}

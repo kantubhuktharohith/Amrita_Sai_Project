@@ -5,10 +5,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { saveInterviewSession, formatInterviewDuration } from "@/lib/mockInterviewHistory";
 import { loadActiveInterviewSession, saveActiveInterviewSession, clearActiveInterviewSession } from "@/lib/mockInterviewSessionStore";
 import { recordDailyActivity } from "@/lib/dailyStreak";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
 import { Bot, Sparkles, ArrowLeft, RotateCcw, Lightbulb, Mic, MicOff, Volume2, VolumeX, Award, Loader2, Send, SkipForward, Clock, Video, VideoOff, User, Code2, PhoneOff, MessageSquare, Radio } from "lucide-react";
 import { toast } from "sonner";
 
@@ -572,12 +568,13 @@ const MockInterviewSessionPage = () => {
             Upload your resume and configure your target role on the setup page
             to start a live mock interview.
           </p>
-          <Button
+          <button
+            type="button"
             onClick={() => navigate("/mock-interview")}
-            className="bg-hero-gradient text-white text-xs sm:text-sm gap-1.5"
+            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs sm:text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 h-10 px-4 py-2 bg-hero-gradient text-white"
           >
             <ArrowLeft className="h-4 w-4" /> Go to Interview Setup
-          </Button>
+          </button>
         </div>
       </div>
     );
@@ -615,23 +612,21 @@ const MockInterviewSessionPage = () => {
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-center">
-            <Button
-              variant="outline"
-              size="sm"
+            <button
+              type="button"
               onClick={handleBackToSetup}
-              className="text-xs gap-1.5"
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3"
             >
               <RotateCcw className="h-3.5 w-3.5" /> New Session
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
+            </button>
+            <button
+              type="button"
               onClick={() => navigate("/")}
-              className="text-xs gap-1.5 text-muted-foreground hover:text-foreground"
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-foreground h-9 px-3 text-muted-foreground"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to Home
-            </Button>
+            </button>
           </div>
         </div>
 
@@ -648,43 +643,38 @@ const MockInterviewSessionPage = () => {
                 <span className="font-display font-bold text-foreground">
                   {difficulty}
                 </span>
-                <Badge variant="secondary" className="text-[10px]">
+                <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 text-[10px] font-semibold transition-colors">
                   Topic {Math.min(questionsCovered, totalTargetTopics)}/
                   {totalTargetTopics}
-                </Badge>
+                </span>
                 {providerUsed && (
-                  <Badge
-                    variant="outline"
-                    className="text-[10px] uppercase text-primary border-primary/30"
+                  <span
+                    className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold transition-colors uppercase text-primary border-primary/30"
                   >
                     AI: {providerUsed}
-                  </Badge>
+                  </span>
                 )}
               </div>
 
               <div className="flex items-center gap-2">
-                <Badge
-                  variant="outline"
-                  className="text-xs font-mono gap-1 py-1 px-2 text-muted-foreground"
+                <span
+                  className="inline-flex items-center rounded-full border text-xs font-semibold transition-colors font-mono gap-1 py-1 px-2 text-muted-foreground"
                   title="Time on current question"
                 >
                   Q: {formatInterviewDuration(questionSeconds)}
-                </Badge>
-                <Badge
-                  variant="secondary"
-                  className="text-xs font-mono gap-1.5 py-1 px-2.5"
+                </span>
+                <span
+                  className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground text-xs font-semibold transition-colors font-mono gap-1.5 py-1 px-2.5"
                 >
                   <Clock className="h-3 w-3 text-primary" />
                   {formatInterviewDuration(sessionSeconds)}
-                </Badge>
+                </span>
                 {qaHistory.length > 0 && (
-                  <Button
+                  <button
                     type="button"
-                    size="sm"
-                    variant="destructive"
                     onClick={() => finishInterview(qaHistory)}
                     disabled={isGeneratingSummary || isBotTyping}
-                    className="h-7 text-xs gap-1.5"
+                    className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-destructive text-destructive-foreground hover:bg-destructive/90 px-3 h-7"
                   >
                     {isGeneratingSummary ? (
                       <>
@@ -696,7 +686,7 @@ const MockInterviewSessionPage = () => {
                         <PhoneOff className="h-3.5 w-3.5" /> End Call
                       </>
                     )}
-                  </Button>
+                  </button>
                 )}
               </div>
             </div>
@@ -716,47 +706,40 @@ const MockInterviewSessionPage = () => {
                 {/* AI Interviewer Tile */}
                 <div className="relative flex-1 min-h-[240px] rounded-xl border bg-card shadow-sm overflow-hidden flex flex-col items-center justify-center p-4">
                   <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
-                    <Badge
-                      variant="secondary"
-                      className="text-[10px] font-semibold"
-                    >
+                    <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 text-[10px] font-semibold transition-colors">
                       Senior Technical Interviewer
-                    </Badge>
+                    </span>
                     {latestBotMsg?.topic && (
-                      <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px]">
+                      <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors bg-primary/10 text-primary border-primary/20 text-[10px]">
                         {latestBotMsg.topic}
-                      </Badge>
+                      </span>
                     )}
                   </div>
 
                   <div className="absolute top-3 right-3 flex items-center gap-1">
                     {ttsSupported && latestBotMsg && (
-                      <Button
+                      <button
                         type="button"
-                        variant="outline"
-                        size="sm"
                         onClick={() => speakQuestion(latestBotMsg.content)}
-                        className="h-6 px-2 text-[10px] gap-1"
+                        className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-6 px-2 text-[10px]"
                         title="Replay interviewer voice"
                       >
                         <Volume2 className="h-3 w-3" /> Speak
-                      </Button>
+                      </button>
                     )}
                     {latestBotMsg?.hint && (
-                      <Button
+                      <button
                         type="button"
-                        variant="outline"
-                        size="sm"
                         onClick={() =>
                           setExpandedHints((prev) => ({
                             ...prev,
                             [latestBotMsg.id]: !prev[latestBotMsg.id],
                           }))
                         }
-                        className="h-6 px-2 text-[10px] gap-1 border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"
+                        className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border bg-background h-6 px-2 text-[10px] border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"
                       >
                         <Lightbulb className="h-3 w-3" /> Hint
-                      </Button>
+                      </button>
                     )}
                   </div>
 
@@ -905,14 +888,11 @@ const MockInterviewSessionPage = () => {
                                 {isBot ? "AI Interviewer" : "You"}
                               </span>
                               {isBot && msg.category && (
-                                <Badge
-                                  variant="secondary"
-                                  className="text-[10px] px-1.5 py-0"
-                                >
+                                <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground font-semibold transition-colors text-[10px] px-1.5 py-0">
                                   {msg.turnType === "follow_up"
                                     ? "Follow-up"
                                     : msg.category}
-                                </Badge>
+                                </span>
                               )}
                               <span>{msg.timestamp}</span>
                             </div>
@@ -982,22 +962,21 @@ const MockInterviewSessionPage = () => {
                   </div>
                 ) : (
                   <div className="flex-1 flex flex-col p-4 gap-3 bg-muted/10">
-                    <Textarea
+                    <textarea
                       value={codeContent}
                       onChange={(e) => setCodeContent(e.target.value)}
                       rows={14}
                       spellCheck={false}
                       placeholder="// Write your algorithm, SQL query, or system design notes here..."
-                      className="flex-1 font-mono text-xs bg-background border text-foreground leading-relaxed resize-none"
+                      className="flex min-h-[80px] w-full rounded-md px-3 py-2 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 flex-1 font-mono text-xs bg-background border border-input text-foreground leading-relaxed resize-none"
                     />
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] text-muted-foreground">
                         Tip: Explain your time & space complexity in the reply
                         box below, then click Submit Code.
                       </span>
-                      <Button
+                      <button
                         type="button"
-                        size="sm"
                         onClick={() =>
                           handleSendChatMessage({
                             skip: false,
@@ -1007,10 +986,10 @@ const MockInterviewSessionPage = () => {
                         disabled={
                           isBotTyping || isGeneratingSummary || interviewEnded
                         }
-                        className="bg-hero-gradient text-white text-xs gap-1.5"
+                        className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 h-9 px-3 bg-hero-gradient text-white"
                       >
                         <Code2 className="h-3.5 w-3.5" /> Submit Code & Explain
-                      </Button>
+                      </button>
                     </div>
                   </div>
                 )}
@@ -1023,11 +1002,11 @@ const MockInterviewSessionPage = () => {
                         Live interview round complete! View your Hiring Rubric &
                         Scorecard.
                       </span>
-                      <Button
+                      <button
                         type="button"
                         onClick={() => finishInterview(qaHistory)}
                         disabled={isGeneratingSummary}
-                        className="bg-hero-gradient text-white text-xs gap-1.5 shrink-0"
+                        className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 h-10 px-4 py-2 bg-hero-gradient text-white shrink-0"
                       >
                         {isGeneratingSummary ? (
                           <>
@@ -1040,12 +1019,12 @@ const MockInterviewSessionPage = () => {
                             Scorecard
                           </>
                         )}
-                      </Button>
+                      </button>
                     </div>
                   ) : (
                     <>
                       <div className="flex gap-2">
-                        <Input
+                        <input
                           id="candidate-answer"
                           value={answer}
                           onChange={(e) => setAnswer(e.target.value)}
@@ -1063,49 +1042,53 @@ const MockInterviewSessionPage = () => {
                           }}
                           placeholder="Speak with Mic or type your explanation / clarifying question..."
                           disabled={isBotTyping || isGeneratingSummary}
-                          className="bg-background text-xs sm:text-sm"
+                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-xs sm:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                         />
-                        <Button
+                        <button
                           type="button"
                           onClick={() => handleSendChatMessage({ skip: false })}
                           disabled={
                             isBotTyping || isGeneratingSummary || !answer.trim()
                           }
-                          className="bg-hero-gradient text-white text-xs px-4 gap-1.5 shrink-0"
+                          className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 h-10 py-2 bg-hero-gradient text-white px-4 shrink-0"
                         >
                           <Send className="h-3.5 w-3.5" /> Send
-                        </Button>
+                        </button>
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
                           {speechSupported && ttsSupported && (
-                            <Button
+                            <button
                               type="button"
-                              size="sm"
-                              variant={liveCallMode ? "default" : "outline"}
                               onClick={() => {
                                 const next = !liveCallMode;
                                 setLiveCallMode(next);
                                 if (!next && isListening) stopVoiceInput();
                               }}
-                              className="h-8 rounded-full text-xs gap-1.5"
+                              className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-8 rounded-full ${
+                                liveCallMode
+                                  ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                                  : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
+                              }`}
                               title="Hands-free real-time voice-to-voice interview loop"
                             >
                               <Radio
                                 className={`h-3.5 w-3.5 ${liveCallMode ? "animate-pulse" : ""}`}
                               />
                               {liveCallMode ? "Live Call: ON" : "Live Call: OFF"}
-                            </Button>
+                            </button>
                           )}
 
                           {speechSupported && (
-                            <Button
+                            <button
                               type="button"
-                              size="sm"
-                              variant={isListening ? "destructive" : "outline"}
                               onClick={toggleVoiceInput}
-                              className="h-8 rounded-full text-xs gap-1.5"
+                              className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-8 rounded-full ${
+                                isListening
+                                  ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                  : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
+                              }`}
                             >
                               {isListening ? (
                                 <>
@@ -1116,15 +1099,17 @@ const MockInterviewSessionPage = () => {
                                   <Mic className="h-3.5 w-3.5" /> Speak
                                 </>
                               )}
-                            </Button>
+                            </button>
                           )}
 
-                          <Button
+                          <button
                             type="button"
-                            size="sm"
-                            variant={cameraEnabled ? "default" : "outline"}
                             onClick={toggleCamera}
-                            className="h-8 rounded-full text-xs gap-1.5"
+                            className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-8 rounded-full ${
+                              cameraEnabled
+                                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                                : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
+                            }`}
                           >
                             {cameraEnabled ? (
                               <>
@@ -1135,13 +1120,11 @@ const MockInterviewSessionPage = () => {
                                 <Video className="h-3.5 w-3.5" /> Camera
                               </>
                             )}
-                          </Button>
+                          </button>
 
                           {ttsSupported && (
-                            <Button
+                            <button
                               type="button"
-                              size="sm"
-                              variant={autoSpeak ? "default" : "outline"}
                               onClick={() => {
                                 const next = !autoSpeak;
                                 setAutoSpeak(next);
@@ -1150,7 +1133,11 @@ const MockInterviewSessionPage = () => {
                                   setIsSpeaking(false);
                                 }
                               }}
-                              className="h-8 rounded-full text-xs gap-1.5"
+                              className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-8 rounded-full ${
+                                autoSpeak
+                                  ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                                  : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
+                              }`}
                             >
                               {autoSpeak ? (
                                 <>
@@ -1161,30 +1148,30 @@ const MockInterviewSessionPage = () => {
                                   <VolumeX className="h-3.5 w-3.5" /> Voice Off
                                 </>
                               )}
-                            </Button>
+                            </button>
                           )}
 
-                          <Button
+                          <button
                             type="button"
-                            size="sm"
-                            variant={showLiveCoach ? "default" : "outline"}
                             onClick={() => setShowLiveCoach((prev) => !prev)}
-                            className="h-8 rounded-full text-xs gap-1.5"
+                            className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-8 rounded-full ${
+                              showLiveCoach
+                                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                                : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
+                            }`}
                           >
                             <Sparkles className="h-3.5 w-3.5" /> Coach
-                          </Button>
+                          </button>
                         </div>
 
-                        <Button
+                        <button
                           type="button"
-                          size="sm"
-                          variant="ghost"
                           onClick={() => handleSendChatMessage({ skip: true })}
                           disabled={isBotTyping || isGeneratingSummary}
-                          className="h-8 text-xs text-muted-foreground hover:text-foreground gap-1"
+                          className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent px-3 h-8 text-muted-foreground hover:text-foreground"
                         >
                           <SkipForward className="h-3.5 w-3.5" /> Skip Question
-                        </Button>
+                        </button>
                       </div>
                     </>
                   )}
@@ -1201,12 +1188,12 @@ const MockInterviewSessionPage = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-2">
-                    <Badge className="bg-primary/15 text-primary border-primary/20 text-xs">
+                    <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors bg-primary/15 text-primary border-primary/20">
                       {finalReport.readinessLevel}
-                    </Badge>
+                    </span>
                     {finalReport.hireSignal && (
-                      <Badge
-                        className={`text-xs font-semibold ${
+                      <span
+                        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors ${
                           finalReport.hireSignal.includes("Strong") ||
                           finalReport.hireSignal === "Hire"
                             ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
@@ -1214,7 +1201,7 @@ const MockInterviewSessionPage = () => {
                         }`}
                       >
                         Hiring Signal: {finalReport.hireSignal}
-                      </Badge>
+                      </span>
                     )}
                   </div>
                   <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">
@@ -1326,9 +1313,9 @@ const MockInterviewSessionPage = () => {
                         <span className="text-xs font-semibold text-primary">
                           Q{idx + 1} • {item.topic}
                         </span>
-                        <Badge variant="outline" className="text-xs">
+                        <span className="inline-flex items-center rounded-full border text-foreground px-2.5 py-0.5 text-xs font-semibold transition-colors">
                           Score: {item.score}/10
-                        </Badge>
+                        </span>
                       </div>
                       <p className="text-xs sm:text-sm font-medium text-foreground">
                         {item.question}
@@ -1346,13 +1333,13 @@ const MockInterviewSessionPage = () => {
             )}
 
             <div className="flex justify-center">
-              <Button
+              <button
                 type="button"
                 onClick={handleBackToSetup}
-                className="bg-hero-gradient text-white text-xs sm:text-sm gap-1.5"
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs sm:text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 h-10 px-4 py-2 bg-hero-gradient text-white"
               >
                 <RotateCcw className="h-4 w-4" /> Start Another Mock Interview
-              </Button>
+              </button>
             </div>
           </div>
         )}

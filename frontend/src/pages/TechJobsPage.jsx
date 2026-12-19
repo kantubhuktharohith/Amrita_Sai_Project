@@ -16,10 +16,6 @@ import {
   ArrowRight,
   X,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { extractLinesFromPdf } from "@/lib/resumeParser";
 
@@ -246,12 +242,13 @@ const TechJobsPage = () => {
               Upload or paste your resume to discover matching tech roles, skill gaps, and live job openings.
             </p>
           </div>
-          <Button variant="outline" size="sm" asChild className="self-start sm:self-auto gap-1.5">
-            <Link to="/ai-tools?tab=resume-builder">
-              <FileText className="h-4 w-4 text-primary" />
-              Build / Edit Resume
-            </Link>
-          </Button>
+          <Link
+            to="/ai-tools?tab=resume-builder"
+            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 self-start sm:self-auto"
+          >
+            <FileText className="h-4 w-4 text-primary" />
+            Build / Edit Resume
+          </Link>
         </div>
       </div>
 
@@ -272,13 +269,11 @@ const TechJobsPage = () => {
                 onChange={handleFileUpload}
                 className="hidden"
               />
-              <Button
+              <button
                 type="button"
-                variant="outline"
-                size="sm"
                 disabled={isParsingFile}
                 onClick={() => fileInputRef.current?.click()}
-                className="gap-1.5"
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3"
               >
                 {isParsingFile ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -286,32 +281,30 @@ const TechJobsPage = () => {
                   <Upload className="h-3.5 w-3.5 text-primary" />
                 )}
                 {fileName ? `Uploaded: ${fileName}` : "Upload Resume (PDF / Image)"}
-              </Button>
+              </button>
               {(resumeText || fileName || imagePayload) && (
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
-                  size="sm"
                   onClick={() => {
                     setResumeText("");
                     setFileName("");
                     setImagePayload(null);
                     setMatchResult(null);
                   }}
-                  className="text-muted-foreground hover:text-destructive px-2"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-9 text-muted-foreground hover:text-destructive px-2"
                   title="Clear resume"
                 >
                   <X className="h-4 w-4" />
-                </Button>
+                </button>
               )}
             </div>
           </div>
 
-          <Textarea
+          <textarea
             value={resumeText}
             onChange={(e) => setResumeText(e.target.value)}
             placeholder="Paste your resume text, skills, projects, and experience here — or upload a PDF/image above..."
-            className="min-h-[120px] text-sm bg-background/60 resize-y"
+            className="flex w-full rounded-md border border-input px-3 py-2 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 min-h-[120px] text-sm bg-background/60 resize-y"
           />
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-1">
@@ -353,10 +346,11 @@ const TechJobsPage = () => {
               </div>
             </div>
 
-            <Button
+            <button
+              type="button"
               onClick={handleMatchJobs}
               disabled={isMatching || (!resumeText.trim() && !imagePayload)}
-              className="gap-2 shrink-0"
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 shrink-0"
             >
               {isMatching ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -364,7 +358,7 @@ const TechJobsPage = () => {
                 <Search className="h-4 w-4" />
               )}
               {isMatching ? "Analyzing Resume..." : "Find Matching Tech Jobs"}
-            </Button>
+            </button>
           </div>
         </div>
 
@@ -377,9 +371,12 @@ const TechJobsPage = () => {
                   Detected Skills:
                 </span>
                 {matchResult.detectedSkills.map((skill) => (
-                  <Badge key={skill} variant="secondary" className="text-xs">
+                  <span
+                    key={skill}
+                    className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors border-transparent bg-secondary text-secondary-foreground text-xs"
+                  >
                     {skill}
-                  </Badge>
+                  </span>
                 ))}
               </div>
             )}
@@ -421,12 +418,11 @@ const TechJobsPage = () => {
                             </div>
                           )}
                         </div>
-                        <Badge
-                          variant="outline"
-                          className={`text-xs font-bold shrink-0 ${getScoreStyle(role.matchScore)}`}
+                        <span
+                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors text-xs font-bold shrink-0 ${getScoreStyle(role.matchScore)}`}
                         >
                           {role.matchScore}% Match
-                        </Badge>
+                        </span>
                       </div>
 
                       <p className="text-xs text-muted-foreground leading-relaxed">
@@ -511,9 +507,9 @@ const TechJobsPage = () => {
                 <Globe className="h-5 w-5 text-primary" />
                 Live Tech Openings
                 {selectedRoleQuery && (
-                  <Badge variant="secondary" className="text-xs font-medium">
+                  <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors border-transparent bg-secondary text-secondary-foreground text-xs font-medium">
                     Ranked for: {selectedRoleQuery}
-                  </Badge>
+                  </span>
                 )}
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -523,11 +519,11 @@ const TechJobsPage = () => {
 
             <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-              <Input
+              <input
                 value={liveFilter}
                 onChange={(e) => setLiveFilter(e.target.value)}
                 placeholder="Filter by title, company, skill..."
-                className="pl-8 h-9 text-xs"
+                className="flex w-full rounded-md border border-input bg-background px-3 py-2 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pl-8 h-9 text-xs"
               />
             </div>
           </div>
@@ -572,12 +568,11 @@ const TechJobsPage = () => {
                         </div>
                       </div>
                       {matchResult && (
-                        <Badge
-                          variant="outline"
-                          className={`text-[11px] font-semibold shrink-0 ${getScoreStyle(job.matchScore)}`}
+                        <span
+                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors text-[11px] font-semibold shrink-0 ${getScoreStyle(job.matchScore)}`}
                         >
                           {job.matchScore}%
-                        </Badge>
+                        </span>
                       )}
                     </div>
 
@@ -587,9 +582,9 @@ const TechJobsPage = () => {
                         {job.location}
                       </span>
                       {job.jobType && (
-                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                        <span className="inline-flex items-center rounded-full border font-semibold transition-colors border-transparent bg-secondary text-secondary-foreground text-[10px] px-1.5 py-0">
                           {job.jobType}
-                        </Badge>
+                        </span>
                       )}
                       {job.salary && (
                         <span className="text-emerald-600 dark:text-emerald-400 font-medium">
@@ -618,12 +613,15 @@ const TechJobsPage = () => {
                         ? new Date(job.publishedAt).toLocaleDateString()
                         : "Recently posted"}
                     </span>
-                    <Button size="sm" variant="outline" asChild className="h-7 text-xs gap-1">
-                      <a href={job.url} target="_blank" rel="noopener noreferrer">
-                        Apply
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </Button>
+                    <a
+                      href={job.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-7 px-3"
+                    >
+                      Apply
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
                   </div>
                 </div>
               ))}

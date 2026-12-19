@@ -10,9 +10,6 @@ import {
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { BRANCH_PILLS } from "@/data/academicConstants";
 import { VIVA_SUBJECTS_BY_BRANCH } from "@/data/vivaData";
 
@@ -101,21 +98,21 @@ const MockVivaPage = () => {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
           <div className="relative w-full sm:w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
+            <input
               placeholder="Search viva questions or topics..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 h-10 text-xs bg-background"
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 pl-9 text-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
           <Link to="/mock-interview">
-            <Button
-              size="sm"
-              className="bg-hero-gradient text-white text-xs font-semibold h-10 gap-1.5 w-full sm:w-auto"
+            <button
+              type="button"
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 bg-hero-gradient text-white h-10 px-3 w-full sm:w-auto"
             >
               <Bot className="h-4 w-4" />
               Live AI Practice
-            </Button>
+            </button>
           </Link>
         </div>
       </div>
@@ -123,19 +120,18 @@ const MockVivaPage = () => {
       {/* Branch Filter Pills */}
       <div className="flex flex-wrap gap-1.5 sm:gap-2">
         {BRANCH_PILLS.map((b) => (
-          <Button
+          <button
             key={b.value}
-            size="sm"
-            variant={selectedBranch === b.value ? "default" : "outline"}
+            type="button"
             onClick={() => handleBranchChange(b.value)}
-            className={`text-xs rounded-xl ${
+            className={`inline-flex items-center justify-center gap-2 whitespace-nowrap text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 px-3 rounded-xl ${
               selectedBranch === b.value
-                ? "bg-hero-gradient text-white border-transparent shadow-sm"
-                : ""
+                ? "bg-primary text-primary-foreground hover:bg-primary/90 bg-hero-gradient text-white border-transparent shadow-sm"
+                : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
             }`}
           >
             {b.label}
-          </Button>
+          </button>
         ))}
       </div>
 
@@ -143,15 +139,18 @@ const MockVivaPage = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4">
         <div className="flex flex-wrap gap-1.5">
           {subjectNames.map((subj) => (
-            <Button
+            <button
               key={subj}
-              size="sm"
-              variant={selectedSubject === subj ? "secondary" : "ghost"}
+              type="button"
               onClick={() => setSelectedSubject(subj)}
-              className="h-8 text-xs rounded-lg"
+              className={`inline-flex items-center justify-center gap-2 whitespace-nowrap text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-8 rounded-lg ${
+                selectedSubject === subj
+                  ? "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                  : "hover:bg-accent hover:text-accent-foreground"
+              }`}
             >
               {subj}
-            </Button>
+            </button>
           ))}
         </div>
 
@@ -160,11 +159,10 @@ const MockVivaPage = () => {
             <strong className="text-foreground">{totalQuestions}</strong>{" "}
             questions
           </span>
-          <Button
-            size="sm"
-            variant="outline"
+          <button
+            type="button"
             onClick={toggleAllAnswers}
-            className="h-8 text-xs gap-1.5"
+            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 px-3"
           >
             {showAllAnswers ? (
               <>
@@ -175,7 +173,7 @@ const MockVivaPage = () => {
                 <Eye className="h-3.5 w-3.5" /> Show All Answers
               </>
             )}
-          </Button>
+          </button>
         </div>
       </div>
 
@@ -203,25 +201,23 @@ const MockVivaPage = () => {
                             <span className="text-[11px] font-mono font-bold text-muted-foreground">
                               Q{idx + 1}
                             </span>
-                            <Badge
-                              variant="outline"
-                              className={`text-[10px] py-0 h-5 ${
+                            <span
+                              className={`inline-flex items-center rounded-full border px-2.5 py-0 text-[10px] font-semibold transition-colors text-foreground h-5 ${
                                 DIFFICULTY_STYLES[item.difficulty] || ""
                               }`}
                             >
                               {item.difficulty}
-                            </Badge>
+                            </span>
                           </div>
                           <h3 className="text-sm sm:text-base font-semibold text-foreground leading-snug">
                             {item.question}
                           </h3>
                         </div>
 
-                        <Button
-                          size="sm"
-                          variant="outline"
+                        <button
+                          type="button"
                           onClick={() => toggleReveal(item.id)}
-                          className="h-8 text-xs gap-1 shrink-0"
+                          className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 px-3 shrink-0"
                         >
                           {isOpen ? (
                             <>
@@ -232,7 +228,7 @@ const MockVivaPage = () => {
                               Answer <ChevronDown className="h-3.5 w-3.5" />
                             </>
                           )}
-                        </Button>
+                        </button>
                       </div>
 
                       {isOpen && (
@@ -265,17 +261,16 @@ const MockVivaPage = () => {
             No questions matched &quot;{search}&quot;. Try clearing your search
             filter.
           </p>
-          <Button
-            variant="outline"
-            size="sm"
+          <button
+            type="button"
             onClick={() => {
               setSearch("");
               setSelectedSubject("All");
             }}
-            className="text-xs"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3"
           >
             Reset Filters
-          </Button>
+          </button>
         </div>
       )}
     </div>

@@ -12,10 +12,6 @@ import {
   Copy,
   Check,
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import collegeLogo from "@/assets/college-logo.webp";
 
@@ -438,15 +434,14 @@ export const LibraryPage = () => {
             <h1 className="font-display text-2xl font-bold">Technical Bodies</h1>
           </div>
           <div>
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
+              type="button"
               onClick={() => setActiveTab("overview")}
-              className="gap-1.5 text-muted-foreground hover:text-foreground -ml-2"
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 px-3 text-muted-foreground -ml-2"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Back to Technical Bodies
-            </Button>
+            </button>
           </div>
         </>
       )}
@@ -492,11 +487,11 @@ export const LibraryPage = () => {
           >
             <div className="relative flex-1">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
+              <input
                 placeholder="Search real books by title"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 bg-background/60"
+                className="flex h-10 w-full rounded-md border border-input bg-background/60 px-3 py-2 pl-9 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               />
               {searchQuery && (
                 <button
@@ -539,12 +534,12 @@ export const LibraryPage = () => {
                   key={i}
                   className="p-4 rounded-2xl border bg-card flex gap-4"
                 >
-                  <Skeleton className="w-20 h-28 rounded-lg shrink-0" />
+                  <div className="animate-pulse rounded-lg bg-muted w-20 h-28 shrink-0" />
                   <div className="space-y-2 flex-1">
-                    <Skeleton className="h-4 w-3/4 rounded" />
-                    <Skeleton className="h-3 w-1/2 rounded" />
-                    <Skeleton className="h-3 w-full rounded mt-4" />
-                    <Skeleton className="h-8 w-24 rounded-lg mt-2" />
+                    <div className="animate-pulse rounded bg-muted h-4 w-3/4" />
+                    <div className="animate-pulse rounded bg-muted h-3 w-1/2" />
+                    <div className="animate-pulse rounded bg-muted h-3 w-full mt-4" />
+                    <div className="animate-pulse rounded-lg bg-muted h-8 w-24 mt-2" />
                   </div>
                 </div>
               ))}
@@ -661,14 +656,13 @@ export const LibraryPage = () => {
                 Try searching for a different textbook title, author, or
                 keyword.
               </p>
-              <Button
-                variant="outline"
-                size="sm"
+              <button
+                type="button"
                 onClick={() => fetchRealBooks("computer science")}
-                className="mt-4 rounded-xl"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 mt-4"
               >
                 Reset to Computer Science
-              </Button>
+              </button>
             </div>
           )}
         </div>
@@ -725,20 +719,18 @@ export const LibraryPage = () => {
                           {cred.value}
                         </p>
                       </div>
-                      <Button
+                      <button
                         type="button"
-                        variant="ghost"
-                        size="icon"
                         onClick={() => handleCopy(cred.label, cred.value)}
                         aria-label={`Copy ${cred.label}`}
-                        className="shrink-0 h-8 w-8"
+                        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground shrink-0 h-8 w-8"
                       >
                         {copiedValue === cred.value ? (
                           <Check className="h-4 w-4 text-emerald-600" />
                         ) : (
                           <Copy className="h-4 w-4 text-muted-foreground" />
                         )}
-                      </Button>
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -747,38 +739,35 @@ export const LibraryPage = () => {
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               {res.primaryUrl && (
-                <Button asChild>
-                  <a
-                    href={res.primaryUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="gap-2"
-                  >
-                    <span>{res.primaryLabel}</span>
-                    <ExternalLink className="h-4 w-4" />
-                  </a>
-                </Button>
+                <a
+                  href={res.primaryUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2"
+                >
+                  <span>{res.primaryLabel}</span>
+                  <ExternalLink className="h-4 w-4" />
+                </a>
               )}
               {res.secondaryUrl && (
-                <Button variant="outline" asChild>
-                  <a
-                    href={res.secondaryUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="gap-2"
-                  >
-                    <span>{res.secondaryLabel}</span>
-                    <ExternalLink className="h-4 w-4" />
-                  </a>
-                </Button>
+                <a
+                  href={res.secondaryUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
+                >
+                  <span>{res.secondaryLabel}</span>
+                  <ExternalLink className="h-4 w-4" />
+                </a>
               )}
               {res.internalLink && (
-                <Button variant="outline" asChild>
-                  <Link to={res.internalLink} className="gap-2">
-                    <span>{res.internalLabel}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
+                <Link
+                  to={res.internalLink}
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
+                >
+                  <span>{res.internalLabel}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
               )}
             </div>
           </div>

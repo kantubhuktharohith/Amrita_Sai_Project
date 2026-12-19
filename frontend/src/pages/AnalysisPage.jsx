@@ -23,8 +23,6 @@ import {
   BarChart3,
   FileText,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 
 const AnalysisPage = () => {
   const { user } = useAuth();
@@ -247,26 +245,26 @@ const AnalysisPage = () => {
           </p>
           <div className="pt-2 flex flex-wrap gap-2.5">
             <Link to="/courses">
-              <Button size="sm" className="bg-hero-gradient text-white text-xs font-semibold">
+              <button type="button" className="inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 h-9 rounded-md px-3 bg-hero-gradient text-white text-xs font-semibold">
                 Browse Courses
-              </Button>
+              </button>
             </Link>
             <Link to="/browse">
-              <Button size="sm" variant="outline" className="text-xs">
+              <button type="button" className="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 text-xs">
                 Browse Notes
-              </Button>
+              </button>
             </Link>
             <Link to="/ai-tools?tab=mock-interview">
-              <Button size="sm" variant="outline" className="text-xs gap-1.5">
+              <button type="button" className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 text-xs gap-1.5">
                 <Bot className="h-3.5 w-3.5" />
                 AI Mock Interview
-              </Button>
+              </button>
             </Link>
             <Link to="/ai-tools?tab=resume-builder">
-              <Button size="sm" variant="ghost" className="text-xs gap-1.5">
+              <button type="button" className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 text-xs gap-1.5">
                 <FileText className="h-3.5 w-3.5" />
                 Resume Builder
-              </Button>
+              </button>
             </Link>
           </div>
         </div>
@@ -282,7 +280,7 @@ const AnalysisPage = () => {
                   {card.title}
                 </span>
                 {card.loading ? (
-                  <Skeleton className="h-7 w-28 my-1" />
+                  <div className="animate-pulse rounded-md bg-muted h-7 w-28 my-1" />
                 ) : (
                   <p className="text-2xl font-bold text-foreground font-display truncate">
                     {card.value}
@@ -359,19 +357,18 @@ const AnalysisPage = () => {
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <Link to={`/watch/${c.id}`}>
-                          <Button size="sm" variant="outline" className="text-xs h-8 gap-1">
+                          <button type="button" className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md px-3 text-xs h-8 gap-1">
                             <Play className="h-3 w-3" />
                             <span>{c.progress.completed ? "Rewatch" : "Continue"}</span>
-                          </Button>
+                          </button>
                         </Link>
-                        <Button
-                          size="sm"
-                          variant="ghost"
+                        <button
+                          type="button"
                           onClick={() => handleEnrollToggle(c)}
-                          className="text-xs text-muted-foreground hover:text-destructive h-8 px-2"
+                          className="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent rounded-md text-xs text-muted-foreground hover:text-destructive h-8 px-2"
                         >
                           Drop
-                        </Button>
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -462,10 +459,10 @@ const AnalysisPage = () => {
                 </p>
               </div>
               <Link to="/ai-tools?tab=mock-interview">
-                <Button size="sm" variant="outline" className="text-xs h-8 gap-1.5">
+                <button type="button" className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md px-3 text-xs h-8 gap-1.5">
                   <Bot className="h-3.5 w-3.5" />
                   Practice Interview
-                </Button>
+                </button>
               </Link>
             </div>
 
@@ -532,9 +529,9 @@ const AnalysisPage = () => {
                   No mock interviews completed yet. Practice coding, system design, or behavioral rounds to track your readiness score.
                 </p>
                 <Link to="/ai-tools?tab=mock-interview" className="inline-block">
-                  <Button size="sm" variant="outline" className="text-xs">
+                  <button type="button" className="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 text-xs">
                     Start Your First Mock Interview
-                  </Button>
+                  </button>
                 </Link>
               </div>
             )}
@@ -557,9 +554,9 @@ const AnalysisPage = () => {
                 </p>
               </div>
               <Link to="/courses">
-                <Button variant="ghost" size="sm" className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold p-0 h-auto hover:bg-transparent">
+                <button type="button" className="inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:text-accent-foreground rounded-md text-xs text-emerald-700 dark:text-emerald-400 font-semibold p-0 h-auto hover:bg-transparent">
                   View All
-                </Button>
+                </button>
               </Link>
             </div>
 
@@ -589,26 +586,27 @@ const AnalysisPage = () => {
                         {course.provider || course.dept}
                       </p>
                     </div>
-                    <Button
-                      size="sm"
-                      variant={isEnrolled ? "outline" : "default"}
+                    <button
+                      type="button"
                       onClick={() => handleEnrollToggle(course)}
-                      className={`h-8 px-2.5 text-xs font-semibold shrink-0 ${
-                        !isEnrolled ? "bg-emerald-600 hover:bg-emerald-700 text-white" : ""
+                      className={`inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 rounded-md h-8 px-2.5 text-xs font-semibold shrink-0 ${
+                        isEnrolled
+                          ? "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
+                          : "bg-emerald-600 hover:bg-emerald-700 text-white"
                       }`}
                     >
                       {isEnrolled ? "Enrolled" : "Enroll"}
-                    </Button>
+                    </button>
                   </div>
                 );
               })}
             </div>
 
             <Link to="/courses" className="block pt-1">
-              <Button variant="outline" size="sm" className="w-full text-xs font-semibold gap-1.5 border-dashed border-border/80 hover:border-emerald-500/50">
+              <button type="button" className="inline-flex items-center justify-center whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 w-full text-xs font-semibold gap-1.5 border-dashed border-border/80 hover:border-emerald-500/50">
                 <BookOpen className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                 Explore All Courses
-              </Button>
+              </button>
             </Link>
           </div>
 

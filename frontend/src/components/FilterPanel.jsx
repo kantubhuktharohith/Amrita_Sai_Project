@@ -1,37 +1,36 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DEPARTMENTS, SEMESTERS, YEARS } from "@/data/academicConstants";
 const FilterPanel = ({ department, semester, year, onDepartmentChange, onSemesterChange, onYearChange, }) => {
     return (<div className="flex flex-wrap gap-3">
-      <Select value={department} onValueChange={onDepartmentChange}>
-        <SelectTrigger aria-label="Filter by department" className="w-full min-w-[140px] sm:w-[200px] bg-card">
-          <SelectValue placeholder="Department"/>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All Departments</SelectItem>
-          {DEPARTMENTS.map((d) => (<SelectItem key={d} value={d}>{d}</SelectItem>))}
-        </SelectContent>
-      </Select>
+      <select
+        aria-label="Filter by department"
+        value={department}
+        onChange={(e) => onDepartmentChange(e.target.value)}
+        className="flex h-10 rounded-md border border-input px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 w-full min-w-[140px] sm:w-[200px] bg-card"
+      >
+        <option value="all">All Departments</option>
+        {DEPARTMENTS.map((d) => (<option key={d} value={d}>{d}</option>))}
+      </select>
 
-      <Select value={semester} onValueChange={onSemesterChange}>
-        <SelectTrigger aria-label="Filter by semester" className="w-full min-w-[120px] sm:w-[140px] bg-card">
-          <SelectValue placeholder="Semester"/>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All Semesters</SelectItem>
-          <SelectItem value="0">Skill / Non-Syllabus</SelectItem>
-          {SEMESTERS.map((s) => (<SelectItem key={s} value={String(s)}>Semester {s}</SelectItem>))}
-        </SelectContent>
-      </Select>
+      <select
+        aria-label="Filter by semester"
+        value={semester}
+        onChange={(e) => onSemesterChange(e.target.value)}
+        className="flex h-10 rounded-md border border-input px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 w-full min-w-[120px] sm:w-[140px] bg-card"
+      >
+        <option value="all">All Semesters</option>
+        <option value="0">Skill / Non-Syllabus</option>
+        {SEMESTERS.map((s) => (<option key={s} value={String(s)}>Semester {s}</option>))}
+      </select>
 
-      <Select value={year} onValueChange={onYearChange}>
-        <SelectTrigger aria-label="Filter by year" className="w-full min-w-[100px] sm:w-[120px] bg-card">
-          <SelectValue placeholder="Year"/>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All Years</SelectItem>
-          {YEARS.map((y) => (<SelectItem key={y} value={String(y)}>Year {y}</SelectItem>))}
-        </SelectContent>
-      </Select>
+      <select
+        aria-label="Filter by year"
+        value={year}
+        onChange={(e) => onYearChange(e.target.value)}
+        className="flex h-10 rounded-md border border-input px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 w-full min-w-[100px] sm:w-[120px] bg-card"
+      >
+        <option value="all">All Years</option>
+        {YEARS.map((y) => (<option key={y} value={String(y)}>Year {y}</option>))}
+      </select>
     </div>);
 };
 export default FilterPanel;

@@ -2,8 +2,6 @@ import { useState, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Download, Loader2, Calendar, Flag } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
 import { fetchExamPaperById } from "@/lib/noteQueries";
 import { EXAM_TYPES } from "@/data/academicConstants";
@@ -37,7 +35,12 @@ const ExamPaperDetailPage = () => {
       <div className="container py-16 text-center">
         <p className="text-muted-foreground mb-4">Exam paper not found.</p>
         <Link to="/exam-papers">
-          <Button variant="outline">Back to Exam Papers</Button>
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
+          >
+            Back to Exam Papers
+          </button>
         </Link>
       </div>
     );
@@ -117,9 +120,9 @@ const ExamPaperDetailPage = () => {
               <h2 className="text-xl font-bold">{paper.title}</h2>
               <p className="text-sm text-muted-foreground">{paper.subject}</p>
             </div>
-            <Badge variant="secondary" className="text-xs">
+            <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 font-semibold transition-colors text-xs">
               {examLabel}
-            </Badge>
+            </span>
           </div>
 
           {paper.description && (
@@ -129,11 +132,11 @@ const ExamPaperDetailPage = () => {
           )}
 
           <div className="flex flex-wrap gap-2 mb-4">
-            <Badge variant="outline">{paper.department}</Badge>
-            <Badge variant="outline">Semester {paper.semester}</Badge>
-            {paper.year && <Badge variant="outline">Year {paper.year}</Badge>}
+            <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors text-foreground">{paper.department}</span>
+            <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors text-foreground">Semester {paper.semester}</span>
+            {paper.year && <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors text-foreground">Year {paper.year}</span>}
             {paper.exam_year && (
-              <Badge variant="outline">{paper.exam_year}</Badge>
+              <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors text-foreground">{paper.exam_year}</span>
             )}
           </div>
 
@@ -149,20 +152,20 @@ const ExamPaperDetailPage = () => {
             </div>
 
             <div className="flex items-center gap-2">
-              <Button
-                size="sm"
-                className="bg-hero-gradient text-primary-foreground hover:opacity-90 gap-1.5"
+              <button
+                type="button"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 px-3 bg-hero-gradient text-primary-foreground hover:opacity-90 gap-1.5"
                 onClick={handleDownload}
               >
                 <Download className="h-4 w-4" /> Download
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
+              </button>
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 px-3"
                 onClick={() => toast.info("Report submitted.")}
               >
                 <Flag className="h-3.5 w-3.5 mr-1" /> Report
-              </Button>
+              </button>
             </div>
           </div>
         </div>

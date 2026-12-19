@@ -7,10 +7,6 @@ import {
   formatStudyHours,
   formatStudyMinutesLabel,
 } from "@/lib/courseProgress";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Award,
   BookOpen,
@@ -132,33 +128,40 @@ export const StudentProfileTrackingCard = ({ student }) => {
   return (
     <div className="space-y-4">
       {/* 1. COMPLETE STUDENT PROFILE CARD */}
-      <Card className="border-primary/20 shadow-sm overflow-hidden">
-        <CardHeader className="bg-muted/30 border-b pb-4">
+      <div className="rounded-lg border bg-card text-card-foreground border-primary/20 shadow-sm overflow-hidden">
+        <div className="flex flex-col space-y-1.5 p-6 bg-muted/30 border-b pb-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <Avatar className="h-16 w-16 border-2 border-primary/20 shadow-xs">
-                <AvatarImage src={student.avatar_url || undefined} className="object-cover" />
-                <AvatarFallback className="bg-primary/10 text-lg font-bold text-primary">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
+              <div className="relative flex shrink-0 overflow-hidden rounded-full h-16 w-16 border-2 border-primary/20 shadow-xs">
+                {student.avatar_url ? (
+                  <img
+                    src={student.avatar_url}
+                    alt={student.full_name || "Student Member"}
+                    className="aspect-square h-full w-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-full w-full items-center justify-center rounded-full bg-primary/10 text-lg font-bold text-primary">
+                    {initials}
+                  </span>
+                )}
+              </div>
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <CardTitle className="text-xl font-bold">
+                  <h3 className="tracking-tight text-xl font-bold">
                     {student.full_name || "Student Member"}
-                  </CardTitle>
+                  </h3>
                   {student.roll_number && (
-                    <Badge variant="outline" className="font-mono text-xs text-primary border-primary/30">
+                    <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors text-foreground font-mono text-xs text-primary border-primary/30">
                       {student.roll_number}
-                    </Badge>
+                    </span>
                   )}
-                  <Badge variant="secondary" className="text-[11px]">
+                  <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors border-transparent bg-secondary text-secondary-foreground text-[11px]">
                     {student.source === "directory"
                       ? "Directory Record"
                       : student.source === "profile+directory"
                         ? "Verified Profile + Directory"
                         : "Registered Profile"}
-                  </Badge>
+                  </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1">
@@ -186,18 +189,19 @@ export const StudentProfileTrackingCard = ({ student }) => {
             </div>
 
             {student.user_id && (
-              <Button asChild size="sm" variant="outline" className="gap-1.5 self-start sm:self-auto">
-                <Link to={`/profile/${student.user_id}`}>
-                  <User className="h-3.5 w-3.5" />
-                  Open Public Profile
-                  <ExternalLink className="h-3 w-3 opacity-60" />
-                </Link>
-              </Button>
+              <Link
+                to={`/profile/${student.user_id}`}
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 self-start sm:self-auto"
+              >
+                <User className="h-3.5 w-3.5" />
+                Open Public Profile
+                <ExternalLink className="h-3 w-3 opacity-60" />
+              </Link>
             )}
           </div>
-        </CardHeader>
+        </div>
 
-        <CardContent className="pt-5 space-y-5">
+        <div className="p-6 pt-5 space-y-5">
           {/* Bio */}
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
@@ -218,9 +222,12 @@ export const StudentProfileTrackingCard = ({ student }) => {
               {Array.isArray(student.skills) && student.skills.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5">
                   {student.skills.map((skill) => (
-                    <Badge key={skill} variant="secondary" className="text-xs font-normal">
+                    <span
+                      key={skill}
+                      className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors border-transparent bg-secondary text-secondary-foreground text-xs font-normal"
+                    >
                       {skill}
-                    </Badge>
+                    </span>
                   ))}
                 </div>
               ) : (
@@ -236,9 +243,12 @@ export const StudentProfileTrackingCard = ({ student }) => {
               {Array.isArray(student.enrolled_courses) && student.enrolled_courses.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5">
                   {student.enrolled_courses.map((course) => (
-                    <Badge key={course} variant="outline" className="text-xs font-normal">
+                    <span
+                      key={course}
+                      className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors text-foreground text-xs font-normal"
+                    >
                       {course}
-                    </Badge>
+                    </span>
                   ))}
                 </div>
               ) : (
@@ -280,29 +290,31 @@ export const StudentProfileTrackingCard = ({ student }) => {
               )}
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* 2. STUDENT PERFORMANCE & TRACKING (BELOW PROFILE) */}
-      <Card className="border-border shadow-sm">
-        <CardHeader className="pb-3 border-b bg-muted/20">
+      <div className="rounded-lg border bg-card text-card-foreground border-border shadow-sm">
+        <div className="flex flex-col space-y-1.5 p-6 pb-3 border-b bg-muted/20">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-primary" />
               <div>
-                <CardTitle className="text-base font-bold">
+                <h3 className="tracking-tight text-base font-bold">
                   Student Performance & Complete Tracking
-                </CardTitle>
+                </h3>
                 <p className="text-xs text-muted-foreground">
                   Tracked automatically from complete student profile inputs, academic uploads, and engagement.
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2.5">
-              <Badge variant="outline" className={`text-xs font-semibold px-2.5 py-1 ${getTierStyle(tracking.performanceTier)}`}>
+              <span
+                className={`inline-flex items-center rounded-full border transition-colors text-xs font-semibold px-2.5 py-1 ${getTierStyle(tracking.performanceTier)}`}
+              >
                 <Award className="h-3.5 w-3.5 mr-1" />
                 {tracking.performanceTier || "Needs Attention"}
-              </Badge>
+              </span>
               <span className="text-lg font-bold text-primary tabular-nums">
                 {tracking.performanceScore ?? 0}/100
               </span>
@@ -320,9 +332,9 @@ export const StudentProfileTrackingCard = ({ student }) => {
               />
             </div>
           </div>
-        </CardHeader>
+        </div>
 
-        <CardContent className="pt-5 space-y-5">
+        <div className="p-6 pt-5 space-y-5">
           {/* Student Learning Performance Cards (matching Student Analysis) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {learningPerformance.map((card) => {
@@ -393,19 +405,22 @@ export const StudentProfileTrackingCard = ({ student }) => {
                       className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2.5 text-xs bg-card"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <Badge variant="outline" className="text-[10px] shrink-0">
+                        <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors text-foreground text-[10px] shrink-0">
                           {item.type}
-                        </Badge>
+                        </span>
                         <span className="font-medium truncate">{item.title}</span>
                         <span className="text-muted-foreground shrink-0">· {item.subject}</span>
                       </div>
                       <div className="flex items-center gap-3 shrink-0 text-muted-foreground">
-                        <Badge
-                          variant={item.status === "approved" ? "default" : "secondary"}
-                          className="text-[10px] capitalize"
+                        <span
+                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors text-[10px] capitalize ${
+                            item.status === "approved"
+                              ? "border-transparent bg-primary text-primary-foreground"
+                              : "border-transparent bg-secondary text-secondary-foreground"
+                          }`}
                         >
                           {item.status}
-                        </Badge>
+                        </span>
                         <span className="inline-flex items-center gap-1">
                           <Download className="h-3 w-3" />
                           {item.downloads}
@@ -424,8 +439,8 @@ export const StudentProfileTrackingCard = ({ student }) => {
               </p>
             )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 };

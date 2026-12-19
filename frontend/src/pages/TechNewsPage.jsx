@@ -1,9 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { getBookmarkedNewsIds ,getLikedNewsIds ,fetchRealtimeNewsFeed } from "@/data/techNewsData";
 import { TechNewsCard ,TechNewsDetailModal ,BreakingNewsTicker } from "@/components/NewsComponents";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Search, Newspaper, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -128,12 +125,12 @@ export const TechNewsPage = () => {
           {/* Search Input */}
           <div className="relative w-full sm:max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
+            <input
               type="text"
               placeholder="Search live stories, skills, company, or topics..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 pr-8 h-9 text-sm bg-background rounded-lg border-muted"
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pl-9 pr-8 h-9 text-sm bg-background rounded-lg border-muted"
             />
             {searchQuery && (
               <button
@@ -155,13 +152,13 @@ export const TechNewsPage = () => {
                 key={idx}
                 className="rounded-2xl border bg-card p-4 flex flex-col gap-3 shadow-xs"
               >
-                <Skeleton className="aspect-video w-full rounded-xl" />
-                <Skeleton className="h-4 w-3/4 rounded" />
-                <Skeleton className="h-4 w-full rounded" />
-                <Skeleton className="h-3 w-5/6 rounded" />
+                <div className="animate-pulse rounded-md bg-muted aspect-video w-full rounded-xl" />
+                <div className="animate-pulse rounded-md bg-muted h-4 w-3/4 rounded" />
+                <div className="animate-pulse rounded-md bg-muted h-4 w-full rounded" />
+                <div className="animate-pulse rounded-md bg-muted h-3 w-5/6 rounded" />
                 <div className="flex justify-between items-center pt-2">
-                  <Skeleton className="h-6 w-20 rounded-full" />
-                  <Skeleton className="h-6 w-16 rounded-full" />
+                  <div className="animate-pulse rounded-md bg-muted h-6 w-20 rounded-full" />
+                  <div className="animate-pulse rounded-md bg-muted h-6 w-16 rounded-full" />
                 </div>
               </div>
             ))}
@@ -192,21 +189,21 @@ export const TechNewsPage = () => {
                 : "No live stories match your current search criteria."}
             </p>
             {showSavedOnly ? (
-              <Button
-                size="sm"
+              <button
+                type="button"
                 onClick={() => setShowSavedOnly(false)}
-                variant="outline"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3"
               >
                 View All Articles
-              </Button>
+              </button>
             ) : (
-              <Button
-                size="sm"
+              <button
+                type="button"
                 onClick={() => setSearchQuery("")}
-                variant="outline"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3"
               >
                 Clear Search
-              </Button>
+              </button>
             )}
           </div>
         )}

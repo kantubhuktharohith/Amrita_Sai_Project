@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle,DialogDescription } from "@/components/ui/dialog";
-import { Check, RotateCcw, BookOpen, HelpCircle, Sparkles, Image as ImageIcon, ExternalLink, Layers } from "lucide-react";
+import { Check, RotateCcw, BookOpen, HelpCircle, Sparkles, Image as ImageIcon, ExternalLink, Layers, X } from "lucide-react";
 
 /**
  * Converts legacy mind-map / skills fields into ordered roadmapSteps
@@ -487,9 +484,9 @@ export const RoadmapShFlowchart = ({
       {/* roadmap.sh-style Progress Tracker Bar */}
       <div className="rounded-lg border bg-card px-4 py-3 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Badge className="bg-amber-400/20 text-amber-900 dark:text-amber-300 border border-amber-500/40 text-xs font-bold px-2.5 py-0.5">
+          <span className="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-400/20 text-amber-900 dark:text-amber-300 text-xs font-bold px-2.5 py-0.5 transition-colors">
             {progressPct}% DONE
-          </Badge>
+          </span>
           <span className="text-sm font-semibold text-foreground">
             {doneCount} of {totalCount} Done
           </span>
@@ -510,15 +507,13 @@ export const RoadmapShFlowchart = ({
             Track Progress
           </span>
           {doneCount > 0 && (
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="sm"
               onClick={resetProgress}
-              className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground gap-1"
+              className="inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-7 px-2 text-xs text-muted-foreground hover:text-foreground gap-1"
             >
               <RotateCcw className="h-3 w-3" /> Reset
-            </Button>
+            </button>
           )}
         </div>
       </div>
@@ -581,24 +576,21 @@ export const RoadmapShFlowchart = ({
             </p>
             <div className="flex flex-wrap gap-2 pt-0.5">
               {imageUrl && (
-                <Button
+                <button
                   type="button"
-                  size="sm"
                   onClick={onToggleViewImage}
-                  className="h-7 text-xs bg-[#5b21b6] hover:bg-[#4c1d95] text-white gap-1.5"
+                  className="inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-7 text-xs bg-[#5b21b6] hover:bg-[#4c1d95] text-white gap-1.5"
                 >
                   <ImageIcon className="h-3.5 w-3.5" /> View Uploaded Image
-                </Button>
+                </button>
               )}
               <Link to="/browse">
-                <Button
+                <button
                   type="button"
-                  size="sm"
-                  variant="outline"
-                  className="h-7 text-xs border-slate-900 dark:border-slate-600 text-slate-900 dark:text-slate-100 gap-1"
+                  className="inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border bg-background hover:bg-accent hover:text-accent-foreground px-3 h-7 text-xs border-slate-900 dark:border-slate-600 text-slate-900 dark:text-slate-100 gap-1"
                 >
                   <BookOpen className="h-3.5 w-3.5" /> Study Notes
-                </Button>
+                </button>
               </Link>
             </div>
           </div>
@@ -621,72 +613,89 @@ export const RoadmapShFlowchart = ({
       </div>
 
       {/* Topic Details Modal when clicking a node */}
-      <Dialog open={Boolean(selectedTopic)} onOpenChange={(open) => !open && setSelectedTopic(null)}>
-        <DialogContent className="sm:max-w-md">
-          {selectedTopic && (
-            <>
-              <DialogHeader>
-                <div className="flex items-center gap-2 mb-1">
-                  <Badge variant="outline" className="text-[10px] uppercase font-bold">
-                    {selectedTopic.isStage
-                      ? selectedTopic.duration || "Roadmap Stage"
-                      : (LEVEL_STYLES[selectedTopic.level]?.label || "Core Topic")}
-                  </Badge>
-                </div>
-                <DialogTitle className="text-lg font-bold">
-                  {selectedTopic.name}
-                </DialogTitle>
-                <DialogDescription className="text-xs sm:text-sm pt-1 leading-relaxed">
-                  {selectedTopic.description ||
-                    `Learn and practice ${selectedTopic.name} as part of the ${career?.title} roadmap.`}
-                </DialogDescription>
-              </DialogHeader>
+      {Boolean(selectedTopic) && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+          onClick={() => setSelectedTopic(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border bg-card p-6 shadow-xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedTopic(null)}
+              aria-label="Close modal"
+              className="absolute right-4 top-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring"
+            >
+              <X className="h-4 w-4" />
+            </button>
 
-              {selectedTopic.isStage && Array.isArray(selectedTopic.topics) && (
-                <div className="space-y-1.5 max-h-48 overflow-y-auto pt-1">
-                  <div className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
-                    <Layers className="h-3.5 w-3.5" /> Topics in this stage:
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {selectedTopic.topics.map((t, i) => (
-                      <Badge key={i} variant="secondary" className="text-xs">
-                        {t.name}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="flex items-center justify-between gap-2 pt-3 border-t">
-                <Link
-                  to={`/courses?search=${encodeURIComponent(selectedTopic.name)}`}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
-                >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  Find Free Courses for "{selectedTopic.name}"
-                  <ExternalLink className="h-3 w-3" />
-                </Link>
-
-                {!selectedTopic.isStage && selectedTopic.topicKey && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => toggleTopic(selectedTopic.topicKey)}
-                    className={`text-xs gap-1.5 ${
-                      selectedTopic.isDone
-                        ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                        : "bg-primary text-primary-foreground"
-                    }`}
-                  >
-                    <Check className="h-3.5 w-3.5" />
-                    {selectedTopic.isDone ? "Completed" : "Mark as Done"}
-                  </Button>
-                )}
+            <div className="flex flex-col space-y-1.5 text-left pr-6">
+              <div className="flex items-center gap-2 mb-1">
+                <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors text-foreground text-[10px] uppercase font-bold">
+                  {selectedTopic.isStage
+                    ? selectedTopic.duration || "Roadmap Stage"
+                    : (LEVEL_STYLES[selectedTopic.level]?.label || "Core Topic")}
+                </span>
               </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+              <h3 className="text-lg font-bold leading-none tracking-tight">
+                {selectedTopic.name}
+              </h3>
+              <p className="text-muted-foreground text-xs sm:text-sm pt-1 leading-relaxed">
+                {selectedTopic.description ||
+                  `Learn and practice ${selectedTopic.name} as part of the ${career?.title} roadmap.`}
+              </p>
+            </div>
+
+            {selectedTopic.isStage && Array.isArray(selectedTopic.topics) && (
+              <div className="space-y-1.5 max-h-48 overflow-y-auto pt-1">
+                <div className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
+                  <Layers className="h-3.5 w-3.5" /> Topics in this stage:
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedTopic.topics.map((t, i) => (
+                    <span
+                      key={i}
+                      className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 font-semibold transition-colors text-xs"
+                    >
+                      {t.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-2 pt-3 border-t">
+              <Link
+                to={`/courses?search=${encodeURIComponent(selectedTopic.name)}`}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                Find Free Courses for "{selectedTopic.name}"
+                <ExternalLink className="h-3 w-3" />
+              </Link>
+
+              {!selectedTopic.isStage && selectedTopic.topicKey && (
+                <button
+                  type="button"
+                  onClick={() => toggleTopic(selectedTopic.topicKey)}
+                  className={`inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 px-3 text-xs gap-1.5 ${
+                    selectedTopic.isDone
+                      ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                      : "bg-primary text-primary-foreground hover:bg-primary/90"
+                  }`}
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  {selectedTopic.isDone ? "Completed" : "Mark as Done"}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

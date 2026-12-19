@@ -2,16 +2,6 @@ import { useState, useMemo, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, Search, CheckCircle2, Loader2, Play, ExternalLink, Youtube, Clock, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { coursesStore } from "@/lib/coursesStore";
 import { getYouTubeInfo } from "@/data/youtubeCourses";
 import { useAuth } from "@/contexts/AuthContext";
@@ -148,11 +138,11 @@ const CoursesPage = () => {
         {/* Search */}
         <div className="relative w-full lg:w-80">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
+          <input
             placeholder="Search courses, skills, or channels..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 h-10 text-xs bg-background"
+            className="flex w-full rounded-md border border-input px-3 py-2 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pl-9 h-10 text-xs bg-background"
           />
         </div>
       </div>
@@ -161,46 +151,44 @@ const CoursesPage = () => {
       {/* Course Track Tabs & Department Dropdown */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            variant={courseTrack === "all" ? "default" : "outline"}
+          <button
+            type="button"
             onClick={() => setCourseTrack("all")}
-            className={`text-xs rounded-xl ${
+            className={`inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 px-3 text-xs rounded-xl ${
               courseTrack === "all"
-                ? "bg-hero-gradient text-white border-transparent shadow-sm"
-                : ""
+                ? "bg-hero-gradient text-white border border-transparent shadow-sm"
+                : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
             }`}
           >
             All Courses ({allCourses.length})
-          </Button>
-          <Button
-            size="sm"
-            variant={courseTrack === "nptel" ? "default" : "outline"}
+          </button>
+          <button
+            type="button"
             onClick={() => setCourseTrack("nptel")}
-            className={`text-xs rounded-xl gap-1.5 ${
+            className={`inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 px-3 text-xs rounded-xl gap-1.5 ${
               courseTrack === "nptel"
-                ? "bg-hero-gradient text-white border-transparent shadow-sm"
-                : ""
+                ? "bg-hero-gradient text-white border border-transparent shadow-sm"
+                : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
             }`}
           >
             <Youtube className="h-3.5 w-3.5" />
             NPTEL Video Courses ({nptelCount})
-          </Button>
+          </button>
         </div>
 
-        <Select value={selectedDept} onValueChange={setSelectedDept}>
-          <SelectTrigger className="w-full sm:w-64 h-9 text-xs bg-card">
-            <SelectValue placeholder="All Departments" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="All">All Departments</SelectItem>
-            {BRANCH_PILLS.map((b) => (
-              <SelectItem key={b.value} value={b.value}>
-                {b.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <select
+          value={selectedDept}
+          onChange={(e) => setSelectedDept(e.target.value)}
+          aria-label="All Departments"
+          className="flex rounded-md border border-input px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 w-full sm:w-64 h-9 text-xs bg-card"
+        >
+          <option value="All">All Departments</option>
+          {BRANCH_PILLS.map((b) => (
+            <option key={b.value} value={b.value}>
+              {b.label}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Course Grid */}
@@ -281,9 +269,9 @@ const CoursesPage = () => {
                         <span className="truncate">{c.provider || c.dept || "YouTube"}</span>
                       </span>
                       {c.level && (
-                        <Badge variant="secondary" className="text-[10px] shrink-0">
+                        <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 font-semibold transition-colors text-[10px] shrink-0">
                           {c.level}
-                        </Badge>
+                        </span>
                       )}
                     </div>
 
@@ -349,19 +337,22 @@ const CoursesPage = () => {
                 <div className="px-5 py-3.5 border-t border-border/60 flex items-center justify-between gap-2 bg-muted/20">
                   <div className="flex items-center gap-2">
                     {!prog.enrolled ? (
-                      <Button
-                        size="sm"
-                        className="h-7 text-xs px-3"
+                      <button
+                        type="button"
+                        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-7 text-xs px-3"
                         onClick={() => handleEnroll(c)}
                       >
                         Enroll Free
-                      </Button>
+                      </button>
                     ) : (
                       <Link to={`/watch/${c.id}`}>
-                        <Button size="sm" variant="secondary" className="h-7 text-xs px-3 gap-1">
+                        <button
+                          type="button"
+                          className="inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-7 text-xs px-3 gap-1"
+                        >
                           <Play className="h-3 w-3" />
                           <span>{prog.completed ? "Rewatch" : "Continue"}</span>
-                        </Button>
+                        </button>
                       </Link>
                     )}
                   </div>
@@ -396,16 +387,16 @@ const CoursesPage = () => {
               : "Try adjusting your search or branch filter."}
           </p>
           <div className="pt-2">
-            <Button
-              variant="outline"
-              size="sm"
+            <button
+              type="button"
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3"
               onClick={() => {
                 setSearch("");
                 setSelectedDept("All");
               }}
             >
               Show All Courses
-            </Button>
+            </button>
           </div>
         </div>
       )}

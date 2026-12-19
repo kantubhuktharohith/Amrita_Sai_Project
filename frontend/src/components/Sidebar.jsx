@@ -25,7 +25,6 @@ import {
   GraduationCap,
 } from "lucide-react";
 import collegeLogo from "@/assets/college-logo.webp";
-import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 
@@ -340,16 +339,15 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
                   </div>
                 </div>
               </Link>
-              <Button
-                variant="ghost"
-                size="icon"
+              <button
+                type="button"
                 onClick={() => setMobileOpen && setMobileOpen(false)}
-                className="h-8 w-8 rounded-md"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-8 w-8"
                 title="Close menu"
                 aria-label="Close navigation menu"
               >
                 <X className="h-5 w-5" />
-              </Button>
+              </button>
             </div>
 
             <div className="flex-1 overflow-hidden">

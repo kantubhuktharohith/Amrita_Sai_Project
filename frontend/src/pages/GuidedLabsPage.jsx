@@ -17,8 +17,6 @@ import {
   Bot,
   BarChart3,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
 const ProgrammingIllustration = () => (
   <svg viewBox="0 0 48 48" fill="none" className="h-11 w-11" aria-hidden="true">
@@ -374,15 +372,14 @@ const GuidedLabsPage = () => {
 
           <div className="container mx-auto max-w-4xl px-4 py-6 space-y-6">
             <div>
-              <Button
-                variant="ghost"
-                size="sm"
+              <button
+                type="button"
                 onClick={() => handleSelectLab("all")}
-                className="gap-1.5 text-muted-foreground hover:text-foreground -ml-2"
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 px-3 text-muted-foreground -ml-2"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Back to Guided Labs
-              </Button>
+              </button>
             </div>
 
             <div className={`rounded-2xl border p-6 sm:p-8 shadow-xs space-y-5 ${activeLab.tileClass}`}>
@@ -393,7 +390,7 @@ const GuidedLabsPage = () => {
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <Badge variant="secondary">{activeLab.tag}</Badge>
+                      <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 text-xs font-semibold transition-colors">{activeLab.tag}</span>
                       <span className="text-xs font-medium text-muted-foreground">
                         {activeLab.level}
                       </span>
@@ -422,16 +419,15 @@ const GuidedLabsPage = () => {
               </div>
 
               <div className="pt-2">
-                <Button asChild size="lg" className="gap-2">
-                  <a
-                    href={activeLab.labUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {activeLab.labLabel}
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                </Button>
+                <a
+                  href={activeLab.labUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-11 px-8"
+                >
+                  {activeLab.labLabel}
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
               </div>
             </div>
           </div>

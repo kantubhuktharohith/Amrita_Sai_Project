@@ -235,12 +235,18 @@ const AdminPanelPage = () => {
         profilesRes.status === "fulfilled" ? profilesRes.value?.data || [] : [];
       const students =
         studentsRes.status === "fulfilled" ? studentsRes.value?.data || [] : [];
+      const profileEmails = new Set(
+        profiles
+          .map((p) => String(p.email || "").trim().toLowerCase())
+          .filter(Boolean)
+      );
       const mappedProfiles = profiles.map((p) => ({
         id: p.user_id || p.id,
         profile_id: p.id,
         user_id: p.user_id,
         source: "profile",
         full_name: p.full_name || "Student Member",
+        email: p.email || "",
         department: p.department || "",
         year: p.year || null,
         avatar_url: p.avatar_url || null,
@@ -259,25 +265,30 @@ const AdminPanelPage = () => {
           performanceTier: "Needs Attention",
         },
       }));
-      const mappedStudents = students.map((s) => ({
-        id: `dir_${s.id}`,
-        student_id: s.id,
-        source: "directory",
-        roll_number: s.roll_number || "",
-        full_name: s.full_name || "Student",
-        email: s.email || "",
-        phone_number: s.phone_number || "",
-        department: s.department || "",
-        year: s.year || null,
-        enrolled_courses: Array.isArray(s.enrolled_courses) ? s.enrolled_courses : [],
-        tracking: {
-          profileCompletion: 0,
-          completedFieldsCount: 0,
-          totalFieldsCount: 10,
-          performanceScore: 0,
-          performanceTier: "Needs Attention",
-        },
-      }));
+      const mappedStudents = students
+        .filter((s) => {
+          const semail = String(s.email_id || s.email || "").trim().toLowerCase();
+          return !semail || !profileEmails.has(semail);
+        })
+        .map((s) => ({
+          id: `dir_${s.id || s.email_id}`,
+          student_id: s.id || s.email_id,
+          source: "directory",
+          roll_number: s.roll_number || "",
+          full_name: s.full_name || "Student",
+          email: s.email_id || s.email || "",
+          phone_number: s.phone_number || "",
+          department: s.department || "",
+          year: s.year || null,
+          enrolled_courses: Array.isArray(s.enrolled_courses) ? s.enrolled_courses : [],
+          tracking: {
+            profileCompletion: 0,
+            completedFieldsCount: 0,
+            totalFieldsCount: 10,
+            performanceScore: 0,
+            performanceTier: "Needs Attention",
+          },
+        }));
       return [...mappedProfiles, ...mappedStudents];
     },
     enabled: isAuthenticated,

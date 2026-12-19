@@ -681,6 +681,7 @@ router.get(
       }
 
       const matchedDirectoryIds = new Set();
+      const matchedEmails = new Set();
       const directoryByName = new Map();
       const directoryByEmail = new Map();
       for (const s of directoryStudents) {
@@ -702,13 +703,15 @@ router.get(
         const authEmail = p.user_id
           ? authEmailsByUserId.get(p.user_id) || ""
           : "";
+        const effectiveEmail = (authEmail || p.email || "").trim().toLowerCase();
+        if (effectiveEmail) matchedEmails.add(effectiveEmail);
         const nameKey = String(p.full_name || "")
           .trim()
           .toLowerCase();
         const matchedDir =
-          (authEmail ? directoryByEmail.get(authEmail) : null) ||
+          (effectiveEmail ? directoryByEmail.get(effectiveEmail) : null) ||
           (nameKey ? directoryByName.get(nameKey) : null);
-        if (matchedDir) matchedDirectoryIds.add(matchedDir.id);
+        if (matchedDir) matchedDirectoryIds.add(matchedDir.id || matchedDir.email_id);
 
         const userNotes = notesByUser.get(p.user_id) || [];
         const userPapers = papersByUser.get(p.user_id) || [];
@@ -751,7 +754,13 @@ router.get(
       });
 
       const directoryOnly = directoryStudents
-        .filter((s) => !matchedDirectoryIds.has(s.id || s.email_id))
+        .filter((s) => {
+          const sid = s.id || s.email_id;
+          const semail = String(s.email_id || s.email || "").trim().toLowerCase();
+          if (sid && matchedDirectoryIds.has(sid)) return false;
+          if (semail && matchedEmails.has(semail)) return false;
+          return true;
+        })
         .map((s) => {
           const emailVal = s.email_id || s.email || "";
           const studentId = s.id || emailVal;

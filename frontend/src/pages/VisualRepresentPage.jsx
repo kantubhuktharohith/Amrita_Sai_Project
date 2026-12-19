@@ -40,16 +40,29 @@ function getPreviewImageUrl(rawUrl) {
   return `https://s.wordpress.com/mshots/v1/${encodeURIComponent(rawUrl)}?w=800`;
 }
 
+function normalizeUrl(rawUrl) {
+  const trimmed = String(rawUrl || "").trim();
+  if (!trimmed) return "";
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
 const VisualCard = ({ item }) => {
   const [imgStage, setImgStage] = useState("screenshot"); // "screenshot" | "favicon" | "icon"
-  const domain = getDomain(item.url);
-  const screenshotUrl = getPreviewImageUrl(item.url);
+  const safeUrl = normalizeUrl(item.url);
+  const domain = getDomain(safeUrl);
+  const screenshotUrl = getPreviewImageUrl(safeUrl);
   const faviconUrl = domain
     ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`
     : "";
 
   return (
-    <div className="group flex flex-col rounded-2xl border bg-card overflow-hidden shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+    <a
+      href={safeUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={item.title}
+      className="group flex flex-col rounded-2xl border bg-card overflow-hidden shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer touch-manipulation"
+    >
       {/* Website Preview Image */}
       <div className="relative aspect-video w-full overflow-hidden bg-muted/40 border-b flex items-center justify-center">
         {imgStage === "screenshot" ? (
@@ -78,11 +91,11 @@ const VisualCard = ({ item }) => {
 
       {/* Card Body */}
       <div className="p-4">
-        <h2 className="font-display text-base font-bold text-foreground leading-snug truncate">
+        <h2 className="font-display text-base font-bold text-foreground leading-snug truncate group-hover:text-primary transition-colors">
           {item.title}
         </h2>
       </div>
-    </div>
+    </a>
   );
 };
 

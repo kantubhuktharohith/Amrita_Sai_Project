@@ -1,4 +1,4 @@
-import { supabase } from "./supabase.js";
+import { getSupabaseAdminClient, supabase } from "./supabase.js";
 import { INITIAL_COURSES, INITIAL_LIBRARY_ITEMS, INITIAL_STUDENT_PERKS } from "./seedData.js";
 
 const courseKey = (c) =>
@@ -686,13 +686,18 @@ export async function deleteStudentPerkFromDB(id) {
 
 export async function getStudentsFromDB() {
   try {
-    const { data, error } = await supabase
+    const client = getSupabaseAdminClient() || supabase;
+    const { data, error } = await client
       .from("students")
-      .select("*")
-      .order("created_at", { ascending: false });
+      .select("email_id");
 
     if (!error && Array.isArray(data)) {
-      return data;
+      return data.map((row) => ({
+        id: row.email_id,
+        email_id: row.email_id,
+        email: row.email_id,
+        full_name: row.email_id ? row.email_id.split("@")[0] : "Student",
+      }));
     }
   } catch {
     // Supabase unavailable or table missing - fallback to local store
@@ -773,13 +778,14 @@ export async function addStudentToDB(studentData) {
 }
 
 export async function deleteStudentFromDB(id) {
-  const { error } = await supabase.from("students").delete().eq("id", id);
+  const client = getSupabaseAdminClient() || supabase;
+  const { error } = await client.from("students").delete().eq("email_id", id);
   if (error) {
     throw new Error(error.message || "Failed to delete student from database");
   }
 
   memoryStore.students = (memoryStore.students || []).filter(
-    (s) => s.id !== id,
+    (s) => s.id !== id && s.email_id !== id,
   );
   saveLocalStore(memoryStore);
   return true;

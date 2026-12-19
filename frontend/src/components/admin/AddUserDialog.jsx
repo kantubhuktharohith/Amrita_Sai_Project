@@ -11,16 +11,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Eye, EyeOff, Loader2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
-import { DEPARTMENTS } from "./adminConstants";
 import {
   ALLOWED_COLLEGE_EMAIL_DOMAIN,
   getCollegeEmailErrorMessage,
@@ -28,30 +20,23 @@ import {
 } from "@/lib/collegeEmail";
 
 export function AddUserDialog({ open, onOpenChange, onSuccess }) {
-  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [department, setDepartment] = useState("");
-  const [year, setYear] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const resetForm = () => {
-    setFullName("");
     setEmail("");
     setPassword("");
-    setDepartment("");
-    setYear("");
     setShowPassword(false);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const cleanEmail = email.trim().toLowerCase();
-    const cleanName = fullName.trim();
 
     if (!cleanEmail || !password) {
-      toast.error("College email and password are required.");
+      toast.error("Student email ID and password are required.");
       return;
     }
 
@@ -70,9 +55,6 @@ export function AddUserDialog({ open, onOpenChange, onSuccess }) {
       const res = await api.admin.createUser({
         email: cleanEmail,
         password,
-        fullName: cleanName || undefined,
-        department: department || undefined,
-        year: year ? Number(year) : undefined,
       });
 
       toast.success(res?.message || "Student account created successfully!");
@@ -103,23 +85,13 @@ export function AddUserDialog({ open, onOpenChange, onSuccess }) {
             Create Student Account
           </DialogTitle>
           <DialogDescription>
-            Create a login account using an @{ALLOWED_COLLEGE_EMAIL_DOMAIN} college email address.
+            Create a student login using an @{ALLOWED_COLLEGE_EMAIL_DOMAIN} email ID and password.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="admin-user-name">Full Name</Label>
-            <Input
-              id="admin-user-name"
-              placeholder="Student full name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="admin-user-email">College Email *</Label>
+            <Label htmlFor="admin-user-email">Student Email ID *</Label>
             <Input
               id="admin-user-email"
               type="email"
@@ -129,6 +101,7 @@ export function AddUserDialog({ open, onOpenChange, onSuccess }) {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
+              autoFocus
               required
             />
             <p className="text-xs text-muted-foreground">
@@ -160,40 +133,6 @@ export function AddUserDialog({ open, onOpenChange, onSuccess }) {
                   <Eye className="h-4 w-4" />
                 )}
               </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label>Department</Label>
-              <Select value={department} onValueChange={setDepartment}>
-                <SelectTrigger className="bg-background">
-                  <SelectValue placeholder="Select department" />
-                </SelectTrigger>
-                <SelectContent>
-                  {DEPARTMENTS.map((d) => (
-                    <SelectItem key={d} value={d}>
-                      {d}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label>Year</Label>
-              <Select value={year} onValueChange={setYear}>
-                <SelectTrigger className="bg-background">
-                  <SelectValue placeholder="Select year" />
-                </SelectTrigger>
-                <SelectContent>
-                  {[1, 2, 3, 4].map((y) => (
-                    <SelectItem key={y} value={String(y)}>
-                      Year {y}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
             </div>
           </div>
 

@@ -223,24 +223,6 @@ CREATE TRIGGER update_exam_papers_updated_at
   FOR EACH ROW
   EXECUTE FUNCTION public.update_updated_at_column();
 
--- 6. COMMENTS TABLE (POLYMORPHIC)
-CREATE TABLE IF NOT EXISTS public.comments (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL,
-  content_type text NOT NULL CHECK (content_type IN ('note', 'exam_paper', 'post')),
-  content_id uuid NOT NULL,
-  body text NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-
-ALTER TABLE public.comments ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Anyone can view comments" ON public.comments FOR SELECT USING (true);
-CREATE POLICY "Authenticated users can insert comments" ON public.comments FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Users can update their own comments" ON public.comments FOR UPDATE TO authenticated USING (auth.uid() = user_id);
-CREATE POLICY "Users can delete their own comments" ON public.comments FOR DELETE TO authenticated USING (auth.uid() = user_id);
-
 -- 7. STUDENT ACTIVITY TABLE (Courses, Study Time, Mock Interviews, Note Downloads)
 CREATE TABLE IF NOT EXISTS public.student_activity (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -439,6 +421,33 @@ CREATE POLICY "Visual representations are viewable by everyone"
 DROP POLICY IF EXISTS "Admins can manage visual representations" ON public.visual_representations;
 CREATE POLICY "Admins can manage visual representations"
   ON public.visual_representations FOR ALL
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.user_roles ur
+      WHERE ur.user_id = auth.uid() AND ur.role = 'admin'
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.user_roles ur
+      WHERE ur.user_id = auth.uid() AND ur.role = 'admin'
+    )
+  );
+
+-- ============================================================
+-- STUDENTS DIRECTORY TABLE (email_id & password only)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.students (
+  email_id TEXT PRIMARY KEY,
+  password TEXT NOT NULL
+);
+
+ALTER TABLE public.students ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Students directory viewable by everyone" ON public.students;
+DROP POLICY IF EXISTS "Admins can manage students directory" ON public.students;
+CREATE POLICY "Admins can manage students directory"
+  ON public.students FOR ALL
   USING (
     EXISTS (
       SELECT 1 FROM public.user_roles ur

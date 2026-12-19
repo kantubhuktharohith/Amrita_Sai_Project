@@ -51,10 +51,22 @@ function normalizeStudentRow(rawRow) {
     } else if (
       key === "email" ||
       key === "email address" ||
+      key === "email id" ||
       key === "e mail" ||
-      key === "mail"
+      key === "mail" ||
+      key === "student email" ||
+      key === "student email id" ||
+      key === "student id" ||
+      key === "user id" ||
+      key === "id"
     ) {
       normalized.email = value;
+    } else if (
+      key === "password" ||
+      key === "pass" ||
+      key === "passcode"
+    ) {
+      normalized.password = value;
     } else if (
       key === "phone number" ||
       key === "phone" ||
@@ -268,7 +280,69 @@ router.post(
       }
 
       const normalizedRows = rawRows.map(normalizeStudentRow);
-      const result = await bulkAddStudentsToDB(normalizedRows);
+      const hasAuthImportRows = normalizedRows.some(
+        (r) =>
+          String(r.password || "").trim() !== "" ||
+          (String(r.email || "").trim() !== "" &&
+            !String(r.roll_number || "").trim()),
+      );
+
+      let result;
+      if (hasAuthImportRows) {
+        const imported = [];
+        const skippedReasons = [];
+
+        for (let i = 0; i < normalizedRows.length; i += 1) {
+          const row = normalizedRows[i];
+          const rowNum = i + 2;
+          const cleanEmail = String(row.email || "").trim().toLowerCase();
+          const cleanPassword = String(row.password || "");
+
+          if (!cleanEmail || !cleanPassword) {
+            skippedReasons.push(
+              `Row ${rowNum}: Missing Student Email ID or Password`,
+            );
+            continue;
+          }
+          if (!isCollegeEmail(cleanEmail)) {
+            skippedReasons.push(
+              `Row ${rowNum}: "${cleanEmail}" is not a valid college email`,
+            );
+            continue;
+          }
+          if (cleanPassword.length < 6) {
+            skippedReasons.push(
+              `Row ${rowNum}: Password must be at least 6 characters`,
+            );
+            continue;
+          }
+
+          try {
+            const created = await createOrUpdateStudentAccount({
+              email: cleanEmail,
+              password: cleanPassword,
+              fullName: row.full_name,
+              department: row.department,
+              year: row.year,
+              authHeader: req.headers.authorization,
+            });
+            imported.push(created.user);
+          } catch (rowErr) {
+            skippedReasons.push(
+              `Row ${rowNum} (${cleanEmail}): ${rowErr.message}`,
+            );
+          }
+        }
+
+        result = {
+          imported,
+          importedCount: imported.length,
+          skippedCount: skippedReasons.length,
+          skippedReasons,
+        };
+      } else {
+        result = await bulkAddStudentsToDB(normalizedRows);
+      }
 
       res.status(201).json({
         success: true,
@@ -350,7 +424,6 @@ function computeStudentTracking(
   studentRecord,
   userNotes,
   userPapers,
-  userCommentsCount,
   userActivity = null,
 ) {
   const fieldBreakdown = PROFILE_INPUT_CHECKS.map((item) => ({
@@ -451,8 +524,7 @@ function computeStudentTracking(
   const contributionScore = Math.min(
     25,
     approvedUploads * 8 +
-      pendingUploadsCount(userNotes, userPapers) * 3 +
-      userCommentsCount * 2,
+      pendingUploadsCount(userNotes, userPapers) * 3,
   );
   const readinessScore = Math.min(15, skillsCount * 2 + socialLinksCount * 2);
   const performanceScore = Math.min(
@@ -504,7 +576,6 @@ function computeStudentTracking(
     totalUploads,
     approvedUploads,
     totalDownloads,
-    commentsCount: userCommentsCount,
     skillsCount,
     socialLinksCount,
     enrolledCoursesCount,
@@ -568,7 +639,6 @@ router.get(
         profilesRes,
         notesRes,
         papersRes,
-        commentsRes,
         directoryStudents,
         activitiesByUser,
         authEmailsByUserId,
@@ -583,7 +653,6 @@ router.get(
         supabase
           .from("exam_papers")
           .select("id, user_id, title, subject, status, downloads, created_at"),
-        supabase.from("comments").select("id, user_id"),
         getStudentsFromDB(),
         getAllStudentActivities(),
         getAuthEmailsByUserId(),
@@ -596,7 +665,6 @@ router.get(
       const profiles = profilesRes.data || [];
       const notes = notesRes.data || [];
       const papers = papersRes.data || [];
-      const comments = commentsRes.error ? [] : commentsRes.data || [];
 
       const notesByUser = new Map();
       for (const n of notes) {
@@ -612,12 +680,6 @@ router.get(
         papersByUser.get(p.user_id).push(p);
       }
 
-      const commentsByUser = new Map();
-      for (const c of comments) {
-        if (!c.user_id) continue;
-        commentsByUser.set(c.user_id, (commentsByUser.get(c.user_id) || 0) + 1);
-      }
-
       const matchedDirectoryIds = new Set();
       const directoryByName = new Map();
       const directoryByEmail = new Map();
@@ -628,7 +690,7 @@ router.get(
         if (nameKey && !directoryByName.has(nameKey)) {
           directoryByName.set(nameKey, s);
         }
-        const emailKey = String(s.email || "")
+        const emailKey = String(s.email_id || s.email || "")
           .trim()
           .toLowerCase();
         if (emailKey && !directoryByEmail.has(emailKey)) {
@@ -650,7 +712,6 @@ router.get(
 
         const userNotes = notesByUser.get(p.user_id) || [];
         const userPapers = papersByUser.get(p.user_id) || [];
-        const userCommentsCount = commentsByUser.get(p.user_id) || 0;
         const userActivity = p.user_id
           ? activitiesByUser[p.user_id] || null
           : null;
@@ -684,40 +745,44 @@ router.get(
             matchedDir,
             userNotes,
             userPapers,
-            userCommentsCount,
             userActivity,
           ),
         };
       });
 
       const directoryOnly = directoryStudents
-        .filter((s) => !matchedDirectoryIds.has(s.id))
-        .map((s) => ({
-          id: `dir_${s.id}`,
-          profile_id: null,
-          user_id: null,
-          student_id: s.id,
-          source: "directory",
-          roll_number: s.roll_number || "",
-          full_name: s.full_name || "Student",
-          email: s.email || "",
-          phone_number: s.phone_number || "",
-          department: s.department || "",
-          year: s.year || null,
-          avatar_url: null,
-          bio: "",
-          skills: [],
-          github_url: "",
-          linkedin_url: "",
-          twitter_url: "",
-          website_url: "",
-          enrolled_courses: Array.isArray(s.enrolled_courses)
-            ? s.enrolled_courses
-            : [],
-          created_at: s.created_at || null,
-          updated_at: s.updated_at || null,
-          tracking: computeStudentTracking(null, s, [], [], 0),
-        }));
+        .filter((s) => !matchedDirectoryIds.has(s.id || s.email_id))
+        .map((s) => {
+          const emailVal = s.email_id || s.email || "";
+          const studentId = s.id || emailVal;
+          return {
+            id: `dir_${studentId}`,
+            profile_id: null,
+            user_id: null,
+            student_id: studentId,
+            source: "directory",
+            roll_number: s.roll_number || "",
+            full_name:
+              s.full_name || (emailVal ? emailVal.split("@")[0] : "Student"),
+            email: emailVal,
+            phone_number: s.phone_number || "",
+            department: s.department || "",
+            year: s.year || null,
+            avatar_url: null,
+            bio: "",
+            skills: [],
+            github_url: "",
+            linkedin_url: "",
+            twitter_url: "",
+            website_url: "",
+            enrolled_courses: Array.isArray(s.enrolled_courses)
+              ? s.enrolled_courses
+              : [],
+            created_at: s.created_at || null,
+            updated_at: s.updated_at || null,
+            tracking: computeStudentTracking(null, s, [], [], null),
+          };
+        });
 
       res.json({
         success: true,
@@ -729,7 +794,195 @@ router.get(
   },
 );
 
-// POST /api/admin/create-user - Create a new student account with a college email (Admin only)
+async function findAuthUserByEmail(adminClient, email) {
+  const target = email.trim().toLowerCase();
+  let page = 1;
+  const perPage = 1000;
+
+  while (true) {
+    const { data, error } = await adminClient.auth.admin.listUsers({
+      page,
+      perPage,
+    });
+    if (error) throw error;
+    const users = data?.users || [];
+    const match = users.find(
+      (u) => (u.email || "").trim().toLowerCase() === target,
+    );
+    if (match) return match;
+    if (users.length < perPage) return null;
+    page += 1;
+  }
+}
+
+async function createOrUpdateStudentAccount({
+  email,
+  password,
+  fullName,
+  department,
+  year,
+  authHeader,
+}) {
+  const cleanEmail = String(email).trim().toLowerCase();
+  const cleanFullName = fullName?.trim() || cleanEmail.split("@")[0];
+  const cleanDept = department?.trim() || null;
+  const cleanYear = year ? Number(year) : null;
+  const userMetadata = {
+    full_name: cleanFullName,
+    department: cleanDept || "",
+    year: cleanYear ? String(cleanYear) : "",
+  };
+
+  const adminClient = getSupabaseAdminClient();
+  let user = null;
+  let session = null;
+  let requiresEmailConfirmation = false;
+  let updatedExisting = false;
+
+  if (adminClient) {
+    const { data, error } = await adminClient.auth.admin.createUser({
+      email: cleanEmail,
+      password,
+      email_confirm: true,
+      user_metadata: userMetadata,
+    });
+
+    if (error) {
+      const isAlreadyRegistered =
+        error.code === "email_exists" ||
+        /already\s*(been\s*)?registered|already\s*exists/i.test(
+          error.message || "",
+        );
+
+      if (!isAlreadyRegistered) {
+        throw new Error(error.message);
+      }
+
+      const existingUser = await findAuthUserByEmail(adminClient, cleanEmail);
+      if (!existingUser) {
+        throw new Error(error.message);
+      }
+
+      const { data: updatedData, error: updateError } =
+        await adminClient.auth.admin.updateUserById(existingUser.id, {
+          password,
+          email_confirm: true,
+          user_metadata: userMetadata,
+        });
+
+      if (updateError) {
+        throw new Error(updateError.message);
+      }
+
+      user = updatedData.user;
+      updatedExisting = true;
+    } else {
+      user = data.user;
+    }
+  } else {
+    const ephemeralClient = createEphemeralSupabaseClient();
+    const { data, error } = await ephemeralClient.auth.signUp({
+      email: cleanEmail,
+      password,
+      options: { data: userMetadata },
+    });
+    if (error) {
+      throw new Error(error.message);
+    }
+    if (
+      !data.user ||
+      (Array.isArray(data.user.identities) &&
+        data.user.identities.length === 0)
+    ) {
+      throw new Error(
+        "An account with this email already exists in Supabase Auth.",
+      );
+    }
+    user = data.user;
+    session = data.session;
+    requiresEmailConfirmation = !session;
+  }
+
+  if (!user?.id) {
+    throw new Error("Supabase did not return a created user.");
+  }
+
+  const profileClient = adminClient
+    ? adminClient
+    : session?.access_token
+      ? getSupabaseClient(session.access_token)
+      : authHeader
+        ? getSupabaseClient(authHeader)
+        : supabase;
+
+  const baseProfilePayload = {
+    user_id: user.id,
+    full_name: cleanFullName,
+    department: cleanDept,
+    year: cleanYear,
+    updated_at: new Date().toISOString(),
+  };
+
+  let { error: profileError } = await profileClient.from("profiles").upsert(
+    { ...baseProfilePayload, email: cleanEmail },
+    { onConflict: "user_id" },
+  );
+
+  if (
+    profileError &&
+    /profiles\.email|column .*email.* does not exist/i.test(
+      profileError.message || "",
+    )
+  ) {
+    ({ error: profileError } = await profileClient.from("profiles").upsert(
+      baseProfilePayload,
+      { onConflict: "user_id" },
+    ));
+  }
+
+  if (profileError) {
+    throw new Error(
+      `User created in Auth, but failed to save profile in Supabase: ${profileError.message}`,
+    );
+  }
+
+  // Sync to public.students (email_id, password)
+  try {
+    const studentsClient = adminClient || supabase;
+    const { error: studentSyncError } = await studentsClient
+      .from("students")
+      .upsert(
+        {
+          email_id: cleanEmail,
+          password: String(password),
+        },
+        { onConflict: "email_id" },
+      );
+    if (studentSyncError) {
+      console.warn(
+        "[admin] students table sync skipped:",
+        studentSyncError.message,
+      );
+    }
+  } catch (studentSyncErr) {
+    console.warn(
+      "[admin] students table sync skipped:",
+      studentSyncErr.message,
+    );
+  }
+
+  return {
+    user: {
+      id: user.id,
+      email: user.email,
+      user_metadata: user.user_metadata,
+    },
+    requiresEmailConfirmation,
+    updatedExisting,
+  };
+}
+
+// POST /api/admin/create-user - Create (or update existing) student account with a college email (Admin only)
 router.post("/create-user", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { email, password, fullName, department, year } = req.body || {};
@@ -756,114 +1009,25 @@ router.post("/create-user", requireAuth, requireAdmin, async (req, res) => {
       });
     }
 
-    const cleanFullName = fullName?.trim() || cleanEmail.split("@")[0];
-    const cleanDept = department?.trim() || null;
-    const cleanYear = year ? Number(year) : null;
-    const userMetadata = {
-      full_name: cleanFullName,
-      department: cleanDept || "",
-      year: cleanYear ? String(cleanYear) : "",
-    };
+    const result = await createOrUpdateStudentAccount({
+      email: cleanEmail,
+      password,
+      fullName,
+      department,
+      year,
+      authHeader: req.headers.authorization,
+    });
 
-    const adminClient = getSupabaseAdminClient();
-    let user = null;
-    let session = null;
-    let requiresEmailConfirmation = false;
-
-    if (adminClient) {
-      const { data, error } = await adminClient.auth.admin.createUser({
-        email: cleanEmail,
-        password,
-        email_confirm: true,
-        user_metadata: userMetadata,
-      });
-      if (error) {
-        return res.status(400).json({ success: false, error: error.message });
-      }
-      user = data.user;
-    } else {
-      const ephemeralClient = createEphemeralSupabaseClient();
-      const { data, error } = await ephemeralClient.auth.signUp({
-        email: cleanEmail,
-        password,
-        options: { data: userMetadata },
-      });
-      if (error) {
-        return res.status(400).json({ success: false, error: error.message });
-      }
-      // Supabase returns a fake user with empty identities when email already exists (with confirmation enabled)
-      if (
-        !data.user ||
-        (Array.isArray(data.user.identities) &&
-          data.user.identities.length === 0)
-      ) {
-        return res.status(409).json({
-          success: false,
-          error: "An account with this email already exists in Supabase Auth.",
-        });
-      }
-      user = data.user;
-      session = data.session;
-      requiresEmailConfirmation = !session;
-    }
-
-    if (!user?.id) {
-      return res.status(500).json({
-        success: false,
-        error: "Supabase did not return a created user.",
-      });
-    }
-
-    const profileClient = adminClient
-      ? adminClient
-      : session?.access_token
-        ? getSupabaseClient(session.access_token)
-        : req.headers.authorization
-          ? getSupabaseClient(req.headers.authorization)
-          : supabase;
-
-    const baseProfilePayload = {
-      user_id: user.id,
-      full_name: cleanFullName,
-      department: cleanDept,
-      year: cleanYear,
-      updated_at: new Date().toISOString(),
-    };
-
-    let { error: profileError } = await profileClient.from("profiles").upsert(
-      { ...baseProfilePayload, email: cleanEmail },
-      { onConflict: "user_id" },
-    );
-
-    if (profileError && /profiles\.email|column .*email.* does not exist/i.test(profileError.message || "")) {
-      ({ error: profileError } = await profileClient.from("profiles").upsert(
-        baseProfilePayload,
-        { onConflict: "user_id" },
-      ));
-    }
-
-    if (profileError) {
-      console.error(
-        "Profile creation error during admin user creation:",
-        profileError,
-      );
-      return res.status(500).json({
-        success: false,
-        error: `User created in Auth, but failed to save profile in Supabase: ${profileError.message}`,
-      });
-    }
-
-    res.status(201).json({
+    res.status(result.updatedExisting ? 200 : 201).json({
       success: true,
-      user: {
-        id: user.id,
-        email: user.email,
-        user_metadata: user.user_metadata,
-      },
-      requiresEmailConfirmation,
-      message: requiresEmailConfirmation
-        ? "Account created in Supabase! The student must verify their email before signing in (add SUPABASE_SERVICE_ROLE_KEY in backend/.env to auto-confirm)."
-        : "Student account created in Supabase successfully!",
+      updatedExisting: result.updatedExisting,
+      user: result.user,
+      requiresEmailConfirmation: result.requiresEmailConfirmation,
+      message: result.updatedExisting
+        ? "Existing student account updated, confirmed, and synced in Supabase!"
+        : result.requiresEmailConfirmation
+          ? "Account created in Supabase! The student must verify their email before signing in (add SUPABASE_SERVICE_ROLE_KEY in backend/.env to auto-confirm)."
+          : "Student account created in Supabase successfully!",
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });

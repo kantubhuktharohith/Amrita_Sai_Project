@@ -27,7 +27,6 @@ import {
   Trash2,
   Shield,
   FileText,
-  Users,
   Lock,
   Eye,
   EyeOff,
@@ -52,7 +51,8 @@ const AdminPanelPage = () => {
   const { refreshSession, signOut } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get("tab") || "notes";
+  const rawTab = searchParams.get("tab") || "notes";
+  const activeTab = rawTab === "users" ? "notes" : rawTab;
   const handleTabChange = (value) => {
     setSearchParams({ tab: value }, { replace: true });
   };
@@ -178,15 +178,6 @@ const AdminPanelPage = () => {
     }
   };
 
-  const { data: allProfiles = [], isLoading: profilesLoading } = useQuery({
-    queryKey: ["admin-all-profiles"],
-    queryFn: async () => {
-      const res = await api.profiles.list();
-      return res.data || [];
-    },
-    enabled: isAuthenticated,
-  });
-
   const { data: trackedStudents = [], isLoading: studentsLoading } = useQuery({
     queryKey: ["admin-student-tracking"],
     queryFn: async () => {
@@ -206,8 +197,12 @@ const AdminPanelPage = () => {
         studentsRes.status === "fulfilled" ? studentsRes.value?.data || [] : [];
       const profileEmails = new Set(
         profiles
-          .map((p) => String(p.email || "").trim().toLowerCase())
-          .filter(Boolean)
+          .map((p) =>
+            String(p.email || "")
+              .trim()
+              .toLowerCase(),
+          )
+          .filter(Boolean),
       );
       const mappedProfiles = profiles.map((p) => ({
         id: p.user_id || p.id,
@@ -236,7 +231,9 @@ const AdminPanelPage = () => {
       }));
       const mappedStudents = students
         .filter((s) => {
-          const semail = String(s.email_id || s.email || "").trim().toLowerCase();
+          const semail = String(s.email_id || s.email || "")
+            .trim()
+            .toLowerCase();
           return !semail || !profileEmails.has(semail);
         })
         .map((s) => ({
@@ -249,7 +246,9 @@ const AdminPanelPage = () => {
           phone_number: s.phone_number || "",
           department: s.department || "",
           year: s.year || null,
-          enrolled_courses: Array.isArray(s.enrolled_courses) ? s.enrolled_courses : [],
+          enrolled_courses: Array.isArray(s.enrolled_courses)
+            ? s.enrolled_courses
+            : [],
           tracking: {
             profileCompletion: 0,
             completedFieldsCount: 0,
@@ -453,7 +452,10 @@ const AdminPanelPage = () => {
 
             <form onSubmit={handleAdminLogin} className="space-y-4">
               <div className="space-y-2">
-                <label htmlFor="admin-id" className="text-sm font-medium leading-none">
+                <label
+                  htmlFor="admin-id"
+                  className="text-sm font-medium leading-none"
+                >
                   Admin ID / Email
                 </label>
                 <input
@@ -469,7 +471,10 @@ const AdminPanelPage = () => {
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="admin-password" className="text-sm font-medium leading-none">
+                <label
+                  htmlFor="admin-password"
+                  className="text-sm font-medium leading-none"
+                >
                   Password
                 </label>
                 <div className="relative">
@@ -607,12 +612,6 @@ const AdminPanelPage = () => {
           </div>
           <p className="mt-1 text-2xl font-bold">{libraryList.length}</p>
         </div>
-        <div className="rounded-lg border bg-card p-4">
-          <div className="flex items-center gap-2 text-muted-foreground text-sm">
-            <Users className="h-4 w-4" /> Users
-          </div>
-          <p className="mt-1 text-2xl font-bold">{allProfiles.length}</p>
-        </div>
       </div>
 
       {/* Main Tabs */}
@@ -627,10 +626,18 @@ const AdminPanelPage = () => {
             { value: "courses", label: `Courses (${coursesList.length})` },
             { value: "roadmaps", label: `Roadmaps (${roadmapsList.length})` },
             { value: "library", label: `Library (${libraryList.length})` },
-            { value: "student-perks", label: `Student Perks (${perksList.length})` },
-            { value: "visual-represent", label: `Visual Represent (${visualRepresentList.length})` },
-            { value: "student-search", label: `Student Search (${trackedStudents.length})` },
-            { value: "users", label: `Users (${allProfiles.length})` },
+            {
+              value: "student-perks",
+              label: `Student Perks (${perksList.length})`,
+            },
+            {
+              value: "visual-represent",
+              label: `Visual Represent (${visualRepresentList.length})`,
+            },
+            {
+              value: "student-search",
+              label: `Student Search (${trackedStudents.length})`,
+            },
           ].map((tab) => (
             <button
               key={tab.value}
@@ -708,8 +715,8 @@ const AdminPanelPage = () => {
                   Curriculum & Technical Courses
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  Select &quot;NPTEL Video Course&quot; as the level when adding a
-                  course to list it under NPTEL Video Courses.
+                  Select &quot;NPTEL Video Course&quot; as the level when adding
+                  a course to list it under NPTEL Video Courses.
                 </p>
               </div>
               <button
@@ -724,17 +731,32 @@ const AdminPanelPage = () => {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b transition-colors hover:bg-muted/50">
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Course Code</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Title</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Department</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Semester</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Level</th>
-                    <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">Actions</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Course Code
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Title
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Department
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Semester
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Level
+                    </th>
+                    <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {coursesList.map((c) => (
-                    <tr key={c.id} className="border-b transition-colors hover:bg-muted/50">
+                    <tr
+                      key={c.id}
+                      className="border-b transition-colors hover:bg-muted/50"
+                    >
                       <td className="p-4 align-middle font-mono font-semibold text-primary">
                         {c.code || "—"}
                       </td>
@@ -812,15 +834,26 @@ const AdminPanelPage = () => {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b transition-colors hover:bg-muted/50">
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Role Title</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Category</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Roadmap Steps</th>
-                    <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">Actions</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Role Title
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Category
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Roadmap Steps
+                    </th>
+                    <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {roadmapsList.map((r) => (
-                    <tr key={r.id} className="border-b transition-colors hover:bg-muted/50">
+                    <tr
+                      key={r.id}
+                      className="border-b transition-colors hover:bg-muted/50"
+                    >
                       <td className="p-4 align-middle font-medium max-w-[220px] truncate">
                         {r.title}
                       </td>
@@ -910,13 +943,27 @@ const AdminPanelPage = () => {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b transition-colors hover:bg-muted/50">
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Title</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Author / Org</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Type</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Department</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Category / Badge</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">URL</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground w-[80px]">Action</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Title
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Author / Org
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Type
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Department
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Category / Badge
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      URL
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground w-[80px]">
+                      Action
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -931,7 +978,10 @@ const AdminPanelPage = () => {
                     </tr>
                   ) : (
                     libraryList.map((item) => (
-                      <tr key={item.id} className="border-b transition-colors hover:bg-muted/50">
+                      <tr
+                        key={item.id}
+                        className="border-b transition-colors hover:bg-muted/50"
+                      >
                         <td className="p-4 align-middle font-medium max-w-[220px] truncate">
                           {item.title}
                         </td>
@@ -967,7 +1017,8 @@ const AdminPanelPage = () => {
                                 title: "Delete Library Resource?",
                                 description: `This will remove "${item.title}" from the database library catalog.`,
                                 destructive: true,
-                                onConfirm: () => handleDeleteLibraryItem(item.id),
+                                onConfirm: () =>
+                                  handleDeleteLibraryItem(item.id),
                               })
                             }
                             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-10 w-10 text-destructive hover:bg-destructive/10"
@@ -1003,11 +1054,21 @@ const AdminPanelPage = () => {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b transition-colors hover:bg-muted/50">
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Tool / Offer</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Category</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Badge</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">URL</th>
-                    <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">Action</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Tool / Offer
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Category
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Badge
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      URL
+                    </th>
+                    <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">
+                      Action
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1022,7 +1083,10 @@ const AdminPanelPage = () => {
                     </tr>
                   ) : (
                     perksList.map((perk) => (
-                      <tr key={perk.id} className="border-b transition-colors hover:bg-muted/50">
+                      <tr
+                        key={perk.id}
+                        className="border-b transition-colors hover:bg-muted/50"
+                      >
                         <td className="p-4 align-middle">
                           <div className="font-medium text-sm">{perk.name}</div>
                           {perk.provider && (
@@ -1058,7 +1122,8 @@ const AdminPanelPage = () => {
                                 title: "Delete Student Perk?",
                                 description: `This will remove "${perk.name}" from the Student Email Perks page.`,
                                 destructive: true,
-                                onConfirm: () => handleDeleteStudentPerk(perk.id),
+                                onConfirm: () =>
+                                  handleDeleteStudentPerk(perk.id),
                               })
                             }
                             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-8 w-8 text-destructive hover:text-destructive"
@@ -1095,9 +1160,15 @@ const AdminPanelPage = () => {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b transition-colors hover:bg-muted/50">
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Title</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Resource URL</th>
-                    <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">Action</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Title
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                      Resource URL
+                    </th>
+                    <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">
+                      Action
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1112,9 +1183,14 @@ const AdminPanelPage = () => {
                     </tr>
                   ) : (
                     visualRepresentList.map((item) => (
-                      <tr key={item.id} className="border-b transition-colors hover:bg-muted/50">
+                      <tr
+                        key={item.id}
+                        className="border-b transition-colors hover:bg-muted/50"
+                      >
                         <td className="p-4 align-middle">
-                          <div className="font-medium text-sm">{item.title}</div>
+                          <div className="font-medium text-sm">
+                            {item.title}
+                          </div>
                         </td>
                         <td className="p-4 align-middle">
                           <a
@@ -1135,7 +1211,8 @@ const AdminPanelPage = () => {
                                 title: "Delete Visual Representation?",
                                 description: `This will remove "${item.title}" from the Visual Represent page.`,
                                 destructive: true,
-                                onConfirm: () => handleDeleteVisualItem(item.id),
+                                onConfirm: () =>
+                                  handleDeleteVisualItem(item.id),
                               })
                             }
                             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-8 w-8 text-destructive hover:text-destructive"
@@ -1180,8 +1257,8 @@ const AdminPanelPage = () => {
                   onClick={() => setIsImportStudentsOpen(true)}
                   className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 gap-1.5"
                 >
-                  <FileSpreadsheet className="h-4 w-4 text-emerald-600" /> Import
-                  Excel
+                  <FileSpreadsheet className="h-4 w-4 text-emerald-600" />{" "}
+                  Import Excel
                 </button>
               </div>
             </div>
@@ -1276,12 +1353,24 @@ const AdminPanelPage = () => {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b transition-colors hover:bg-muted/50">
-                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Student</th>
-                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Department & Year</th>
-                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Skills & Bio</th>
-                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Profile Inputs</th>
-                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Performance</th>
-                        <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">Actions</th>
+                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                          Student
+                        </th>
+                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                          Department & Year
+                        </th>
+                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                          Skills & Bio
+                        </th>
+                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                          Profile Inputs
+                        </th>
+                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                          Performance
+                        </th>
+                        <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">
+                          Actions
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1439,46 +1528,6 @@ const AdminPanelPage = () => {
             )}
           </div>
         )}
-
-        {/* Users Tab */}
-        {activeTab === "users" && (
-          <div>
-            {profilesLoading ? (
-              <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
-            ) : (
-              <div className="overflow-x-auto rounded-lg border">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b transition-colors hover:bg-muted/50">
-                      <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Name</th>
-                      <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Department</th>
-                      <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Year</th>
-                      <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Joined</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {allProfiles.map((p) => (
-                      <tr key={p.id} className="border-b transition-colors hover:bg-muted/50">
-                        <td className="p-4 align-middle font-medium">
-                          {p.full_name || "—"}
-                        </td>
-                        <td className="p-4 align-middle text-sm">
-                          {p.department || "—"}
-                        </td>
-                        <td className="p-4 align-middle">{p.year ? `Year ${p.year}` : "—"}</td>
-                        <td className="p-4 align-middle text-sm text-muted-foreground">
-                          {p.created_at
-                            ? format(new Date(p.created_at), "dd MMM yyyy")
-                            : "—"}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
       {deleteConfirm && (
@@ -1622,7 +1671,9 @@ const AdminPanelPage = () => {
         open={isAddVisualOpen}
         onOpenChange={setIsAddVisualOpen}
         onSuccess={() => {
-          queryClient.invalidateQueries({ queryKey: ["visual-represent-items"] });
+          queryClient.invalidateQueries({
+            queryKey: ["visual-represent-items"],
+          });
         }}
       />
     </div>

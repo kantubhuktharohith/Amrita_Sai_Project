@@ -699,7 +699,20 @@ router.get(
         }
       }
 
-      const trackedProfiles = profiles.map((p) => {
+      const activeProfiles =
+        directoryByEmail.size > 0
+          ? profiles.filter((p) => {
+              const authEmail = p.user_id
+                ? authEmailsByUserId.get(p.user_id) || ""
+                : "";
+              const effectiveEmail = (authEmail || p.email || "")
+                .trim()
+                .toLowerCase();
+              return Boolean(effectiveEmail && directoryByEmail.has(effectiveEmail));
+            })
+          : profiles;
+
+      const trackedProfiles = activeProfiles.map((p) => {
         const authEmail = p.user_id
           ? authEmailsByUserId.get(p.user_id) || ""
           : "";

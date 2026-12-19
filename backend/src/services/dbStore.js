@@ -1,5 +1,9 @@
 import { getSupabaseAdminClient, supabase } from "./supabase.js";
-import { INITIAL_COURSES, INITIAL_LIBRARY_ITEMS, INITIAL_STUDENT_PERKS } from "./seedData.js";
+import {
+  INITIAL_COURSES,
+  INITIAL_LIBRARY_ITEMS,
+  INITIAL_STUDENT_PERKS,
+} from "./seedData.js";
 
 const courseKey = (c) =>
   `${(c.title || "").trim().toLowerCase()}::${(c.dept || "").trim().toLowerCase()}`;
@@ -57,8 +61,7 @@ function filterRoadmaps(list, department, category) {
     department !== "All Departments"
   ) {
     results = results.filter(
-      (r) =>
-        r.department === department || r.department === "All Departments",
+      (r) => r.department === department || r.department === "All Departments",
     );
   }
   if (category && category !== "All Categories") {
@@ -472,7 +475,8 @@ export async function getLibraryItemsFromDB({
   search,
 } = {}) {
   const cached = await getCached("library_items");
-  if (cached) return filterLibraryItems(cached, resourceType, department, search);
+  if (cached)
+    return filterLibraryItems(cached, resourceType, department, search);
 
   try {
     const { data, error } = await supabase
@@ -568,7 +572,9 @@ export async function addLibraryItemToDB(itemData) {
 export async function deleteLibraryItemFromDB(id) {
   const { error } = await supabase.from("library_items").delete().eq("id", id);
   if (error) {
-    throw new Error(error.message || "Failed to delete library item from database");
+    throw new Error(
+      error.message || "Failed to delete library item from database",
+    );
   }
 
   memoryStore.library_items = (memoryStore.library_items || []).filter(
@@ -631,7 +637,8 @@ export async function addStudentPerkToDB(perkData) {
     category: perkData.category || "ai",
     badge: perkData.badge?.trim() || "Free for Students",
     benefit: perkData.benefit?.trim() || "",
-    how_to_claim: perkData.how_to_claim?.trim() || perkData.howToClaim?.trim() || "",
+    how_to_claim:
+      perkData.how_to_claim?.trim() || perkData.howToClaim?.trim() || "",
     url: perkData.url?.trim(),
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -651,7 +658,10 @@ export async function addStudentPerkToDB(perkData) {
       },
     ]);
   } catch (err) {
-    console.warn("[dbStore] Supabase student_perks insert skipped:", err.message);
+    console.warn(
+      "[dbStore] Supabase student_perks insert skipped:",
+      err.message,
+    );
   }
 
   const newKey = studentPerkKey(newPerk);
@@ -669,7 +679,9 @@ export async function addStudentPerkToDB(perkData) {
 export async function deleteStudentPerkFromDB(id) {
   const { error } = await supabase.from("student_perks").delete().eq("id", id);
   if (error) {
-    throw new Error(error.message || "Failed to delete student perk from database");
+    throw new Error(
+      error.message || "Failed to delete student perk from database",
+    );
   }
 
   memoryStore.student_perks = (memoryStore.student_perks || []).filter(
@@ -687,9 +699,7 @@ export async function deleteStudentPerkFromDB(id) {
 export async function getStudentsFromDB() {
   try {
     const client = getSupabaseAdminClient() || supabase;
-    const { data, error } = await client
-      .from("students")
-      .select("email_id");
+    const { data, error } = await client.from("students").select("email_id");
 
     if (!error && Array.isArray(data)) {
       return data.map((row) => ({
@@ -777,12 +787,100 @@ export async function addStudentToDB(studentData) {
   return newStudent;
 }
 
+async function deleteAuthUserByEmail(email) {
+  const adminClient = getSupabaseAdminClient();
+  const cleanEmail = String(email || "")
+    .trim()
+    .toLowerCase();
+  if (!adminClient || !cleanEmail) return;
+
+  try {
+    let targetUserId = null;
+
+    // Fast lookup via profiles table
+    const { data: profile } = await adminClient
+      .from("profiles")
+      .select("user_id")
+      .ilike("email", cleanEmail)
+      .maybeSingle();
+
+    if (profile?.user_id) {
+      targetUserId = profile.user_id;
+    } else {
+      // Fallback: search Supabase Auth users
+      let page = 1;
+      const perPage = 200;
+      while (!targetUserId) {
+        const { data: listed, error: listErr } =
+          await adminClient.auth.admin.listUsers({ page, perPage });
+        if (listErr || !listed?.users?.length) break;
+        const match = listed.users.find(
+          (u) => (u.email || "").trim().toLowerCase() === cleanEmail,
+        );
+        if (match) {
+          targetUserId = match.id;
+          break;
+        }
+        if (listed.users.length < perPage) break;
+        page += 1;
+      }
+    }
+
+    if (targetUserId) {
+      const { error: deleteErr } =
+        await adminClient.auth.admin.deleteUser(targetUserId);
+      if (deleteErr) {
+        console.warn(
+          "[dbStore] Failed to delete Supabase Auth user:",
+          deleteErr.message,
+        );
+      }
+    }
+
+    await adminClient.from("profiles").delete().ilike("email", cleanEmail);
+  } catch (err) {
+    console.warn("[dbStore] deleteAuthUserByEmail error:", err.message);
+  }
+}
+
+export async function isStudentAllowedToLogin(email) {
+  const cleanEmail = String(email || "")
+    .trim()
+    .toLowerCase();
+  if (!cleanEmail) return false;
+
+  try {
+    const client = getSupabaseAdminClient() || supabase;
+    const { data, error } = await client
+      .from("students")
+      .select("email_id")
+      .ilike("email_id", cleanEmail)
+      .maybeSingle();
+
+    if (!error) {
+      return Boolean(data);
+    }
+  } catch {
+    // Fallback to local store if Supabase is unavailable
+  }
+
+  if (Array.isArray(memoryStore.students) && memoryStore.students.length > 0) {
+    return memoryStore.students.some(
+      (s) => (s.email_id || s.email || "").trim().toLowerCase() === cleanEmail,
+    );
+  }
+
+  return true;
+}
+
 export async function deleteStudentFromDB(id) {
   const client = getSupabaseAdminClient() || supabase;
   const { error } = await client.from("students").delete().eq("email_id", id);
   if (error) {
     throw new Error(error.message || "Failed to delete student from database");
   }
+
+  await deleteAuthUserByEmail(id);
 
   memoryStore.students = (memoryStore.students || []).filter(
     (s) => s.id !== id && s.email_id !== id,

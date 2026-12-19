@@ -8,6 +8,7 @@ import {
   isCollegeEmail,
   isUserAdmin,
 } from '../utils/collegeEmail.js';
+import { isStudentAllowedToLogin } from '../services/dbStore.js';
 
 const router = Router();
 
@@ -43,6 +44,21 @@ router.post('/login', async (req, res) => {
         success: false,
         error: getCollegeEmailErrorMessage(),
       });
+    }
+
+    const adminUser = await isUserAdmin(
+      data.user.id,
+      data.session?.access_token,
+      data.user.email,
+    );
+    if (!adminUser) {
+      const activeStudent = await isStudentAllowedToLogin(data.user.email);
+      if (!activeStudent) {
+        return res.status(403).json({
+          success: false,
+          error: 'Your student account has been removed. Please contact your admin.',
+        });
+      }
     }
 
     res.json({
@@ -132,6 +148,10 @@ router.get('/session', async (req, res) => {
         if (!(await isAllowedEmailOrAdmin(user))) {
           return res.json({ success: true, user: null, session: null });
         }
+        const adminUser = await isUserAdmin(user.id, token, user.email);
+        if (!adminUser && !(await isStudentAllowedToLogin(user.email))) {
+          return res.json({ success: true, user: null, session: null });
+        }
         return res.json({
           success: true,
           user,
@@ -150,6 +170,14 @@ router.get('/session', async (req, res) => {
       });
       if (!refreshErr && refreshed?.session && refreshed?.user) {
         if (!(await isAllowedEmailOrAdmin(refreshed.user))) {
+          return res.json({ success: true, user: null, session: null });
+        }
+        const adminUser = await isUserAdmin(
+          refreshed.user.id,
+          refreshed.session.access_token,
+          refreshed.user.email,
+        );
+        if (!adminUser && !(await isStudentAllowedToLogin(refreshed.user.email))) {
           return res.json({ success: true, user: null, session: null });
         }
         return res.json({

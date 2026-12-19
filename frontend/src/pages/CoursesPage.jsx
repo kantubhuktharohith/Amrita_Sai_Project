@@ -37,6 +37,13 @@ const CoursesPage = () => {
     getAllCourseProgress(user?.id)
   );
 
+  useEffect(() => {
+    const syncProgress = () => setProgressMap(getAllCourseProgress(user?.id));
+    syncProgress();
+    window.addEventListener("focus", syncProgress);
+    return () => window.removeEventListener("focus", syncProgress);
+  }, [user?.id]);
+
   const { data: dbCourses = [], isLoading: dbCoursesLoading } = useQuery({
     queryKey: ["database-courses"],
     queryFn: () => coursesStore.fetchCourses(),

@@ -156,6 +156,47 @@ export function toggleTopicCompletion(userId, courseId, topic, allTopics = []) {
   return map;
 }
 
+export function markTopicsCompleted(userId, courseId, topicsToMark = [], allTopics = []) {
+  if (!courseId || !Array.isArray(topicsToMark) || topicsToMark.length === 0) {
+    return { map: readMap(userId), added: [] };
+  }
+  const map = readMap(userId);
+  const existing = map[courseId] || {
+    enrolled: true,
+    enrolledAt: new Date().toISOString(),
+    completedTopics: [],
+  };
+
+  const currentSet = new Set(existing.completedTopics || []);
+  const added = [];
+  for (const topic of topicsToMark) {
+    if (topic && !currentSet.has(topic)) {
+      currentSet.add(topic);
+      added.push(topic);
+    }
+  }
+
+  if (added.length === 0 && existing.enrolled) {
+    return { map, added: [] };
+  }
+
+  const nextTopics = Array.from(currentSet);
+  const isAllDone =
+    allTopics.length > 0 && allTopics.every((t) => currentSet.has(t));
+
+  map[courseId] = {
+    ...existing,
+    enrolled: true,
+    enrolledAt: existing.enrolledAt || new Date().toISOString(),
+    completedTopics: nextTopics,
+    completed: Boolean(existing.completed) || isAllDone,
+    completedAt:
+      existing.completedAt || (isAllDone ? new Date().toISOString() : null),
+  };
+  writeMap(userId, map);
+  return { map, added };
+}
+
 export function setCourseCompleted(userId, courseId, completed, allTopics = []) {
   const map = readMap(userId);
   const existing = map[courseId] || {

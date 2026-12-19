@@ -7,7 +7,15 @@ import { Badge } from "@/components/ui/badge";
 import { coursesStore } from "@/lib/coursesStore";
 import { getYouTubeInfo } from "@/data/youtubeCourses";
 import { useAuth } from "@/contexts/AuthContext";
-import { getCourseProgress, enrollInCourse, toggleTopicCompletion, setCourseCompleted, addCourseStudyTime, formatStudyMinutesLabel } from "@/lib/courseProgress";
+import {
+  getCourseProgress,
+  enrollInCourse,
+  toggleTopicCompletion,
+  markTopicsCompleted,
+  setCourseCompleted,
+  addCourseStudyTime,
+  formatStudyMinutesLabel,
+} from "@/lib/courseProgress";
 import { toast } from "sonner";
 
 const CourseViewerPage = () => {
@@ -16,8 +24,10 @@ const CourseViewerPage = () => {
   const { user } = useAuth();
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showTracker, setShowTracker] = useState(true);
+  const [activeTopicIndex, setActiveTopicIndex] = useState(-1);
   const [, setProgressTick] = useState(0);
   const viewerRef = useRef(null);
+  const playerDomId = `yt-course-player-${id || "default"}`;
 
   const { data: dbCourses = [], isLoading } = useQuery({
     queryKey: ["database-courses"],
@@ -50,6 +60,145 @@ const CourseViewerPage = () => {
     }, 10000);
     return () => clearInterval(interval);
   }, [course?.id, user?.id]);
+
+  // Automatically track module/topic progress from YouTube playback
+  useEffect(() => {
+    if (!yt?.embedUrl || !course?.id) return;
+
+    let player = null;
+    let pollTimer = null;
+    let cancelled = false;
+
+    const syncFromPlayback = () => {
+      if (!player || typeof player.getCurrentTime !== "function") return;
+      const duration = Number(player.getDuration?.() || 0);
+      const currentTime = Number(player.getCurrentTime?.() || 0);
+      if (duration <= 0 || topics.length === 0) return;
+
+      const ratio = Math.min(1, Math.max(0, currentTime / duration));
+      const currentIdx = Math.min(
+        topics.length - 1,
+        Math.floor(ratio * topics.length)
+      );
+      setActiveTopicIndex(currentIdx);
+
+      if (!user?.id) return;
+
+      const dueTopics = topics.filter(
+        (_topic, idx) => ratio >= (idx + 0.85) / topics.length
+      );
+      if (dueTopics.length > 0) {
+        const { added } = markTopicsCompleted(
+          user.id,
+          course.id,
+          dueTopics,
+          topics
+        );
+        if (added.length > 0) {
+          setProgressTick((t) => t + 1);
+          toast.success(
+            added.length === 1
+              ? `Module completed: ${added[0]}`
+              : `${added.length} modules completed!`
+          );
+        }
+      }
+    };
+
+    const startPolling = () => {
+      if (pollTimer) clearInterval(pollTimer);
+      syncFromPlayback();
+      pollTimer = setInterval(syncFromPlayback, 2000);
+    };
+
+    const stopPolling = () => {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    };
+
+    const initPlayer = () => {
+      if (cancelled || !window.YT?.Player) return;
+      const el = document.getElementById(playerDomId);
+      if (!el) return;
+
+      player = new window.YT.Player(playerDomId, {
+        events: {
+          onStateChange: (event) => {
+            if (cancelled) return;
+            const state = event?.data;
+            // 1 = PLAYING, 0 = ENDED
+            if (state === 1) {
+              if (user?.id) {
+                const currentProg = getCourseProgress(
+                  user.id,
+                  course.id,
+                  topics
+                );
+                if (!currentProg.enrolled) {
+                  enrollInCourse(user.id, course.id);
+                  setProgressTick((t) => t + 1);
+                }
+              }
+              startPolling();
+            } else if (state === 0) {
+              stopPolling();
+              if (user?.id) {
+                if (topics.length > 0) {
+                  const { added } = markTopicsCompleted(
+                    user.id,
+                    course.id,
+                    topics,
+                    topics
+                  );
+                  if (added.length > 0) {
+                    toast.success("All course modules completed!");
+                  }
+                } else {
+                  setCourseCompleted(user.id, course.id, true, topics);
+                  toast.success("Course completed!");
+                }
+                setProgressTick((t) => t + 1);
+              }
+              setActiveTopicIndex(-1);
+            } else {
+              stopPolling();
+            }
+          },
+        },
+      });
+    };
+
+    if (window.YT?.Player) {
+      initPlayer();
+    } else {
+      const existingScript = document.querySelector(
+        'script[src="https://www.youtube.com/iframe_api"]'
+      );
+      if (!existingScript) {
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        tag.async = true;
+        document.head.appendChild(tag);
+      }
+      const prevReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        if (typeof prevReady === "function") prevReady();
+        initPlayer();
+      };
+    }
+
+    return () => {
+      cancelled = true;
+      stopPolling();
+      try {
+        player?.destroy?.();
+      } catch {
+        // Ignore player cleanup errors
+      }
+    };
+  }, [yt?.embedUrl, course?.id, user?.id, topics, playerDomId]);
 
   const handleEnroll = () => {
     if (!course) return;
@@ -221,6 +370,7 @@ const CourseViewerPage = () => {
           {yt ? (
             <>
               <iframe
+                id={playerDomId}
                 src={yt.embedUrl}
                 title={course.title}
                 className="w-full flex-1 border-0"
@@ -292,31 +442,54 @@ const CourseViewerPage = () => {
 
             {topics.length > 0 && (
               <div className="space-y-2">
-                <h2 className="text-xs font-semibold text-neutral-200">
-                  Modules / Topics Checklist
-                </h2>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xs font-semibold text-neutral-200">
+                    Modules / Topics Checklist
+                  </h2>
+                  <span className="text-[10px] text-emerald-400/90 font-medium">
+                    Auto-tracking
+                  </span>
+                </div>
                 <div className="space-y-1.5">
-                  {topics.map((topic) => {
+                  {topics.map((topic, idx) => {
                     const done = progress.completedTopics.includes(topic);
+                    const isActive = !done && idx === activeTopicIndex;
                     return (
                       <button
                         key={topic}
                         type="button"
                         onClick={() => handleToggleTopic(topic)}
-                        className={`w-full flex items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
+                        className={`w-full flex items-center justify-between gap-2.5 rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
                           done
                             ? "border-emerald-600/50 bg-emerald-950/30 text-emerald-200"
+                            : isActive
+                            ? "border-primary/60 bg-primary/10 text-neutral-100"
                             : "border-neutral-800 bg-neutral-950/60 text-neutral-300 hover:border-neutral-700"
                         }`}
                       >
-                        {done ? (
-                          <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                        ) : (
-                          <Circle className="h-4 w-4 text-neutral-500 shrink-0" />
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {done ? (
+                            <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                          ) : (
+                            <Circle
+                              className={`h-4 w-4 shrink-0 ${
+                                isActive ? "text-primary" : "text-neutral-500"
+                              }`}
+                            />
+                          )}
+                          <span
+                            className={`truncate ${
+                              done ? "line-through opacity-85" : ""
+                            }`}
+                          >
+                            {topic}
+                          </span>
+                        </div>
+                        {isActive && (
+                          <span className="shrink-0 rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                            Playing
+                          </span>
                         )}
-                        <span className={done ? "line-through opacity-85" : ""}>
-                          {topic}
-                        </span>
                       </button>
                     );
                   })}

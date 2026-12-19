@@ -23,15 +23,15 @@ export function getYouTubeInfo(url) {
     if (videoId) {
       return {
         embedUrl: listId
-          ? `https://www.youtube.com/embed/${videoId}?list=${encodeURIComponent(listId)}&rel=0`
-          : `https://www.youtube.com/embed/${videoId}?rel=0`,
+          ? `https://www.youtube.com/embed/${videoId}?list=${encodeURIComponent(listId)}&rel=0&enablejsapi=1`
+          : `https://www.youtube.com/embed/${videoId}?rel=0&enablejsapi=1`,
         thumbnailUrl: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
       };
     }
 
     if (listId) {
       return {
-        embedUrl: `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&rel=0`,
+        embedUrl: `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&rel=0&enablejsapi=1`,
         thumbnailUrl: null,
       };
     }

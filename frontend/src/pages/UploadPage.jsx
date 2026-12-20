@@ -5,7 +5,7 @@ import { SEMESTERS } from "@/data/academicConstants";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
-import { api } from "@/lib/api";
+import { api, getGenericErrorMessage } from "@/lib/api";
 const UploadPage = () => {
   const { user } = useAuth();
   const { isAdmin, isLoading: adminLoading } = useIsAdmin();
@@ -63,7 +63,7 @@ const UploadPage = () => {
       navigate("/my-uploads");
     } catch (err) {
       const error = err;
-      toast.error(error.message || "Upload failed. Please try again.");
+      toast.error(getGenericErrorMessage(error));
     } finally {
       setUploading(false);
     }

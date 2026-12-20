@@ -5,11 +5,16 @@ import {
   addVisualRepresentationToDB,
   deleteVisualRepresentationFromDB,
 } from "../services/visualRepresentStore.js";
+import {
+  GENERIC_ERROR_MESSAGE,
+  logPrivateError,
+  sendGenericError,
+} from "../utils/errorHandler.js";
 
 const router = Router();
 
 // GET /api/visual-represent - List all visual representations
-router.get("/", async (_req, res) => {
+router.get("/", async (req, res) => {
   try {
     const items = await getVisualRepresentationsFromDB();
     res.json({
@@ -18,11 +23,7 @@ router.get("/", async (_req, res) => {
       data: items,
     });
   } catch (error) {
-    console.error("Error fetching visual representations:", error);
-    res.status(500).json({
-      success: false,
-      error: "Failed to fetch visual representations",
-    });
+    return sendGenericError(res, error, { context: "VisualRepresentListError", status: 500, req });
   }
 });
 
@@ -32,9 +33,10 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
     const { title, url } = req.body || {};
 
     if (!title?.trim() || !url?.trim()) {
+      logPrivateError("VisualRepresentCreateValidation", { hasTitle: Boolean(title?.trim()), hasUrl: Boolean(url?.trim()) }, req);
       return res.status(400).json({
         success: false,
-        error: "Title and Resource URL are required",
+        error: GENERIC_ERROR_MESSAGE,
       });
     }
 
@@ -49,11 +51,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       data: created,
     });
   } catch (error) {
-    console.error("Error adding visual representation:", error);
-    res.status(500).json({
-      success: false,
-      error: "Failed to add visual representation",
-    });
+    return sendGenericError(res, error, { context: "VisualRepresentCreateError", status: 500, req });
   }
 });
 
@@ -68,11 +66,7 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
       id,
     });
   } catch (error) {
-    console.error("Error deleting visual representation:", error);
-    res.status(500).json({
-      success: false,
-      error: "Failed to delete visual representation",
-    });
+    return sendGenericError(res, error, { context: "VisualRepresentDeleteError", status: 500, req });
   }
 });
 

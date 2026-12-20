@@ -2,10 +2,13 @@ import crypto from 'node:crypto';
 import { supabase } from '../services/supabase.js';
 import { TTLCache } from '../utils/cache.js';
 import {
-    getCollegeEmailErrorMessage,
     isAllowedEmailOrAdmin,
     isUserAdmin,
 } from '../utils/collegeEmail.js';
+import {
+    GENERIC_ERROR_MESSAGE,
+    logPrivateError,
+} from '../utils/errorHandler.js';
 
 const AUTH_CACHE_MAX_TTL_MS = 60 * 1000;
 const authCache = new TTLCache({
@@ -41,13 +44,15 @@ export const requireAuth = async (req, res, next) => {
     const token = bearerToken || null;
     if (!token) {
         req.resume();
-        return res.status(401).json({ success: false, error: 'Authentication required' });
+        logPrivateError('AuthMissingToken', { reason: 'No bearer token' }, req);
+        return res.status(401).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
     try {
         const ttlMs = getTokenCacheTtlMs(token);
         if (ttlMs <= 0) {
             req.resume();
-            return res.status(401).json({ success: false, error: 'Invalid or expired token' });
+            logPrivateError('AuthExpiredToken', { reason: 'Token expired' }, req);
+            return res.status(401).json({ success: false, error: GENERIC_ERROR_MESSAGE });
         }
 
         const tokenHash = crypto.createHash('sha256').update(token).digest('hex').slice(0, 24);
@@ -56,10 +61,10 @@ export const requireAuth = async (req, res, next) => {
             async () => {
                 const { data: { user }, error } = await supabase.auth.getUser(token);
                 if (error || !user) {
-                    return { status: 401, error: 'Invalid or expired token' };
+                    return { status: 401, reason: error?.message || 'Invalid or expired token' };
                 }
                 if (!(await isAllowedEmailOrAdmin(user))) {
-                    return { status: 403, error: getCollegeEmailErrorMessage() };
+                    return { status: 403, reason: 'Email domain not allowed' };
                 }
                 return {
                     status: 200,
@@ -75,9 +80,10 @@ export const requireAuth = async (req, res, next) => {
         if (verifiedUser.status !== 200) {
             authCache.delete(`auth:${tokenHash}`);
             req.resume();
+            logPrivateError('AuthVerificationFailed', { status: verifiedUser.status, reason: verifiedUser.reason }, req);
             return res.status(verifiedUser.status).json({
                 success: false,
-                error: verifiedUser.error,
+                error: GENERIC_ERROR_MESSAGE,
             });
         }
 
@@ -85,7 +91,8 @@ export const requireAuth = async (req, res, next) => {
         next();
     }
     catch (err) {
-        return res.status(401).json({ success: false, error: 'Authentication failed' });
+        logPrivateError('AuthMiddlewareError', err, req);
+        return res.status(401).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 };
 /**
@@ -94,7 +101,8 @@ export const requireAuth = async (req, res, next) => {
  */
 export const requireAdmin = async (req, res, next) => {
     if (!req.user) {
-        return res.status(401).json({ success: false, error: 'Authentication required' });
+        logPrivateError('AdminMissingUser', { reason: 'req.user not set' }, req);
+        return res.status(401).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
     try {
         const allowed = await isUserAdmin(
@@ -103,12 +111,14 @@ export const requireAdmin = async (req, res, next) => {
             req.user.email
         );
         if (!allowed) {
-            return res.status(403).json({ success: false, error: 'Admin access required' });
+            logPrivateError('AdminAccessDenied', { userId: req.user.id }, req);
+            return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
         }
         req.user.role = 'admin';
         next();
     }
-    catch {
-        return res.status(403).json({ success: false, error: 'Admin check failed' });
+    catch (err) {
+        logPrivateError('AdminCheckError', err, req);
+        return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 };

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getGenericErrorMessage } from "@/lib/api";
 import { studentPerksStore } from "@/lib/studentPerksStore";
 import { toast } from "sonner";
 
@@ -46,7 +47,7 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
       setHowToClaim("");
       onSuccess?.();
     } catch (err) {
-      toast.error(err.message || "Failed to add student perk");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setSubmitting(false);
     }

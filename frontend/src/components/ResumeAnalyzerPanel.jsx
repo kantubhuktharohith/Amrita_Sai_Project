@@ -144,9 +144,9 @@ const ResumeAnalyzerPanel = ({ resume, onSwitchToBuilder, onTriggerUpload }) => 
               </div>
             ) : (
               <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                {analysis.recommendations.map((rec, idx) => (
+                {analysis.recommendations.map((rec) => (
                   <div
-                    key={idx}
+                    key={`${rec.priority}-${rec.text}`}
                     className="flex items-start gap-2.5 rounded-xl border bg-background p-2.5 text-xs"
                   >
                     <AlertTriangle

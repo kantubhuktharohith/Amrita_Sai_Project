@@ -5,7 +5,7 @@ import NoteCard from "@/components/NoteCard";
 import ExamPaperCard from "@/components/ExamPaperCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { fetchNotesWithProfiles, fetchExamPapersWithProfiles, } from "@/lib/noteQueries";
-import { api } from "@/lib/api";
+import { api, getGenericErrorMessage } from "@/lib/api";
 import { Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 const MyUploadsPage = () => {
@@ -34,8 +34,7 @@ const MyUploadsPage = () => {
             toast.success("Note deleted successfully.");
         }
         catch (err) {
-            const error = err;
-            toast.error(error.message || "Failed to delete.");
+            toast.error(getGenericErrorMessage(err));
         }
     };
     const handleDeletePaper = async (paperId) => {
@@ -46,8 +45,7 @@ const MyUploadsPage = () => {
             toast.success("Exam paper deleted successfully.");
         }
         catch (err) {
-            const error = err;
-            toast.error(error.message || "Failed to delete.");
+            toast.error(getGenericErrorMessage(err));
         }
     };
     return (<div className="container py-8">

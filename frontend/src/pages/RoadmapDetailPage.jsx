@@ -304,9 +304,9 @@ const RoadmapDetailPage = () => {
               Mastering these college courses builds your academic CGPA while preparing for campus placement technical rounds.
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
-              {collegeCourses.map((subject, idx) => (
+              {collegeCourses.map((subject) => (
                 <span
-                  key={idx}
+                  key={subject}
                   className="inline-flex items-center rounded-full border font-semibold text-foreground text-xs py-1 px-3 border-border/80 hover:border-primary/60 transition-colors"
                 >
                   {subject}
@@ -325,9 +325,9 @@ const RoadmapDetailPage = () => {
                   <CheckCircle2 className="h-4 w-4 text-primary" /> Core Skills
                 </h3>
                 <div className="flex flex-wrap gap-2">
-                  {primarySkills.map((skill, idx) => (
+                  {primarySkills.map((skill) => (
                     <span
-                      key={idx}
+                      key={skill}
                       className="text-xs px-2.5 py-1 rounded-md bg-muted text-foreground font-medium"
                     >
                       {skill}
@@ -343,9 +343,9 @@ const RoadmapDetailPage = () => {
                   <Wrench className="h-4 w-4 text-primary" /> Tools & Frameworks
                 </h3>
                 <div className="flex flex-wrap gap-2">
-                  {tools.map((tool, idx) => (
+                  {tools.map((tool) => (
                     <span
-                      key={idx}
+                      key={tool}
                       className="text-xs px-2.5 py-1 rounded-md bg-muted text-foreground font-medium"
                     >
                       {tool}

@@ -562,7 +562,7 @@ export const TechNewsDetailModal = ({
 
               {fullContentParagraphs.map((paragraph, index) => (
                 <p
-                  key={index}
+                  key={`${index}-${paragraph.slice(0, 24)}`}
                   className="text-xs sm:text-sm text-muted-foreground leading-relaxed"
                 >
                   {paragraph}
@@ -579,8 +579,8 @@ export const TechNewsDetailModal = ({
                 Takeaways
               </h4>
               <ul className="space-y-1.5 text-xs sm:text-sm text-muted-foreground">
-                {news.keyPoints.map((point, i) => (
-                  <li key={i} className="flex items-start gap-2">
+                {news.keyPoints.map((point) => (
+                  <li key={point} className="flex items-start gap-2">
                     <span className="text-primary font-bold mt-0.5">•</span>
                     <span>{point}</span>
                   </li>

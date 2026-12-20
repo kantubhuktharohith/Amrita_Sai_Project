@@ -1,3 +1,8 @@
+import {
+  GENERIC_RATE_LIMIT_MESSAGE,
+  logPrivateError,
+} from "../utils/errorHandler.js";
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function getSessionsLimit() {
@@ -65,9 +70,10 @@ export const limitMockInterviewStart = (req, res, next) => {
       Math.ceil((entry.resetAt - Date.now()) / 1000)
     );
     res.setHeader("Retry-After", String(retryAfterSec));
+    logPrivateError("MockInterviewSessionLimit", { key, sessionsLimit }, req);
     return res.status(429).json({
       success: false,
-      error: `Daily mock interview limit reached (${sessionsLimit} sessions per day). Please try again tomorrow.`,
+      error: GENERIC_RATE_LIMIT_MESSAGE,
     });
   }
 
@@ -87,9 +93,10 @@ export const limitMockInterviewAiCall = (req, res, next) => {
       Math.ceil((entry.resetAt - Date.now()) / 1000)
     );
     res.setHeader("Retry-After", String(retryAfterSec));
+    logPrivateError("MockInterviewCallLimit", { key, callsLimit }, req);
     return res.status(429).json({
       success: false,
-      error: `Daily mock interview AI limit reached (${callsLimit} requests per day). Please try again tomorrow.`,
+      error: GENERIC_RATE_LIMIT_MESSAGE,
     });
   }
 

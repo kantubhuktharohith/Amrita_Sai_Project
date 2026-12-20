@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api } from "@/lib/api";
+import { api, getGenericErrorMessage } from "@/lib/api";
 import { Eye, EyeOff, Loader2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -51,7 +51,7 @@ export function AddUserDialog({ open, onOpenChange, onSuccess }) {
       onOpenChange(false);
       onSuccess?.();
     } catch (err) {
-      toast.error(err.message || "Failed to create student account.");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setSubmitting(false);
     }

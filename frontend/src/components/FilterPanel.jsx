@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { DEPARTMENTS, SEMESTERS, YEARS } from "@/data/academicConstants";
 const FilterPanel = ({ department, semester, year, onDepartmentChange, onSemesterChange, onYearChange, }) => {
     return (<div className="flex flex-wrap gap-3">
@@ -33,4 +34,4 @@ const FilterPanel = ({ department, semester, year, onDepartmentChange, onSemeste
       </select>
     </div>);
 };
-export default FilterPanel;
+export default memo(FilterPanel);

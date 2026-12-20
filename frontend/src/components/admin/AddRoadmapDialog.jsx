@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api } from "@/lib/api";
+import { api, getGenericErrorMessage } from "@/lib/api";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import { CheckCircle2, Cpu, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -51,7 +51,7 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
         );
       }
     } catch (err) {
-      toast.error(err.message || "AI generation failed");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setAnalyzing(false);
     }
@@ -121,7 +121,7 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
       setGeneratedData(null);
       onSuccess?.();
     } catch (err) {
-      toast.error(err.message || "Failed to publish roadmap");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setSubmitting(false);
     }

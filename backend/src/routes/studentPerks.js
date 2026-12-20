@@ -5,11 +5,16 @@ import {
   addStudentPerkToDB,
   deleteStudentPerkFromDB,
 } from "../services/dbStore.js";
+import {
+  GENERIC_ERROR_MESSAGE,
+  logPrivateError,
+  sendGenericError,
+} from "../utils/errorHandler.js";
 
 const router = Router();
 
 // GET /api/student-perks - List all student email perks & free AI tools
-router.get("/", async (_req, res) => {
+router.get("/", async (req, res) => {
   try {
     const items = await getStudentPerksFromDB();
     res.json({
@@ -18,10 +23,7 @@ router.get("/", async (_req, res) => {
       data: items,
     });
   } catch (error) {
-    console.error("Error fetching student perks:", error);
-    res
-      .status(500)
-      .json({ success: false, error: "Failed to fetch student perks" });
+    return sendGenericError(res, error, { context: "StudentPerksListError", status: 500, req });
   }
 });
 
@@ -31,9 +33,10 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
     const { name, provider, category, badge, benefit, howToClaim, how_to_claim, url } =
       req.body;
     if (!name?.trim() || !url?.trim()) {
+      logPrivateError("StudentPerksCreateValidation", { hasName: Boolean(name?.trim()), hasUrl: Boolean(url?.trim()) }, req);
       return res
         .status(400)
-        .json({ success: false, error: "Tool name and URL are required" });
+        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     const created = await addStudentPerkToDB({
@@ -52,10 +55,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       data: created,
     });
   } catch (error) {
-    console.error("Error adding student perk:", error);
-    res
-      .status(500)
-      .json({ success: false, error: "Failed to add student perk" });
+    return sendGenericError(res, error, { context: "StudentPerksCreateError", status: 500, req });
   }
 });
 
@@ -70,10 +70,7 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
       id,
     });
   } catch (error) {
-    console.error("Error deleting student perk:", error);
-    res
-      .status(500)
-      .json({ success: false, error: "Failed to delete student perk" });
+    return sendGenericError(res, error, { context: "StudentPerksDeleteError", status: 500, req });
   }
 });
 

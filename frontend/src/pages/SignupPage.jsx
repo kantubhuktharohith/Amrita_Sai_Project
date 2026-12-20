@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api } from "@/lib/api";
+import { api, getGenericErrorMessage } from "@/lib/api";
 import { toast } from "sonner";
 import collegeLogo from "@/assets/college-logo.webp";
 import { DEPARTMENTS } from "@/data/academicConstants";
@@ -37,7 +37,7 @@ const SignupPage = () => {
         throw new Error("Could not retrieve Google Sign In URL");
       }
     } catch (err) {
-      toast.error(err.message || "Failed to initiate Google Sign In");
+      toast.error(getGenericErrorMessage(err));
       setGoogleLoading(false);
     }
   };
@@ -82,7 +82,7 @@ const SignupPage = () => {
         navigate("/login");
       }
     } catch (err) {
-      toast.error(err.message || "Failed to create account");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setLoading(false);
     }

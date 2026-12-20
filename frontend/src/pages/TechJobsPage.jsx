@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import { getGenericErrorMessage, RATE_LIMIT_ERROR, GENERIC_USER_ERROR } from "@/lib/api";
 import {
   Briefcase,
   Upload,
@@ -112,13 +113,13 @@ const TechJobsPage = () => {
       params.set("limit", "18");
 
       const res = await fetch(`/api/career/live-jobs?${params.toString()}`);
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (!res.ok || !json?.success) {
-        throw new Error(json?.error || "Failed to load live tech jobs");
+        throw new Error(res.status === 429 ? RATE_LIMIT_ERROR : GENERIC_USER_ERROR);
       }
       setLiveJobs(Array.isArray(json.data) ? json.data : []);
     } catch (err) {
-      setLiveError(err.message || "Could not load live jobs right now.");
+      setLiveError(getGenericErrorMessage(err));
     } finally {
       setIsLiveLoading(false);
     }
@@ -195,9 +196,9 @@ const TechJobsPage = () => {
           locationPreference,
         }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (!res.ok || !json?.success) {
-        throw new Error(json?.error || "Failed to match jobs");
+        throw new Error(res.status === 429 ? RATE_LIMIT_ERROR : GENERIC_USER_ERROR);
       }
 
       setMatchResult(json.data);
@@ -207,7 +208,7 @@ const TechJobsPage = () => {
 
       loadLiveJobs(json.data?.detectedSkills || [], topRole);
     } catch (err) {
-      toast.error(err.message || "Could not analyze resume right now.");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setIsMatching(false);
     }

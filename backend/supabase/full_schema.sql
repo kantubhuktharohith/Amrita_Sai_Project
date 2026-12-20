@@ -34,11 +34,16 @@ CREATE POLICY "Profiles are viewable by everyone"
 
 DROP POLICY IF EXISTS "Users can insert their own profile" ON public.profiles;
 CREATE POLICY "Users can insert their own profile"
-  ON public.profiles FOR INSERT WITH CHECK (auth.uid() = user_id OR auth.role() = 'anon');
+  ON public.profiles FOR INSERT
+  TO authenticated
+  WITH CHECK (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "Users can update their own profile" ON public.profiles;
 CREATE POLICY "Users can update their own profile"
-  ON public.profiles FOR UPDATE USING (auth.uid() = user_id OR auth.role() = 'anon');
+  ON public.profiles FOR UPDATE
+  TO authenticated
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
 
 CREATE TRIGGER update_profiles_updated_at
   BEFORE UPDATE ON public.profiles
@@ -237,8 +242,11 @@ CREATE TABLE IF NOT EXISTS public.student_activity (
 ALTER TABLE public.student_activity ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Anyone can view student activity" ON public.student_activity;
-CREATE POLICY "Anyone can view student activity"
-  ON public.student_activity FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Users can view own activity or admins" ON public.student_activity;
+CREATE POLICY "Users can view own activity or admins"
+  ON public.student_activity FOR SELECT
+  TO authenticated
+  USING (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin'));
 
 DROP POLICY IF EXISTS "Users can insert their own activity" ON public.student_activity;
 CREATE POLICY "Users can insert their own activity"
@@ -277,10 +285,17 @@ CREATE TABLE IF NOT EXISTS public.courses (
 );
 
 ALTER TABLE public.courses ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Anyone can view courses" ON public.courses;
 CREATE POLICY "Anyone can view courses" ON public.courses FOR SELECT USING (true);
-CREATE POLICY "Authenticated users or admins can insert courses" ON public.courses FOR INSERT WITH CHECK (true);
-CREATE POLICY "Authenticated users or admins can update courses" ON public.courses FOR UPDATE USING (true) WITH CHECK (true);
-CREATE POLICY "Authenticated users or admins can delete courses" ON public.courses FOR DELETE USING (true);
+DROP POLICY IF EXISTS "Authenticated users or admins can insert courses" ON public.courses;
+DROP POLICY IF EXISTS "Admins can insert courses" ON public.courses;
+CREATE POLICY "Admins can insert courses" ON public.courses FOR INSERT TO authenticated WITH CHECK (public.has_role(auth.uid(), 'admin'));
+DROP POLICY IF EXISTS "Authenticated users or admins can update courses" ON public.courses;
+DROP POLICY IF EXISTS "Admins can update courses" ON public.courses;
+CREATE POLICY "Admins can update courses" ON public.courses FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin')) WITH CHECK (public.has_role(auth.uid(), 'admin'));
+DROP POLICY IF EXISTS "Authenticated users or admins can delete courses" ON public.courses;
+DROP POLICY IF EXISTS "Admins can delete courses" ON public.courses;
+CREATE POLICY "Admins can delete courses" ON public.courses FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
 CREATE TABLE IF NOT EXISTS public.roadmaps (
   id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
@@ -302,10 +317,17 @@ CREATE TABLE IF NOT EXISTS public.roadmaps (
 );
 
 ALTER TABLE public.roadmaps ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Anyone can view roadmaps" ON public.roadmaps;
 CREATE POLICY "Anyone can view roadmaps" ON public.roadmaps FOR SELECT USING (true);
-CREATE POLICY "Authenticated users or admins can insert roadmaps" ON public.roadmaps FOR INSERT WITH CHECK (true);
-CREATE POLICY "Authenticated users or admins can update roadmaps" ON public.roadmaps FOR UPDATE USING (true) WITH CHECK (true);
-CREATE POLICY "Authenticated users or admins can delete roadmaps" ON public.roadmaps FOR DELETE USING (true);
+DROP POLICY IF EXISTS "Authenticated users or admins can insert roadmaps" ON public.roadmaps;
+DROP POLICY IF EXISTS "Admins can insert roadmaps" ON public.roadmaps;
+CREATE POLICY "Admins can insert roadmaps" ON public.roadmaps FOR INSERT TO authenticated WITH CHECK (public.has_role(auth.uid(), 'admin'));
+DROP POLICY IF EXISTS "Authenticated users or admins can update roadmaps" ON public.roadmaps;
+DROP POLICY IF EXISTS "Admins can update roadmaps" ON public.roadmaps;
+CREATE POLICY "Admins can update roadmaps" ON public.roadmaps FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin')) WITH CHECK (public.has_role(auth.uid(), 'admin'));
+DROP POLICY IF EXISTS "Authenticated users or admins can delete roadmaps" ON public.roadmaps;
+DROP POLICY IF EXISTS "Admins can delete roadmaps" ON public.roadmaps;
+CREATE POLICY "Admins can delete roadmaps" ON public.roadmaps FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
 CREATE TABLE IF NOT EXISTS public.library_items (
   id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
@@ -324,10 +346,17 @@ CREATE TABLE IF NOT EXISTS public.library_items (
 );
 
 ALTER TABLE public.library_items ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Anyone can view library items" ON public.library_items;
 CREATE POLICY "Anyone can view library items" ON public.library_items FOR SELECT USING (true);
-CREATE POLICY "Authenticated users or admins can insert library items" ON public.library_items FOR INSERT WITH CHECK (true);
-CREATE POLICY "Authenticated users or admins can update library items" ON public.library_items FOR UPDATE USING (true) WITH CHECK (true);
-CREATE POLICY "Authenticated users or admins can delete library items" ON public.library_items FOR DELETE USING (true);
+DROP POLICY IF EXISTS "Authenticated users or admins can insert library items" ON public.library_items;
+DROP POLICY IF EXISTS "Admins can insert library items" ON public.library_items;
+CREATE POLICY "Admins can insert library items" ON public.library_items FOR INSERT TO authenticated WITH CHECK (public.has_role(auth.uid(), 'admin'));
+DROP POLICY IF EXISTS "Authenticated users or admins can update library items" ON public.library_items;
+DROP POLICY IF EXISTS "Admins can update library items" ON public.library_items;
+CREATE POLICY "Admins can update library items" ON public.library_items FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin')) WITH CHECK (public.has_role(auth.uid(), 'admin'));
+DROP POLICY IF EXISTS "Authenticated users or admins can delete library items" ON public.library_items;
+DROP POLICY IF EXISTS "Admins can delete library items" ON public.library_items;
+CREATE POLICY "Admins can delete library items" ON public.library_items FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
 
 -- ============================================================
@@ -347,10 +376,17 @@ CREATE TABLE IF NOT EXISTS public.student_perks (
 );
 
 ALTER TABLE public.student_perks ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Anyone can view student perks" ON public.student_perks;
 CREATE POLICY "Anyone can view student perks" ON public.student_perks FOR SELECT USING (true);
-CREATE POLICY "Authenticated users or admins can insert student perks" ON public.student_perks FOR INSERT WITH CHECK (true);
-CREATE POLICY "Authenticated users or admins can update student perks" ON public.student_perks FOR UPDATE USING (true) WITH CHECK (true);
-CREATE POLICY "Authenticated users or admins can delete student perks" ON public.student_perks FOR DELETE USING (true);
+DROP POLICY IF EXISTS "Authenticated users or admins can insert student perks" ON public.student_perks;
+DROP POLICY IF EXISTS "Admins can insert student perks" ON public.student_perks;
+CREATE POLICY "Admins can insert student perks" ON public.student_perks FOR INSERT TO authenticated WITH CHECK (public.has_role(auth.uid(), 'admin'));
+DROP POLICY IF EXISTS "Authenticated users or admins can update student perks" ON public.student_perks;
+DROP POLICY IF EXISTS "Admins can update student perks" ON public.student_perks;
+CREATE POLICY "Admins can update student perks" ON public.student_perks FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin')) WITH CHECK (public.has_role(auth.uid(), 'admin'));
+DROP POLICY IF EXISTS "Authenticated users or admins can delete student perks" ON public.student_perks;
+DROP POLICY IF EXISTS "Admins can delete student perks" ON public.student_perks;
+CREATE POLICY "Admins can delete student perks" ON public.student_perks FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
 
 -- ============================================================

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { api } from "@/lib/api";
+import { api, getGenericErrorMessage } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { saveInterviewSession, formatInterviewDuration } from "@/lib/mockInterviewHistory";
 import { loadActiveInterviewSession, saveActiveInterviewSession, clearActiveInterviewSession } from "@/lib/mockInterviewSessionStore";
@@ -400,7 +400,7 @@ const MockInterviewSessionPage = () => {
       setStage("summary");
       toast.success("Interview saved to your dashboard history!");
     } catch (err) {
-      toast.error(err.message || "Failed to generate summary");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setIsGeneratingSummary(false);
     }
@@ -525,9 +525,7 @@ const MockInterviewSessionPage = () => {
         speakQuestion(data.reply);
       }
     } catch (err) {
-      toast.error(
-        err.message || "Interviewer failed to respond. Please try again.",
-      );
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setIsBotTyping(false);
     }

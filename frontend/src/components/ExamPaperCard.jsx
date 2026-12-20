@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { FileText, Image, File, Download } from "lucide-react";
 import { Link } from "react-router-dom";
 import { EXAM_TYPES } from "@/data/academicConstants";
@@ -49,4 +50,4 @@ const ExamPaperCard = ({ paper }) => {
   );
 };
 
-export default ExamPaperCard;
+export default memo(ExamPaperCard);

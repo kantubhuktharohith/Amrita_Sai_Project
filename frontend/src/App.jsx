@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import TopNavbar from "@/components/TopNavbar";
 import Sidebar from "@/components/Sidebar";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import { Toaster } from "sonner";
 import HomePage from "./pages/HomePage";
 const BrowsePage = lazy(() => import("./pages/BrowsePage"));
@@ -200,13 +201,14 @@ const AppContent = () => {
           className={`flex flex-1 flex-col min-w-0 ${hideShell ? "" : "pb-14 md:pb-0"}`}
         >
           <main id="main-content" className="flex-1">
-            <Suspense
-              fallback={
-                <div className="flex min-h-[50vh] items-center justify-center" role="status" aria-label="Loading page">
-                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                </div>
-              }
-            >
+            <ErrorBoundary key={location.pathname}>
+              <Suspense
+                fallback={
+                  <div className="flex min-h-[50vh] items-center justify-center" role="status" aria-label="Loading page">
+                    <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                  </div>
+                }
+              >
               <Routes>
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/signup" element={<Navigate to="/login" replace />} />
@@ -253,7 +255,8 @@ const AppContent = () => {
 
                 <Route path="*" element={<NotFound />} />
               </Routes>
-            </Suspense>
+              </Suspense>
+            </ErrorBoundary>
           </main>
           {!hideShell && <MobileBottomNav />}
         </div>
@@ -263,22 +266,24 @@ const AppContent = () => {
 };
 
 const App = () => (
-  <ThemeProvider>
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <Toaster richColors position="top-right" />
-        <BrowserRouter
-          future={{
-            v7_startTransition: true,
-            v7_relativeSplatPath: true,
-          }}
-        >
-          <RouteMetadataUpdater />
-          <AppContent />
-        </BrowserRouter>
-      </AuthProvider>
-    </QueryClientProvider>
-  </ThemeProvider>
+  <ErrorBoundary message="The application encountered an unexpected error. Please try again or reload the page.">
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <Toaster richColors position="top-right" />
+          <BrowserRouter
+            future={{
+              v7_startTransition: true,
+              v7_relativeSplatPath: true,
+            }}
+          >
+            <RouteMetadataUpdater />
+            <AppContent />
+          </BrowserRouter>
+        </AuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
+  </ErrorBoundary>
 );
 
 export default App;

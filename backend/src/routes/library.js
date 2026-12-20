@@ -5,8 +5,31 @@ import {
   addLibraryItemToDB,
   deleteLibraryItemFromDB,
 } from "../services/dbStore.js";
+import {
+  GENERIC_ERROR_MESSAGE,
+  logPrivateError,
+  sendGenericError,
+} from "../utils/errorHandler.js";
 
 const router = Router();
+
+// GET /api/library/portal-credentials - Authenticated institutional portal credentials
+router.get("/portal-credentials", requireAuth, (_req, res) => {
+  try {
+    const raw = process.env.LIBRARY_PORTAL_CREDENTIALS_JSON;
+    if (!raw) {
+      return res.json({ success: true, data: {} });
+    }
+    const parsed = JSON.parse(raw);
+    return res.json({
+      success: true,
+      data: parsed && typeof parsed === "object" ? parsed : {},
+    });
+  } catch (error) {
+    console.error("Error parsing LIBRARY_PORTAL_CREDENTIALS_JSON:", error.message);
+    return res.json({ success: true, data: {} });
+  }
+});
 
 // GET /api/library/books - Search live books via Google Books API (with Open Library fallback)
 router.get("/books", async (req, res) => {
@@ -110,10 +133,7 @@ router.get("/", async (req, res) => {
       data: items,
     });
   } catch (error) {
-    console.error("Error fetching library items:", error);
-    res
-      .status(500)
-      .json({ success: false, error: "Failed to fetch library items" });
+    return sendGenericError(res, error, { context: "LibraryListError", status: 500, req });
   }
 });
 
@@ -134,9 +154,10 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       description,
     } = req.body;
     if (!title || !url) {
+      logPrivateError("LibraryCreateValidation", { hasTitle: Boolean(title), hasUrl: Boolean(url) }, req);
       return res
         .status(400)
-        .json({ success: false, error: "Title and URL are required" });
+        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     const created = await addLibraryItemToDB({
@@ -157,10 +178,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       data: created,
     });
   } catch (error) {
-    console.error("Error adding library item:", error);
-    res
-      .status(500)
-      .json({ success: false, error: "Failed to add library item" });
+    return sendGenericError(res, error, { context: "LibraryCreateError", status: 500, req });
   }
 });
 
@@ -175,10 +193,7 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
       id,
     });
   } catch (error) {
-    console.error("Error deleting library item:", error);
-    res
-      .status(500)
-      .json({ success: false, error: "Failed to delete library item" });
+    return sendGenericError(res, error, { context: "LibraryDeleteError", status: 500, req });
   }
 });
 

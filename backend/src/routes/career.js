@@ -10,6 +10,11 @@ import { getRoadmapsFromDB, addRoadmapToDB, updateRoadmapInDB, deleteRoadmapFrom
 import { analyzeRoadmapImage, generateRealtimeRoadmap, getAiStatus, VALID_CATEGORIES } from "../services/roadmapAnalyzer.js";
 import { startMockInterview, evaluateMockAnswer, generateInterviewSummary, suggestTargetRolesFromResume,conductInterviewChatTurn } from "../services/mockInterviewService.js";
 import { matchJobsFromResume, fetchLiveTechJobs } from "../services/jobMatcherService.js";
+import {
+  GENERIC_ERROR_MESSAGE,
+  logPrivateError,
+  sendGenericError,
+} from "../utils/errorHandler.js";
 
 const router = Router();
 const roadmapsRouter = Router();
@@ -61,11 +66,7 @@ roadmapsRouter.post("/generate", requireAuth, async (req, res) => {
       data: generated,
     });
   } catch (error) {
-    console.error("Error generating AI roadmap:", error);
-    res.status(400).json({
-      success: false,
-      error: error.message || "Failed to generate roadmap",
-    });
+    return sendGenericError(res, error, { context: "CareerGenerateRoadmapError", status: 400, req });
   }
 });
 
@@ -99,11 +100,7 @@ roadmapsRouter.post(
         data: generated,
       });
     } catch (error) {
-      console.error("Error analyzing roadmap image:", error);
-      res.status(400).json({
-        success: false,
-        error: error.message || "Failed to analyze roadmap image",
-      });
+      return sendGenericError(res, error, { context: "CareerAnalyzeImageError", status: 400, req });
     }
   },
 );
@@ -115,14 +112,14 @@ roadmapsRouter.get("/:id", async (req, res) => {
     const roadmaps = await getRoadmapsFromDB();
     const found = roadmaps.find((r) => String(r.id) === String(id));
     if (!found) {
+      logPrivateError("CareerRoadmapNotFound", { id }, req);
       return res
         .status(404)
-        .json({ success: false, error: "Roadmap not found" });
+        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
     res.json({ success: true, data: found });
   } catch (error) {
-    console.error("Error fetching roadmap by ID:", error);
-    res.status(500).json({ success: false, error: "Failed to fetch roadmap" });
+    return sendGenericError(res, error, { context: "CareerGetRoadmapError", status: 500, req });
   }
 });
 
@@ -148,9 +145,10 @@ roadmapsRouter.post("/", requireAuth, requireAdmin, async (req, res) => {
       file_size,
     } = req.body;
     if (!title) {
+      logPrivateError("CareerCreateRoadmapValidation", { reason: "Title required" }, req);
       return res
         .status(400)
-        .json({ success: false, error: "Roadmap title is required" });
+        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     const created = await addRoadmapToDB({
@@ -177,8 +175,7 @@ roadmapsRouter.post("/", requireAuth, requireAdmin, async (req, res) => {
       data: created,
     });
   } catch (error) {
-    console.error("Error adding career roadmap:", error);
-    res.status(500).json({ success: false, error: "Failed to create roadmap" });
+    return sendGenericError(res, error, { context: "CareerCreateRoadmapError", status: 500, req });
   }
 });
 
@@ -193,8 +190,7 @@ roadmapsRouter.put("/:id", requireAuth, requireAdmin, async (req, res) => {
       data: updated,
     });
   } catch (error) {
-    console.error("Error updating career roadmap:", error);
-    res.status(500).json({ success: false, error: "Failed to update roadmap" });
+    return sendGenericError(res, error, { context: "CareerUpdateRoadmapError", status: 500, req });
   }
 });
 
@@ -209,8 +205,7 @@ roadmapsRouter.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
       id,
     });
   } catch (error) {
-    console.error("Error deleting career roadmap:", error);
-    res.status(500).json({ success: false, error: "Failed to delete roadmap" });
+    return sendGenericError(res, error, { context: "CareerDeleteRoadmapError", status: 500, req });
   }
 });
 
@@ -236,11 +231,7 @@ router.post("/mock-interview/suggest-roles", requireAuth, limitMockInterviewAiCa
     const data = await suggestTargetRolesFromResume(req.body || {});
     res.json({ success: true, data });
   } catch (error) {
-    console.error("Error suggesting target roles from resume:", error);
-    res.status(400).json({
-      success: false,
-      error: error.message || "Failed to detect target roles from resume",
-    });
+    return sendGenericError(res, error, { context: "CareerSuggestRolesError", status: 400, req });
   }
 });
 
@@ -250,11 +241,7 @@ router.post("/mock-interview/start", requireAuth, limitMockInterviewStart, async
     const data = await startMockInterview(req.body || {});
     res.json({ success: true, data });
   } catch (error) {
-    console.error("Error starting mock interview:", error);
-    res.status(400).json({
-      success: false,
-      error: error.message || "Failed to start mock interview",
-    });
+    return sendGenericError(res, error, { context: "CareerMockInterviewStartError", status: 400, req });
   }
 });
 
@@ -264,11 +251,7 @@ router.post("/mock-interview/evaluate", requireAuth, limitMockInterviewAiCall, a
     const data = await evaluateMockAnswer(req.body || {});
     res.json({ success: true, data });
   } catch (error) {
-    console.error("Error evaluating mock interview answer:", error);
-    res.status(400).json({
-      success: false,
-      error: error.message || "Failed to evaluate answer",
-    });
+    return sendGenericError(res, error, { context: "CareerMockInterviewEvaluateError", status: 400, req });
   }
 });
 
@@ -278,11 +261,7 @@ router.post("/mock-interview/chat", requireAuth, limitMockInterviewAiCall, async
     const data = await conductInterviewChatTurn(req.body || {});
     res.json({ success: true, data });
   } catch (error) {
-    console.error("Error in mock interview chat turn:", error);
-    res.status(400).json({
-      success: false,
-      error: error.message || "Failed to process interview chat turn",
-    });
+    return sendGenericError(res, error, { context: "CareerMockInterviewChatError", status: 400, req });
   }
 });
 
@@ -292,11 +271,7 @@ router.post("/mock-interview/summary", requireAuth, limitMockInterviewAiCall, as
     const data = await generateInterviewSummary(req.body || {});
     res.json({ success: true, data });
   } catch (error) {
-    console.error("Error generating mock interview summary:", error);
-    res.status(400).json({
-      success: false,
-      error: error.message || "Failed to generate interview summary",
-    });
+    return sendGenericError(res, error, { context: "CareerMockInterviewSummaryError", status: 400, req });
   }
 });
 
@@ -306,11 +281,7 @@ router.post("/job-matches", async (req, res) => {
     const data = await matchJobsFromResume(req.body || {});
     res.json({ success: true, data });
   } catch (error) {
-    console.error("Error matching jobs from resume:", error);
-    res.status(400).json({
-      success: false,
-      error: error.message || "Failed to match jobs from resume",
-    });
+    return sendGenericError(res, error, { context: "CareerJobMatchesError", status: 400, req });
   }
 });
 
@@ -321,11 +292,7 @@ router.get("/live-jobs", async (req, res) => {
     const data = await fetchLiveTechJobs({ skills, role, limit });
     res.json({ success: true, data });
   } catch (error) {
-    console.error("Error fetching live tech jobs:", error);
-    res.status(502).json({
-      success: false,
-      error: "Live job feed is temporarily unavailable. You can still apply via the job portals above.",
-    });
+    return sendGenericError(res, error, { context: "CareerLiveJobsError", status: 502, req });
   }
 });
 

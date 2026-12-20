@@ -1,10 +1,30 @@
 import { Router } from "express";
 import { supabase, getSupabaseClient } from "../services/supabase.js";
 import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
+import { isUserAdmin } from "../utils/collegeEmail.js";
 import { appCache } from "../utils/cache.js";
+import {
+  GENERIC_ERROR_MESSAGE,
+  logPrivateError,
+  sendGenericError,
+} from "../utils/errorHandler.js";
 
 const router = Router();
 const NOTES_CACHE_TTL_MS = 60 * 1000;
+
+async function resolveOptionalCaller(req) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
+  const token = authHeader.slice(7).trim();
+  if (!token) return null;
+  try {
+    const { data: { user }, error } = await supabase.auth.getUser(token);
+    if (error || !user) return null;
+    return { id: user.id, email: user.email, authHeader };
+  } catch {
+    return null;
+  }
+}
 
 async function invalidateNotesCaches() {
   appCache.invalidatePrefix("notes:");
@@ -26,66 +46,94 @@ router.get("/", async (req, res) => {
       orderBy,
     } = req.query;
 
+    const requestedStatus =
+      typeof status === "string" && status.trim() ? status.trim() : null;
+    let effectiveStatus = "approved";
+    let cacheBypass = false;
+
+    if (requestedStatus !== "approved") {
+      const caller = await resolveOptionalCaller(req);
+      const isOwnQuery =
+        Boolean(caller && userId && typeof userId === "string" && userId === caller.id);
+      const isAdmin = caller
+        ? await isUserAdmin(caller.id, caller.authHeader, caller.email)
+        : false;
+
+      if (isOwnQuery || isAdmin) {
+        effectiveStatus = requestedStatus;
+        cacheBypass = true;
+      } else if (requestedStatus && requestedStatus !== "approved") {
+        logPrivateError(
+          "NotesListForbiddenStatus",
+          { requestedStatus, userId, callerId: caller?.id || null },
+          req,
+        );
+        return res
+          .status(403)
+          .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      }
+    }
+
+    const fetchNotes = async () => {
+      let query = supabase.from("notes").select("*", { count: "exact" });
+
+      if (orderBy === "downloads") {
+        query = query.order("downloads", { ascending: false });
+      } else {
+        query = query.order("created_at", { ascending: false });
+      }
+
+      if (department && typeof department === "string") {
+        query = query.eq("department", department);
+      }
+      if (semester && !isNaN(Number(semester))) {
+        query = query.eq("semester", Number(semester));
+      }
+      if (subject && typeof subject === "string") {
+        query = query.ilike("subject", `%${subject}%`);
+      }
+      if (userId && typeof userId === "string") {
+        query = query.eq("user_id", userId);
+      }
+      if (effectiveStatus) {
+        query = query.eq("status", effectiveStatus);
+      }
+      if (search && typeof search === "string") {
+        query = query.or(
+          `title.ilike.%${search}%,subject.ilike.%${search}%,description.ilike.%${search}%`,
+        );
+      }
+
+      const { data, error, count } = await query.range(
+        Number(offset),
+        Number(offset) + Number(limit) - 1,
+      );
+
+      if (error) throw error;
+
+      return {
+        count,
+        data: data || [],
+      };
+    };
+
     const cacheKey = `notes:list:${JSON.stringify({
       department: department || "",
       semester: semester || "",
       subject: subject || "",
       search: search || "",
       userId: userId || "",
-      status: status || "",
+      status: effectiveStatus || "all",
       limit: Number(limit),
       offset: Number(offset),
       orderBy: orderBy || "",
     })}`;
 
-    const result = await appCache.getOrSet(
-      cacheKey,
-      async () => {
-        let query = supabase.from("notes").select("*", { count: "exact" });
+    const result = cacheBypass
+      ? await fetchNotes()
+      : await appCache.getOrSet(cacheKey, fetchNotes, NOTES_CACHE_TTL_MS);
 
-        if (orderBy === "downloads") {
-          query = query.order("downloads", { ascending: false });
-        } else {
-          query = query.order("created_at", { ascending: false });
-        }
-
-        if (department && typeof department === "string") {
-          query = query.eq("department", department);
-        }
-        if (semester && !isNaN(Number(semester))) {
-          query = query.eq("semester", Number(semester));
-        }
-        if (subject && typeof subject === "string") {
-          query = query.ilike("subject", `%${subject}%`);
-        }
-        if (userId && typeof userId === "string") {
-          query = query.eq("user_id", userId);
-        }
-        if (status && typeof status === "string") {
-          query = query.eq("status", status);
-        }
-        if (search && typeof search === "string") {
-          query = query.or(
-            `title.ilike.%${search}%,subject.ilike.%${search}%,description.ilike.%${search}%`,
-          );
-        }
-
-        const { data, error, count } = await query.range(
-          Number(offset),
-          Number(offset) + Number(limit) - 1,
-        );
-
-        if (error) throw error;
-
-        return {
-          count,
-          data: data || [],
-        };
-      },
-      NOTES_CACHE_TTL_MS,
-    );
-
-    if (!userId && status !== "pending") {
+    if (!cacheBypass && !userId && effectiveStatus === "approved") {
       res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
     }
 
@@ -95,7 +143,7 @@ router.get("/", async (req, res) => {
       data: result.data,
     });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: "NotesListError", status: 500, req });
   }
 });
 
@@ -118,16 +166,30 @@ router.get("/:id", async (req, res) => {
     );
 
     if (!note) {
-      return res.status(404).json({ success: false, error: "Note not found" });
+      logPrivateError("NotesGetNotFound", { id }, req);
+      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
-    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+    if (note.status !== "approved") {
+      const caller = await resolveOptionalCaller(req);
+      const isOwner = Boolean(caller && note.user_id === caller.id);
+      const isAdmin = caller
+        ? await isUserAdmin(caller.id, caller.authHeader, caller.email)
+        : false;
+      if (!isOwner && !isAdmin) {
+        logPrivateError("NotesGetForbidden", { id, callerId: caller?.id || null }, req);
+        return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      }
+    } else {
+      res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+    }
+
     res.json({
       success: true,
       data: note,
     });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: "NotesGetError", status: 500, req });
   }
 });
 
@@ -146,9 +208,10 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
     } = req.body;
 
     if (!title || !subject || !file_url) {
+      logPrivateError("NotesCreateValidation", { hasTitle: Boolean(title), hasSubject: Boolean(subject), hasFileUrl: Boolean(file_url) }, req);
       return res.status(400).json({
         success: false,
-        error: "Title, subject, and file URL are required",
+        error: GENERIC_ERROR_MESSAGE,
       });
     }
 
@@ -186,8 +249,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
     await invalidateNotesCaches();
     res.json({ success: true, data });
   } catch (error) {
-    console.error("POST /api/notes error:", error);
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: "NotesCreateError", status: 500, req });
   }
 });
 
@@ -206,25 +268,24 @@ router.put("/:id", requireAuth, async (req, res) => {
       .maybeSingle();
 
     if (!note) {
-      return res.status(404).json({ success: false, error: "Note not found" });
+      logPrivateError("NotesUpdateNotFound", { id }, req);
+      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     let isAdmin = false;
     if (note.user_id !== req.user.id) {
-      // Check if admin
-      const { data: role } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", req.user.id)
-        .eq("role", "admin")
-        .maybeSingle();
+      isAdmin = await isUserAdmin(
+        req.user.id,
+        req.headers.authorization,
+        req.user.email,
+      );
 
-      if (!role) {
+      if (!isAdmin) {
+        logPrivateError("NotesUpdateUnauthorized", { id, userId: req.user.id }, req);
         return res
           .status(403)
-          .json({ success: false, error: "Unauthorized to update this note" });
+          .json({ success: false, error: GENERIC_ERROR_MESSAGE });
       }
-      isAdmin = true;
     }
 
     const updates = {};
@@ -248,7 +309,7 @@ router.put("/:id", requireAuth, async (req, res) => {
     await invalidateNotesCaches();
     res.json({ success: true, data });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: "NotesUpdateError", status: 500, req });
   }
 });
 
@@ -264,22 +325,22 @@ router.delete("/:id", requireAuth, async (req, res) => {
       .maybeSingle();
 
     if (!note) {
-      return res.status(404).json({ success: false, error: "Note not found" });
+      logPrivateError("NotesDeleteNotFound", { id }, req);
+      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     if (note.user_id !== req.user.id) {
-      // Check admin
-      const { data: role } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", req.user.id)
-        .eq("role", "admin")
-        .maybeSingle();
+      const isAdmin = await isUserAdmin(
+        req.user.id,
+        req.headers.authorization,
+        req.user.email,
+      );
 
-      if (!role) {
+      if (!isAdmin) {
+        logPrivateError("NotesDeleteUnauthorized", { id, userId: req.user.id }, req);
         return res
           .status(403)
-          .json({ success: false, error: "Unauthorized to delete this note" });
+          .json({ success: false, error: GENERIC_ERROR_MESSAGE });
       }
     }
 
@@ -290,7 +351,7 @@ router.delete("/:id", requireAuth, async (req, res) => {
     await invalidateNotesCaches();
     res.json({ success: true, message: "Note deleted successfully" });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: "NotesDeleteError", status: 500, req });
   }
 });
 
@@ -300,12 +361,13 @@ router.post("/:id/download", async (req, res) => {
     const { id } = req.params;
     const { data: note, error: fetchErr } = await supabase
       .from("notes")
-      .select("downloads")
+      .select("downloads, status")
       .eq("id", id)
       .single();
 
-    if (fetchErr || !note) {
-      return res.status(404).json({ success: false, error: "Note not found" });
+    if (fetchErr || !note || note.status !== "approved") {
+      logPrivateError("NotesDownloadNotFound", { id, fetchErr }, req);
+      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     const newCount = (note.downloads || 0) + 1;
@@ -319,7 +381,7 @@ router.post("/:id/download", async (req, res) => {
     await invalidateNotesCaches();
     res.json({ success: true, downloads: newCount });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: "NotesDownloadError", status: 500, req });
   }
 });
 

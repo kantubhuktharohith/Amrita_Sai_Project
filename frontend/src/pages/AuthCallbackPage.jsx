@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { api, setStoredSession } from "@/lib/api";
+import { api, getGenericErrorMessage, setStoredSession } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -85,9 +85,9 @@ const AuthCallbackPage = () => {
 
         throw new Error("No authentication credentials found in URL callback.");
       } catch (err) {
-        console.error("OAuth callback error:", err);
-        setErrorMsg(err.message || "Failed to complete Google Sign In.");
-        toast.error(err.message || "Google Sign In failed.");
+        const msg = getGenericErrorMessage(err);
+        setErrorMsg(msg);
+        toast.error(msg);
         setTimeout(() => {
           navigate("/login", { replace: true });
         }, 2500);

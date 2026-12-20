@@ -1,11 +1,17 @@
 import { Router } from 'express';
 import { supabase, getSupabaseClient } from '../services/supabase.js';
-import { requireAuth } from '../middleware/authMiddleware.js';
+import { requireAuth, requireAdmin } from '../middleware/authMiddleware.js';
+import { isUserAdmin } from '../utils/collegeEmail.js';
 import { getUserActivity, saveUserActivity } from '../services/activityStore.js';
+import {
+  GENERIC_ERROR_MESSAGE,
+  logPrivateError,
+  sendGenericError,
+} from '../utils/errorHandler.js';
 const router = Router();
 
-// GET /api/profiles - List all user profiles
-router.get('/', async (_req, res) => {
+// GET /api/profiles - List all user profiles (Admin only)
+router.get('/', requireAuth, requireAdmin, async (req, res) => {
     try {
         const { data, error } = await supabase
             .from('profiles')
@@ -14,28 +20,34 @@ router.get('/', async (_req, res) => {
         if (error) throw error;
         res.json({ success: true, data: data || [] });
     } catch (error) {
-        res.status(500).json({ success: false, error: error.message });
+        return sendGenericError(res, error, { context: 'ProfilesListError', status: 500, req });
     }
 });
 
-// GET /api/profiles/:userId - Get a user profile (public)
-router.get('/:userId', async (req, res) => {
+// GET /api/profiles/:userId - Get a user profile (authenticated; email only visible to owner/admin)
+router.get('/:userId', requireAuth, async (req, res) => {
     try {
         const { userId } = req.params;
         const { data: profile, error } = await supabase
             .from('profiles')
-            .select('*')
+            .select('id, user_id, full_name, department, year, avatar_url, bio, github_url, linkedin_url, twitter_url, website_url, skills, email, created_at, updated_at')
             .eq('user_id', userId)
             .maybeSingle();
         if (error)
             throw error;
         if (!profile) {
-            return res.status(404).json({ success: false, error: 'Profile not found' });
+            logPrivateError('ProfileNotFound', { userId }, req);
+            return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        }
+        const isOwner = req.user?.id === userId;
+        const isAdmin = isOwner ? false : await isUserAdmin(req.user.id, req.headers.authorization, req.user.email);
+        if (!isOwner && !isAdmin) {
+            delete profile.email;
         }
         res.json({ success: true, data: profile });
     }
     catch (error) {
-        res.status(500).json({ success: false, error: error.message });
+        return sendGenericError(res, error, { context: 'ProfileGetError', status: 500, req });
     }
 });
 // PUT /api/profiles/:userId - Update user profile (owner only)
@@ -43,7 +55,8 @@ router.put('/:userId', requireAuth, async (req, res) => {
     try {
         const { userId } = req.params;
         if (req.user?.id !== userId) {
-            return res.status(403).json({ success: false, error: 'You can only update your own profile' });
+            logPrivateError('ProfileUpdateForbidden', { targetUserId: userId, userId: req.user?.id }, req);
+            return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
         }
         const { full_name, department, year, avatar_url, bio, github_url, linkedin_url, twitter_url, website_url, skills, } = req.body;
         const updatePayload = {
@@ -97,18 +110,26 @@ router.put('/:userId', requireAuth, async (req, res) => {
         res.json({ success: true, data: result });
     }
     catch (error) {
-        res.status(500).json({ success: false, error: error.message });
+        return sendGenericError(res, error, { context: 'ProfileUpdateError', status: 500, req });
     }
 });
 
-// GET /api/profiles/:userId/activity - Get student's learning & interview activity
+// GET /api/profiles/:userId/activity - Get student's learning & interview activity (owner or admin only)
 router.get('/:userId/activity', requireAuth, async (req, res) => {
     try {
         const { userId } = req.params;
+        const isOwner = req.user?.id === userId;
+        if (!isOwner) {
+            const isAdmin = await isUserAdmin(req.user.id, req.headers.authorization, req.user.email);
+            if (!isAdmin) {
+                logPrivateError('ProfileActivityViewForbidden', { targetUserId: userId, userId: req.user?.id }, req);
+                return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+            }
+        }
         const activity = await getUserActivity(userId, req.headers.authorization);
         res.json({ success: true, data: activity });
     } catch (error) {
-        res.status(500).json({ success: false, error: error.message });
+        return sendGenericError(res, error, { context: 'ProfileActivityGetError', status: 500, req });
     }
 });
 
@@ -117,12 +138,13 @@ router.put('/:userId/activity', requireAuth, async (req, res) => {
     try {
         const { userId } = req.params;
         if (req.user?.id !== userId) {
-            return res.status(403).json({ success: false, error: 'You can only update your own activity' });
+            logPrivateError('ProfileActivityUpdateForbidden', { targetUserId: userId, userId: req.user?.id }, req);
+            return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
         }
         const saved = await saveUserActivity(userId, req.body || {}, req.headers.authorization);
         res.json({ success: true, data: saved });
     } catch (error) {
-        res.status(500).json({ success: false, error: error.message });
+        return sendGenericError(res, error, { context: 'ProfileActivityUpdateError', status: 500, req });
     }
 });
 

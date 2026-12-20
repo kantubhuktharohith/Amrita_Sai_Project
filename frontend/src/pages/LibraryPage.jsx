@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
   BookOpen,
@@ -13,6 +13,8 @@ import {
   Check,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
+import { api } from "@/lib/api";
 import collegeLogo from "@/assets/college-logo.webp";
 
 const ACADEMIC_TOPICS = [
@@ -236,10 +238,7 @@ const COLLEGE_RESOURCES = {
     primaryLabel: "Access IEEE",
     secondaryUrl: "https://www.ieee.org/membership",
     secondaryLabel: "Open IEEE Membership",
-    credentials: [
-      { label: "Login ID", value: "sai.kudaravalli@gmail.com" },
-      { label: "Password", value: "Amritasai2023!" },
-    ],
+    hasCredentials: true,
   },
   delnet: {
     title: "DELNET",
@@ -248,20 +247,14 @@ const COLLEGE_RESOURCES = {
     primaryLabel: "Open DELNET Portal",
     secondaryUrl: "http://164.100.247.30",
     secondaryLabel: "Open Discovery Portal (164.100.247.30)",
-    credentials: [
-      { label: "Login ID", value: "apasist" },
-      { label: "Password", value: "asi5430" },
-    ],
+    hasCredentials: true,
   },
   magzter: {
     title: "MAGZTER",
     scope: "10,000+ Magazines, Newspapers and Curated Premium Stories",
     primaryUrl: "https://www.magzter.com",
     primaryLabel: "Open Magzter",
-    credentials: [
-      { label: "Login", value: "library@amritasai.org.in" },
-      { label: "Password", value: "Asist@2007" },
-    ],
+    hasCredentials: true,
   },
   ndl: {
     title: "National Digital Library (NDL)",
@@ -270,20 +263,14 @@ const COLLEGE_RESOURCES = {
     primaryLabel: "Open NDL Registration",
     secondaryUrl: "https://ndl.iitkgp.ac.in/",
     secondaryLabel: "Open NDL Portal",
-    credentials: [
-      { label: "NDL Club Registration Number", value: "INAPNC3YXWZMRPQ" },
-      { label: "Passkey", value: "--41dc9bce-0115-43df-aa8d-04dd0c782cda" },
-    ],
+    hasCredentials: true,
   },
   inflibnet: {
     title: "INFLIBNET (SHODH SINDHU)",
     scope: "Research Made Easy",
     primaryUrl: "https://www.inflibnet.ac.in",
     primaryLabel: "Open INFLIBNET",
-    credentials: [
-      { label: "Login", value: "principalasist@gmail.com" },
-      { label: "Password", value: "asist@2007" },
-    ],
+    hasCredentials: true,
   },
   nptel: {
     title: "SWAYAM NPTEL",
@@ -292,11 +279,13 @@ const COLLEGE_RESOURCES = {
     primaryLabel: "Open SWAYAM NPTEL",
     internalLink: "/courses?track=nptel",
     internalLabel: "Browse In-App NPTEL Courses",
-    credentials: [],
+    hasCredentials: false,
   },
 };
 
 export const LibraryPage = () => {
+  const { user } = useAuth();
+  const [portalCredentials, setPortalCredentials] = useState({});
   const [activeTab, setActiveTab] = useState("overview"); // "overview" | "ieee" | "portals" | "nptel" | "openlibrary"
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTopic, setSelectedTopic] = useState("computer_science");
@@ -312,13 +301,43 @@ export const LibraryPage = () => {
   });
 
   const [copiedValue, setCopiedValue] = useState(null);
+  const booksAbortRef = useRef(null);
+  const hasLoadedBooksRef = useRef(false);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      if (booksAbortRef.current) booksAbortRef.current.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setPortalCredentials({});
+      return;
+    }
+    const controller = new AbortController();
+    api.library
+      .getPortalCredentials({ signal: controller.signal })
+      .then((res) => {
+        if (!controller.signal.aborted && res?.data && typeof res.data === "object") {
+          setPortalCredentials(res.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      controller.abort();
+    };
+  }, [user]);
 
   const handleCopy = async (label, value) => {
     try {
       await navigator.clipboard.writeText(value);
       setCopiedValue(value);
       toast.success(`${label} copied`);
-      setTimeout(() => setCopiedValue(null), 1800);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedValue(null), 1800);
     } catch {
       toast.error("Failed to copy to clipboard");
     }
@@ -326,15 +345,23 @@ export const LibraryPage = () => {
 
   // Fetch real books via backend Google Books API proxy (with Open Library fallback)
   const fetchRealBooks = useCallback(async (queryText) => {
+    if (booksAbortRef.current) {
+      booksAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    booksAbortRef.current = controller;
+
     setIsBooksLoading(true);
     const query = queryText?.trim() || "computer science";
 
     try {
       const apiRes = await fetch(
         `/api/library/books?q=${encodeURIComponent(query)}`,
+        { signal: controller.signal },
       );
       if (apiRes.ok) {
         const apiData = await apiRes.json();
+        if (controller.signal.aborted) return;
         if (apiData?.success && Array.isArray(apiData.data)) {
           setBooks(apiData.data);
           return;
@@ -343,9 +370,11 @@ export const LibraryPage = () => {
 
       const res = await fetch(
         `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=18&mode=everything`,
+        { signal: controller.signal },
       );
       if (!res.ok) throw new Error("Failed to fetch from Open Library");
       const data = await res.json();
+      if (controller.signal.aborted) return;
       if (data && Array.isArray(data.docs)) {
         const formatted = data.docs.map((doc) => ({
           key: doc.key,
@@ -364,19 +393,25 @@ export const LibraryPage = () => {
         setBooks(formatted);
       }
     } catch (err) {
+      if (err?.name === "AbortError") return;
       console.warn("Error fetching real books:", err);
       toast.error(
         "Could not load online library books. Check internet connection.",
       );
     } finally {
-      setIsBooksLoading(false);
+      if (!controller.signal.aborted) {
+        setIsBooksLoading(false);
+      }
     }
   }, []);
 
-  // Initial load with default topic
+  // Lazy-load default books only when the user opens the Library Search tab
   useEffect(() => {
-    fetchRealBooks("computer science");
-  }, [fetchRealBooks]);
+    if (activeTab === "openlibrary" && !hasLoadedBooksRef.current) {
+      hasLoadedBooksRef.current = true;
+      fetchRealBooks("computer science");
+    }
+  }, [activeTab, fetchRealBooks]);
 
   const handleTopicClick = (topic) => {
     setSelectedTopic(topic.id);
@@ -529,9 +564,9 @@ export const LibraryPage = () => {
           {/* Books List Grid */}
           {isBooksLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
+              {["book-sk-1", "book-sk-2", "book-sk-3", "book-sk-4", "book-sk-5", "book-sk-6"].map((sk) => (
                 <div
-                  key={i}
+                  key={sk}
                   className="p-4 rounded-2xl border bg-card flex gap-4"
                 >
                   <div className="animate-pulse rounded-lg bg-muted w-20 h-28 shrink-0" />
@@ -671,6 +706,9 @@ export const LibraryPage = () => {
       {/* TAB: Institutional Digital Resource Details (No Fake Data) */}
       {COLLEGE_RESOURCES[activeTab] && (() => {
         const res = COLLEGE_RESOURCES[activeTab];
+        const creds = Array.isArray(portalCredentials[activeTab])
+          ? portalCredentials[activeTab]
+          : [];
         const overviewItem = LIBRARY_OVERVIEW_ITEMS.find((i) => i.id === activeTab);
         const Illustration = overviewItem?.Illustration;
         return (
@@ -700,13 +738,19 @@ export const LibraryPage = () => {
               </div>
             </div>
 
-            {res.credentials.length > 0 && (
+            {res.hasCredentials && !user && (
+              <div className="rounded-xl border border-border/70 bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
+                Sign in with your college account to view Amrita Sai Institute access credentials.
+              </div>
+            )}
+
+            {creds.length > 0 && (
               <div className="space-y-2.5">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Amrita Sai Institute Access Credentials
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {res.credentials.map((cred) => (
+                  {creds.map((cred) => (
                     <div
                       key={cred.label}
                       className="flex items-center justify-between gap-3 rounded-xl border bg-muted/40 px-4 py-3"

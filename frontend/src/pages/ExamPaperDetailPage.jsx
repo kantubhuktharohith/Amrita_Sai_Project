@@ -18,7 +18,7 @@ const ExamPaperDetailPage = () => {
 
   const { data: paper, isLoading } = useQuery({
     queryKey: ["exam-paper", id],
-    queryFn: () => fetchExamPaperById(id),
+    queryFn: ({ signal }) => fetchExamPaperById(id, { signal }),
     enabled: !!id,
   });
 

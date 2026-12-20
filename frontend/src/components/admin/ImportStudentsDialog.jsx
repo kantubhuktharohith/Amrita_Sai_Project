@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { api } from "@/lib/api";
+import { api, getGenericErrorMessage } from "@/lib/api";
 import {
   Loader2,
   FileSpreadsheet,
@@ -62,7 +62,7 @@ export function ImportStudentsDialog({ open, onOpenChange, onSuccess }) {
         onOpenChange(false);
       }
     } catch (err) {
-      toast.error(err.message || "Failed to import students");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setUploading(false);
     }

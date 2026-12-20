@@ -1,12 +1,13 @@
 import { Router } from 'express';
 import { supabase } from '../services/supabase.js';
 import { appCache } from '../utils/cache.js';
+import { sendGenericError } from '../utils/errorHandler.js';
 
 const router = Router();
 const STATS_CACHE_KEY = 'stats:summary';
 const STATS_TTL_MS = 60 * 1000;
 
-router.get('/', async (_req, res) => {
+router.get('/', async (req, res) => {
     try {
         const data = await appCache.getOrSet(
             STATS_CACHE_KEY,
@@ -37,10 +38,7 @@ router.get('/', async (_req, res) => {
         });
     }
     catch (error) {
-        res.status(500).json({
-            success: false,
-            error: error.message || 'Failed to retrieve stats',
-        });
+        return sendGenericError(res, error, { context: 'StatsGetError', status: 500, req });
     }
 });
 export default router;

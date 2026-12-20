@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import * as pdfjsLib from "pdfjs-dist";
-import { api } from "@/lib/api";
+import { api, getGenericErrorMessage } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { getInterviewHistory, deleteInterviewSession, formatInterviewDuration } from "@/lib/mockInterviewHistory";
 import { saveActiveInterviewSession } from "@/lib/mockInterviewSessionStore";
@@ -135,9 +135,7 @@ const MockInterviewPage = () => {
         }
       } catch (err) {
         if (!silent) {
-          toast.error(
-            err.message || "Could not detect target roles from resume",
-          );
+          toast.error(getGenericErrorMessage(err));
         }
       } finally {
         setIsSuggestingRoles(false);
@@ -276,7 +274,7 @@ const MockInterviewPage = () => {
         state: { session: sessionPayload },
       });
     } catch (err) {
-      toast.error(err.message || "Failed to start mock interview");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setIsStarting(false);
     }

@@ -17,7 +17,7 @@ const NoteDetailPage = () => {
 
   const { data: note, isLoading } = useQuery({
     queryKey: ["note", id],
-    queryFn: () => fetchNoteById(id),
+    queryFn: ({ signal }) => fetchNoteById(id, { signal }),
     enabled: !!id,
   });
 

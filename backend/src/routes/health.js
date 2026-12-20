@@ -1,21 +1,21 @@
 import { Router } from 'express';
 import { supabase } from '../services/supabase.js';
+import { logPrivateError } from '../utils/errorHandler.js';
 
 const router = Router();
 
-router.get('/', async (_req, res) => {
+router.get('/', async (req, res) => {
   let dbStatus = 'connected';
-  let dbError = null;
 
   try {
     const { error } = await supabase.from('notes').select('id').limit(1);
     if (error) {
       dbStatus = 'error';
-      dbError = error.message;
+      logPrivateError('HealthCheckDBError', error, req);
     }
   } catch (err) {
     dbStatus = 'unreachable';
-    dbError = err.message;
+    logPrivateError('HealthCheckDBException', err, req);
   }
 
   res.json({
@@ -23,7 +23,6 @@ router.get('/', async (_req, res) => {
     service: 'amrita-study-hub-backend',
     database: {
       status: dbStatus,
-      error: dbError,
     },
     version: '1.0.0',
     uptime: process.uptime(),

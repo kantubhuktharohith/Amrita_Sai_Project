@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { getGenericErrorMessage } from "@/lib/api";
 import ResumePreview from "@/components/ResumePreview";
 import ResumeAnalyzerPanel from "@/components/ResumeAnalyzerPanel";
 import { extractLinesFromPdf, parseResumeLines } from "@/lib/resumeParser";
@@ -226,7 +227,7 @@ const ResumeBuilderPage = () => {
         `Imported "${file.name}"! Review each tab to fine-tune the parsed details.`
       );
     } catch (err) {
-      toast.error(err?.message || "Could not import resume file.");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setIsImporting(false);
     }

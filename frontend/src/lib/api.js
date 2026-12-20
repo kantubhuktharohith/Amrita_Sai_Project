@@ -9,6 +9,16 @@ const API_BASE = "/api";
 const TOKEN_KEY = "amrita_auth_token";
 const SESSION_KEY = "amrita_auth_session";
 
+export const GENERIC_USER_ERROR = "Something went wrong. Please try again later.";
+export const RATE_LIMIT_ERROR = "Too many requests. Please try again later.";
+
+export function getGenericErrorMessage(error) {
+  if (error?.message === RATE_LIMIT_ERROR) {
+    return RATE_LIMIT_ERROR;
+  }
+  return GENERIC_USER_ERROR;
+}
+
 export function getStoredToken() {
   return localStorage.getItem(TOKEN_KEY) || null;
 }
@@ -56,10 +66,10 @@ async function request(endpoint, options = {}) {
     },
   );
 
-  const data = await res.json().catch(() => ({ error: res.statusText }));
+  const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    throw new Error(data.error || `Request failed with status ${res.status}`);
+    throw new Error(res.status === 429 ? RATE_LIMIT_ERROR : GENERIC_USER_ERROR);
   }
 
   return data;
@@ -213,14 +223,14 @@ export const api = {
 
   // Notes API
   notes: {
-    list: (params = {}) => {
+    list: (params = {}, options = {}) => {
       const query = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => {
         if (v !== undefined && v !== null && v !== "") query.append(k, v);
       });
-      return request(`/notes?${query.toString()}`);
+      return request(`/notes?${query.toString()}`, options);
     },
-    get: (id) => request(`/notes/${id}`),
+    get: (id, options = {}) => request(`/notes/${id}`, options),
     create: (data) =>
       request("/notes", { method: "POST", body: JSON.stringify(data) }),
     update: (id, data) =>
@@ -234,14 +244,14 @@ export const api = {
 
   // Exam Papers API
   examPapers: {
-    list: (params = {}) => {
+    list: (params = {}, options = {}) => {
       const query = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => {
         if (v !== undefined && v !== null && v !== "") query.append(k, v);
       });
-      return request(`/exam-papers?${query.toString()}`);
+      return request(`/exam-papers?${query.toString()}`, options);
     },
-    get: (id) => request(`/exam-papers/${id}`),
+    get: (id, options = {}) => request(`/exam-papers/${id}`, options),
     create: (data) =>
       request("/exam-papers", { method: "POST", body: JSON.stringify(data) }),
     update: (id, data) =>
@@ -457,14 +467,16 @@ export const api = {
 
   // Library API
   library: {
-    list: (params = {}) => {
+    list: (params = {}, options = {}) => {
       const query = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => {
         if (v !== undefined && v !== null && v !== "") query.append(k, v);
       });
       const q = query.toString();
-      return request(`/library${q ? `?${q}` : ""}`);
+      return request(`/library${q ? `?${q}` : ""}`, options);
     },
+    getPortalCredentials: (options = {}) =>
+      request("/library/portal-credentials", options),
     create: (data) =>
       request("/library", { method: "POST", body: JSON.stringify(data) }),
     delete: (id) => request(`/library/${id}`, { method: "DELETE" }),

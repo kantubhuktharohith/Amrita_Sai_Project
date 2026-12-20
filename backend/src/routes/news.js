@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import Parser from 'rss-parser';
 import { requireAuth } from '../middleware/authMiddleware.js';
+import { sendGenericError } from '../utils/errorHandler.js';
 let memoryNewsCache = null;
 let newsFetchInFlight = null;
 const router = Router();
@@ -544,15 +545,11 @@ router.get('/', async (req, res) => {
         });
     }
     catch (error) {
-        console.error('[NewsService] Error fetching news:', error);
-        res.status(500).json({
-            success: false,
-            error: 'Failed to fetch live real-time news',
-        });
+        return sendGenericError(res, error, { context: 'NewsListError', status: 500, req });
     }
 });
 // GET /api/news/trending
-router.get('/trending', async (_req, res) => {
+router.get('/trending', async (req, res) => {
     try {
         const allNews = await aggregateLiveNews(false);
         const trending = allNews.filter((n) => n.isHot).slice(0, 6);
@@ -563,11 +560,11 @@ router.get('/trending', async (_req, res) => {
         });
     }
     catch (error) {
-        res.status(500).json({ success: false, error: 'Failed to fetch trending stories' });
+        return sendGenericError(res, error, { context: 'NewsTrendingError', status: 500, req });
     }
 });
 // POST /api/news/refresh (force refresh)
-router.post('/refresh', requireAuth, async (_req, res) => {
+router.post('/refresh', requireAuth, async (req, res) => {
     try {
         const refreshed = await aggregateLiveNews(true);
         res.json({
@@ -578,7 +575,7 @@ router.post('/refresh', requireAuth, async (_req, res) => {
         });
     }
     catch (error) {
-        res.status(500).json({ success: false, error: 'Failed to refresh news' });
+        return sendGenericError(res, error, { context: 'NewsRefreshError', status: 500, req });
     }
 });
 export default router;

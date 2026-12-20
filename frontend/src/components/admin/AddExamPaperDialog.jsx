@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api } from "@/lib/api";
+import { api, getGenericErrorMessage } from "@/lib/api";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { DEPARTMENTS } from "./adminConstants";
@@ -43,7 +43,7 @@ export function AddExamPaperDialog({ open, onOpenChange, onSuccess }) {
       setFile(null);
       onSuccess?.();
     } catch (err) {
-      toast.error(err.message || "Failed to add exam paper.");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setLoading(false);
     }

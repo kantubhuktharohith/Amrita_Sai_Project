@@ -2,6 +2,11 @@ import { Router } from "express";
 import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
 import { getCoursesFromDB, addCourseToDB, deleteCourseFromDB } from "../services/dbStore.js";
 import { generateCourseModulesFromVideo } from "../services/courseModuleGenerator.js";
+import {
+  GENERIC_ERROR_MESSAGE,
+  logPrivateError,
+  sendGenericError,
+} from "../utils/errorHandler.js";
 
 const router = Router();
 
@@ -20,11 +25,7 @@ router.post("/generate-modules", requireAuth, async (req, res) => {
       data: generated,
     });
   } catch (error) {
-    console.error("Error generating course modules:", error);
-    res.status(400).json({
-      success: false,
-      error: error.message || "Failed to generate course modules",
-    });
+    return sendGenericError(res, error, { context: "CoursesGenerateModulesError", status: 400, req });
   }
 });
 
@@ -39,8 +40,7 @@ router.get("/", async (req, res) => {
       data: courses,
     });
   } catch (error) {
-    console.error("Error fetching courses:", error);
-    res.status(500).json({ success: false, error: "Failed to fetch courses" });
+    return sendGenericError(res, error, { context: "CoursesListError", status: 500, req });
   }
 });
 
@@ -49,9 +49,10 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { title, dept, department, level, topics, description, youtube_url } = req.body;
     if (!title) {
+      logPrivateError("CoursesCreateValidation", { reason: "Course title is required" }, req);
       return res
         .status(400)
-        .json({ success: false, error: "Course title is required" });
+        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     const created = await addCourseToDB({
@@ -69,8 +70,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       data: created,
     });
   } catch (error) {
-    console.error("Error adding course:", error);
-    res.status(500).json({ success: false, error: "Failed to create course" });
+    return sendGenericError(res, error, { context: "CoursesCreateError", status: 500, req });
   }
 });
 
@@ -85,8 +85,7 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
       id,
     });
   } catch (error) {
-    console.error("Error deleting course:", error);
-    res.status(500).json({ success: false, error: "Failed to delete course" });
+    return sendGenericError(res, error, { context: "CoursesDeleteError", status: 500, req });
   }
 });
 

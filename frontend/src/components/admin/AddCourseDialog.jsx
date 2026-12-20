@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api } from "@/lib/api";
+import { api, getGenericErrorMessage } from "@/lib/api";
 import { coursesStore } from "@/lib/coursesStore";
 import { Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -43,7 +43,7 @@ export function AddCourseDialog({ open, onOpenChange, onSuccess }) {
         toast.success(`Generated ${data.topics?.length || 0} modules from video!`);
       }
     } catch (err) {
-      toast.error(err.message || "Failed to generate modules");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setGenerating(false);
     }
@@ -85,7 +85,7 @@ export function AddCourseDialog({ open, onOpenChange, onSuccess }) {
       setDescription("");
       onSuccess?.();
     } catch (err) {
-      toast.error(err.message || "Failed to add course");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setSubmitting(false);
     }

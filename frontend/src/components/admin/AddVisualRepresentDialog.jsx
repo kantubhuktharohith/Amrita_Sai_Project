@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api } from "@/lib/api";
+import { api, getGenericErrorMessage } from "@/lib/api";
 import { Loader2, Presentation } from "lucide-react";
 import { toast } from "sonner";
 
@@ -31,7 +31,7 @@ export function AddVisualRepresentDialog({ open, onOpenChange, onSuccess }) {
       onOpenChange(false);
       onSuccess?.();
     } catch (err) {
-      toast.error(err.message || "Failed to add visual representation.");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setSubmitting(false);
     }

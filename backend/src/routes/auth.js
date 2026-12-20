@@ -2,21 +2,24 @@ import { Router } from 'express';
 import { supabase, getSupabaseClient } from '../services/supabase.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 import {
-  ALLOWED_COLLEGE_EMAIL_DOMAIN,
-  getCollegeEmailErrorMessage,
   isAllowedEmailOrAdmin,
-  isCollegeEmail,
   isUserAdmin,
 } from '../utils/collegeEmail.js';
 import { isStudentAllowedToLogin } from '../services/dbStore.js';
+import {
+  GENERIC_ERROR_MESSAGE,
+  logPrivateError,
+  sendGenericError,
+} from '../utils/errorHandler.js';
 
 const router = Router();
 
 // POST /api/auth/signup - Disabled (admin creates student accounts)
-router.post('/signup', (_req, res) => {
+router.post('/signup', (req, res) => {
+  logPrivateError('AuthSignupDisabled', { reason: 'Public signup attempted' }, req);
   return res.status(403).json({
     success: false,
-    error: 'Account creation is disabled. Please contact your admin to get an account.',
+    error: GENERIC_ERROR_MESSAGE,
   });
 });
 
@@ -26,7 +29,8 @@ router.post('/login', async (req, res) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ success: false, error: 'Email and password are required' });
+      logPrivateError('AuthLoginMissingFields', { hasEmail: Boolean(email), hasPassword: Boolean(password) }, req);
+      return res.status(400).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -35,14 +39,16 @@ router.post('/login', async (req, res) => {
     });
 
     if (error) {
-      return res.status(400).json({ success: false, error: error.message });
+      logPrivateError('AuthLoginFailed', error, req);
+      return res.status(400).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     const allowed = await isAllowedEmailOrAdmin(data.user);
     if (!allowed) {
+      logPrivateError('AuthLoginDisallowedEmail', { email: data.user?.email }, req);
       return res.status(403).json({
         success: false,
-        error: getCollegeEmailErrorMessage(),
+        error: GENERIC_ERROR_MESSAGE,
       });
     }
 
@@ -54,9 +60,10 @@ router.post('/login', async (req, res) => {
     if (!adminUser) {
       const activeStudent = await isStudentAllowedToLogin(data.user.email);
       if (!activeStudent) {
+        logPrivateError('AuthLoginRemovedStudent', { email: data.user?.email }, req);
         return res.status(403).json({
           success: false,
-          error: 'Your student account has been removed. Please contact your admin.',
+          error: GENERIC_ERROR_MESSAGE,
         });
       }
     }
@@ -67,7 +74,7 @@ router.post('/login', async (req, res) => {
       session: data.session,
     });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: 'AuthLoginException', status: 500, req });
   }
 });
 
@@ -108,18 +115,20 @@ async function ensureOAuthProfile(user, accessToken) {
 }
 
 // GET /api/auth/google - Disabled
-router.get('/google', (_req, res) => {
+router.get('/google', (req, res) => {
+  logPrivateError('AuthGoogleDisabled', { reason: 'Google OAuth disabled' }, req);
   return res.status(403).json({
     success: false,
-    error: 'Google Sign-In is disabled. Please sign in with your college email and password.',
+    error: GENERIC_ERROR_MESSAGE,
   });
 });
 
 // POST /api/auth/callback - Disabled
-router.post('/callback', (_req, res) => {
+router.post('/callback', (req, res) => {
+  logPrivateError('AuthCallbackDisabled', { reason: 'Google OAuth callback disabled' }, req);
   return res.status(403).json({
     success: false,
-    error: 'Google Sign-In is disabled. Please sign in with your college email and password.',
+    error: GENERIC_ERROR_MESSAGE,
   });
 });
 
@@ -190,7 +199,7 @@ router.get('/session', async (req, res) => {
 
     return res.json({ success: true, user: null, session: null });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: 'AuthSessionError', status: 500, req });
   }
 });
 
@@ -204,7 +213,7 @@ router.get('/is-admin', requireAuth, async (req, res) => {
     );
     res.json({ success: true, isAdmin });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: 'AuthIsAdminError', status: 500, req });
   }
 });
 
@@ -213,7 +222,8 @@ router.post('/reset-password', async (req, res) => {
   try {
     const { email, redirectTo } = req.body;
     if (!email) {
-      return res.status(400).json({ success: false, error: 'Email is required' });
+      logPrivateError('AuthResetPasswordMissingEmail', { reason: 'Email missing' }, req);
+      return res.status(400).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
@@ -221,12 +231,13 @@ router.post('/reset-password', async (req, res) => {
     });
 
     if (error) {
-      return res.status(400).json({ success: false, error: error.message });
+      logPrivateError('AuthResetPasswordFailed', error, req);
+      return res.status(400).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     res.json({ success: true, message: 'Password reset link sent' });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: 'AuthResetPasswordException', status: 500, req });
   }
 });
 

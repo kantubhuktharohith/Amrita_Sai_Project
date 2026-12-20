@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { FileText, Image, File, Download } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -53,4 +54,4 @@ const NoteCard = ({ note }) => {
   );
 };
 
-export default NoteCard;
+export default memo(NoteCard);

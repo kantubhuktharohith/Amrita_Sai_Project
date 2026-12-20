@@ -1,4 +1,9 @@
 import crypto from 'node:crypto';
+import {
+  GENERIC_ERROR_MESSAGE,
+  GENERIC_RATE_LIMIT_MESSAGE,
+  logPrivateError,
+} from '../utils/errorHandler.js';
 
 const ALLOWED_METHODS = new Set([
   'GET',
@@ -16,9 +21,10 @@ const ALLOWED_METHODS = new Set([
  */
 export const securityHeaders = (req, res, next) => {
   if (!ALLOWED_METHODS.has(req.method)) {
+    logPrivateError('MethodNotAllowed', { method: req.method }, req);
     return res.status(405).json({
       success: false,
-      error: `Method ${req.method} is not allowed`,
+      error: GENERIC_ERROR_MESSAGE,
     });
   }
 
@@ -106,12 +112,20 @@ export const createRateLimiter = ({
     }
 
     entry.count += 1;
+    res.setHeader('X-RateLimit-Limit', String(limit));
+    res.setHeader('X-RateLimit-Remaining', String(Math.max(0, limit - entry.count)));
+
     if (entry.count > limit) {
       const retryAfterSec = Math.ceil((entry.resetAt - now) / 1000);
       res.setHeader('Retry-After', String(Math.max(1, retryAfterSec)));
+      logPrivateError(
+        'RateLimitExceeded',
+        { key, count: entry.count, limit, retryAfterSec },
+        req
+      );
       return res.status(429).json({
         success: false,
-        error: message,
+        error: GENERIC_RATE_LIMIT_MESSAGE,
       });
     }
 

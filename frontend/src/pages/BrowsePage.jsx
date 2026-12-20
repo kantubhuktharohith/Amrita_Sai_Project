@@ -1,22 +1,26 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import SearchBar from "@/components/SearchBar";
 import FilterPanel from "@/components/FilterPanel";
 import NoteCard from "@/components/NoteCard";
 import { fetchNotesWithProfiles } from "@/lib/noteQueries";
-import { Loader2, ArrowUpDown, X, SlidersHorizontal } from "lucide-react";
+import { ArrowUpDown, X, SlidersHorizontal } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useDebounce } from "@/hooks/useDebounce";
+const SKELETON_IDS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"];
 const BrowsePage = () => {
     const isMobile = useIsMobile();
     const [searchParams] = useSearchParams();
     const [filtersOpen, setFiltersOpen] = useState(false);
-    const [search, setSearch] = useState(searchParams.get("search") || "");
+    const [search, setSearch] = useState(() => searchParams.get("search") || "");
+    const debouncedSearch = useDebounce(search, 200);
     // Sync search state when URL search param changes (e.g. from roadmap links)
     useEffect(() => {
         const urlSearch = searchParams.get("search");
-        if (urlSearch)
-            setSearch(urlSearch);
+        if (urlSearch !== null) {
+            setSearch((prev) => (prev === urlSearch ? prev : urlSearch));
+        }
     }, [searchParams]);
     const [department, setDepartment] = useState("all");
     const [semester, setSemester] = useState("all");
@@ -24,21 +28,21 @@ const BrowsePage = () => {
     const [sort, setSort] = useState("newest");
     const { data: notes = [], isLoading } = useQuery({
         queryKey: ["notes"],
-        queryFn: () => fetchNotesWithProfiles({ status: "approved" }),
+        queryFn: ({ signal }) => fetchNotesWithProfiles({ status: "approved" }, { signal }),
     });
-    const hasActiveFilters = search || department !== "all" || semester !== "all" || year !== "all";
-    const clearFilters = () => {
+    const hasActiveFilters = Boolean(search || department !== "all" || semester !== "all" || year !== "all");
+    const clearFilters = useCallback(() => {
         setSearch("");
         setDepartment("all");
         setSemester("all");
         setYear("all");
-    };
+    }, []);
     const filtered = useMemo(() => {
+        const q = debouncedSearch.trim().toLowerCase();
         const result = notes
             .filter((n) => {
-            if (!search)
+            if (!q)
                 return true;
-            const q = search.toLowerCase();
             const content = `${n.title} ${n.subject} ${n.description || ""}`.toLowerCase();
             // Exact match
             if (content.includes(q))
@@ -64,7 +68,7 @@ const BrowsePage = () => {
             case "title-za": return result.sort((a, b) => b.title.localeCompare(a.title));
             default: return result;
         }
-    }, [notes, search, department, semester, year, sort]);
+    }, [notes, debouncedSearch, department, semester, year, sort]);
     return (<div className="container py-8">
       <div className="mb-6">
         <h1 className="font-display text-3xl font-bold mb-1">Browse Notes</h1>
@@ -140,9 +144,27 @@ const BrowsePage = () => {
             </div>)}
       </div>
 
-      {!isLoading && filtered.length > 0 && (<p className="mb-4 text-sm text-muted-foreground">{filtered.length} result{filtered.length !== 1 ? "s" : ""}</p>)}
+      <p className="mb-4 min-h-5 text-sm text-muted-foreground" aria-live="polite">
+        {!isLoading && filtered.length > 0 ? `${filtered.length} result${filtered.length !== 1 ? "s" : ""}` : "\u00A0"}
+      </p>
 
-      {isLoading ? (<div className="py-16 flex justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary"/></div>) : filtered.length === 0 ? (<div className="py-16 text-center"><p className="text-muted-foreground">No notes found. Try adjusting your filters or upload the first one!</p></div>) : (<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {isLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true" aria-label="Loading notes">
+          {SKELETON_IDS.map((sid) => (
+            <div key={sid} className="rounded-lg border bg-card p-4 shadow-card h-[168px] animate-pulse flex flex-col justify-between">
+              <div className="flex items-start justify-between">
+                <div className="h-10 w-10 rounded-md bg-muted" />
+                <div className="h-5 w-12 rounded-full bg-muted" />
+              </div>
+              <div className="space-y-2">
+                <div className="h-4 w-5/6 rounded bg-muted" />
+                <div className="h-3 w-1/2 rounded bg-muted" />
+              </div>
+              <div className="h-4 w-16 rounded-full bg-muted" />
+            </div>
+          ))}
+        </div>
+      ) : filtered.length === 0 ? (<div className="py-16 text-center"><p className="text-muted-foreground">No notes found. Try adjusting your filters or upload the first one!</p></div>) : (<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((note) => (<NoteCard key={note.id} note={note}/>))}
         </div>)}
     </div>);

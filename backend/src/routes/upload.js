@@ -6,6 +6,12 @@ import {
   createSignedUploadUrl,
 } from "../services/supabaseStorage.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
+import { isUserAdmin } from "../utils/collegeEmail.js";
+import {
+  GENERIC_ERROR_MESSAGE,
+  logPrivateError,
+  sendGenericError,
+} from "../utils/errorHandler.js";
 
 const router = Router();
 const upload = multer({
@@ -46,7 +52,7 @@ router.post("/signed-url", requireAuth, async (req, res) => {
             : "doc",
     });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: "UploadSignedUrlError", status: 500, req });
   }
 });
 
@@ -54,9 +60,10 @@ router.post("/signed-url", requireAuth, async (req, res) => {
 router.post("/", requireAuth, upload.single("file"), async (req, res) => {
   try {
     if (!req.file) {
+      logPrivateError("UploadMissingFile", { reason: "No file provided" }, req);
       return res
         .status(400)
-        .json({ success: false, error: "No file provided" });
+        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     const bucket = req.body.bucket || "notes";
@@ -88,26 +95,55 @@ router.post("/", requireAuth, upload.single("file"), async (req, res) => {
             : "doc",
     });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: "UploadFileError", status: 500, req });
   }
 });
 
-// DELETE /api/upload - Delete file from Supabase storage
+// DELETE /api/upload - Delete file from Supabase storage (owner or admin only)
 router.delete("/", requireAuth, async (req, res) => {
   try {
     const { bucket = "notes", path } = req.body;
-    if (!path) {
+    if (!path || typeof path !== "string") {
+      logPrivateError("UploadDeleteMissingPath", { reason: "File path required" }, req);
       return res
         .status(400)
-        .json({ success: false, error: "File path required" });
+        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+    }
+
+    const normalizedPath = path.trim().replace(/^\/+/, "");
+    if (
+      !normalizedPath ||
+      normalizedPath.includes("..") ||
+      normalizedPath.includes("\\") ||
+      normalizedPath.includes("\0")
+    ) {
+      logPrivateError("UploadDeleteInvalidPath", { path, userId: req.user?.id }, req);
+      return res
+        .status(400)
+        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     const authToken = req.headers.authorization;
-    await deleteFromSupabaseStorage({ bucket, key: path, authToken });
+    const isOwner = normalizedPath.startsWith(`${req.user.id}/`);
+    if (!isOwner) {
+      const isAdmin = await isUserAdmin(req.user.id, authToken, req.user.email);
+      if (!isAdmin) {
+        logPrivateError(
+          "UploadDeleteForbidden",
+          { path: normalizedPath, userId: req.user?.id },
+          req,
+        );
+        return res
+          .status(403)
+          .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      }
+    }
+
+    await deleteFromSupabaseStorage({ bucket, key: normalizedPath, authToken });
 
     res.json({ success: true, message: "File deleted from storage" });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: "UploadDeleteError", status: 500, req });
   }
 });
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getGenericErrorMessage } from "@/lib/api";
 import { libraryStore } from "@/lib/libraryStore";
 import { toast } from "sonner";
 import { DEPARTMENTS } from "./adminConstants";
@@ -41,7 +42,7 @@ export function AddLibraryDialog({ open, onOpenChange, onSuccess }) {
       setDescription("");
       onSuccess?.();
     } catch (err) {
-      toast.error(err.message || "Failed to add library resource");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setSubmitting(false);
     }

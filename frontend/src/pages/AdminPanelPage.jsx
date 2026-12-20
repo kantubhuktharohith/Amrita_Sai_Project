@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, getStoredToken } from "@/lib/api";
+import { api, getGenericErrorMessage, getStoredToken } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   fetchNotesWithProfiles,
@@ -141,7 +141,7 @@ const AdminPanelPage = () => {
         `Updated "${roadmap.title}" with ${generated.roadmapSteps?.length || 0} real-time skills stages (${generated.analysisMode})!`,
       );
     } catch (err) {
-      toast.error(err.message || "Failed to refresh roadmap with AI");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setRefreshingRoadmapId(null);
     }
@@ -174,7 +174,7 @@ const AdminPanelPage = () => {
       queryClient.invalidateQueries({ queryKey: ["visual-represent-items"] });
       toast.success("Visual representation deleted.");
     } catch (err) {
-      toast.error(err.message || "Failed to delete visual representation.");
+      toast.error(getGenericErrorMessage(err));
     }
   };
 
@@ -316,7 +316,7 @@ const AdminPanelPage = () => {
       await refreshSession();
     } catch (err) {
       setIsLoggingIn(false);
-      setLoginError(err.message || "Invalid admin email or password.");
+      setLoginError(getGenericErrorMessage(err));
       return;
     }
 
@@ -354,7 +354,7 @@ const AdminPanelPage = () => {
       queryClient.invalidateQueries({ queryKey: ["top-notes"] });
       toast.success("Note deleted.");
     } catch (err) {
-      toast.error(err.message || "Failed to delete.");
+      toast.error(getGenericErrorMessage(err));
     }
   };
 
@@ -365,7 +365,7 @@ const AdminPanelPage = () => {
       queryClient.invalidateQueries({ queryKey: ["exam-papers"] });
       toast.success("Exam paper deleted.");
     } catch (err) {
-      toast.error(err.message || "Failed to delete.");
+      toast.error(getGenericErrorMessage(err));
     }
   };
 
@@ -378,7 +378,7 @@ const AdminPanelPage = () => {
       queryClient.invalidateQueries({ queryKey: ["database-courses"] });
       toast.success("Course deleted successfully.");
     } catch (err) {
-      toast.error(err.message || "Failed to delete course.");
+      toast.error(getGenericErrorMessage(err));
     }
   };
 
@@ -391,7 +391,7 @@ const AdminPanelPage = () => {
       queryClient.invalidateQueries({ queryKey: ["database-roadmaps"] });
       toast.success("Roadmap deleted successfully.");
     } catch (err) {
-      toast.error(err.message || "Failed to delete roadmap.");
+      toast.error(getGenericErrorMessage(err));
     }
   };
 
@@ -404,7 +404,7 @@ const AdminPanelPage = () => {
       queryClient.invalidateQueries({ queryKey: ["database-library-items"] });
       toast.success("Library item deleted successfully.");
     } catch (err) {
-      toast.error(err.message || "Failed to delete library item.");
+      toast.error(getGenericErrorMessage(err));
     }
   };
 
@@ -417,7 +417,7 @@ const AdminPanelPage = () => {
       queryClient.invalidateQueries({ queryKey: ["student-perks"] });
       toast.success("Student perk deleted successfully.");
     } catch (err) {
-      toast.error(err.message || "Failed to delete student perk");
+      toast.error(getGenericErrorMessage(err));
     }
   };
 
@@ -428,7 +428,7 @@ const AdminPanelPage = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-student-tracking"] });
       toast.success("Student deleted successfully.");
     } catch (err) {
-      toast.error(err.message || "Failed to delete student.");
+      toast.error(getGenericErrorMessage(err));
     }
   };
 

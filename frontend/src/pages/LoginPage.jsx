@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, getGenericErrorMessage } from "@/lib/api";
 import { toast } from "sonner";
 import collegeLogo from "@/assets/college-logo.webp";
 import { useAuth } from "@/contexts/AuthContext";
@@ -57,7 +57,7 @@ const LoginPage = () => {
       toast.success("Logged in successfully!");
       navigate("/");
     } catch (err) {
-      toast.error(err.message || "Invalid email or password");
+      toast.error(getGenericErrorMessage(err));
     } finally {
       setLoading(false);
     }

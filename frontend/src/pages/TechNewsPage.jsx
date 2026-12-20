@@ -147,9 +147,9 @@ export const TechNewsPage = () => {
         {/* Loading Skeletons */}
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {[1, 2, 3, 4, 5, 6].map((idx) => (
+            {["news-sk-1", "news-sk-2", "news-sk-3", "news-sk-4", "news-sk-5", "news-sk-6"].map((sk) => (
               <div
-                key={idx}
+                key={sk}
                 className="rounded-2xl border bg-card p-4 flex flex-col gap-3 shadow-xs"
               >
                 <div className="animate-pulse rounded-md bg-muted aspect-video w-full rounded-xl" />

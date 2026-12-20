@@ -5,7 +5,7 @@ import { SEMESTERS } from "@/data/academicConstants";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
-import { api } from "@/lib/api";
+import { api, getGenericErrorMessage } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
 const UploadExamPaperPage = () => {
   const { user } = useAuth();
@@ -85,7 +85,7 @@ const UploadExamPaperPage = () => {
     } catch (err) {
       console.error("Exam paper upload error:", err);
       const error = err;
-      toast.error(error?.message || "Upload failed. Please try again.");
+      toast.error(getGenericErrorMessage(error));
     } finally {
       setUploading(false);
     }

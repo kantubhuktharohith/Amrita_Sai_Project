@@ -1,10 +1,30 @@
 import { Router } from 'express';
 import { supabase, getSupabaseClient } from '../services/supabase.js';
 import { requireAuth, requireAdmin } from '../middleware/authMiddleware.js';
+import { isUserAdmin } from '../utils/collegeEmail.js';
 import { appCache } from '../utils/cache.js';
+import {
+  GENERIC_ERROR_MESSAGE,
+  logPrivateError,
+  sendGenericError,
+} from '../utils/errorHandler.js';
 
 const router = Router();
 const EXAM_PAPERS_CACHE_TTL_MS = 60 * 1000;
+
+async function resolveOptionalCaller(req) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  const token = authHeader.slice(7).trim();
+  if (!token) return null;
+  try {
+    const { data: { user }, error } = await supabase.auth.getUser(token);
+    if (error || !user) return null;
+    return { id: user.id, email: user.email, authHeader };
+  } catch {
+    return null;
+  }
+}
 
 async function invalidateExamPaperCaches() {
   appCache.invalidatePrefix('exam-papers:');
@@ -16,6 +36,75 @@ router.get('/', async (req, res) => {
   try {
     const { department, semester, examType, year, search, userId, status, limit = 50, offset = 0, orderBy } = req.query;
 
+    const requestedStatus =
+      typeof status === 'string' && status.trim() ? status.trim() : null;
+    let effectiveStatus = 'approved';
+    let cacheBypass = false;
+
+    if (requestedStatus !== 'approved') {
+      const caller = await resolveOptionalCaller(req);
+      const isOwnQuery =
+        Boolean(caller && userId && typeof userId === 'string' && userId === caller.id);
+      const isAdmin = caller
+        ? await isUserAdmin(caller.id, caller.authHeader, caller.email)
+        : false;
+
+      if (isOwnQuery || isAdmin) {
+        effectiveStatus = requestedStatus;
+        cacheBypass = true;
+      } else if (requestedStatus && requestedStatus !== 'approved') {
+        logPrivateError(
+          'ExamPapersListForbiddenStatus',
+          { requestedStatus, userId, callerId: caller?.id || null },
+          req
+        );
+        return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      }
+    }
+
+    const fetchPapers = async () => {
+      let query = supabase
+        .from('exam_papers')
+        .select('*', { count: 'exact' });
+
+      if (orderBy === 'downloads') {
+        query = query.order('downloads', { ascending: false });
+      } else {
+        query = query.order('year', { ascending: false });
+      }
+
+      if (department && typeof department === 'string') {
+        query = query.eq('department', department);
+      }
+      if (semester && !isNaN(Number(semester))) {
+        query = query.eq('semester', Number(semester));
+      }
+      if (examType && typeof examType === 'string') {
+        query = query.eq('exam_type', examType);
+      }
+      if (year && !isNaN(Number(year))) {
+        query = query.eq('year', Number(year));
+      }
+      if (userId && typeof userId === 'string') {
+        query = query.eq('user_id', userId);
+      }
+      if (effectiveStatus) {
+        query = query.eq('status', effectiveStatus);
+      }
+      if (search && typeof search === 'string') {
+        query = query.or(`title.ilike.%${search}%,subject.ilike.%${search}%`);
+      }
+
+      const { data, error, count } = await query.range(Number(offset), Number(offset) + Number(limit) - 1);
+
+      if (error) throw error;
+
+      return {
+        count,
+        data: data || [],
+      };
+    };
+
     const cacheKey = `exam-papers:list:${JSON.stringify({
       department: department || '',
       semester: semester || '',
@@ -23,60 +112,17 @@ router.get('/', async (req, res) => {
       year: year || '',
       search: search || '',
       userId: userId || '',
-      status: status || '',
+      status: effectiveStatus || 'all',
       limit: Number(limit),
       offset: Number(offset),
       orderBy: orderBy || '',
     })}`;
 
-    const result = await appCache.getOrSet(
-      cacheKey,
-      async () => {
-        let query = supabase
-          .from('exam_papers')
-          .select('*', { count: 'exact' });
+    const result = cacheBypass
+      ? await fetchPapers()
+      : await appCache.getOrSet(cacheKey, fetchPapers, EXAM_PAPERS_CACHE_TTL_MS);
 
-        if (orderBy === 'downloads') {
-          query = query.order('downloads', { ascending: false });
-        } else {
-          query = query.order('year', { ascending: false });
-        }
-
-        if (department && typeof department === 'string') {
-          query = query.eq('department', department);
-        }
-        if (semester && !isNaN(Number(semester))) {
-          query = query.eq('semester', Number(semester));
-        }
-        if (examType && typeof examType === 'string') {
-          query = query.eq('exam_type', examType);
-        }
-        if (year && !isNaN(Number(year))) {
-          query = query.eq('year', Number(year));
-        }
-        if (userId && typeof userId === 'string') {
-          query = query.eq('user_id', userId);
-        }
-        if (status && typeof status === 'string') {
-          query = query.eq('status', status);
-        }
-        if (search && typeof search === 'string') {
-          query = query.or(`title.ilike.%${search}%,subject.ilike.%${search}%`);
-        }
-
-        const { data, error, count } = await query.range(Number(offset), Number(offset) + Number(limit) - 1);
-
-        if (error) throw error;
-
-        return {
-          count,
-          data: data || [],
-        };
-      },
-      EXAM_PAPERS_CACHE_TTL_MS
-    );
-
-    if (!userId && status !== 'pending') {
+    if (!cacheBypass && !userId && effectiveStatus === 'approved') {
       res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
     }
 
@@ -86,7 +132,7 @@ router.get('/', async (req, res) => {
       data: result.data,
     });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: 'ExamPapersListError', status: 500, req });
   }
 });
 
@@ -109,16 +155,30 @@ router.get('/:id', async (req, res) => {
     );
 
     if (!paper) {
-      return res.status(404).json({ success: false, error: 'Exam paper not found' });
+      logPrivateError('ExamPapersGetNotFound', { id }, req);
+      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
-    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+    if (paper.status !== 'approved') {
+      const caller = await resolveOptionalCaller(req);
+      const isOwner = Boolean(caller && paper.user_id === caller.id);
+      const isAdmin = caller
+        ? await isUserAdmin(caller.id, caller.authHeader, caller.email)
+        : false;
+      if (!isOwner && !isAdmin) {
+        logPrivateError('ExamPapersGetForbidden', { id, callerId: caller?.id || null }, req);
+        return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      }
+    } else {
+      res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+    }
+
     res.json({
       success: true,
       data: paper,
     });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: 'ExamPapersGetError', status: 500, req });
   }
 });
 
@@ -128,7 +188,8 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
     const { title, subject, department, semester, exam_type, year, file_url, file_name, file_type } = req.body;
 
     if (!title || !subject || !file_url) {
-      return res.status(400).json({ success: false, error: 'Title, subject, and file URL are required' });
+      logPrivateError('ExamPapersCreateValidation', { hasTitle: Boolean(title), hasSubject: Boolean(subject), hasFileUrl: Boolean(file_url) }, req);
+      return res.status(400).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     const rawType = String(file_type || 'pdf').toLowerCase();
@@ -166,8 +227,7 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
     await invalidateExamPaperCaches();
     res.json({ success: true, data });
   } catch (error) {
-    console.error('POST /api/exam-papers error:', error);
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: 'ExamPapersCreateError', status: 500, req });
   }
 });
 
@@ -184,22 +244,22 @@ router.put('/:id', requireAuth, async (req, res) => {
       .maybeSingle();
 
     if (!paper) {
-      return res.status(404).json({ success: false, error: 'Exam paper not found' });
+      logPrivateError('ExamPapersUpdateNotFound', { id }, req);
+      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     let isAdmin = false;
     if (paper.user_id !== req.user.id) {
-      const { data: role } = await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', req.user.id)
-        .eq('role', 'admin')
-        .maybeSingle();
+      isAdmin = await isUserAdmin(
+        req.user.id,
+        req.headers.authorization,
+        req.user.email
+      );
 
-      if (!role) {
-        return res.status(403).json({ success: false, error: 'Unauthorized to update this paper' });
+      if (!isAdmin) {
+        logPrivateError('ExamPapersUpdateUnauthorized', { id, userId: req.user.id }, req);
+        return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
       }
-      isAdmin = true;
     }
 
     const updates = {};
@@ -211,7 +271,8 @@ router.put('/:id', requireAuth, async (req, res) => {
     if (year !== undefined) updates.year = Number(year);
     if (status !== undefined && isAdmin) updates.status = status;
 
-    const { data, error } = await supabase
+    const client = getSupabaseClient(req.headers.authorization);
+    const { data, error } = await client
       .from('exam_papers')
       .update(updates)
       .eq('id', id)
@@ -223,7 +284,7 @@ router.put('/:id', requireAuth, async (req, res) => {
     await invalidateExamPaperCaches();
     res.json({ success: true, data });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: 'ExamPapersUpdateError', status: 500, req });
   }
 });
 
@@ -239,29 +300,31 @@ router.delete('/:id', requireAuth, async (req, res) => {
       .maybeSingle();
 
     if (!paper) {
-      return res.status(404).json({ success: false, error: 'Exam paper not found' });
+      logPrivateError('ExamPapersDeleteNotFound', { id }, req);
+      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     if (paper.user_id !== req.user.id) {
-      const { data: role } = await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', req.user.id)
-        .eq('role', 'admin')
-        .maybeSingle();
+      const isAdmin = await isUserAdmin(
+        req.user.id,
+        req.headers.authorization,
+        req.user.email
+      );
 
-      if (!role) {
-        return res.status(403).json({ success: false, error: 'Unauthorized to delete this paper' });
+      if (!isAdmin) {
+        logPrivateError('ExamPapersDeleteUnauthorized', { id, userId: req.user.id }, req);
+        return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
       }
     }
 
-    const { error } = await supabase.from('exam_papers').delete().eq('id', id);
+    const client = getSupabaseClient(req.headers.authorization);
+    const { error } = await client.from('exam_papers').delete().eq('id', id);
     if (error) throw error;
 
     await invalidateExamPaperCaches();
     res.json({ success: true, message: 'Exam paper deleted successfully' });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: 'ExamPapersDeleteError', status: 500, req });
   }
 });
 
@@ -271,12 +334,13 @@ router.post('/:id/download', async (req, res) => {
     const { id } = req.params;
     const { data: paper, error: fetchErr } = await supabase
       .from('exam_papers')
-      .select('downloads')
+      .select('downloads, status')
       .eq('id', id)
       .single();
 
-    if (fetchErr || !paper) {
-      return res.status(404).json({ success: false, error: 'Exam paper not found' });
+    if (fetchErr || !paper || paper.status !== 'approved') {
+      logPrivateError('ExamPapersDownloadNotFound', { id, fetchErr }, req);
+      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
     const newCount = (paper.downloads || 0) + 1;
@@ -290,7 +354,7 @@ router.post('/:id/download', async (req, res) => {
     await invalidateExamPaperCaches();
     res.json({ success: true, downloads: newCount });
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    return sendGenericError(res, error, { context: 'ExamPapersDownloadError', status: 500, req });
   }
 });
 

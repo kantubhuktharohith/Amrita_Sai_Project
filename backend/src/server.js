@@ -7,6 +7,11 @@ import {
   createRateLimiter,
   getTokenOrIpKey,
 } from "./middleware/securityMiddleware.js";
+import {
+  GENERIC_ERROR_MESSAGE,
+  logPrivateError,
+  sendGenericError,
+} from "./utils/errorHandler.js";
 import healthRouter from "./routes/health.js";
 import statsRouter from "./routes/stats.js";
 import authRouter from "./routes/auth.js";
@@ -54,36 +59,48 @@ app.use(
   }),
 );
 
-// Rate limiters (isolated per token for authenticated students, generous for shared campus NAT IPs)
-const apiLimiter = createRateLimiter({
-  windowMs: 15 * 60 * 1000,
-  keyGenerator: getTokenOrIpKey,
-  max: (_req, key) => (key.startsWith("token:") ? 600 : 10000),
-  message: "Too many API requests, please slow down.",
-  skip: () => !isProduction,
-});
-const authLimiter = createRateLimiter({
-  windowMs: 15 * 60 * 1000,
-  keyGenerator: (req) => {
-    const email =
-      typeof req.body?.email === "string"
-        ? req.body.email.trim().toLowerCase()
-        : "";
-    if (email) return `auth:email:${email}`;
-    return `auth:ip:${req.ip || req.socket?.remoteAddress || "unknown"}`;
-  },
-  max: (_req, key) => (key.startsWith("auth:email:") ? 25 : 1000),
-  message: "Too many authentication attempts, please try again later.",
-  skip: (req) => !isProduction || req.method === "GET",
-});
-
-app.use("/api", apiLimiter);
-app.use("/api/auth", authLimiter);
-
-// Middlewares
+// Body parsers (must run before rate limiters that inspect req.body.email)
 app.use(compression());
 app.use(express.json({ limit: "25mb" }));
 app.use(express.urlencoded({ extended: true, limit: "25mb" }));
+
+// Rate limiters (active across all environments for sign-up, login, and every API route)
+const getClientIp = (req) => req.ip || req.socket?.remoteAddress || "unknown";
+const getAuthEmailOrIpKey = (prefix) => (req) => {
+  const ip = getClientIp(req);
+  const email =
+    typeof req.body?.email === "string"
+      ? req.body.email.trim().toLowerCase()
+      : "";
+  if (email) return `${prefix}:${ip}:${email}`;
+  return `${prefix}:ip:${ip}`;
+};
+
+const apiLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  keyGenerator: getTokenOrIpKey,
+  max: (_req, key) => (key.startsWith("token:") ? 600 : 300),
+});
+const signupLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  keyGenerator: getAuthEmailOrIpKey("signup"),
+  max: 5,
+});
+const loginLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  keyGenerator: getAuthEmailOrIpKey("login"),
+  max: 10,
+});
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  keyGenerator: getAuthEmailOrIpKey("auth"),
+  max: 30,
+});
+
+app.use("/api", apiLimiter);
+app.use("/api/auth/signup", signupLimiter);
+app.use("/api/auth/login", loginLimiter);
+app.use("/api/auth", authLimiter);
 
 // Cache-Control for public read-mostly GET endpoints
 const PUBLIC_CACHE_PREFIXES = ["/api/career/categories", "/api/news"];
@@ -150,18 +167,19 @@ app.get("/", (_req, res) => {
 
 // 404 handler for unknown routes
 app.use((req, res) => {
+  logPrivateError("RouteNotFound", { method: req.method, path: req.originalUrl }, req);
   res.status(404).json({
     success: false,
-    error: `Route ${req.method} ${req.originalUrl} not found`,
+    error: GENERIC_ERROR_MESSAGE,
   });
 });
 
 // Global error handler
-app.use((err, _req, res, _next) => {
-  console.error("Unhandled server error:", err);
-  res.status(err.status || 500).json({
-    success: false,
-    error: err.message || "Internal server error",
+app.use((err, req, res, _next) => {
+  sendGenericError(res, err, {
+    context: "UnhandledServerError",
+    status: err.status || 500,
+    req,
   });
 });
 

@@ -64,9 +64,9 @@ export const BranchInterviewPrepView = () => {
                 Top Campus Recruiters for {prep.shortName}:
               </div>
               <div className="flex flex-wrap gap-2">
-                {prep.topRecruiters.map((company, idx) => (
+                {prep.topRecruiters.map((company) => (
                   <span
-                    key={idx}
+                    key={company}
                     className="inline-flex items-center rounded-full border transition-colors border-transparent text-secondary-foreground text-xs py-1 px-3 bg-muted/60 hover:bg-muted font-medium"
                   >
                     {company}
@@ -84,7 +84,7 @@ export const BranchInterviewPrepView = () => {
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {prep.selectionRounds.map((r, idx) => (
                 <div
-                  key={idx}
+                  key={r.round}
                   className="rounded-xl border bg-card p-4 shadow-card hover:border-primary/40 transition-all flex flex-col justify-between"
                 >
                   <div>
@@ -109,17 +109,17 @@ export const BranchInterviewPrepView = () => {
               Technical Assessment & Core Topics to Revise
             </h4>
             <div className="grid gap-4 md:grid-cols-2">
-              {prep.technicalTopics.map((sec, idx) => (
+              {prep.technicalTopics.map((sec) => (
                 <div
-                  key={idx}
+                  key={sec.title}
                   className="rounded-xl border bg-card p-5 shadow-card space-y-3"
                 >
                   <h5 className="font-bold text-sm text-foreground flex items-center gap-2 border-b pb-2">
                     {sec.title}
                   </h5>
                   <ul className="space-y-2 text-xs text-muted-foreground">
-                    {sec.items.map((item, itemIdx) => (
-                      <li key={itemIdx} className="flex items-start gap-2">
+                    {sec.items.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
                         <span className="text-primary font-bold mt-0.5">•</span>
                         <span>{item}</span>
                       </li>
@@ -138,7 +138,7 @@ export const BranchInterviewPrepView = () => {
             <div className="space-y-3">
               {prep.frequentQuestions.map((q, idx) => (
                 <div
-                  key={idx}
+                  key={q.question}
                   className="rounded-xl border bg-card p-4 sm:p-5 shadow-card hover:border-primary/40 transition-all"
                 >
                   <div className="flex items-start gap-3">

@@ -496,3 +496,39 @@ CREATE POLICY "Admins can manage students directory"
       WHERE ur.user_id = auth.uid() AND ur.role = 'admin'
     )
   );
+
+-- ============================================================
+-- MOCK LAB VIVA QUESTION BANK (up to 50 admin-dumped questions)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.viva_questions (
+  id TEXT PRIMARY KEY,
+  branch TEXT NOT NULL DEFAULT 'General / All Branches',
+  subject TEXT NOT NULL DEFAULT 'General Lab Viva',
+  difficulty TEXT NOT NULL DEFAULT 'Basic',
+  question TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  tip TEXT DEFAULT '',
+  created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.viva_questions ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Viva questions are viewable by everyone" ON public.viva_questions;
+CREATE POLICY "Viva questions are viewable by everyone"
+  ON public.viva_questions FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Admins can manage viva questions" ON public.viva_questions;
+CREATE POLICY "Admins can manage viva questions"
+  ON public.viva_questions FOR ALL
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.user_roles ur
+      WHERE ur.user_id = auth.uid() AND ur.role = 'admin'
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.user_roles ur
+      WHERE ur.user_id = auth.uid() AND ur.role = 'admin'
+    )
+  );

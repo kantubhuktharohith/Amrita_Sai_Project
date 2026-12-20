@@ -330,6 +330,42 @@ export const api = {
       request(`/visual-represent/${id}`, { method: "DELETE" }),
   },
 
+  // Mock Lab Viva Question Bank API (50-question dump, 5-question random sessions)
+  viva: {
+    list: (params = {}) => {
+      const query = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== "" && v !== "All") {
+          query.append(k, v);
+        }
+      });
+      const q = query.toString();
+      return request(`/viva${q ? `?${q}` : ""}`);
+    },
+    getSession: (params = {}) => {
+      const query = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== "" && v !== "All") {
+          query.append(k, v);
+        }
+      });
+      const q = query.toString();
+      return request(`/viva/session${q ? `?${q}` : ""}`);
+    },
+    create: (data) =>
+      request("/viva", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    bulkDump: ({ questions, replace = false }) =>
+      request("/viva/bulk", {
+        method: "POST",
+        body: JSON.stringify({ questions, replace }),
+      }),
+    delete: (id) => request(`/viva/${id}`, { method: "DELETE" }),
+    clearAll: () => request("/viva", { method: "DELETE" }),
+  },
+
   // Career & Roadmaps API
   career: {
     getCategories: () => request("/career/categories"),

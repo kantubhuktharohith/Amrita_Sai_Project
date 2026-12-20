@@ -10,7 +10,6 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Software & IT");
   const [skills, setSkills] = useState("");
-  const [summary, setSummary] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
   const [generatedData, setGeneratedData] = useState(null);
 
@@ -24,7 +23,6 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
     if (Array.isArray(data.primarySkills) && data.primarySkills.length > 0) {
       setSkills(data.primarySkills.join(", "));
     }
-    if (data.summary) setSummary(data.summary);
   };
 
   const runRealtimeAiGeneration = async () => {
@@ -91,7 +89,6 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
         title: resolvedTitle,
         category: activeGenerated?.category || category,
         summary:
-          summary.trim() ||
           activeGenerated?.summary ||
           `Step-by-step career and skills roadmap for aspiring ${resolvedTitle}.`,
         coreSkills:
@@ -117,7 +114,6 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
       setAiFocusArea("");
       setTitle("");
       setSkills("");
-      setSummary("");
       setGeneratedData(null);
       onSuccess?.();
     } catch (err) {
@@ -258,16 +254,6 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
               placeholder="Docker, Kubernetes, AWS, Terraform, CI/CD, Linux"
               value={skills}
               onChange={(e) => setSkills(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1">
-            <label className="leading-none text-xs font-medium">Role Summary</label>
-            <textarea
-              className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="Describe what an engineer in this role builds..."
-              value={summary}
-              onChange={(e) => setSummary(e.target.value)}
-              rows={2}
             />
           </div>
           <div className="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 mt-4">

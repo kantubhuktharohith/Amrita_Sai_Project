@@ -1,6 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation, matchPath } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -134,14 +134,61 @@ const RequireAuth = () => {
   return <Outlet />;
 };
 
+const KNOWN_ROUTES = [
+  "/",
+  "/login",
+  "/signup",
+  "/auth/callback",
+  { path: "/admin", caseSensitive: true },
+  { path: "/admin/students/:studentId", caseSensitive: true },
+  "/academics",
+  "/resources",
+  "/ai-tools",
+  "/browse",
+  "/techment-class",
+  "/guided-labs",
+  "/virtual-labs",
+  "/visual-represent",
+  "/technical-bodies",
+  "/library",
+  "/exam-papers",
+  "/courses",
+  "/watch/:id",
+  "/analysis",
+  "/upload",
+  "/upload-exam-paper",
+  "/note/:id",
+  "/exam-paper/:id",
+  "/view/:type/:id",
+  "/my-uploads",
+  "/profile",
+  "/profile/:userId",
+  "/roadmaps",
+  "/roadmap/:id",
+  "/interview-prep",
+  "/mock-interview",
+  "/mock-interview/session",
+  "/mock-viva",
+  "/resume-builder",
+  "/student-perks",
+  "/tech-jobs",
+  "/live-news",
+  "/tech-news",
+];
+
 const AppContent = () => {
   const location = useLocation();
-  const isAdminRoute = location.pathname.startsWith("/admin");
+  const isKnownRoute = KNOWN_ROUTES.some((route) =>
+    matchPath(route, location.pathname)
+  );
+  const isAdminRoute =
+    location.pathname === "/admin" || location.pathname.startsWith("/admin/");
   const isAuthRoute =
     location.pathname === "/login" ||
     location.pathname === "/signup" ||
     location.pathname === "/auth/callback";
   const hideShell =
+    !isKnownRoute ||
     isAdminRoute ||
     isAuthRoute ||
     location.pathname.startsWith("/view/") ||
@@ -211,7 +258,7 @@ const AppContent = () => {
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/signup" element={<Navigate to="/login" replace />} />
                 <Route path="/auth/callback" element={<Navigate to="/login" replace />} />
-                <Route path="/admin" element={<AdminPanelPage />} />
+                <Route path="/admin" caseSensitive element={<AdminPanelPage />} />
 
                 <Route element={<RequireAuth />}>
                   <Route path="/" element={<HomePage />} />
@@ -248,7 +295,7 @@ const AppContent = () => {
                   <Route path="/tech-jobs" element={<TechJobsPage />} />
                   <Route path="/live-news" element={<TechNewsPage />} />
                   <Route path="/tech-news" element={<Navigate to="/live-news" replace />} />
-                  <Route path="/admin/students/:studentId" element={<AdminStudentDetailPage />} />
+                  <Route path="/admin/students/:studentId" caseSensitive element={<AdminStudentDetailPage />} />
                 </Route>
 
                 <Route path="*" element={<NotFound />} />

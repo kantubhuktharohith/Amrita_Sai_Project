@@ -27,10 +27,6 @@ export const CareerPathCard = ({ career, onSelect }) => {
         <h3 className="font-display font-semibold text-lg text-foreground group-hover:text-primary transition-colors duration-200 leading-snug">
           {career.title}
         </h3>
-
-        <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 leading-relaxed">
-          {career.summary}
-        </p>
       </div>
 
       <div className="mt-5 pt-3 border-t border-border/60 flex items-center justify-between text-xs text-primary font-semibold">

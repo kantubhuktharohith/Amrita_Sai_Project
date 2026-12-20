@@ -13,7 +13,6 @@ import {
   Clock,
   BookOpen,
   GraduationCap,
-  Sparkles,
   Play,
   Bot,
   ArrowRight,
@@ -659,7 +658,6 @@ const AnalysisPage = () => {
           <div className="rounded-2xl border border-emerald-200/70 dark:border-emerald-800/40 bg-emerald-50/60 dark:bg-emerald-950/20 p-5 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
-                <Sparkles className="h-3.5 w-3.5" />
                 Course Milestones
               </span>
               <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">

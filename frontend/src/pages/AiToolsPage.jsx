@@ -5,7 +5,7 @@ import {
   Bot,
   ScrollText,
   FileSearch,
-  Sparkles,
+  LayoutGrid,
   ArrowRight,
   ArrowLeft,
 } from "lucide-react";
@@ -15,7 +15,7 @@ const MockInterviewPage = lazy(() => import("@/pages/MockInterviewPage"));
 const ResumeBuilderPage = lazy(() => import("@/pages/ResumeBuilderPage"));
 
 const TABS = [
-  { id: "overview", label: "All AI Tools", icon: Sparkles },
+  { id: "overview", label: "All AI Tools", icon: LayoutGrid },
   { id: "mock-viva", label: "Mock Lab Viva", icon: Mic },
   { id: "mock-interview", label: "Mock Interview", icon: Bot },
   { id: "resume-builder", label: "Resume Builder", icon: ScrollText },

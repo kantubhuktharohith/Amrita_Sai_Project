@@ -35,7 +35,6 @@ import {
   Compass,
   Library,
   ExternalLink,
-  Sparkles,
   RefreshCw,
   Search,
   X,
@@ -826,7 +825,7 @@ const AdminPanelPage = () => {
                   onClick={() => setIsAddRoadmapOpen(true)}
                   className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5 text-xs bg-hero-gradient text-white"
                 >
-                  <Sparkles className="h-3.5 w-3.5" /> AI Generate Roadmap
+                  AI Generate Roadmap
                 </button>
               </div>
             </div>
@@ -866,7 +865,6 @@ const AdminPanelPage = () => {
                         {Array.isArray(r.roadmapSteps) &&
                         r.roadmapSteps.length > 0 ? (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                            <Sparkles className="h-3 w-3" />{" "}
                             {r.roadmapSteps.length} Steps
                           </span>
                         ) : (

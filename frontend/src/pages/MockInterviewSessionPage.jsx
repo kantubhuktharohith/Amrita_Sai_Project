@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { saveInterviewSession, formatInterviewDuration } from "@/lib/mockInterviewHistory";
 import { loadActiveInterviewSession, saveActiveInterviewSession, clearActiveInterviewSession } from "@/lib/mockInterviewSessionStore";
 import { recordDailyActivity } from "@/lib/dailyStreak";
-import { Bot, Sparkles, ArrowLeft, RotateCcw, Lightbulb, Mic, MicOff, Volume2, VolumeX, Award, Loader2, Send, SkipForward, Clock, Video, VideoOff, User, Code2, PhoneOff, MessageSquare, Radio } from "lucide-react";
+import { Bot, ArrowLeft, RotateCcw, Lightbulb, Mic, MicOff, Volume2, VolumeX, Award, Loader2, Send, SkipForward, Clock, Video, VideoOff, User, Code2, PhoneOff, MessageSquare, Radio } from "lucide-react";
 import { toast } from "sonner";
 
 const CODE_LANGUAGES = [
@@ -923,7 +923,6 @@ const MockInterviewSessionPage = () => {
                                       }
                                       className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400"
                                     >
-                                      <Sparkles className="h-3 w-3" />
                                       Score: {msg.evaluation.score}/10 •{" "}
                                       {isFeedbackOpen ? "Hide" : "Coach Tips"}
                                     </button>
@@ -1158,7 +1157,7 @@ const MockInterviewSessionPage = () => {
                                 : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
                             }`}
                           >
-                            <Sparkles className="h-3.5 w-3.5" /> Coach
+                            Coach
                           </button>
                         </div>
 

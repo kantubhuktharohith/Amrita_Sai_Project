@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { getUserProfile, saveUserProfile } from "@/lib/profileService";
-import { Loader2, User, Mail, Building, GraduationCap, Save, Camera, LogOut, Github, Linkedin, Twitter, Globe, ExternalLink, Sparkles, ArrowLeft, Settings, ShieldCheck, Share2 } from "lucide-react";
+import { Loader2, User, Mail, Building, GraduationCap, Save, Camera, LogOut, Github, Linkedin, Twitter, Globe, ExternalLink, ArrowLeft, Settings, ShieldCheck, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { DEPARTMENTS } from "@/data/academicConstants";
 const ProfilePage = () => {
@@ -376,7 +376,7 @@ const ProfilePage = () => {
               {/* Skills */}
               <div className="space-y-2">
                 <label htmlFor="skills" className="leading-none flex items-center gap-1.5 text-xs font-semibold">
-                  <Sparkles className="h-3.5 w-3.5 text-primary"/> Skills & Tech Stack (comma separated)
+                  Skills & Tech Stack (comma separated)
                 </label>
                 <input id="skills" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" value={skillsInput} onChange={(e) => setSkillsInput(e.target.value)} placeholder="e.g. Java, Python, React, Spring Boot, DSA, Machine Learning"/>
               </div>

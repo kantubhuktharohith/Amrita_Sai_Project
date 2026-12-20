@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { analyzeResume } from "@/lib/resumeAnalyzer";
-import { CheckCircle2, AlertTriangle, Sparkles, Target, FileSearch, PenLine, Upload, TrendingUp } from "lucide-react";
+import { CheckCircle2, AlertTriangle, Target, FileSearch, PenLine, Upload, TrendingUp } from "lucide-react";
 
 const ResumeAnalyzerPanel = ({ resume, onSwitchToBuilder, onTriggerUpload }) => {
   const [jobDescription, setJobDescription] = useState("");
@@ -187,7 +187,6 @@ const ResumeAnalyzerPanel = ({ resume, onSwitchToBuilder, onTriggerUpload }) => 
                   : "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5 mr-1" />
               JD Match: {analysis.jdMatch.percent}%
             </span>
           )}

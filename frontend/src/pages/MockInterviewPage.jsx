@@ -5,7 +5,7 @@ import { api, getGenericErrorMessage } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { getInterviewHistory, deleteInterviewSession, formatInterviewDuration } from "@/lib/mockInterviewHistory";
 import { saveActiveInterviewSession } from "@/lib/mockInterviewSessionStore";
-import { Upload, Sparkles, ArrowLeft, RotateCcw, Loader2, X, History, Trash2, Eye } from "lucide-react";
+import { Upload, ArrowLeft, RotateCcw, Loader2, X, History, Trash2, Eye } from "lucide-react";
 import { toast } from "sonner";
 
 if (typeof window !== "undefined") {
@@ -473,10 +473,7 @@ const MockInterviewPage = () => {
                               Detecting roles...
                             </>
                           ) : (
-                            <>
-                              <Sparkles className="h-3 w-3" />
-                              Detect from resume
-                            </>
+                            "Detect from resume"
                           )}
                         </button>
                       )}
@@ -613,10 +610,7 @@ const MockInterviewPage = () => {
                       Analyzing Resume & Preparing...
                     </>
                   ) : (
-                    <>
-                      <Sparkles className="h-4 w-4" />
-                      Start AI Mock Interview
-                    </>
+                    "Start AI Mock Interview"
                   )}
                 </button>
               </div>

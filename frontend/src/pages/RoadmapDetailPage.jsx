@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import RoadmapShFlowchart, { resolveRoadmapSteps } from "@/components/RoadmapShFlowchart";
-import { ArrowLeft, Briefcase, Building2, TrendingUp, BookOpen, Share2, Compass, Loader2, ChevronRight, Image as ImageIcon, CheckCircle2, Wrench, Sparkles, ExternalLink, Download } from "lucide-react";
+import { ArrowLeft, Briefcase, Building2, TrendingUp, BookOpen, Share2, Compass, Loader2, ChevronRight, Image as ImageIcon, CheckCircle2, Wrench, ExternalLink, Download } from "lucide-react";
 import { toast } from "sonner";
 
 const RoadmapDetailPage = () => {
@@ -131,7 +131,6 @@ const RoadmapDetailPage = () => {
                       : "hover:bg-accent hover:text-accent-foreground"
                   }`}
                 >
-                  <Sparkles className="h-3.5 w-3.5 text-primary" />
                   <span className="hidden sm:inline">Flowchart</span>
                 </button>
                 <button
@@ -246,7 +245,7 @@ const RoadmapDetailPage = () => {
                     onClick={() => setViewMode("flowchart")}
                     className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-7 px-3"
                   >
-                    <Sparkles className="h-3.5 w-3.5 text-primary" /> Back to Interactive Flowchart
+                    Back to Interactive Flowchart
                   </button>
                   <a
                     href={validImageUrl}

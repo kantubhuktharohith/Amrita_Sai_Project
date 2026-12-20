@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Check, RotateCcw, BookOpen, HelpCircle, Sparkles, Image as ImageIcon, ExternalLink, Layers, X } from "lucide-react";
+import { Check, RotateCcw, BookOpen, HelpCircle, Image as ImageIcon, ExternalLink, Layers, X } from "lucide-react";
 
 /**
  * Converts legacy mind-map / skills fields into ordered roadmapSteps
@@ -561,7 +561,6 @@ export const RoadmapShFlowchart = ({
           {/* Center Title Badge on Canvas */}
           <div className="self-center text-center py-2">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-blue-600 dark:text-blue-400 font-bold mb-1">
-              <Sparkles className="h-3.5 w-3.5" />
               {career?.category || "Career Roadmap"}
             </div>
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">

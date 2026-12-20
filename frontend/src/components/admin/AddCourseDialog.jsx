@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { coursesStore } from "@/lib/coursesStore";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { DEPARTMENTS } from "./adminConstants";
 
@@ -166,10 +166,7 @@ export function AddCourseDialog({ open, onOpenChange, onSuccess }) {
                     Generating...
                   </>
                 ) : (
-                  <>
-                    <Sparkles className="h-3 w-3" />
-                    Generate Modules (AI)
-                  </>
+                  "Generate Modules (AI)"
                 )}
               </button>
             </div>

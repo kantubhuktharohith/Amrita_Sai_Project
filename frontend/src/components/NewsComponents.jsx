@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Zap ,ChevronRight ,ChevronLeft ,ExternalLink ,Bookmark ,Share2 ,Flame ,Clock ,Heart ,Sparkles ,Lightbulb ,CheckCircle2 ,HelpCircle ,User ,Newspaper } from "lucide-react";
+import { Zap ,ChevronRight ,ChevronLeft ,ExternalLink ,Bookmark ,Share2 ,Flame ,Clock ,Heart ,Lightbulb ,CheckCircle2 ,HelpCircle ,User ,Newspaper } from "lucide-react";
 import { toast } from "sonner";
 import { toggleBookmarkNews, toggleLikeNews } from "@/data/techNewsData";
 
@@ -263,7 +263,6 @@ export const TechNewsCard = ({
 
           {/* Student Career Highlight Callout Banner */}
           <div className="rounded-xl border border-primary/20 bg-primary/5 p-2 sm:p-2.5 text-[11px] flex items-start gap-2 mb-1">
-            <Sparkles className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
             <div className="min-w-0">
               <span className="font-semibold text-primary">Student Impact: </span>
               <span className="text-muted-foreground line-clamp-1">
@@ -556,7 +555,7 @@ export const TechNewsDetailModal = ({
           {fullContentParagraphs.length > 0 && (
             <div className="space-y-3.5 text-sm sm:text-base leading-relaxed text-foreground/85">
               <h3 className="font-display font-semibold text-base sm:text-lg text-foreground flex items-center gap-2 pt-2 border-t">
-                <Sparkles className="h-4 w-4 text-primary" /> Full Story &
+                Full Story &
                 Industry Analysis
               </h3>
 

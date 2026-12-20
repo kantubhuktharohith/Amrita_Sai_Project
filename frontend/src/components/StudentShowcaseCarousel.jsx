@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 const SHOWCASE_SLIDES = [
   {
@@ -56,7 +56,6 @@ const StudentShowcaseCarousel = () => {
       <div className="px-4 sm:px-6 pb-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 flex-wrap">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-            <Sparkles className="h-3 w-3" aria-hidden="true" />
             <span>BUILT FOR STUDENTS</span>
           </span>
           <h2 className="font-display text-base sm:text-lg font-semibold text-foreground tracking-tight">

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { roadmapsStore } from "@/lib/roadmapsStore";
-import { CheckCircle2, Cpu, Loader2, Sparkles } from "lucide-react";
+import { CheckCircle2, Cpu, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
@@ -140,7 +140,7 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
       >
         <div className="flex flex-col space-y-1.5 text-center sm:text-left">
           <h2 className="text-lg font-semibold leading-none tracking-tight flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" /> Generate & Publish Career Roadmap
+            Generate & Publish Career Roadmap
           </h2>
           <p className="text-sm text-muted-foreground">
             Generate real-time industry skills and stages using AI.
@@ -171,10 +171,8 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
                 onClick={runRealtimeAiGeneration}
                 className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 shrink-0 text-xs gap-1.5 bg-hero-gradient text-white"
               >
-                {analyzing ? (
+                {analyzing && (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Sparkles className="h-3.5 w-3.5" />
                 )}
                 {analyzing ? "Generating..." : "Generate"}
               </button>

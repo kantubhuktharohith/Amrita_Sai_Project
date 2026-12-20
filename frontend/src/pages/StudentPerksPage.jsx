@@ -5,13 +5,9 @@ import {
   Award,
   Bookmark,
   CheckCircle2,
-  Cloud,
-  Code2,
   ExternalLink,
   Mail,
-  Palette,
   Search,
-  Sparkles,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -23,13 +19,6 @@ const CATEGORIES = [
   { id: "cloud", label: "Cloud & Hosting" },
   { id: "design", label: "Design & Productivity" },
 ];
-
-const CATEGORY_ICONS = {
-  ai: Sparkles,
-  dev: Code2,
-  cloud: Cloud,
-  design: Palette,
-};
 
 const StudentPerksPage = () => {
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -101,7 +90,6 @@ const StudentPerksPage = () => {
       {filteredPerks.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredPerks.map((perk) => {
-            const Icon = CATEGORY_ICONS[perk.category] || Sparkles;
             const isSaved = savedIds.includes(perk.id);
             return (
               <div
@@ -110,18 +98,13 @@ const StudentPerksPage = () => {
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/40">
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </div>
-                      <div>
-                        <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors border-transparent bg-secondary text-secondary-foreground text-[10px] font-semibold">
-                          {perk.badge}
-                        </span>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">
-                          {perk.provider}
-                        </p>
-                      </div>
+                    <div>
+                      <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors border-transparent bg-secondary text-secondary-foreground text-[10px] font-semibold">
+                        {perk.badge}
+                      </span>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">
+                        {perk.provider}
+                      </p>
                     </div>
 
                     <button
@@ -177,7 +160,7 @@ const StudentPerksPage = () => {
         </div>
       ) : (
         <div className="text-center py-14 px-4 rounded-2xl border bg-card/50">
-          <Sparkles className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
+          <Award className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
           <h3 className="text-sm font-semibold text-foreground">
             No matching student perks found
           </h3>

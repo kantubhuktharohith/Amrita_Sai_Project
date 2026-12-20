@@ -57,7 +57,7 @@ const AdminStudentDetailPage = () => {
           </button>
           <div className="flex items-center gap-2">
             <Shield className="h-4 w-4 text-primary" />
-            <h1 className="font-display text-xl font-bold">
+            <h1 className="font-display text-xl font-semibold">
               Student Profile &amp; Performance Tracking
             </h1>
           </div>

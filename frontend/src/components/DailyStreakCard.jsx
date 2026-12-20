@@ -31,7 +31,7 @@ const DailyStreakCard = ({ userId, interviewHistory = [] }) => {
     <div className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-display text-lg font-bold text-foreground flex items-center gap-2">
+          <h2 className="font-display text-lg font-semibold text-foreground flex items-center gap-2">
             <Flame className="h-4 w-4 text-emerald-500" /> Daily Study Streak
           </h2>
           <p className="text-xs text-muted-foreground">

@@ -78,7 +78,7 @@ export const BranchInterviewPrepView = () => {
 
           {/* Recruitment Process & Selection Rounds */}
           <div>
-            <h4 className="text-base font-bold font-display text-foreground mb-3 flex items-center gap-2">
+            <h4 className="text-base font-semibold font-display text-foreground mb-3 flex items-center gap-2">
               Standard Recruitment Process Stages
             </h4>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -105,7 +105,7 @@ export const BranchInterviewPrepView = () => {
 
           {/* Technical Core Topics Checklist */}
           <div>
-            <h4 className="text-base font-bold font-display text-foreground mb-3 flex items-center gap-2">
+            <h4 className="text-base font-semibold font-display text-foreground mb-3 flex items-center gap-2">
               Technical Assessment & Core Topics to Revise
             </h4>
             <div className="grid gap-4 md:grid-cols-2">
@@ -114,7 +114,7 @@ export const BranchInterviewPrepView = () => {
                   key={sec.title}
                   className="rounded-xl border bg-card p-5 shadow-card space-y-3"
                 >
-                  <h5 className="font-bold text-sm text-foreground flex items-center gap-2 border-b pb-2">
+                  <h5 className="font-semibold text-sm text-foreground flex items-center gap-2 border-b pb-2">
                     {sec.title}
                   </h5>
                   <ul className="space-y-2 text-xs text-muted-foreground">
@@ -132,7 +132,7 @@ export const BranchInterviewPrepView = () => {
 
           {/* Frequently Asked Technical Interview Questions */}
           <div>
-            <h4 className="text-base font-bold font-display text-foreground mb-3 flex items-center gap-2">
+            <h4 className="text-base font-semibold font-display text-foreground mb-3 flex items-center gap-2">
               Frequently Asked Technical Interview Questions
             </h4>
             <div className="space-y-3">

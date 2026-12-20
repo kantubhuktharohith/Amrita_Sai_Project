@@ -237,7 +237,7 @@ const AnalysisPage = () => {
         className="rounded-2xl border border-border/80 bg-card p-6 md:p-8 shadow-xs relative overflow-hidden animate-fade-in"
       >
         <div className="relative z-10 max-w-2xl space-y-2">
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
             Welcome back, {studentName}
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed">
@@ -316,7 +316,7 @@ const AnalysisPage = () => {
           <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-display text-lg font-bold text-foreground">
+                <h2 className="font-display text-lg font-semibold text-foreground">
                   Courses in Progress
                 </h2>
                 <p className="text-xs text-muted-foreground">
@@ -342,7 +342,7 @@ const AnalysisPage = () => {
                             {formatStudyHours(c.progress.studySeconds)}
                           </span>
                         </div>
-                        <h3 className="text-sm font-bold text-foreground truncate">
+                        <h3 className="text-sm font-semibold text-foreground truncate">
                           {c.title}
                         </h3>
                         <p className="text-[11px] text-muted-foreground">
@@ -398,7 +398,7 @@ const AnalysisPage = () => {
           >
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-lg font-bold text-foreground flex items-center gap-2">
+                <h2 className="font-display text-lg font-semibold text-foreground flex items-center gap-2">
                   <BarChart3 className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                   Study Time by Course
                 </h2>
@@ -450,7 +450,7 @@ const AnalysisPage = () => {
           <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-lg font-bold text-foreground flex items-center gap-2">
+                <h2 className="font-display text-lg font-semibold text-foreground flex items-center gap-2">
                   <TrendingUp className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                   Mock Interview Analysis
                 </h2>
@@ -546,7 +546,7 @@ const AnalysisPage = () => {
           <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-display text-base font-bold text-foreground">
+                <h3 className="font-display text-base font-semibold text-foreground">
                   Recommended Courses
                 </h3>
                 <p className="text-xs text-muted-foreground">
@@ -579,7 +579,7 @@ const AnalysisPage = () => {
                           </span>
                         )}
                       </div>
-                      <h4 className="text-xs font-bold text-foreground truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                      <h4 className="text-xs font-semibold text-foreground truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                         {course.title}
                       </h4>
                       <p className="text-[11px] text-muted-foreground truncate">
@@ -614,7 +614,7 @@ const AnalysisPage = () => {
           <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-3.5">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-display text-base font-bold text-foreground">
+                <h3 className="font-display text-base font-semibold text-foreground">
                   Placement &amp; Study Readiness
                 </h3>
                 <p className="text-xs text-muted-foreground">
@@ -666,7 +666,7 @@ const AnalysisPage = () => {
                 {enrolledCourses.length} / {allCourses.length} Enrolled
               </span>
             </div>
-            <h4 className="text-sm font-bold text-foreground">
+            <h4 className="text-sm font-semibold text-foreground">
               {enrolledCourses.length > 0
                 ? `${formatStudyHours(totalStudySeconds)} Studied`
                 : "No Active Courses"}

@@ -51,7 +51,7 @@ const MyUploadsPage = () => {
     return (<div className="container py-8">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold mb-1">My Uploads</h1>
+          <h1 className="font-display text-2xl font-semibold mb-1">My Uploads</h1>
           <p className="text-sm text-muted-foreground">
             Manage and edit your uploaded notes and exam papers
           </p>
@@ -165,7 +165,7 @@ const MyUploadsPage = () => {
 
       {deleteTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur p-4"
           onClick={() => setDeleteTarget(null)}
         >
           <div

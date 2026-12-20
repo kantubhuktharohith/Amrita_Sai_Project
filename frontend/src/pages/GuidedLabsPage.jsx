@@ -320,7 +320,7 @@ const GuidedLabsPage = () => {
       {selectedLabId === "all" || !activeLab ? (
         <div className="container mx-auto max-w-6xl px-4 py-8 sm:py-10">
           <div className="mb-7">
-            <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
               Guided Labs
             </h1>
             <div className="mt-1.5 h-1 w-10 rounded-full bg-indigo-600 dark:bg-indigo-400" />
@@ -345,7 +345,7 @@ const GuidedLabsPage = () => {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-foreground leading-snug">
+                  <h2 className="font-display text-lg sm:text-xl font-semibold text-slate-900 dark:text-foreground leading-snug">
                     {title}
                   </h2>
                   <p className="mt-1.5 text-sm text-slate-600 dark:text-muted-foreground leading-relaxed">
@@ -364,7 +364,7 @@ const GuidedLabsPage = () => {
         <>
           <div className="border-b border-border bg-card/50">
             <div className="container mx-auto max-w-7xl px-4 py-3.5">
-              <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+              <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
                 Guided Labs — {activeLab.title}
               </h1>
             </div>
@@ -395,7 +395,7 @@ const GuidedLabsPage = () => {
                         {activeLab.level}
                       </span>
                     </div>
-                    <h2 className="font-display text-2xl font-bold text-foreground mt-1">
+                    <h2 className="font-display text-2xl font-semibold text-foreground mt-1">
                       {activeLab.title}
                     </h2>
                   </div>

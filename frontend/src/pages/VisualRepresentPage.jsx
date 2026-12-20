@@ -90,7 +90,7 @@ const VisualCard = ({ item }) => {
 
       {/* Card Body */}
       <div className="p-4">
-        <h2 className="font-display text-base font-bold text-foreground leading-snug truncate group-hover:text-primary transition-colors">
+        <h2 className="font-display text-base font-semibold text-foreground leading-snug truncate group-hover:text-primary transition-colors">
           {item.title}
         </h2>
       </div>
@@ -128,7 +128,7 @@ const VisualRepresentPage = () => {
             <Presentation className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
               Visual Represent
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -167,7 +167,7 @@ const VisualRepresentPage = () => {
             className="h-9 w-9 text-muted-foreground mx-auto mb-3"
             aria-hidden="true"
           />
-          <h2 className="font-display text-lg font-bold text-foreground">
+          <h2 className="font-display text-lg font-semibold text-foreground">
             No Visual Representations Found
           </h2>
           <p className="text-sm text-muted-foreground mt-1.5">

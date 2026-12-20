@@ -147,7 +147,7 @@ export const StudentProfileTrackingCard = ({ student }) => {
               </div>
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="tracking-tight text-xl font-bold">
+                  <h3 className="tracking-tight text-xl font-semibold">
                     {student.full_name || "Student Member"}
                   </h3>
                   {student.roll_number && (
@@ -300,7 +300,7 @@ export const StudentProfileTrackingCard = ({ student }) => {
             <div className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-primary" />
               <div>
-                <h3 className="tracking-tight text-base font-bold">
+                <h3 className="tracking-tight text-base font-semibold">
                   Student Performance & Complete Tracking
                 </h3>
                 <p className="text-xs text-muted-foreground">

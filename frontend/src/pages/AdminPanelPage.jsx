@@ -442,7 +442,7 @@ const AdminPanelPage = () => {
               <div className="mx-auto w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
                 <Lock className="h-7 w-7 text-primary" />
               </div>
-              <h2 className="text-xl font-bold tracking-tight text-foreground">
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
                 Admin Login
               </h2>
               <p className="text-xs text-muted-foreground">
@@ -549,7 +549,7 @@ const AdminPanelPage = () => {
             <Shield className="h-7 w-7" />
           </div>
           <div>
-            <h1 className="font-display text-2xl font-bold">
+            <h1 className="font-display text-2xl font-semibold">
               Admin Management Hub
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -1532,7 +1532,7 @@ const AdminPanelPage = () => {
 
       {deleteConfirm && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur p-4"
           onClick={() => setDeleteConfirm(null)}
         >
           <div

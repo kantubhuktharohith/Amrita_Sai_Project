@@ -7,8 +7,7 @@ import {
   Lightbulb,
   Mic,
   Bot,
-  ChevronDown,
-  ChevronUp,
+  ChevronRight,
 } from "lucide-react";
 import { BRANCH_PILLS } from "@/data/academicConstants";
 import { VIVA_SUBJECTS_BY_BRANCH } from "@/data/vivaData";
@@ -86,7 +85,7 @@ const MockVivaPage = () => {
             <Mic className="h-3.5 w-3.5" />
             <span>Lab &amp; Project Viva Prep</span>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
             Mock Viva Questions
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
@@ -182,7 +181,7 @@ const MockVivaPage = () => {
         <div className="space-y-6">
           {filteredGroups.map((group) => (
             <section key={group.subject} className="space-y-3">
-              <h2 className="font-display text-lg font-bold text-foreground">
+              <h2 className="font-display text-lg font-semibold text-foreground">
                 {group.subject}
               </h2>
 
@@ -217,17 +216,14 @@ const MockVivaPage = () => {
                         <button
                           type="button"
                           onClick={() => toggleReveal(item.id)}
-                          className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 px-3 shrink-0"
+                          className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md text-xs font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 px-3 shrink-0"
                         >
-                          {isOpen ? (
-                            <>
-                              Hide <ChevronUp className="h-3.5 w-3.5" />
-                            </>
-                          ) : (
-                            <>
-                              Answer <ChevronDown className="h-3.5 w-3.5" />
-                            </>
-                          )}
+                          <span>{isOpen ? "Hide" : "Answer"}</span>
+                          <ChevronRight
+                            className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                              isOpen ? "rotate-90" : ""
+                            }`}
+                          />
                         </button>
                       </div>
 

@@ -147,14 +147,14 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
             <Link
               key={item.to}
               to={item.to}
-              className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${
+              className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
                 active
                   ? "bg-primary text-primary-foreground font-semibold shadow-xs"
                   : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
               }`}
             >
               <Icon
-                className={`h-4.5 w-4.5 shrink-0 transition-colors ${
+                className={`h-4.5 w-4.5 shrink-0 transition-colors duration-200 ${
                   active
                     ? "text-primary-foreground"
                     : "text-muted-foreground group-hover:text-foreground"
@@ -179,14 +179,14 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
                   <Link
                     key={item.to}
                     to={item.to}
-                    className={`group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all ${
+                    className={`group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200 ${
                       active
                         ? "bg-primary text-primary-foreground font-semibold shadow-xs"
                         : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
                     }`}
                   >
                     <Icon
-                      className={`h-4.5 w-4.5 shrink-0 transition-colors ${
+                      className={`h-4.5 w-4.5 shrink-0 transition-colors duration-200 ${
                         active
                           ? "text-primary-foreground"
                           : item.isAdminItem
@@ -217,7 +217,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
           <button
             type="button"
             onClick={signOut}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition duration-200"
           >
             <LogOut className="h-4.5 w-4.5 shrink-0" />
             <span>Log out</span>
@@ -225,7 +225,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
         ) : (
           <Link
             to="/login"
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-primary/10 hover:text-primary transition"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-primary/10 hover:text-primary transition duration-200"
           >
             <LogIn className="h-4.5 w-4.5 shrink-0" />
             <span>Sign in</span>
@@ -312,54 +312,63 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
   return (
     <>
       {/* ================= MOBILE DRAWER / OVERLAY ================= */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex md:hidden animate-fade-in">
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
-            onClick={() => setMobileOpen && setMobileOpen(false)}
-          />
+      <div
+        className={`fixed inset-0 z-50 flex md:hidden transition-opacity duration-200 ${
+          mobileOpen
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0"
+        }`}
+        aria-hidden={!mobileOpen}
+      >
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur transition-opacity duration-200"
+          onClick={() => setMobileOpen && setMobileOpen(false)}
+        />
 
-          <aside className="relative flex h-full w-[280px] max-w-[85vw] flex-col bg-card shadow-2xl z-10 overflow-hidden">
-            <div className="flex h-14 items-center justify-between border-b px-4">
-              <Link to="/" className="flex items-center gap-2.5">
-                <img
-                  src={collegeLogo}
-                  alt="CampusOrbit Logo"
-                  width={32}
-                  height={32}
-                  decoding="async"
-                  className="h-8 w-8 rounded-lg object-cover"
-                />
-                <div>
-                  <div className="font-display text-sm font-bold leading-none">
-                    CampusOrbit
-                  </div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">
-                    Amrita Sai Institute
-                  </div>
+        <aside
+          className={`fixed top-0 bottom-0 z-10 flex h-full w-[280px] max-w-[85vw] flex-col bg-card shadow-2xl overflow-hidden transition-all duration-200 ${
+            mobileOpen ? "left-0" : "-left-full"
+          }`}
+        >
+          <div className="flex h-14 items-center justify-between border-b px-4">
+            <Link to="/" className="flex items-center gap-2.5">
+              <img
+                src={collegeLogo}
+                alt="CampusOrbit Logo"
+                width={32}
+                height={32}
+                decoding="async"
+                className="h-8 w-8 rounded-lg object-cover"
+              />
+              <div>
+                <div className="font-display text-sm font-bold leading-none">
+                  CampusOrbit
                 </div>
-              </Link>
-              <button
-                type="button"
-                onClick={() => setMobileOpen && setMobileOpen(false)}
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-8 w-8"
-                title="Close menu"
-                aria-label="Close navigation menu"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+                <div className="text-[10px] text-muted-foreground mt-0.5">
+                  Amrita Sai Institute
+                </div>
+              </div>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileOpen && setMobileOpen(false)}
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-8 w-8"
+              title="Close menu"
+              aria-label="Close navigation menu"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
 
-            <div className="flex-1 overflow-hidden">
-              {renderExpandedContent()}
-            </div>
-          </aside>
-        </div>
-      )}
+          <div className="flex-1 overflow-hidden">
+            {renderExpandedContent()}
+          </div>
+        </aside>
+      </div>
 
       {/* ================= DESKTOP SIDEBAR ================= */}
       <aside
-        className={`hidden md:flex flex-col sticky top-14 h-[calc(100vh-3.5rem)] shrink-0 bg-card/95 backdrop-blur-md z-30 transition-all duration-300 overflow-hidden ${
+        className={`hidden md:flex flex-col sticky top-14 h-[calc(100vh-3.5rem)] shrink-0 bg-card/95 backdrop-blur-md z-30 transition-all duration-200 overflow-hidden ${
           isCollapsed ? "w-[72px]" : "w-64"
         }`}
       >

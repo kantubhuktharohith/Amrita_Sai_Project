@@ -564,7 +564,7 @@ export const RoadmapShFlowchart = ({
               <Sparkles className="h-3.5 w-3.5" />
               {career?.category || "Career Roadmap"}
             </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
               {career?.title}
             </h2>
           </div>
@@ -615,7 +615,7 @@ export const RoadmapShFlowchart = ({
       {/* Topic Details Modal when clicking a node */}
       {Boolean(selectedTopic) && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur p-4"
           onClick={() => setSelectedTopic(null)}
         >
           <div
@@ -641,7 +641,7 @@ export const RoadmapShFlowchart = ({
                     : (LEVEL_STYLES[selectedTopic.level]?.label || "Core Topic")}
                 </span>
               </div>
-              <h3 className="text-lg font-bold leading-none tracking-tight">
+              <h3 className="text-lg font-semibold leading-none tracking-tight">
                 {selectedTopic.name}
               </h3>
               <p className="text-muted-foreground text-xs sm:text-sm pt-1 leading-relaxed">

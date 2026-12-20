@@ -50,7 +50,7 @@ const CareerGuidancePage = () => {
         <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             
-            <h1 className="font-display text-2xl md:text-3xl font-extrabold text-foreground mt-2">
+            <h1 className="font-display text-2xl md:text-3xl font-semibold text-foreground mt-2">
               Developer & Learning Roadmaps
             </h1>
             

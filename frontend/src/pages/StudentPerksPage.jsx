@@ -90,7 +90,7 @@ const StudentPerksPage = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1.5">
             
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">
               Free AI Tools &amp; Perks with Your Student Email
             </h1>
             
@@ -146,7 +146,7 @@ const StudentPerksPage = () => {
                   </div>
 
                   <div>
-                    <h2 className="font-display text-base font-bold text-foreground group-hover:text-primary transition-colors">
+                    <h2 className="font-display text-base font-semibold text-foreground group-hover:text-primary transition-colors">
                       {perk.name}
                     </h2>
                     <p className="text-xs text-muted-foreground mt-1 leading-relaxed">

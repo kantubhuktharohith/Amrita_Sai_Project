@@ -18,7 +18,7 @@ const TopNavbar = ({ onToggleSidebar }) => {
         <button
           type="button"
           onClick={onToggleSidebar}
-          className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+          className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-all duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
           title="Toggle sidebar (Expand / Collapse)"
           aria-label="Toggle sidebar"
         >
@@ -60,7 +60,7 @@ const TopNavbar = ({ onToggleSidebar }) => {
             <Link to="/login">
               <button
                 type="button"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground px-3 h-8 text-xs"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground px-3 h-8 text-xs"
               >
                 Sign In
               </button>
@@ -68,7 +68,7 @@ const TopNavbar = ({ onToggleSidebar }) => {
             <Link to="/signup">
               <button
                 type="button"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-8 text-xs bg-hero-gradient text-primary-foreground hover:opacity-90"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-8 text-xs bg-hero-gradient text-primary-foreground hover:opacity-90"
               >
                 Sign Up
               </button>

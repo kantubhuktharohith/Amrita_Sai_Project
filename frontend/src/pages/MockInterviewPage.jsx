@@ -318,7 +318,7 @@ const MockInterviewPage = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-4">
           <div>
-            <h1 className="font-display text-2xl md:text-3xl font-extrabold text-foreground">
+            <h1 className="font-display text-2xl md:text-3xl font-semibold text-foreground">
               Resume-Based AI Mock Interview
             </h1>
           </div>
@@ -356,7 +356,7 @@ const MockInterviewPage = () => {
               {/* Resume Upload & Text */}
               <div className="lg:col-span-3 rounded-xl border bg-card p-5 shadow-card space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display font-bold text-base text-foreground flex items-center gap-2">
+                  <h2 className="font-display font-semibold text-base text-foreground flex items-center gap-2">
                     1. Upload Your Resume
                   </h2>
                   {resumeFileName && (
@@ -444,7 +444,7 @@ const MockInterviewPage = () => {
               {/* Interview Settings */}
               <div className="lg:col-span-2 rounded-xl border bg-card p-5 shadow-card space-y-4 flex flex-col justify-between">
                 <div className="space-y-4">
-                  <h2 className="font-display font-bold text-base text-foreground flex items-center gap-2">
+                  <h2 className="font-display font-semibold text-base text-foreground flex items-center gap-2">
                     2. Interview Settings
                   </h2>
 
@@ -626,7 +626,7 @@ const MockInterviewPage = () => {
             {history.length > 0 && (
               <div className="rounded-xl border bg-card p-5 shadow-card space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display font-bold text-base text-foreground flex items-center gap-2">
+                  <h2 className="font-display font-semibold text-base text-foreground flex items-center gap-2">
                     <History className="h-4 w-4 text-primary" /> Past Mock
                     Interviews
                   </h2>
@@ -712,7 +712,7 @@ const MockInterviewPage = () => {
                       </span>
                     )}
                   </div>
-                  <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">
+                  <h2 className="font-display text-xl sm:text-2xl font-semibold text-foreground">
                     Mock Interview Performance Report
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -776,7 +776,7 @@ const MockInterviewPage = () => {
 
               <div className="grid gap-4 md:grid-cols-3">
                 <div className="rounded-lg border p-4 space-y-2">
-                  <h3 className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                  <h3 className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
                     Top Strengths
                   </h3>
                   <ul className="text-xs text-muted-foreground space-y-1.5">
@@ -787,7 +787,7 @@ const MockInterviewPage = () => {
                 </div>
 
                 <div className="rounded-lg border p-4 space-y-2">
-                  <h3 className="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+                  <h3 className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
                     Focus Areas
                   </h3>
                   <ul className="text-xs text-muted-foreground space-y-1.5">
@@ -798,7 +798,7 @@ const MockInterviewPage = () => {
                 </div>
 
                 <div className="rounded-lg border p-4 space-y-2">
-                  <h3 className="text-xs font-bold text-primary uppercase tracking-wider">
+                  <h3 className="text-xs font-semibold text-primary uppercase tracking-wider">
                     Next Steps
                   </h3>
                   <ul className="text-xs text-muted-foreground space-y-1.5">
@@ -812,7 +812,7 @@ const MockInterviewPage = () => {
 
             {/* Question Breakdown */}
             <div className="space-y-3">
-              <h3 className="font-display font-bold text-base text-foreground">
+              <h3 className="font-display font-semibold text-base text-foreground">
                 Question-by-Question Review
               </h3>
               {qaHistory.map((item, idx) => (

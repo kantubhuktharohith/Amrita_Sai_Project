@@ -455,7 +455,7 @@ export const LibraryPage = () => {
       {/* Header Banner */}
       {activeTab === "overview" ? (
         <div className="mb-7">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
             Technical Bodies
           </h1>
           <div className="mt-1.5 h-1 w-10 rounded-full bg-indigo-600 dark:bg-indigo-400" />
@@ -466,7 +466,7 @@ export const LibraryPage = () => {
       ) : (
         <>
           <div>
-            <h1 className="font-display text-2xl font-bold">Technical Bodies</h1>
+            <h1 className="font-display text-2xl font-semibold">Technical Bodies</h1>
           </div>
           <div>
             <button
@@ -496,7 +496,7 @@ export const LibraryPage = () => {
               </div>
 
               <div className="min-w-0 flex-1">
-                <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-foreground leading-snug">
+                <h2 className="font-display text-lg sm:text-xl font-semibold text-slate-900 dark:text-foreground leading-snug">
                   {title}
                 </h2>
                 <p className="mt-1.5 text-sm text-slate-600 dark:text-muted-foreground leading-relaxed">
@@ -612,7 +612,7 @@ export const LibraryPage = () => {
                       {/* Book Details */}
                       <div className="flex-1 space-y-1">
                         <div className="flex items-start justify-between gap-1">
-                          <h3 className="font-bold text-sm text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                          <h3 className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
                             {book.title}
                           </h3>
                           <button
@@ -720,7 +720,7 @@ export const LibraryPage = () => {
                 </div>
               )}
               <div>
-                <h2 className="font-display text-2xl font-bold text-foreground">
+                <h2 className="font-display text-2xl font-semibold text-foreground">
                   {res.title}
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">{res.scope}</p>

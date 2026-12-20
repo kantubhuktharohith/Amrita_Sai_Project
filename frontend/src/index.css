@@ -1,36 +1,4 @@
-/* Self-hosted Product Sans fonts (preloaded in index.html) */
-
-@font-face {
-  font-family: "Product Sans";
-  src: url("/fonts/ProductSans-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Product Sans";
-  src: url("/fonts/ProductSans-Italic.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Product Sans";
-  src: url("/fonts/ProductSans-Medium.woff") format("woff");
-  font-weight: 500 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Product Sans";
-  src: url("/fonts/ProductSans-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -93,11 +61,12 @@
 @layer base {
   * {
     @apply border-border;
+    font-family: 'Outfit', sans-serif;
   }
 
   html,
   body {
-    font-family: "Product Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Outfit', sans-serif;
     @apply bg-background text-foreground antialiased;
   }
 
@@ -115,7 +84,7 @@
   h4,
   h5,
   h6 {
-    font-family: "Product Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-weight: 600;
   }
 }

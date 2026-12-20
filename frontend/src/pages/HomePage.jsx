@@ -101,7 +101,7 @@ const HomePage = () => {
             className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 object-contain"
           />
           <div className="min-w-0">
-            <h1 className="font-display font-bold text-2xl sm:text-3xl lg:text-5xl leading-tight text-foreground tracking-tight">
+            <h1 className="font-display font-semibold text-2xl sm:text-3xl lg:text-5xl leading-tight text-foreground tracking-tight">
               AMRITA SAI
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground font-medium mt-1">
@@ -122,7 +122,7 @@ const HomePage = () => {
       {/* ================= SECOND ROW: YOUR CAMPUS. ONE PLACE ================= */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
         <div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">
             Our campus. One place.
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
@@ -171,7 +171,7 @@ const HomePage = () => {
                       />
                     </picture>
                     <div className="absolute top-3 left-3">
-                      <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
+                      <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur">
                         {card.tag}
                       </span>
                     </div>
@@ -180,7 +180,7 @@ const HomePage = () => {
                   {/* Card Body */}
                   <div className="p-5 flex flex-col justify-between flex-1">
                     <div>
-                      <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
+                      <h3 className="font-display text-lg font-semibold text-foreground group-hover:text-primary transition-colors leading-tight">
                         {card.title}
                       </h3>
                       <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
@@ -210,7 +210,7 @@ const HomePage = () => {
             {/* Header */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <h3 className="font-display text-lg font-bold text-foreground">
+                <h3 className="font-display text-lg font-semibold text-foreground">
                   Campus board
                 </h3>
               </div>
@@ -230,7 +230,7 @@ const HomePage = () => {
                     <span className="text-[10px] font-bold tracking-wider uppercase text-emerald-800 dark:text-emerald-400 block">
                       {item.tag}
                     </span>
-                    <h4 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors leading-snug">
+                    <h4 className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors leading-snug">
                       {item.title}
                     </h4>
                     <p className="text-xs text-muted-foreground leading-relaxed">
@@ -243,7 +243,7 @@ const HomePage = () => {
 
             {/* Need a hand banner */}
             <div className="rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 p-4 space-y-1.5">
-              <h4 className="text-sm font-bold text-foreground">Need a hand?</h4>
+              <h4 className="text-sm font-semibold text-foreground">Need a hand?</h4>
               <p className="text-xs text-muted-foreground">
                 Your campus team is here to help.
               </p>

@@ -21,7 +21,7 @@ const MobileBottomNav = () => {
         {tabs.map((tab) => {
             const targetTo = tab.to === "/profile" ? getProfileLink() : tab.to;
             const active = isActive(tab.to === "/profile" ? (user ? "/profile" : "/login") : tab.to);
-            return (<Link key={tab.label} to={targetTo} aria-current={active ? "page" : undefined} className={`flex flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-medium transition-colors ${active ? "text-primary" : "text-muted-foreground"}`}>
+            return (<Link key={tab.label} to={targetTo} aria-current={active ? "page" : undefined} className={`flex flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-medium transition-colors duration-200 ${active ? "text-primary" : "text-muted-foreground"}`}>
               <tab.icon className={`h-5 w-5 ${active ? "text-primary" : ""}`} aria-hidden="true" />
               {tab.label}
             </Link>);

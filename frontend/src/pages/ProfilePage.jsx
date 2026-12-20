@@ -152,7 +152,7 @@ const ProfilePage = () => {
           <div className="h-24 sm:h-32 bg-hero-gradient relative">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.2),transparent)]"/>
             <div className="absolute top-3 right-3 flex items-center gap-2">
-              <button type="button" onClick={handleShareProfile} className="inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-8 text-xs bg-card/80 backdrop-blur-xs text-foreground hover:bg-card gap-1.5 shadow-xs">
+              <button type="button" onClick={handleShareProfile} className="inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-8 text-xs bg-card/80 backdrop-blur text-foreground hover:bg-card gap-1.5 shadow-xs">
                 <Share2 className="h-3.5 w-3.5"/> Share Profile
               </button>
             </div>
@@ -189,7 +189,7 @@ const ProfilePage = () => {
 
             {/* Name & Bio */}
             <div className="space-y-2 mb-5">
-              <h2 className="text-2xl sm:text-3xl font-bold font-display text-foreground">
+              <h2 className="text-2xl sm:text-3xl font-semibold font-display text-foreground">
                 {data.full_name || "Student Member"}
               </h2>
               <p className="text-sm text-muted-foreground whitespace-pre-line leading-relaxed max-w-2xl">
@@ -234,7 +234,7 @@ const ProfilePage = () => {
         if (!profile) {
             return (<div className="container max-w-3xl py-12 text-center space-y-4">
           <User className="h-12 w-12 text-muted-foreground mx-auto"/>
-          <h2 className="text-xl font-bold font-display">Student Profile Not Found</h2>
+          <h2 className="text-xl font-semibold font-display">Student Profile Not Found</h2>
           <p className="text-xs text-muted-foreground max-w-sm mx-auto">
             This student has not completed their public profile or the user identifier is invalid.
           </p>
@@ -257,7 +257,7 @@ const ProfilePage = () => {
       {/* Clean Header */}
       <div className="flex items-start justify-between gap-3 mb-6">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold">
             {activeTab === "preview" ? "Public Profile" : "Settings"}
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -310,7 +310,7 @@ const ProfilePage = () => {
               </div>
 
               <div>
-                <h3 className="tracking-tight text-xl font-bold">{fullName || "Student"}</h3>
+                <h3 className="tracking-tight text-xl font-semibold">{fullName || "Student"}</h3>
                 <p className="text-muted-foreground flex items-center gap-1.5 text-xs mt-0.5">
                   <Mail className="h-3.5 w-3.5 text-muted-foreground"/>
                   {user?.email}
@@ -325,7 +325,7 @@ const ProfilePage = () => {
           <div className="p-6 space-y-6 pt-2">
             {/* Basic Information */}
             <div className="space-y-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Academic & Basic Info
               </h3>
 
@@ -385,7 +385,7 @@ const ProfilePage = () => {
             {/* Social Profile Links */}
             <div className="space-y-4 pt-4 border-t">
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Social & Portfolio Links
                 </h3>
                 <p className="text-[11px] text-muted-foreground mt-0.5">

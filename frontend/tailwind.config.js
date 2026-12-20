@@ -21,10 +21,10 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['"Product Sans"', "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
-        display: ['"Product Sans"', "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
-        heading: ['"Product Sans"', "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
-        body: ['"Product Sans"', "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        sans: ["Outfit", "sans-serif"],
+        display: ["Outfit", "sans-serif"],
+        heading: ["Outfit", "sans-serif"],
+        body: ["Outfit", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",

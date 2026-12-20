@@ -71,7 +71,7 @@ const BrowsePage = () => {
     }, [notes, debouncedSearch, department, semester, year, sort]);
     return (<div className="container py-8">
       <div className="mb-6">
-        <h1 className="font-display text-3xl font-bold mb-1">Browse Notes</h1>
+        <h1 className="font-display text-3xl font-semibold mb-1">Browse Notes</h1>
         
       </div>
       <div className="mb-6 space-y-4">

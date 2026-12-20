@@ -47,7 +47,7 @@ const TechmentClassPage = () => {
         {/* Header */}
         
           <div className="mb-6">
-            <h1 className="font-display text-3xl font-bold mb-1">
+            <h1 className="font-display text-3xl font-semibold mb-1">
               Techment Class
             </h1>
           </div>
@@ -70,7 +70,7 @@ const TechmentClassPage = () => {
                   </span>
                 </div>
 
-                <h2 className="font-display text-xl font-bold text-foreground">
+                <h2 className="font-display text-xl font-semibold text-foreground">
                   {portal.title}
                 </h2>
                 <p className="text-sm text-muted-foreground mt-2 leading-relaxed">

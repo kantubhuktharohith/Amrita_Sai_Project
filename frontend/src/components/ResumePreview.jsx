@@ -9,7 +9,7 @@ const SectionHeading = ({ title, template, accentColor }) => {
           style={{ backgroundColor: accentColor }}
         />
         <h2
-          className="text-[11.5px] font-bold uppercase tracking-wider"
+          className="text-[11.5px] font-semibold uppercase tracking-wider"
           style={{ color: accentColor }}
         >
           {title}
@@ -21,7 +21,7 @@ const SectionHeading = ({ title, template, accentColor }) => {
 
   if (template === "minimal") {
     return (
-      <h2 className="mb-1.5 border-b border-slate-300 pb-0.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-800">
+      <h2 className="mb-1.5 border-b border-slate-300 pb-0.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-800">
         {title}
       </h2>
     );
@@ -30,7 +30,7 @@ const SectionHeading = ({ title, template, accentColor }) => {
   // classic
   return (
     <h2
-      className="mb-1.5 border-b-2 pb-0.5 text-[11.5px] font-bold uppercase tracking-wider"
+      className="mb-1.5 border-b-2 pb-0.5 text-[11.5px] font-semibold uppercase tracking-wider"
       style={{ color: accentColor, borderColor: accentColor }}
     >
       {title}
@@ -90,7 +90,7 @@ const ResumePreview = ({ resume }) => {
           className="px-8 py-6 text-white"
           style={{ backgroundColor: accentColor }}
         >
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="text-2xl font-semibold tracking-tight">
             {personal.fullName?.trim() || "Your Full Name"}
           </h1>
           {personal.headline?.trim() && (
@@ -119,7 +119,7 @@ const ResumePreview = ({ resume }) => {
           }`}
         >
           <h1
-            className="text-[24px] font-bold tracking-tight"
+            className="text-[24px] font-semibold tracking-tight"
             style={{ color: template === "classic" ? accentColor : "#0f172a" }}
           >
             {personal.fullName?.trim() || "Your Full Name"}

@@ -232,7 +232,7 @@ export const TechNewsCard = ({
             </div>
 
             {/* Bottom Info on Image */}
-            <div className="absolute bottom-2 right-2.5 flex items-center gap-1 rounded-md bg-black/75 backdrop-blur-xs px-2 py-0.5 text-[10px] text-white/90">
+            <div className="absolute bottom-2 right-2.5 flex items-center gap-1 rounded-md bg-black/75 backdrop-blur px-2 py-0.5 text-[10px] text-white/90">
               <Clock className="h-3 w-3" /> {news.readTime}
             </div>
           </div>
@@ -252,7 +252,7 @@ export const TechNewsCard = ({
         {/* Card Content Area */}
         <div className="p-3.5 sm:p-4 pb-2">
           {/* Headline */}
-          <h3 className="font-display font-bold text-sm sm:text-base leading-snug text-foreground group-hover:text-primary transition-colors mb-1.5 line-clamp-2">
+          <h3 className="font-display font-semibold text-sm sm:text-base leading-snug text-foreground group-hover:text-primary transition-colors mb-1.5 line-clamp-2">
             {news.title}
           </h3>
 
@@ -406,7 +406,7 @@ export const TechNewsDetailModal = ({
     <>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur p-4"
           onClick={onClose}
         >
           <div
@@ -450,7 +450,7 @@ export const TechNewsDetailModal = ({
           </div>
 
           {/* Time & Read Time on Hero */}
-          <div className="absolute bottom-3 left-3 sm:left-4 flex items-center gap-2 text-white/90 text-xs backdrop-blur-xs bg-black/60 px-3 py-1 rounded-full">
+          <div className="absolute bottom-3 left-3 sm:left-4 flex items-center gap-2 text-white/90 text-xs backdrop-blur bg-black/60 px-3 py-1 rounded-full">
             <span className="flex items-center gap-1">
               <Clock className="h-3.5 w-3.5 text-primary" /> {news.readTime}
             </span>
@@ -540,7 +540,7 @@ export const TechNewsDetailModal = ({
           </div>
 
           {/* Full Headline */}
-          <h2 className="font-display font-bold text-lg sm:text-2xl leading-tight text-foreground">
+          <h2 className="font-display font-semibold text-lg sm:text-2xl leading-tight text-foreground">
             {news.title}
           </h2>
 
@@ -555,7 +555,7 @@ export const TechNewsDetailModal = ({
           {/* Full Multi-Paragraph Information */}
           {fullContentParagraphs.length > 0 && (
             <div className="space-y-3.5 text-sm sm:text-base leading-relaxed text-foreground/85">
-              <h3 className="font-display font-bold text-base sm:text-lg text-foreground flex items-center gap-2 pt-2 border-t">
+              <h3 className="font-display font-semibold text-base sm:text-lg text-foreground flex items-center gap-2 pt-2 border-t">
                 <Sparkles className="h-4 w-4 text-primary" /> Full Story &
                 Industry Analysis
               </h3>

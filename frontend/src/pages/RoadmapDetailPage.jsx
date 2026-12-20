@@ -79,7 +79,7 @@ const RoadmapDetailPage = () => {
         <div className="h-16 w-16 mx-auto rounded-2xl bg-muted flex items-center justify-center text-muted-foreground mb-4">
           <Compass className="h-8 w-8 opacity-60" />
         </div>
-        <h2 className="text-xl font-bold mb-2">Roadmap Not Found</h2>
+        <h2 className="text-xl font-semibold mb-2">Roadmap Not Found</h2>
         <p className="text-xs text-muted-foreground mb-6">
           The career pathway you are looking for does not exist or may have been updated.
         </p>
@@ -193,7 +193,7 @@ const RoadmapDetailPage = () => {
             )}
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-foreground tracking-tight">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold text-foreground tracking-tight">
             {career.title}
           </h1>
 
@@ -236,7 +236,7 @@ const RoadmapDetailPage = () => {
           <div className="w-full space-y-3">
             {validImageUrl && resolvedSteps.length > 0 && (
               <div className="flex items-center justify-between">
-                <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                <h2 className="text-base sm:text-lg font-semibold text-foreground flex items-center gap-2">
                   <ImageIcon className="h-4 w-4 text-primary" />
                   Uploaded Roadmap Diagram
                 </h2>
@@ -289,7 +289,7 @@ const RoadmapDetailPage = () => {
         {collegeCourses.length > 0 && (
           <div className="rounded-2xl border bg-card p-6 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+              <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
                 <BookOpen className="h-4 w-4 text-primary" />
                 Semester Subjects Connected to this Roadmap
               </h3>
@@ -321,7 +321,7 @@ const RoadmapDetailPage = () => {
           <div className="grid gap-6 md:grid-cols-2">
             {primarySkills.length > 0 && (
               <div className="rounded-2xl border bg-card p-6 shadow-sm space-y-3">
-                <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-primary" /> Core Skills
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -339,7 +339,7 @@ const RoadmapDetailPage = () => {
 
             {tools.length > 0 && (
               <div className="rounded-2xl border bg-card p-6 shadow-sm space-y-3">
-                <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
                   <Wrench className="h-4 w-4 text-primary" /> Tools & Frameworks
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -398,7 +398,7 @@ const RoadmapDetailPage = () => {
                         </span>
                       )}
                     </div>
-                    <h4 className="font-bold text-base text-foreground group-hover:text-primary transition-colors leading-snug">
+                    <h4 className="font-semibold text-base text-foreground group-hover:text-primary transition-colors leading-snug">
                       {r.title}
                     </h4>
                     <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 leading-relaxed">

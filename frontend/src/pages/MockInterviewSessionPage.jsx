@@ -559,7 +559,7 @@ const MockInterviewSessionPage = () => {
           <div className="mx-auto h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
             <Bot className="h-6 w-6" />
           </div>
-          <h1 className="font-display text-xl font-bold text-foreground">
+          <h1 className="font-display text-xl font-semibold text-foreground">
             No Active Interview Session
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
@@ -604,7 +604,7 @@ const MockInterviewSessionPage = () => {
             <div className="inline-flex items-center gap-1.5 rounded-full border bg-primary/10 px-3 py-1 text-xs font-semibold text-primary mb-1.5">
               <Bot className="h-3.5 w-3.5" /> Live AI Interview Room
             </div>
-            <h1 className="font-display text-xl md:text-2xl font-extrabold text-foreground">
+            <h1 className="font-display text-xl md:text-2xl font-semibold text-foreground">
               {effectiveRole} • {interviewType}
             </h1>
           </div>
@@ -1202,7 +1202,7 @@ const MockInterviewSessionPage = () => {
                       </span>
                     )}
                   </div>
-                  <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">
+                  <h2 className="font-display text-xl sm:text-2xl font-semibold text-foreground">
                     Mock Interview Performance Report
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -1262,7 +1262,7 @@ const MockInterviewSessionPage = () => {
 
               <div className="grid gap-4 md:grid-cols-3">
                 <div className="rounded-lg border p-4 space-y-2">
-                  <h3 className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                  <h3 className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
                     Top Strengths
                   </h3>
                   <ul className="text-xs text-muted-foreground space-y-1.5">
@@ -1273,7 +1273,7 @@ const MockInterviewSessionPage = () => {
                 </div>
 
                 <div className="rounded-lg border p-4 space-y-2">
-                  <h3 className="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+                  <h3 className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
                     Focus Areas
                   </h3>
                   <ul className="text-xs text-muted-foreground space-y-1.5">
@@ -1284,7 +1284,7 @@ const MockInterviewSessionPage = () => {
                 </div>
 
                 <div className="rounded-lg border p-4 space-y-2">
-                  <h3 className="text-xs font-bold text-primary uppercase tracking-wider">
+                  <h3 className="text-xs font-semibold text-primary uppercase tracking-wider">
                     Recommended Next Steps
                   </h3>
                   <ul className="text-xs text-muted-foreground space-y-1.5">
@@ -1298,7 +1298,7 @@ const MockInterviewSessionPage = () => {
 
             {qaHistory.length > 0 && (
               <div className="rounded-xl border bg-card p-6 shadow-card space-y-4">
-                <h3 className="font-display font-bold text-base text-foreground">
+                <h3 className="font-display font-semibold text-base text-foreground">
                   Question-by-Question Breakdown
                 </h3>
                 <div className="space-y-3">

@@ -81,7 +81,7 @@ export function ImportStudentsDialog({ open, onOpenChange, onSuccess }) {
     <>
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur p-4"
           onClick={() => !uploading && handleClose(false)}
         >
           <div

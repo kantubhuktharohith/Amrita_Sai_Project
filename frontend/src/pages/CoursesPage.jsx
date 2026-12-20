@@ -129,7 +129,7 @@ const CoursesPage = () => {
       <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
             Free Courses
           </h1>
           
@@ -276,7 +276,7 @@ const CoursesPage = () => {
                     </div>
 
                     <div>
-                      <h3 className="font-display text-base font-bold text-foreground leading-snug">
+                      <h3 className="font-display text-base font-semibold text-foreground leading-snug">
                         {c.title}
                       </h3>
                       {c.description && (

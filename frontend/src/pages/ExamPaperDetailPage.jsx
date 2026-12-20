@@ -117,7 +117,7 @@ const ExamPaperDetailPage = () => {
         <div className="rounded-xl border bg-card p-5 shadow-card">
           <div className="flex items-start justify-between mb-3">
             <div>
-              <h2 className="text-xl font-bold">{paper.title}</h2>
+              <h2 className="text-xl font-semibold">{paper.title}</h2>
               <p className="text-sm text-muted-foreground">{paper.subject}</p>
             </div>
             <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 font-semibold transition-colors text-xs">

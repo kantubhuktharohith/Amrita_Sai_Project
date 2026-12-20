@@ -59,7 +59,7 @@ const StudentShowcaseCarousel = () => {
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             <span>BUILT FOR STUDENTS</span>
           </span>
-          <h2 className="font-display text-base sm:text-lg font-bold text-foreground tracking-tight">
+          <h2 className="font-display text-base sm:text-lg font-semibold text-foreground tracking-tight">
             How this portal helps you every day
           </h2>
         </div>
@@ -105,7 +105,7 @@ const StudentShowcaseCarousel = () => {
                       className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
                     />
                     <div className="absolute top-2.5 left-2.5">
-                      <span className="rounded-md bg-white/95 dark:bg-black/85 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur-xs">
+                      <span className="rounded-md bg-white/95 dark:bg-black/85 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur">
                         {slide.step} &bull; {slide.tag}
                       </span>
                     </div>
@@ -113,7 +113,7 @@ const StudentShowcaseCarousel = () => {
 
                   <div className="p-4 flex flex-col justify-between flex-1">
                     <div>
-                      <h3 className="font-display text-sm sm:text-base font-bold text-foreground group-hover:text-primary transition-colors leading-snug">
+                      <h3 className="font-display text-sm sm:text-base font-semibold text-foreground group-hover:text-primary transition-colors leading-snug">
                         {slide.title}
                       </h3>
                       <p className="text-xs text-muted-foreground mt-1 leading-relaxed line-clamp-2">

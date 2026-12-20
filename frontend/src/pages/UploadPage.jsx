@@ -71,7 +71,7 @@ const UploadPage = () => {
   return (
     <div className="container max-w-2xl py-8">
       <div className="mb-6">
-        <h1 className="font-display text-2xl font-bold mb-1">
+        <h1 className="font-display text-2xl font-semibold mb-1">
           Upload Notes & Study Materials
         </h1>
         <p className="text-sm text-muted-foreground">

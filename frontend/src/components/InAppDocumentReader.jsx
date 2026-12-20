@@ -510,7 +510,7 @@ export function InAppDocumentReader({
 
       {/* Page Grid Overlay */}
       {showGrid && pdfDoc && (
-        <div className="absolute inset-0 z-30 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="absolute inset-0 z-30 bg-black/60 backdrop-blur flex items-center justify-center p-4">
           <div className="w-full max-w-3xl max-h-[82vh] bg-white dark:bg-neutral-900 text-foreground rounded-2xl border shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b">
               <span className="text-sm font-semibold">

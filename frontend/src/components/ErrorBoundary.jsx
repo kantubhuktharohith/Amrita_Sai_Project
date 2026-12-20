@@ -49,7 +49,7 @@ class ErrorBoundary extends Component {
           <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <AlertTriangle className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h2 className="font-display text-xl font-bold text-foreground mb-1">
+          <h2 className="font-display text-xl font-semibold text-foreground mb-1">
             Something went wrong
           </h2>
           <p className="mb-6 max-w-md text-sm text-muted-foreground">

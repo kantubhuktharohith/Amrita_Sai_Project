@@ -18,7 +18,7 @@ const ExamPaperCard = ({ paper }) => {
   return (
     <Link
       to={`/exam-paper/${paper.id}`}
-      className="group block rounded-lg border bg-card p-4 shadow-card transition-all hover:shadow-card-hover hover:-translate-y-0.5"
+      className="group block rounded-lg border bg-card p-4 shadow-card transition-all duration-200 hover:shadow-card-hover hover:-translate-y-0.5"
     >
       <div className="mb-3 flex items-start justify-between">
         <div className="flex h-10 w-10 items-center justify-center rounded-md bg-accent/10">
@@ -29,7 +29,7 @@ const ExamPaperCard = ({ paper }) => {
         </span>
       </div>
 
-      <h3 className="mb-1 font-display text-sm font-semibold leading-tight group-hover:text-accent transition-colors line-clamp-2">
+      <h3 className="mb-1 font-display text-sm font-semibold leading-tight group-hover:text-accent transition-colors duration-200 line-clamp-2">
         {paper.title}
       </h3>
       <p className="mb-3 text-xs text-muted-foreground">{paper.subject}</p>

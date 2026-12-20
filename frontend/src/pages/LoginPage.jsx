@@ -70,7 +70,7 @@ const LoginPage = () => {
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl overflow-hidden">
             <img src={collegeLogo} alt="Amrita Sai Institute Logo" width={48} height={48} decoding="async" className="h-full w-full object-cover" />
           </div>
-          <h1 className="font-display text-2xl font-bold">Welcome back</h1>
+          <h1 className="font-display text-2xl font-semibold">Welcome back</h1>
           <p className="text-sm text-muted-foreground">Sign in to your CampusOrbit account</p>
         </div>
 

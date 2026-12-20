@@ -53,7 +53,7 @@ const ResourcesPage = () => {
     <div className="min-h-screen bg-background">
       <div className="border-b border-border bg-card/50">
         <div className="container mx-auto max-w-7xl px-4 pt-6">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-foreground mb-4">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground mb-4">
             Resources
           </h1>
 
@@ -95,7 +95,7 @@ const ResourcesPage = () => {
         <div className="container mx-auto max-w-7xl px-4 py-8 space-y-6">
           
             <div className="mb-6">
-              <h2 className="font-display text-3xl font-bold mb-1">
+              <h2 className="font-display text-3xl font-semibold mb-1">
                 Question Bank
               </h2>
               
@@ -109,7 +109,7 @@ const ResourcesPage = () => {
                 className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-xs hover:border-primary/40 transition-all"
               >
                 <div>
-                  <h3 className="font-display text-lg font-bold text-foreground">
+                  <h3 className="font-display text-lg font-semibold text-foreground">
                     {item.title}
                   </h3>
                   <p className="text-sm text-muted-foreground mt-2 leading-relaxed">

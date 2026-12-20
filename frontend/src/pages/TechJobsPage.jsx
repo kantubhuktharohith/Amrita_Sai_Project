@@ -235,7 +235,7 @@ const TechJobsPage = () => {
       <div className="border-b border-border bg-card/50">
         <div className="container mx-auto max-w-7xl px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-foreground flex items-center gap-2.5">
               <Briefcase className="h-6 w-6 text-primary shrink-0" />
               Tech Jobs & Resume Matcher
             </h1>
@@ -383,7 +383,7 @@ const TechJobsPage = () => {
             )}
 
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-xl font-bold text-foreground">
+              <h2 className="font-display text-xl font-semibold text-foreground">
                 Recommended Tech Roles for Your Resume
               </h2>
               <span className="text-xs text-muted-foreground">
@@ -410,7 +410,7 @@ const TechJobsPage = () => {
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h3 className="font-display text-base font-bold text-foreground leading-snug">
+                          <h3 className="font-display text-base font-semibold text-foreground leading-snug">
                             {role.title}
                           </h3>
                           {role.salaryRange && (
@@ -504,7 +504,7 @@ const TechJobsPage = () => {
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-xl font-bold text-foreground flex items-center gap-2">
+              <h2 className="font-display text-xl font-semibold text-foreground flex items-center gap-2">
                 <Globe className="h-5 w-5 text-primary" />
                 Live Tech Openings
                 {selectedRoleQuery && (

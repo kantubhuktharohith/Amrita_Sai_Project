@@ -89,3 +89,40 @@ export async function deleteFromSupabaseStorage({
     throw new Error(`Supabase storage delete failed: ${error.message}`);
   }
 }
+
+/**
+ * Create a short-lived signed upload URL so clients upload directly to Supabase Storage
+ * without buffering large files in Node.js memory.
+ */
+export async function createSignedUploadUrl({
+  bucket = 'notes',
+  key,
+  authToken,
+}) {
+  validateBucket(bucket);
+  const objectPath = cleanObjectKey(key);
+  if (!objectPath) {
+    throw new Error('Object key is required for signed upload URL');
+  }
+
+  const client = authToken ? getSupabaseClient(authToken) : supabase;
+  const { data, error } = await client.storage
+    .from(bucket)
+    .createSignedUploadUrl(objectPath);
+
+  if (error || !data) {
+    throw new Error(`Failed to create signed upload URL: ${error?.message || 'Unknown error'}`);
+  }
+
+  const { data: publicUrlData } = client.storage
+    .from(bucket)
+    .getPublicUrl(objectPath);
+
+  return {
+    signedUrl: data.signedUrl,
+    token: data.token,
+    path: objectPath,
+    bucket,
+    publicUrl: publicUrlData.publicUrl,
+  };
+}

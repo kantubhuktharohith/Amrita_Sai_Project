@@ -4,6 +4,7 @@ import {
   INITIAL_LIBRARY_ITEMS,
   INITIAL_STUDENT_PERKS,
 } from "./seedData.js";
+import { appCache } from "../utils/cache.js";
 
 const courseKey = (c) =>
   `${(c.title || "").trim().toLowerCase()}::${(c.dept || "").trim().toLowerCase()}`;
@@ -28,13 +29,19 @@ function saveLocalStore(_data) {}
 
 let memoryStore = loadLocalStore();
 
-async function getCached(_key) {
-  return null;
+const DB_STORE_CACHE_TTL_MS = 2 * 60 * 1000;
+
+async function getCached(key) {
+  return appCache.get(`dbStore:${key}`) ?? null;
 }
 
-async function setCached(_key, _data) {}
+async function setCached(key, data) {
+  appCache.set(`dbStore:${key}`, data, DB_STORE_CACHE_TTL_MS);
+}
 
-async function invalidateCache(_key) {}
+async function invalidateCache(key) {
+  appCache.delete(`dbStore:${key}`);
+}
 
 function filterCourses(list, department, search) {
   let results = list;

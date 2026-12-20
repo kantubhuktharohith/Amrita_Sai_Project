@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import {
   securityHeaders,
   createRateLimiter,
+  getTokenOrIpKey,
 } from "./middleware/securityMiddleware.js";
 import healthRouter from "./routes/health.js";
 import statsRouter from "./routes/stats.js";
@@ -53,16 +54,25 @@ app.use(
   }),
 );
 
-// Rate limiters
+// Rate limiters (isolated per token for authenticated students, generous for shared campus NAT IPs)
 const apiLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  max: 300,
+  keyGenerator: getTokenOrIpKey,
+  max: (_req, key) => (key.startsWith("token:") ? 600 : 10000),
   message: "Too many API requests, please slow down.",
   skip: () => !isProduction,
 });
 const authLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  max: 30,
+  keyGenerator: (req) => {
+    const email =
+      typeof req.body?.email === "string"
+        ? req.body.email.trim().toLowerCase()
+        : "";
+    if (email) return `auth:email:${email}`;
+    return `auth:ip:${req.ip || req.socket?.remoteAddress || "unknown"}`;
+  },
+  max: (_req, key) => (key.startsWith("auth:email:") ? 25 : 1000),
   message: "Too many authentication attempts, please try again later.",
   skip: (req) => !isProduction || req.method === "GET",
 });

@@ -3,6 +3,7 @@ import multer from "multer";
 import {
   uploadToSupabaseStorage,
   deleteFromSupabaseStorage,
+  createSignedUploadUrl,
 } from "../services/supabaseStorage.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
 
@@ -12,6 +13,41 @@ const upload = multer({
   limits: {
     fileSize: 50 * 1024 * 1024, // 50MB max file size
   },
+});
+
+// POST /api/upload/signed-url - Issue a direct-to-Supabase signed upload URL (avoids buffering files in Node RAM)
+router.post("/signed-url", requireAuth, async (req, res) => {
+  try {
+    const bucket = req.body?.bucket || "notes";
+    const originalName = req.body?.fileName || "document.pdf";
+    const ext = String(originalName).split(".").pop()?.toLowerCase() || "pdf";
+    const objectKey = `${req.user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
+
+    const authToken = req.headers.authorization;
+    const result = await createSignedUploadUrl({
+      bucket,
+      key: objectKey,
+      authToken,
+    });
+
+    res.json({
+      success: true,
+      signedUrl: result.signedUrl,
+      token: result.token,
+      path: result.path,
+      bucket: result.bucket,
+      url: result.publicUrl,
+      fileName: originalName,
+      fileType:
+        ext === "pdf"
+          ? "pdf"
+          : ["png", "jpg", "jpeg", "webp"].includes(ext)
+            ? "image"
+            : "doc",
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
 });
 
 // POST /api/upload - Upload file to Supabase storage

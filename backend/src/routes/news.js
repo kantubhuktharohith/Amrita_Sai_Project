@@ -2,6 +2,7 @@ import { Router } from 'express';
 import Parser from 'rss-parser';
 import { requireAuth } from '../middleware/authMiddleware.js';
 let memoryNewsCache = null;
+let newsFetchInFlight = null;
 const router = Router();
 const parser = new Parser({
     headers: {
@@ -453,50 +454,63 @@ async function aggregateLiveNews(forceRefresh = false) {
             return memoryNewsCache.items;
         }
     }
-    const now = Date.now();
-    console.log('[NewsService] Refreshing live news feeds from external sources...');
-    const [newsApiItems, gnewsItems, vergeItems, techFeed, aiFeed, placementsFeed, cyberFeed, devToItems, hnItems] = await Promise.all([
-        fetchFromNewsApi(),
-        fetchFromGNews(),
-        fetchTheVergeFeed(),
-        fetchGoogleNewsRSS('https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-IN&gl=IN&ceid=IN:en', 'software', 'Technology'),
-        fetchGoogleNewsRSS('https://news.google.com/rss/search?q=Artificial+Intelligence+technology+news&hl=en-IN&gl=IN&ceid=IN:en', 'ai', 'ArtificialIntelligence'),
-        fetchGoogleNewsRSS('https://news.google.com/rss/search?q=campus+placements+engineering+hiring+IT+jobs+India&hl=en-IN&gl=IN&ceid=IN:en', 'placements', 'Placements'),
-        fetchGoogleNewsRSS('https://news.google.com/rss/search?q=cybersecurity+software+security+advisory&hl=en-IN&gl=IN&ceid=IN:en', 'cyber', 'CyberSecurity'),
-        fetchDevToArticles(),
-        fetchHackerNewsTop(),
-    ]);
-    // Combine with NewsAPI items prioritized at top if active
-    const seenUrls = new Set();
-    const seenTitles = new Set();
-    const combined = [];
-    const allStream = [
-        ...newsApiItems,
-        ...gnewsItems,
-        ...vergeItems,
-        ...techFeed,
-        ...aiFeed,
-        ...placementsFeed,
-        ...cyberFeed,
-        ...devToItems,
-        ...hnItems,
-    ];
-    for (const item of allStream) {
-        const normUrl = item.url.trim().toLowerCase();
-        const normTitle = item.title.trim().toLowerCase().slice(0, 40);
-        if (!seenUrls.has(normUrl) && !seenTitles.has(normTitle)) {
-            seenUrls.add(normUrl);
-            seenTitles.add(normTitle);
-            combined.push(item);
+    if (!forceRefresh && newsFetchInFlight) {
+        return newsFetchInFlight;
+    }
+    const fetchPromise = (async () => {
+        const now = Date.now();
+        console.log('[NewsService] Refreshing live news feeds from external sources...');
+        const [newsApiItems, gnewsItems, vergeItems, techFeed, aiFeed, placementsFeed, cyberFeed, devToItems, hnItems] = await Promise.all([
+            fetchFromNewsApi(),
+            fetchFromGNews(),
+            fetchTheVergeFeed(),
+            fetchGoogleNewsRSS('https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-IN&gl=IN&ceid=IN:en', 'software', 'Technology'),
+            fetchGoogleNewsRSS('https://news.google.com/rss/search?q=Artificial+Intelligence+technology+news&hl=en-IN&gl=IN&ceid=IN:en', 'ai', 'ArtificialIntelligence'),
+            fetchGoogleNewsRSS('https://news.google.com/rss/search?q=campus+placements+engineering+hiring+IT+jobs+India&hl=en-IN&gl=IN&ceid=IN:en', 'placements', 'Placements'),
+            fetchGoogleNewsRSS('https://news.google.com/rss/search?q=cybersecurity+software+security+advisory&hl=en-IN&gl=IN&ceid=IN:en', 'cyber', 'CyberSecurity'),
+            fetchDevToArticles(),
+            fetchHackerNewsTop(),
+        ]);
+        // Combine with NewsAPI items prioritized at top if active
+        const seenUrls = new Set();
+        const seenTitles = new Set();
+        const combined = [];
+        const allStream = [
+            ...newsApiItems,
+            ...gnewsItems,
+            ...vergeItems,
+            ...techFeed,
+            ...aiFeed,
+            ...placementsFeed,
+            ...cyberFeed,
+            ...devToItems,
+            ...hnItems,
+        ];
+        for (const item of allStream) {
+            const normUrl = item.url.trim().toLowerCase();
+            const normTitle = item.title.trim().toLowerCase().slice(0, 40);
+            if (!seenUrls.has(normUrl) && !seenTitles.has(normTitle)) {
+                seenUrls.add(normUrl);
+                seenTitles.add(normTitle);
+                combined.push(item);
+            }
+        }
+        if (combined.length > 0) {
+            lastFetchedAt = now;
+            memoryNewsCache = { items: combined, lastFetchedAt: now };
+            console.log(`[NewsService] Successfully cached ${combined.length} live news stories.`);
+            return combined;
+        }
+        return memoryNewsCache?.items || [];
+    })();
+    newsFetchInFlight = fetchPromise;
+    try {
+        return await fetchPromise;
+    } finally {
+        if (newsFetchInFlight === fetchPromise) {
+            newsFetchInFlight = null;
         }
     }
-    if (combined.length > 0) {
-        lastFetchedAt = now;
-        memoryNewsCache = { items: combined, lastFetchedAt: now };
-        console.log(`[NewsService] Successfully cached ${combined.length} live news stories.`);
-        return combined;
-    }
-    return memoryNewsCache?.items || [];
 }
 // GET /api/news
 router.get('/', async (req, res) => {

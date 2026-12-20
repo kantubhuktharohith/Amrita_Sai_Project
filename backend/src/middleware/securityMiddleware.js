@@ -1,3 +1,5 @@
+import crypto from 'node:crypto';
+
 const ALLOWED_METHODS = new Set([
   'GET',
   'HEAD',
@@ -39,11 +41,28 @@ export const securityHeaders = (req, res, next) => {
 };
 
 /**
- * Lightweight in-memory rate limiter keyed by client IP.
+ * Builds a rate-limit key that isolates authenticated students sharing a campus NAT IP.
+ */
+export const getTokenOrIpKey = (req) => {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    if (token) {
+      const hash = crypto.createHash('sha256').update(token).digest('hex').slice(0, 16);
+      return `token:${hash}`;
+    }
+  }
+  return `ip:${req.ip || req.socket?.remoteAddress || 'unknown'}`;
+};
+
+/**
+ * Lightweight bounded in-memory rate limiter.
  */
 export const createRateLimiter = ({
   windowMs = 15 * 60 * 1000,
   max = 100,
+  maxKeys = 25000,
+  keyGenerator,
   message = 'Too many requests, please try again later.',
   skip,
 } = {}) => {
@@ -66,18 +85,28 @@ export const createRateLimiter = ({
     if (typeof skip === 'function' && skip(req)) {
       return next();
     }
-    const key = req.ip || req.socket?.remoteAddress || 'unknown';
+    const key =
+      typeof keyGenerator === 'function'
+        ? keyGenerator(req)
+        : req.ip || req.socket?.remoteAddress || 'unknown';
+    const limit = typeof max === 'function' ? max(req, key) : max;
     const now = Date.now();
     let entry = hits.get(key);
 
     if (!entry || now >= entry.resetAt) {
+      if (!entry && hits.size >= maxKeys) {
+        const oldestKey = hits.keys().next().value;
+        if (oldestKey !== undefined) {
+          hits.delete(oldestKey);
+        }
+      }
       entry = { count: 1, resetAt: now + windowMs };
       hits.set(key, entry);
       return next();
     }
 
     entry.count += 1;
-    if (entry.count > max) {
+    if (entry.count > limit) {
       const retryAfterSec = Math.ceil((entry.resetAt - now) / 1000);
       res.setHeader('Retry-After', String(Math.max(1, retryAfterSec)));
       return res.status(429).json({

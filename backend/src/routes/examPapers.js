@@ -1,19 +1,40 @@
 import { Router } from 'express';
 import { supabase, getSupabaseClient } from '../services/supabase.js';
 import { requireAuth, requireAdmin } from '../middleware/authMiddleware.js';
+import { appCache } from '../utils/cache.js';
 
 const router = Router();
+const EXAM_PAPERS_CACHE_TTL_MS = 60 * 1000;
 
-async function invalidateExamPaperCaches() {}
+async function invalidateExamPaperCaches() {
+  appCache.invalidatePrefix('exam-papers:');
+  appCache.invalidatePrefix('stats:');
+}
 
 // GET /api/exam-papers - Get exam papers with filtering
 router.get('/', async (req, res) => {
   try {
     const { department, semester, examType, year, search, userId, status, limit = 50, offset = 0, orderBy } = req.query;
 
-    let query = supabase
-      .from('exam_papers')
-      .select('*', { count: 'exact' });
+    const cacheKey = `exam-papers:list:${JSON.stringify({
+      department: department || '',
+      semester: semester || '',
+      examType: examType || '',
+      year: year || '',
+      search: search || '',
+      userId: userId || '',
+      status: status || '',
+      limit: Number(limit),
+      offset: Number(offset),
+      orderBy: orderBy || '',
+    })}`;
+
+    const result = await appCache.getOrSet(
+      cacheKey,
+      async () => {
+        let query = supabase
+          .from('exam_papers')
+          .select('*', { count: 'exact' });
 
         if (orderBy === 'downloads') {
           query = query.order('downloads', { ascending: false });
@@ -45,12 +66,24 @@ router.get('/', async (req, res) => {
 
         const { data, error, count } = await query.range(Number(offset), Number(offset) + Number(limit) - 1);
 
-    if (error) throw error;
+        if (error) throw error;
+
+        return {
+          count,
+          data: data || [],
+        };
+      },
+      EXAM_PAPERS_CACHE_TTL_MS
+    );
+
+    if (!userId && status !== 'pending') {
+      res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+    }
 
     res.json({
       success: true,
-      count,
-      data: data || [],
+      count: result.count,
+      data: result.data,
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -61,16 +94,25 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const { data: paper, error } = await supabase
-      .from('exam_papers')
-      .select('*')
-      .eq('id', id)
-      .single();
+    const paper = await appCache.getOrSet(
+      `exam-papers:id:${id}`,
+      async () => {
+        const { data, error } = await supabase
+          .from('exam_papers')
+          .select('*')
+          .eq('id', id)
+          .single();
+        if (error || !data) return null;
+        return data;
+      },
+      EXAM_PAPERS_CACHE_TTL_MS
+    );
 
-    if (error || !paper) {
+    if (!paper) {
       return res.status(404).json({ success: false, error: 'Exam paper not found' });
     }
 
+    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
     res.json({
       success: true,
       data: paper,

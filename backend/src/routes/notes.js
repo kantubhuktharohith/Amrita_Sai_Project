@@ -1,10 +1,15 @@
 import { Router } from "express";
 import { supabase, getSupabaseClient } from "../services/supabase.js";
 import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
+import { appCache } from "../utils/cache.js";
 
 const router = Router();
+const NOTES_CACHE_TTL_MS = 60 * 1000;
 
-async function invalidateNotesCaches() {}
+async function invalidateNotesCaches() {
+  appCache.invalidatePrefix("notes:");
+  appCache.invalidatePrefix("stats:");
+}
 
 // GET /api/notes - Get notes with optional filtering
 router.get("/", async (req, res) => {
@@ -21,7 +26,22 @@ router.get("/", async (req, res) => {
       orderBy,
     } = req.query;
 
-    let query = supabase.from("notes").select("*", { count: "exact" });
+    const cacheKey = `notes:list:${JSON.stringify({
+      department: department || "",
+      semester: semester || "",
+      subject: subject || "",
+      search: search || "",
+      userId: userId || "",
+      status: status || "",
+      limit: Number(limit),
+      offset: Number(offset),
+      orderBy: orderBy || "",
+    })}`;
+
+    const result = await appCache.getOrSet(
+      cacheKey,
+      async () => {
+        let query = supabase.from("notes").select("*", { count: "exact" });
 
         if (orderBy === "downloads") {
           query = query.order("downloads", { ascending: false });
@@ -55,12 +75,24 @@ router.get("/", async (req, res) => {
           Number(offset) + Number(limit) - 1,
         );
 
-    if (error) throw error;
+        if (error) throw error;
+
+        return {
+          count,
+          data: data || [],
+        };
+      },
+      NOTES_CACHE_TTL_MS,
+    );
+
+    if (!userId && status !== "pending") {
+      res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+    }
 
     res.json({
       success: true,
-      count,
-      data: data || [],
+      count: result.count,
+      data: result.data,
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -71,16 +103,25 @@ router.get("/", async (req, res) => {
 router.get("/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    const { data: note, error } = await supabase
-      .from("notes")
-      .select("*")
-      .eq("id", id)
-      .single();
+    const note = await appCache.getOrSet(
+      `notes:id:${id}`,
+      async () => {
+        const { data, error } = await supabase
+          .from("notes")
+          .select("*")
+          .eq("id", id)
+          .single();
+        if (error || !data) return null;
+        return data;
+      },
+      NOTES_CACHE_TTL_MS,
+    );
 
-    if (error || !note) {
+    if (!note) {
       return res.status(404).json({ success: false, error: "Note not found" });
     }
 
+    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
     res.json({
       success: true,
       data: note,

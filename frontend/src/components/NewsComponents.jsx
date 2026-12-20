@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Zap ,ChevronRight ,ChevronLeft ,ExternalLink ,Bookmark ,Share2 ,Flame ,Clock ,Heart ,Lightbulb ,CheckCircle2 ,HelpCircle ,User ,Newspaper } from "lucide-react";
 import { toast } from "sonner";
 import { toggleBookmarkNews, toggleLikeNews } from "@/data/techNewsData";

@@ -12,7 +12,7 @@ const UploadPage = () => {
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [subject, setSubject] = useState("");
-  const [department, setDepartment] = useState("");
+  const [department] = useState("");
   const [semester, setSemester] = useState("");
   const [description, setDescription] = useState("");
   const [file, setFile] = useState(null);

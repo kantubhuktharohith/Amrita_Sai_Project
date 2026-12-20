@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { BRANCH_INTERVIEW_PREP } from "@/data/careerData";
 
 const BRANCHES = [

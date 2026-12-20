@@ -1,4 +1,3 @@
-import React from "react";
 import { BranchInterviewPrepView } from "@/components/InterviewPrepComponents";
 
 const InterviewPrepPage = () => {

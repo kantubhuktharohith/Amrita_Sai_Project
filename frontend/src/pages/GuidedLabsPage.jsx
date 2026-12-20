@@ -4,8 +4,6 @@ import {
   FlaskConical,
   Code2,
   ShieldCheck,
-  BrainCircuit,
-  Activity,
   ArrowRight,
   ArrowLeft,
   ExternalLink,

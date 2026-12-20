@@ -4,21 +4,9 @@ import { studentPerksStore } from "@/lib/studentPerksStore";
 import {
   Award,
   Bookmark,
-  CheckCircle2,
   ExternalLink,
-  Mail,
-  Search,
-  X,
 } from "lucide-react";
 import { toast } from "sonner";
-
-const CATEGORIES = [
-  { id: "all", label: "All Perks" },
-  { id: "ai", label: "AI Tools" },
-  { id: "dev", label: "Developer & Coding" },
-  { id: "cloud", label: "Cloud & Hosting" },
-  { id: "design", label: "Design & Productivity" },
-];
 
 const StudentPerksPage = () => {
   const [selectedCategory, setSelectedCategory] = useState("all");

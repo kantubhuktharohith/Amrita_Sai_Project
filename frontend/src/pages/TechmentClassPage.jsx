@@ -2,8 +2,6 @@ import { Link } from "react-router-dom";
 import {
   Video,
   ExternalLink,
-  BookOpen,
-  GraduationCap,
   Calendar,
   Users,
   CheckCircle2,

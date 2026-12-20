@@ -14,7 +14,7 @@ const UploadExamPaperPage = () => {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [subject, setSubject] = useState("");
-  const [department, setDepartment] = useState(
+  const [department] = useState(
     "Computer Science & Engineering",
   );
   const [semester, setSemester] = useState("1");

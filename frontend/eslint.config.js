@@ -27,11 +27,4 @@ export default [
       "no-unused-vars": "off",
     },
   },
-  {
-    // Disable component-only export rule for shadcn UI components which co-locate CVA variants
-    files: ["src/components/ui/**/*.{js,jsx}"],
-    rules: {
-      "react-refresh/only-export-components": "off",
-    },
-  },
 ];

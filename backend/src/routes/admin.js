@@ -8,10 +8,7 @@ import {
   createEphemeralSupabaseClient,
 } from "../services/supabase.js";
 import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
-import {
-  getCollegeEmailErrorMessage,
-  isCollegeEmail,
-} from "../utils/collegeEmail.js";
+import { isCollegeEmail } from "../utils/collegeEmail.js";
 import {
   getStudentsFromDB,
   addStudentToDB,

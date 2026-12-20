@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Check, RotateCcw, BookOpen, HelpCircle, Image as ImageIcon, ExternalLink, Layers, X } from "lucide-react";
 

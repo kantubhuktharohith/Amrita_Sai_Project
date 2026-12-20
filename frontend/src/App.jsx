@@ -27,8 +27,6 @@ const MockVivaPage = lazy(() => import("./pages/MockVivaPage"));
 const ResumeBuilderPage = lazy(() => import("./pages/ResumeBuilderPage"));
 const RoadmapDetailPage = lazy(() => import("./pages/RoadmapDetailPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
-const SignupPage = lazy(() => import("./pages/SignupPage"));
-const AuthCallbackPage = lazy(() => import("./pages/AuthCallbackPage"));
 const TechNewsPage = lazy(() => import("./pages/TechNewsPage"));
 const AdminPanelPage = lazy(() => import("./pages/AdminPanelPage"));
 const AdminStudentDetailPage = lazy(() => import("./pages/AdminStudentDetailPage"));

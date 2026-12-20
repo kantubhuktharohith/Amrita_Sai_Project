@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { GraduationCap, FileSpreadsheet, BookOpen, ArrowRight } from "lucide-react";
+import { GraduationCap, FileSpreadsheet, ArrowRight } from "lucide-react";
 
 const BrowseExamPapersPage = lazy(() => import("@/pages/BrowseExamPapersPage"));
 

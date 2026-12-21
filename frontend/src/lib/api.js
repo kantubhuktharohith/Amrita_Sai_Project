@@ -112,6 +112,15 @@ export const api = {
       return res;
     },
 
+    async adminLogin({ identifier, password }) {
+      const res = await request("/auth/admin-login", {
+        method: "POST",
+        body: JSON.stringify({ identifier, password }),
+      });
+      if (res.session) setStoredSession(res.session);
+      return res;
+    },
+
     async getGoogleOAuthUrl(redirectTo) {
       const targetRedirect =
         redirectTo ||

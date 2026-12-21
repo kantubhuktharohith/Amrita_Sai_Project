@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { Router } from "express";
 import multer from "multer";
 import {
@@ -14,6 +15,78 @@ import {
 } from "../utils/errorHandler.js";
 
 const router = Router();
+
+const BUCKET_ALLOWED_EXTENSIONS = {
+  notes: new Set(["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt", "png", "jpg", "jpeg", "webp"]),
+  "exam-papers": new Set(["pdf", "doc", "docx", "png", "jpg", "jpeg", "webp"]),
+  avatars: new Set(["png", "jpg", "jpeg", "webp"]),
+};
+
+const ALLOWED_MIME_TYPES = new Set([
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "text/plain",
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "application/octet-stream",
+]);
+
+function getSafeExtension(originalName, bucket) {
+  const allowedExts = BUCKET_ALLOWED_EXTENSIONS[bucket];
+  if (!allowedExts) return null;
+  const parts = String(originalName || "").trim().split(".");
+  if (parts.length < 2) return null;
+  const ext = parts.pop().toLowerCase().replace(/[^a-z0-9]/g, "");
+  return allowedExts.has(ext) ? ext : null;
+}
+
+function hasValidMagicBytes(buffer, ext) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 4) return false;
+  if (ext === "pdf") {
+    return buffer.subarray(0, 5).toString("ascii") === "%PDF-";
+  }
+  if (ext === "png") {
+    return (
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47
+    );
+  }
+  if (ext === "jpg" || ext === "jpeg") {
+    return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  }
+  if (ext === "webp") {
+    return (
+      buffer.length >= 12 &&
+      buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
+      buffer.subarray(8, 12).toString("ascii") === "WEBP"
+    );
+  }
+  if (["docx", "pptx", "xlsx"].includes(ext)) {
+    return buffer[0] === 0x50 && buffer[1] === 0x4b;
+  }
+  if (["doc", "ppt", "xls"].includes(ext)) {
+    return (
+      buffer[0] === 0xd0 &&
+      buffer[1] === 0xcf &&
+      buffer[2] === 0x11 &&
+      buffer[3] === 0xe0
+    );
+  }
+  return true;
+}
+
+function buildSafeObjectKey(userId, ext) {
+  return `${userId}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+}
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
@@ -26,8 +99,18 @@ router.post("/signed-url", requireAuth, async (req, res) => {
   try {
     const bucket = req.body?.bucket || "notes";
     const originalName = req.body?.fileName || "document.pdf";
-    const ext = String(originalName).split(".").pop()?.toLowerCase() || "pdf";
-    const objectKey = `${req.user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
+    const ext = getSafeExtension(originalName, bucket);
+    if (!ext) {
+      logPrivateError(
+        "UploadSignedUrlInvalidFileType",
+        { bucket, fileName: originalName },
+        req,
+      );
+      return res
+        .status(400)
+        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+    }
+    const objectKey = buildSafeObjectKey(req.user.id, ext);
 
     const authToken = req.headers.authorization;
     const result = await createSignedUploadUrl({
@@ -68,15 +151,36 @@ router.post("/", requireAuth, upload.single("file"), async (req, res) => {
 
     const bucket = req.body.bucket || "notes";
     const originalName = req.file.originalname || "document.pdf";
-    const ext = originalName.split(".").pop()?.toLowerCase() || "pdf";
-    const fileName = `${req.user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
+    const ext = getSafeExtension(originalName, bucket);
+    const mimeType = String(req.file.mimetype || "").toLowerCase();
+    if (!ext || (mimeType && !ALLOWED_MIME_TYPES.has(mimeType))) {
+      logPrivateError(
+        "UploadInvalidFileType",
+        { bucket, fileName: originalName, mimeType },
+        req,
+      );
+      return res
+        .status(400)
+        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+    }
+    if (!hasValidMagicBytes(req.file.buffer, ext)) {
+      logPrivateError(
+        "UploadInvalidFileSignature",
+        { bucket, fileName: originalName, ext, mimeType },
+        req,
+      );
+      return res
+        .status(400)
+        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+    }
+    const fileName = buildSafeObjectKey(req.user.id, ext);
 
     const authToken = req.headers.authorization;
     const uploaded = await uploadToSupabaseStorage({
       bucket,
       key: fileName,
       body: req.file.buffer,
-      contentType: req.file.mimetype || "application/octet-stream",
+      contentType: mimeType || "application/octet-stream",
       authToken,
     });
 

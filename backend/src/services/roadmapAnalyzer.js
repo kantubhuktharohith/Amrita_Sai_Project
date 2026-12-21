@@ -1,6 +1,71 @@
+import dns from 'node:dns/promises';
+import net from 'node:net';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+
+const MAX_REMOTE_IMAGE_BYTES = 5 * 1024 * 1024;
+const REMOTE_FETCH_TIMEOUT_MS = 8000;
+
+function isPrivateOrReservedIp(ip) {
+  const normalized = String(ip || '').toLowerCase().trim();
+  if (!normalized) return true;
+  if (normalized.startsWith('::ffff:')) {
+    return isPrivateOrReservedIp(normalized.slice(7));
+  }
+  const version = net.isIP(normalized);
+  if (version === 4) {
+    const parts = normalized.split('.').map(Number);
+    if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {
+      return true;
+    }
+    const [a, b] = parts;
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    if (a >= 224) return true;
+    return false;
+  }
+  if (version === 6) {
+    if (normalized === '::1' || normalized === '::') return true;
+    if (normalized.startsWith('fc') || normalized.startsWith('fd')) return true;
+    if (normalized.startsWith('fe8') || normalized.startsWith('fe9') || normalized.startsWith('fea') || normalized.startsWith('feb')) return true;
+    if (normalized.startsWith('ff')) return true;
+    return false;
+  }
+  return true;
+}
+
+async function assertSafeRemoteImageUrl(rawUrl) {
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error('Invalid image URL.');
+  }
+  if (parsed.protocol !== 'https:') {
+    throw new Error('Only HTTPS image URLs are allowed.');
+  }
+  const hostname = parsed.hostname.toLowerCase();
+  if (
+    !hostname ||
+    hostname === 'localhost' ||
+    hostname.endsWith('.local') ||
+    hostname.endsWith('.internal')
+  ) {
+    throw new Error('Image URL host is not allowed.');
+  }
+  if (net.isIP(hostname) && isPrivateOrReservedIp(hostname)) {
+    throw new Error('Image URL IP is not allowed.');
+  }
+  const addresses = await dns.lookup(hostname, { all: true, verbatim: true });
+  if (!addresses.length || addresses.some((entry) => isPrivateOrReservedIp(entry.address))) {
+    throw new Error('Image URL resolves to a disallowed IP address.');
+  }
+  return parsed.toString();
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -188,18 +253,39 @@ export async function resolveImageInput({ imageBase64, mimeType, imageUrl, fileB
     };
   }
 
-  if (imageUrl && /^https?:\/\//i.test(imageUrl)) {
-    const response = await fetch(imageUrl);
+  if (imageUrl && typeof imageUrl === 'string') {
+    const safeUrl = await assertSafeRemoteImageUrl(imageUrl.trim());
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), REMOTE_FETCH_TIMEOUT_MS);
+    let response;
+    try {
+      response = await fetch(safeUrl, {
+        signal: controller.signal,
+        redirect: 'error',
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
     if (!response.ok) {
       throw new Error(`Could not fetch roadmap image from URL (status ${response.status})`);
     }
+    const contentLength = Number(response.headers.get('content-length') || 0);
+    if (contentLength > MAX_REMOTE_IMAGE_BYTES) {
+      throw new Error('Remote image exceeds the maximum allowed size.');
+    }
     const contentType = response.headers.get('content-type')?.split(';')[0]?.trim();
+    if (contentType && !contentType.toLowerCase().startsWith('image/')) {
+      throw new Error('Remote URL did not return an image.');
+    }
     const arrayBuf = await response.arrayBuffer();
+    if (arrayBuf.byteLength > MAX_REMOTE_IMAGE_BYTES) {
+      throw new Error('Remote image exceeds the maximum allowed size.');
+    }
     const buffer = Buffer.from(arrayBuf);
     return {
       buffer,
       base64: buffer.toString('base64'),
-      mimeType: detectImageMimeType(buffer, contentType, imageUrl),
+      mimeType: detectImageMimeType(buffer, contentType, safeUrl),
     };
   }
 

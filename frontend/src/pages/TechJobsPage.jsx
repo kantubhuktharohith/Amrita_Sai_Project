@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { getGenericErrorMessage, RATE_LIMIT_ERROR, GENERIC_USER_ERROR } from "@/lib/api";
+import { getGenericErrorMessage, getStoredToken, RATE_LIMIT_ERROR, GENERIC_USER_ERROR } from "@/lib/api";
 import {
   Briefcase,
   Upload,
@@ -184,9 +184,17 @@ const TechJobsPage = () => {
 
     setIsMatching(true);
     try {
+      const token = getStoredToken();
+      if (!token) {
+        toast.error("Please sign in to match jobs to your resume.");
+        return;
+      }
       const res = await fetch("/api/career/job-matches", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           resumeText: resumeText.trim(),
           imageBase64: imagePayload?.base64 || "",

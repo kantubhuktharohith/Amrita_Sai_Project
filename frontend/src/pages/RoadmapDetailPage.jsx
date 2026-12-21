@@ -131,7 +131,7 @@ const RoadmapDetailPage = () => {
                       : "hover:bg-accent hover:text-accent-foreground"
                   }`}
                 >
-                  <span className="hidden sm:inline">Flowchart</span>
+                  <span className="hidden sm:inline">Roadmap</span>
                 </button>
                 <button
                   type="button"
@@ -245,7 +245,7 @@ const RoadmapDetailPage = () => {
                     onClick={() => setViewMode("flowchart")}
                     className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-7 px-3"
                   >
-                    Back to Interactive Flowchart
+                    Back to Interactive Roadmap
                   </button>
                   <a
                     href={validImageUrl}

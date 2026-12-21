@@ -20,7 +20,7 @@ export function isCollegeEmail(email) {
 }
 
 export const ALLOWED_ADMIN_EMAILS = new Set(
-  (import.meta.env.VITE_ALLOWED_ADMIN_EMAILS || "kantubhuktharohith@gmail.com")
+  (import.meta.env.VITE_ALLOWED_ADMIN_EMAILS || "kantubhuktharohith@gmail.com,sanjeevchintala111@gmail.com")
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean)

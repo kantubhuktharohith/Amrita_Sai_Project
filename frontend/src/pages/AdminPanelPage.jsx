@@ -347,27 +347,20 @@ const AdminPanelPage = () => {
     const enteredId = adminId.trim().toLowerCase();
 
     try {
-      await api.auth.login({ email: enteredId, password: adminPassword });
-      await refreshSession();
-    } catch (err) {
-      setIsLoggingIn(false);
-      setLoginError(getGenericErrorMessage(err));
-      return;
-    }
-
-    try {
-      const isAdmin = await api.auth.isAdmin();
-      if (isAdmin) {
+      const res = await api.auth.adminLogin({
+        identifier: enteredId,
+        password: adminPassword,
+      });
+      if (res?.success && res?.session?.access_token) {
+        await refreshSession();
         setIsAuthenticated(true);
         sessionStorage.setItem("campusorbit_admin_auth", "true");
         toast.success("Welcome, Admin!");
         return;
       }
-      setLoginError(
-        "This account does not have admin privileges in user_roles.",
-      );
-    } catch {
-      setLoginError("Failed to verify admin permissions. Please try again.");
+      setLoginError("Invalid admin credentials.");
+    } catch (err) {
+      setLoginError(getGenericErrorMessage(err));
     } finally {
       setIsLoggingIn(false);
     }

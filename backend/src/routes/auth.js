@@ -1,6 +1,11 @@
 import { Router } from 'express';
-import { supabase } from '../services/supabase.js';
+import { getSupabaseAdminClient, supabase } from '../services/supabase.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
+import {
+  buildAdminUserObject,
+  signAdminToken,
+  verifyAdminToken,
+} from '../utils/adminAuth.js';
 import {
   isAllowedEmailOrAdmin,
   isUserAdmin,
@@ -78,6 +83,62 @@ router.post('/login', async (req, res) => {
   }
 });
 
+// POST /api/auth/admin-login - Dedicated admin login via public.admin_accounts table
+router.post('/admin-login', async (req, res) => {
+  try {
+    const rawIdentifier = req.body?.identifier ?? req.body?.email ?? '';
+    const identifier = String(rawIdentifier).trim().toLowerCase();
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+
+    if (!identifier || !password) {
+      logPrivateError('AdminLoginMissingFields', { hasIdentifier: Boolean(identifier), hasPassword: Boolean(password) }, req);
+      return res.status(400).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+    }
+
+    const adminClient = getSupabaseAdminClient();
+    if (!adminClient) {
+      logPrivateError('AdminLoginNoServiceClient', { reason: 'SUPABASE_SERVICE_ROLE_KEY not configured' }, req);
+      return res.status(500).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+    }
+
+    const { data, error } = await adminClient.rpc('verify_admin_login', {
+      p_identifier: identifier,
+      p_password: password,
+    });
+
+    if (error) {
+      logPrivateError('AdminLoginRpcError', error, req);
+      return res.status(500).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+    }
+
+    const adminRow = Array.isArray(data) ? data[0] : data;
+    if (!adminRow?.id) {
+      logPrivateError('AdminLoginInvalidCredentials', { identifier }, req);
+      return res.status(401).json({ success: false, error: 'Invalid admin credentials.' });
+    }
+
+    const token = signAdminToken(adminRow);
+    const adminUser = buildAdminUserObject({
+      sub: adminRow.id,
+      email: adminRow.email,
+      admin_id: adminRow.admin_id,
+      full_name: adminRow.full_name,
+    });
+
+    return res.json({
+      success: true,
+      user: adminUser,
+      admin: adminUser,
+      session: {
+        access_token: token,
+        user: adminUser,
+      },
+    });
+  } catch (error) {
+    return sendGenericError(res, error, { context: 'AdminLoginException', status: 500, req });
+  }
+});
+
 // GET /api/auth/google - Disabled
 router.get('/google', (req, res) => {
   logPrivateError('AuthGoogleDisabled', { reason: 'Google OAuth disabled' }, req);
@@ -116,6 +177,19 @@ router.get('/session', async (req, res) => {
     }
 
     if (token) {
+      const adminPayload = verifyAdminToken(token);
+      if (adminPayload) {
+        const adminUser = buildAdminUserObject(adminPayload);
+        return res.json({
+          success: true,
+          user: adminUser,
+          session: {
+            access_token: token,
+            user: adminUser,
+          },
+        });
+      }
+
       const { data: { user }, error } = await supabase.auth.getUser(token);
       if (!error && user) {
         if (!(await isAllowedEmailOrAdmin(user))) {
@@ -170,6 +244,9 @@ router.get('/session', async (req, res) => {
 // GET /api/auth/is-admin - Check if current authenticated user is an admin
 router.get('/is-admin', requireAuth, async (req, res) => {
   try {
+    if (req.user?.isDbAdmin && req.user?.role === 'admin') {
+      return res.json({ success: true, isAdmin: true });
+    }
     const isAdmin = await isUserAdmin(
       req.user.id,
       req.headers.authorization,
@@ -181,25 +258,59 @@ router.get('/is-admin', requireAuth, async (req, res) => {
   }
 });
 
+function getSafeRedirectUrl(redirectTo) {
+  if (!redirectTo || typeof redirectTo !== 'string') return undefined;
+  const clientUrl = (process.env.CLIENT_URL || 'http://localhost:8080').trim();
+  const isProduction = process.env.NODE_ENV === 'production';
+  const allowedOrigins = new Set(
+    (isProduction
+      ? [clientUrl]
+      : [clientUrl, 'http://localhost:8080', 'http://127.0.0.1:8080', 'http://localhost:5173']
+    )
+      .map((u) => {
+        try {
+          return new URL(u).origin;
+        } catch {
+          return null;
+        }
+      })
+      .filter(Boolean)
+  );
+  try {
+    const parsed = new URL(redirectTo);
+    if (allowedOrigins.has(parsed.origin)) {
+      return parsed.toString();
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
 // POST /api/auth/reset-password - Request password reset email
 router.post('/reset-password', async (req, res) => {
   try {
     const { email, redirectTo } = req.body;
-    if (!email) {
+    if (!email || typeof email !== 'string' || !email.trim()) {
       logPrivateError('AuthResetPasswordMissingEmail', { reason: 'Email missing' }, req);
       return res.status(400).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
+    const safeRedirectTo = getSafeRedirectUrl(redirectTo);
+    if (redirectTo && !safeRedirectTo) {
+      logPrivateError('AuthResetPasswordRejectedRedirect', { redirectTo }, req);
+    }
+
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-      redirectTo: redirectTo || undefined,
+      redirectTo: safeRedirectTo,
     });
 
     if (error) {
+      // Log privately and return generic success to prevent account enumeration
       logPrivateError('AuthResetPasswordFailed', error, req);
-      return res.status(400).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
-    res.json({ success: true, message: 'Password reset link sent' });
+    res.json({ success: true, message: 'If the account exists, a password reset link has been sent.' });
   } catch (error) {
     return sendGenericError(res, error, { context: 'AuthResetPasswordException', status: 500, req });
   }

@@ -62,8 +62,8 @@ app.use(
 
 // Body parsers (must run before rate limiters that inspect req.body.email)
 app.use(compression());
-app.use(express.json({ limit: "25mb" }));
-app.use(express.urlencoded({ extended: true, limit: "25mb" }));
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 // Rate limiters (active across all environments for sign-up, login, and every API route)
 const getClientIp = (req) => req.ip || req.socket?.remoteAddress || "unknown";
@@ -190,6 +190,11 @@ const server = app.listen(PORT, () => {
   console.log(`Amrita Sai Study Hub Backend Server running`);
   console.log(`Port: ${PORT}`);
   console.log(`Health: http://localhost:${PORT}/api/health`);
+  if (isProduction && !process.env.ALLOWED_ADMIN_EMAILS?.trim()) {
+    console.warn(
+      "[SECURITY] ALLOWED_ADMIN_EMAILS is not explicitly set in production; using default fallback."
+    );
+  }
 });
 
 const shutdown = async () => {

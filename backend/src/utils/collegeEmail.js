@@ -12,7 +12,7 @@ export const ALLOWED_COLLEGE_EMAIL_DOMAIN = (
   .replace(/^@+/, '');
 
 export const ALLOWED_ADMIN_EMAILS = new Set(
-  (process.env.ALLOWED_ADMIN_EMAILS || 'kantubhuktharohith@gmail.com')
+  (process.env.ALLOWED_ADMIN_EMAILS || 'kantubhuktharohith@gmail.com,sanjeevchintala111@gmail.com')
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean)

@@ -6,6 +6,10 @@ import {
   limitMockInterviewStart,
   limitMockInterviewAiCall,
 } from "../middleware/mockInterviewLimit.js";
+import {
+  createRateLimiter,
+  getTokenOrIpKey,
+} from "../middleware/securityMiddleware.js";
 import { getRoadmapsFromDB, addRoadmapToDB, updateRoadmapInDB, deleteRoadmapFromDB } from "../services/dbStore.js";
 import { analyzeRoadmapImage, generateRealtimeRoadmap, getAiStatus, VALID_CATEGORIES } from "../services/roadmapAnalyzer.js";
 import { startMockInterview, evaluateMockAnswer, generateInterviewSummary, suggestTargetRolesFromResume,conductInterviewChatTurn } from "../services/mockInterviewService.js";
@@ -275,8 +279,14 @@ router.post("/mock-interview/summary", requireAuth, limitMockInterviewAiCall, as
   }
 });
 
+const jobMatchesLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  keyGenerator: getTokenOrIpKey,
+  max: 20,
+});
+
 // POST /api/career/job-matches - Match resume to tech job roles & skills
-router.post("/job-matches", async (req, res) => {
+router.post("/job-matches", requireAuth, jobMatchesLimiter, async (req, res) => {
   try {
     const data = await matchJobsFromResume(req.body || {});
     res.json({ success: true, data });

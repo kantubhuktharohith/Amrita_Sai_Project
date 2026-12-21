@@ -22,9 +22,18 @@ import {
   sendGenericError,
 } from "../utils/errorHandler.js";
 
+const ALLOWED_SPREADSHEET_EXTENSIONS = new Set(["xlsx", "xls", "csv"]);
+
 const uploadSpreadsheet = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const ext = String(file.originalname || "").split(".").pop()?.toLowerCase() || "";
+    if (!ALLOWED_SPREADSHEET_EXTENSIONS.has(ext)) {
+      return cb(new Error("Invalid spreadsheet file type"));
+    }
+    cb(null, true);
+  },
 });
 
 function normalizeStudentRow(rawRow) {

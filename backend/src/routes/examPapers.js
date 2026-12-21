@@ -92,7 +92,14 @@ router.get('/', async (req, res) => {
         query = query.eq('status', effectiveStatus);
       }
       if (search && typeof search === 'string') {
-        query = query.or(`title.ilike.%${search}%,subject.ilike.%${search}%`);
+        const sanitizedSearch = search
+          .replace(/[,()"'\\*%_]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 100);
+        if (sanitizedSearch) {
+          query = query.or(`title.ilike.%${sanitizedSearch}%,subject.ilike.%${sanitizedSearch}%`);
+        }
       }
 
       const { data, error, count } = await query.range(Number(offset), Number(offset) + Number(limit) - 1);

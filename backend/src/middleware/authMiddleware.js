@@ -2,9 +2,14 @@ import crypto from 'node:crypto';
 import { supabase } from '../services/supabase.js';
 import { TTLCache } from '../utils/cache.js';
 import {
+    buildAdminUserObject,
+    verifyAdminToken,
+} from '../utils/adminAuth.js';
+import {
     isAllowedEmailOrAdmin,
     isUserAdmin,
 } from '../utils/collegeEmail.js';
+import { isStudentAllowedToLogin } from '../services/dbStore.js';
 import {
     GENERIC_ERROR_MESSAGE,
     logPrivateError,
@@ -48,6 +53,12 @@ export const requireAuth = async (req, res, next) => {
         return res.status(401).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
     try {
+        const adminPayload = verifyAdminToken(token);
+        if (adminPayload) {
+            req.user = buildAdminUserObject(adminPayload);
+            return next();
+        }
+
         const ttlMs = getTokenCacheTtlMs(token);
         if (ttlMs <= 0) {
             req.resume();
@@ -65,6 +76,10 @@ export const requireAuth = async (req, res, next) => {
                 }
                 if (!(await isAllowedEmailOrAdmin(user))) {
                     return { status: 403, reason: 'Email domain not allowed' };
+                }
+                const adminUser = await isUserAdmin(user.id, token, user.email);
+                if (!adminUser && !(await isStudentAllowedToLogin(user.email))) {
+                    return { status: 403, reason: 'Student account is no longer active' };
                 }
                 return {
                     status: 200,
@@ -105,6 +120,10 @@ export const requireAdmin = async (req, res, next) => {
         return res.status(401).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
     try {
+        if (req.user?.isDbAdmin && req.user?.role === 'admin') {
+            return next();
+        }
+
         const allowed = await isUserAdmin(
             req.user.id,
             req.headers.authorization,

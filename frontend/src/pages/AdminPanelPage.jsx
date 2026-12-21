@@ -163,12 +163,17 @@ const AdminPanelPage = () => {
     enabled: isAuthenticated,
   });
 
-  const examPapersList = allPapers.filter(
-    (p) => p.exam_type !== "question-bank",
-  );
-  const questionBanksList = allPapers.filter(
-    (p) => p.exam_type === "question-bank",
-  );
+  const { data: questionBanksList = [], isLoading: questionBanksLoading } =
+    useQuery({
+      queryKey: ["question-banks"],
+      queryFn: async () => {
+        const res = await api.questionBanks.list();
+        return res?.data || [];
+      },
+      enabled: isAuthenticated,
+    });
+
+  const examPapersList = allPapers;
 
   const { data: visualRepresentList = [] } = useQuery({
     queryKey: ["visual-represent-items"],
@@ -401,8 +406,17 @@ const AdminPanelPage = () => {
       await api.examPapers.delete(paperId);
       queryClient.invalidateQueries({ queryKey: ["admin-all-papers"] });
       queryClient.invalidateQueries({ queryKey: ["exam-papers"] });
+      toast.success("Exam paper deleted.");
+    } catch (err) {
+      toast.error(getGenericErrorMessage(err));
+    }
+  };
+
+  const handleDeleteQuestionBank = async (id) => {
+    try {
+      await api.questionBanks.delete(id);
       queryClient.invalidateQueries({ queryKey: ["question-banks"] });
-      toast.success("Deleted successfully.");
+      toast.success("Question bank deleted.");
     } catch (err) {
       toast.error(getGenericErrorMessage(err));
     }
@@ -852,13 +866,13 @@ const AdminPanelPage = () => {
                 </button>
               </div>
             </div>
-            {papersLoading ? (
+            {questionBanksLoading ? (
               <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
             ) : (
               <ContentTable
                 items={questionBanksList}
                 type="papers"
-                onDelete={handleDeletePaper}
+                onDelete={handleDeleteQuestionBank}
               />
             )}
           </div>
@@ -1922,8 +1936,6 @@ const AdminPanelPage = () => {
         open={isAddQuestionBankOpen}
         onOpenChange={setIsAddQuestionBankOpen}
         onSuccess={() => {
-          queryClient.invalidateQueries({ queryKey: ["admin-all-papers"] });
-          queryClient.invalidateQueries({ queryKey: ["exam-papers"] });
           queryClient.invalidateQueries({ queryKey: ["question-banks"] });
         }}
       />

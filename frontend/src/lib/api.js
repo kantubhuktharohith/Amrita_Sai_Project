@@ -273,6 +273,26 @@ export const api = {
       request(`/exam-papers/${id}/download`, { method: "POST" }),
   },
 
+  // Question Banks API
+  questionBanks: {
+    list: (params = {}, options = {}) => {
+      const query = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== "") query.append(k, v);
+      });
+      return request(`/question-banks?${query.toString()}`, options);
+    },
+    get: (id, options = {}) => request(`/question-banks/${id}`, options),
+    create: (data) =>
+      request("/question-banks", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    delete: (id) => request(`/question-banks/${id}`, { method: "DELETE" }),
+    download: (id) =>
+      request(`/question-banks/${id}/download`, { method: "POST" }),
+  },
+
   // Profiles API
   profiles: {
     list: () => request("/profiles"),

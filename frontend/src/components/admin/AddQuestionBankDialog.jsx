@@ -24,12 +24,11 @@ export function AddQuestionBankDialog({ open, onOpenChange, onSuccess }) {
     setLoading(true);
     try {
       const uploadRes = await api.upload.uploadFile(file, "exam-papers");
-      await api.examPapers.create({
+      await api.questionBanks.create({
         title: title.trim(),
         subject: subject.trim(),
         department,
         semester: Number(semester) || 1,
-        exam_type: "question-bank",
         year: Number(year) || new Date().getFullYear(),
         file_url: uploadRes.url,
         file_name: file.name,

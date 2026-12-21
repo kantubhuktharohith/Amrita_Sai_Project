@@ -18,6 +18,7 @@ import authRouter from "./routes/auth.js";
 import uploadRouter from "./routes/upload.js";
 import notesRouter from "./routes/notes.js";
 import examPapersRouter from "./routes/examPapers.js";
+import questionBanksRouter from "./routes/questionBanks.js";
 import adminRouter from "./routes/admin.js";
 import careerRouter from "./routes/career.js";
 import profilesRouter from "./routes/profiles.js";
@@ -133,6 +134,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/upload", uploadRouter);
 app.use("/api/notes", notesRouter);
 app.use("/api/exam-papers", examPapersRouter);
+app.use("/api/question-banks", questionBanksRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/career", careerRouter);
 app.use("/api/roadmaps", careerRouter);
@@ -155,6 +157,7 @@ app.get("/", (_req, res) => {
       upload: "/api/upload",
       notes: "/api/notes",
       examPapers: "/api/exam-papers",
+      questionBanks: "/api/question-banks",
       admin: "/api/admin",
       career: "/api/career",
       roadmaps: "/api/career/roadmaps",

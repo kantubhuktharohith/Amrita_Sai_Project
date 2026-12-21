@@ -55,7 +55,7 @@ const ResourcesPage = () => {
   const { data: questionBanks = [], isLoading: questionBanksLoading } = useQuery({
     queryKey: ["question-banks"],
     queryFn: async () => {
-      const res = await api.examPapers.list({ examType: "question-bank" });
+      const res = await api.questionBanks.list();
       return res?.data || [];
     },
     enabled: activeTab === "question-bank",

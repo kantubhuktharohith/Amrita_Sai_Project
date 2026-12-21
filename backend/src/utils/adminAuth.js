@@ -131,19 +131,51 @@ export async function resolveAuthUserIdForInsert(adminClient, req) {
   }
 
   // 2. Check auth.users directly via Admin API for the admin's email
-  if (email && adminClient?.auth?.admin?.listUsers) {
+  if (adminClient?.auth?.admin?.listUsers) {
     const { data: listData } = await adminClient.auth.admin.listUsers({
       perPage: 200,
     });
-    const matched = listData?.users?.find(
-      (u) => String(u.email || '').trim().toLowerCase() === email
+    const users = listData?.users || [];
+    if (email) {
+      const matched = users.find(
+        (u) => String(u.email || '').trim().toLowerCase() === email
+      );
+      if (matched?.id) {
+        return matched.id;
+      }
+    }
+
+    // 3. Fallback to any configured admin account email present in auth.users
+    const configuredAdminEmails = String(process.env.ALLOWED_ADMIN_EMAILS || '')
+      .split(',')
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean);
+    if (configuredAdminEmails.length > 0) {
+      const matchedConfigured = users.find((u) =>
+        configuredAdminEmails.includes(String(u.email || '').trim().toLowerCase())
+      );
+      if (matchedConfigured?.id) {
+        return matchedConfigured.id;
+      }
+    }
+
+    // 4. Fallback to any active admin_accounts email present in auth.users
+    const { data: adminRows } = await adminClient
+      .from('admin_accounts')
+      .select('email')
+      .eq('is_active', true);
+    const adminEmails = new Set(
+      (adminRows || []).map((a) => String(a.email || '').trim().toLowerCase())
     );
-    if (matched?.id) {
-      return matched.id;
+    const matchedDbAdmin = users.find((u) =>
+      adminEmails.has(String(u.email || '').trim().toLowerCase())
+    );
+    if (matchedDbAdmin?.id) {
+      return matchedDbAdmin.id;
     }
   }
 
-  // 3. Fallback to an existing admin user_id in user_roles (if present)
+  // 5. Fallback to an existing admin user_id in user_roles (if present)
   const { data: existingAdminRole } = await adminClient
     .from('user_roles')
     .select('user_id')

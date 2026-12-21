@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { supabase, getSupabaseClient } from '../services/supabase.js';
+import { supabase } from '../services/supabase.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 import {
   isAllowedEmailOrAdmin,
@@ -77,42 +77,6 @@ router.post('/login', async (req, res) => {
     return sendGenericError(res, error, { context: 'AuthLoginException', status: 500, req });
   }
 });
-
-async function ensureOAuthProfile(user, accessToken) {
-  if (!user?.id) return;
-  const metadata = user.user_metadata || {};
-  const fullName = metadata.full_name || metadata.name || user.email?.split('@')[0] || 'Student';
-  const avatarUrl = metadata.avatar_url || metadata.picture || null;
-  const client = accessToken ? getSupabaseClient(accessToken) : supabase;
-
-  try {
-    const { data: existing } = await client
-      .from('profiles')
-      .select('user_id, full_name, avatar_url')
-      .eq('user_id', user.id)
-      .maybeSingle();
-
-    if (!existing) {
-      await client.from('profiles').insert({
-        user_id: user.id,
-        full_name: fullName,
-        avatar_url: avatarUrl,
-        updated_at: new Date().toISOString(),
-      });
-      return;
-    }
-
-    const patch = {};
-    if (!existing.full_name && fullName) patch.full_name = fullName;
-    if (!existing.avatar_url && avatarUrl) patch.avatar_url = avatarUrl;
-    if (Object.keys(patch).length > 0) {
-      patch.updated_at = new Date().toISOString();
-      await client.from('profiles').update(patch).eq('user_id', user.id);
-    }
-  } catch (profileErr) {
-    console.warn('Profile sync on OAuth callback:', profileErr.message);
-  }
-}
 
 // GET /api/auth/google - Disabled
 router.get('/google', (req, res) => {

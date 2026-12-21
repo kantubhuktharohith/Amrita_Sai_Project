@@ -69,7 +69,6 @@ export const createRateLimiter = ({
   max = 100,
   maxKeys = 25000,
   keyGenerator,
-  message = 'Too many requests, please try again later.',
   skip,
 } = {}) => {
   const hits = new Map();

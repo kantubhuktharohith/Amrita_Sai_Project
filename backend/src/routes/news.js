@@ -114,8 +114,7 @@ function formatRelativeTime(dateString) {
         return 'Recent';
     }
 }
-// Redis-backed cache
-const NEWS_CACHE_KEY = 'news:live';
+// Cache settings
 const CACHE_TTL_SECONDS = 4 * 60; // 4 minutes cache
 let lastFetchedAt = 0;
 async function fetchGoogleNewsRSS(feedUrl, defaultCategory, defaultTag) {
@@ -282,7 +281,9 @@ async function fetchHackerNewsTop() {
             try {
                 domain = new URL(s.url).hostname.replace(/^www\./, '');
             }
-            catch { }
+            catch {
+                // Keep default domain label when URL is malformed
+            }
             return {
                 id: `hn-${s.id}`,
                 title: s.title,

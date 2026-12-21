@@ -99,7 +99,7 @@ function normalizeStudentRow(rawRow) {
 const router = Router();
 
 // GET /api/admin/all-uploads - Get all notes and exam papers
-router.get("/all-uploads", requireAuth, requireAdmin, async (_req, res) => {
+router.get("/all-uploads", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { data: notes, error: notesErr } = await supabase
       .from("notes")
@@ -640,7 +640,7 @@ router.get(
   "/student-tracking",
   requireAuth,
   requireAdmin,
-  async (_req, res) => {
+  async (req, res) => {
     try {
       const [
         profilesRes,

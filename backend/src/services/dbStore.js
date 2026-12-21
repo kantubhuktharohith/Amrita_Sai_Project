@@ -281,7 +281,9 @@ export async function getRoadmapsFromDB({ department, category } = {}) {
               project_ideas: r.projectIdeas || r.project_ideas || [],
             })),
           );
-        } catch {}
+        } catch {
+          // Ignore seed sync errors; fallback data remains in memory
+        }
       } else if (data.length > 0) {
         const localById = new Map(
           (memoryStore.roadmaps || []).map((item) => [item.id, item]),
@@ -476,7 +478,6 @@ export async function deleteRoadmapFromDB(id) {
  * ========================================================================= */
 
 export async function getLibraryItemsFromDB({
-  category,
   resourceType,
   department,
   search,
@@ -509,7 +510,9 @@ export async function getLibraryItemsFromDB({
               description: item.description || "",
             })),
           );
-        } catch {}
+        } catch {
+          // Ignore seed sync errors; fallback data remains in memory
+        }
       } else if (data.length > 0) {
         await setCached("library_items", data);
         return filterLibraryItems(data, resourceType, department, search);
@@ -621,7 +624,9 @@ export async function getStudentPerksFromDB() {
               url: item.url,
             })),
           );
-        } catch {}
+        } catch {
+          // Ignore seed sync errors; fallback data remains in memory
+        }
       } else if (data.length > 0) {
         await setCached("student_perks", data);
         return data;

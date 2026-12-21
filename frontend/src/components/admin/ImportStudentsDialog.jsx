@@ -10,10 +10,12 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ALLOWED_COLLEGE_EMAIL_DOMAIN } from "@/lib/collegeEmail";
+
 const SAMPLE_CSV = [
-  "Roll Number,Name,Email,Phone Number,Department,Year,Enrolled Courses",
-  '22A51A0501,Priya Sharma,priya@amritasai.edu.in,+91 9876543210,Computer Science & Engineering,3,"Data Structures; DBMS; Operating Systems"',
-  '22A51A0502,Rahul Verma,rahul@amritasai.edu.in,+91 9123456780,Computer Science & Engineering (AI & ML),2,"Machine Learning; Python"',
+  "Email,Password",
+  `student1@${ALLOWED_COLLEGE_EMAIL_DOMAIN},Pass@123`,
+  `student2@${ALLOWED_COLLEGE_EMAIL_DOMAIN},Pass@456`,
 ].join("\n");
 
 export function ImportStudentsDialog({ open, onOpenChange, onSuccess }) {
@@ -95,8 +97,9 @@ export function ImportStudentsDialog({ open, onOpenChange, onSuccess }) {
               </h2>
               <p className="text-sm text-muted-foreground">
                 Upload an <strong>.xlsx</strong>, <strong>.xls</strong>, or{" "}
-                <strong>.csv</strong> file with columns: Roll Number, Name, Email,
-                Phone Number, Department, Year, Enrolled Courses.
+                <strong>.csv</strong> file with columns: <strong>Email</strong>{" "}
+                and <strong>Password</strong> (must end with @
+                {ALLOWED_COLLEGE_EMAIL_DOMAIN}, password min 6 chars).
               </p>
             </div>
 

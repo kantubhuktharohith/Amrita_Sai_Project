@@ -711,18 +711,24 @@ export async function deleteStudentPerkFromDB(id) {
 export async function getStudentsFromDB() {
   try {
     const client = getSupabaseAdminClient() || supabase;
-    const { data, error } = await client.from("students").select("email_id");
+    const { data, error } = await client
+      .from("profiles")
+      .select("id, user_id, email, full_name, department, year");
 
     if (!error && Array.isArray(data)) {
-      return data.map((row) => ({
-        id: row.email_id,
-        email_id: row.email_id,
-        email: row.email_id,
-        full_name: row.email_id ? row.email_id.split("@")[0] : "Student",
-      }));
+      return data
+        .filter((row) => row.email)
+        .map((row) => ({
+          id: row.email,
+          email_id: row.email,
+          email: row.email,
+          full_name: row.full_name || row.email.split("@")[0] || "Student",
+          department: row.department || "",
+          year: row.year || null,
+        }));
     }
   } catch {
-    // Supabase unavailable or table missing - fallback to local store
+    // Supabase unavailable - fallback to local store
   }
 
   return Array.isArray(memoryStore.students) ? memoryStore.students : [];
@@ -760,39 +766,6 @@ export async function addStudentToDB(studentData) {
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   };
-
-  try {
-    const { data, error } = await supabase
-      .from("students")
-      .insert([
-        {
-          roll_number: newStudent.roll_number,
-          full_name: newStudent.full_name,
-          email: newStudent.email || null,
-          phone_number: newStudent.phone_number || null,
-          department: newStudent.department || null,
-          year: newStudent.year,
-          enrolled_courses: newStudent.enrolled_courses,
-        },
-      ])
-      .select()
-      .single();
-
-    if (error) {
-      if (error.code === "23505") {
-        throw new Error(
-          `A student with roll number "${cleanRoll}" already exists.`,
-        );
-      }
-      // If table doesn't exist yet in Supabase, fall through to local store
-      console.warn("[dbStore] Supabase student insert skipped:", error.message);
-    } else if (data) {
-      return data;
-    }
-  } catch (err) {
-    if (err.message?.includes("already exists")) throw err;
-    console.warn("[dbStore] Supabase student insert fallback:", err.message);
-  }
 
   memoryStore.students = [newStudent, ...(memoryStore.students || [])];
   saveLocalStore(memoryStore);
@@ -863,14 +836,14 @@ export async function isStudentAllowedToLogin(email) {
 
   try {
     const client = getSupabaseAdminClient() || supabase;
-    const { data, error } = await client
-      .from("students")
-      .select("email_id")
-      .ilike("email_id", cleanEmail)
+    const { data: profileData, error: profileError } = await client
+      .from("profiles")
+      .select("id")
+      .ilike("email", cleanEmail)
       .maybeSingle();
 
-    if (!error) {
-      return Boolean(data);
+    if (!profileError) {
+      return Boolean(profileData);
     }
   } catch {
     // Fallback to local store if Supabase is unavailable
@@ -886,12 +859,6 @@ export async function isStudentAllowedToLogin(email) {
 }
 
 export async function deleteStudentFromDB(id) {
-  const client = getSupabaseAdminClient() || supabase;
-  const { error } = await client.from("students").delete().eq("email_id", id);
-  if (error) {
-    throw new Error(error.message || "Failed to delete student from database");
-  }
-
   await deleteAuthUserByEmail(id);
 
   memoryStore.students = (memoryStore.students || []).filter(
@@ -978,43 +945,6 @@ export async function bulkAddStudentsToDB(rows) {
       skippedCount: skippedReasons.length,
       skippedReasons,
     };
-  }
-
-  try {
-    const supabaseRows = toInsert.map((s) => ({
-      roll_number: s.roll_number,
-      full_name: s.full_name,
-      email: s.email || null,
-      phone_number: s.phone_number || null,
-      department: s.department || null,
-      year: s.year,
-      enrolled_courses: s.enrolled_courses,
-    }));
-
-    const { data, error } = await supabase
-      .from("students")
-      .insert(supabaseRows)
-      .select();
-
-    if (!error && Array.isArray(data)) {
-      return {
-        imported: data,
-        importedCount: data.length,
-        skippedCount: skippedReasons.length,
-        skippedReasons,
-      };
-    }
-    if (error) {
-      console.warn(
-        "[dbStore] Supabase bulk student insert skipped:",
-        error.message,
-      );
-    }
-  } catch (err) {
-    console.warn(
-      "[dbStore] Supabase bulk student insert fallback:",
-      err.message,
-    );
   }
 
   memoryStore.students = [...toInsert, ...(memoryStore.students || [])];

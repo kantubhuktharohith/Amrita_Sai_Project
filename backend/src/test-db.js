@@ -18,7 +18,20 @@ async function testDatabase() {
     process.exit(1);
   }
 
-  const tables = ['profiles', 'notes', 'exam_papers', 'comments'];
+  const tables = [
+    'profiles',
+    'academics_notes',
+    'resources_exam_papers',
+    'free_courses',
+    'course_roadmaps',
+    'technical_bodies',
+    'visual_represent',
+    'mock_viva',
+    'question_banks',
+    'student_perks',
+    'student_activity',
+    'comments',
+  ];
   let allOk = true;
 
   for (const table of tables) {

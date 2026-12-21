@@ -651,6 +651,7 @@ router.get(
   requireAdmin,
   async (req, res) => {
     try {
+      const readClient = getSupabaseAdminClient() || supabase;
       const [
         profilesRes,
         notesRes,
@@ -659,14 +660,14 @@ router.get(
         activitiesByUser,
         authEmailsByUserId,
       ] = await Promise.all([
-        supabase
+        readClient
           .from("profiles")
           .select("*")
           .order("updated_at", { ascending: false }),
-        supabase
+        readClient
           .from("academics_notes")
           .select("id, user_id, title, subject, status, downloads, created_at"),
-        supabase
+        readClient
           .from("resources_exam_papers")
           .select("id, user_id, title, subject, status, downloads, created_at"),
         getStudentsFromDB(),
@@ -715,18 +716,7 @@ router.get(
         }
       }
 
-      const activeProfiles =
-        directoryByEmail.size > 0
-          ? profiles.filter((p) => {
-              const authEmail = p.user_id
-                ? authEmailsByUserId.get(p.user_id) || ""
-                : "";
-              const effectiveEmail = (authEmail || p.email || "")
-                .trim()
-                .toLowerCase();
-              return Boolean(effectiveEmail && directoryByEmail.has(effectiveEmail));
-            })
-          : profiles;
+      const activeProfiles = profiles;
 
       const trackedProfiles = activeProfiles.map((p) => {
         const authEmail = p.user_id
@@ -981,30 +971,6 @@ async function createOrUpdateStudentAccount({
   if (profileError) {
     throw new Error(
       `User created in Auth, but failed to save profile in Supabase: ${profileError.message}`,
-    );
-  }
-
-  // Sync to public.students allowlist (email_id only — never store plaintext passwords)
-  try {
-    const studentsClient = adminClient || supabase;
-    const { error: studentSyncError } = await studentsClient
-      .from("students")
-      .upsert(
-        {
-          email_id: cleanEmail,
-        },
-        { onConflict: "email_id" },
-      );
-    if (studentSyncError) {
-      console.warn(
-        "[admin] students table sync skipped:",
-        studentSyncError.message,
-      );
-    }
-  } catch (studentSyncErr) {
-    console.warn(
-      "[admin] students table sync skipped:",
-      studentSyncErr.message,
     );
   }
 

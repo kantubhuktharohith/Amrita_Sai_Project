@@ -20,6 +20,7 @@ export const EXAM_TYPES = [
     { value: "semester", label: "Semester End" },
     { value: "supply", label: "Supplementary" },
     { value: "internal", label: "Internal" },
+    { value: "question-bank", label: "Question Bank" },
 ];
 export const EXAM_YEARS = [2020, 2021, 2022, 2023, 2024, 2025, 2026];
 

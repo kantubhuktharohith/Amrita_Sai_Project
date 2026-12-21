@@ -1,6 +1,9 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { GraduationCap, FileSpreadsheet, ArrowRight } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { GraduationCap, FileSpreadsheet, ArrowRight, Loader2 } from "lucide-react";
+import { api } from "@/lib/api";
+import ExamPaperCard from "@/components/ExamPaperCard";
 
 const BrowseExamPapersPage = lazy(() => import("@/pages/BrowseExamPapersPage"));
 
@@ -48,6 +51,15 @@ const ResourcesPage = () => {
     setActiveTab(tabId);
     setSearchParams(tabId === "exam-papers" ? {} : { tab: tabId });
   };
+
+  const { data: questionBanks = [], isLoading: questionBanksLoading } = useQuery({
+    queryKey: ["question-banks"],
+    queryFn: async () => {
+      const res = await api.examPapers.list({ examType: "question-bank" });
+      return res?.data || [];
+    },
+    enabled: activeTab === "question-bank",
+  });
 
   return (
     <div className="min-h-screen bg-background">
@@ -127,6 +139,27 @@ const ResourcesPage = () => {
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="pt-2 space-y-4">
+            <h3 className="font-display text-xl font-semibold text-foreground">
+              Uploaded Question Banks
+            </h3>
+            {questionBanksLoading ? (
+              <div className="flex justify-center py-10">
+                <Loader2 className="h-6 w-6 animate-spin text-primary" />
+              </div>
+            ) : questionBanks.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No question banks uploaded yet.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {questionBanks.map((paper) => (
+                  <ExamPaperCard key={paper.id} paper={paper} />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -14,6 +14,7 @@ import { studentPerksStore } from "@/lib/studentPerksStore";
 import { ContentTable } from "@/components/admin/ContentTable";
 import { AddNoteDialog } from "@/components/admin/AddNoteDialog";
 import { AddExamPaperDialog } from "@/components/admin/AddExamPaperDialog";
+import { AddQuestionBankDialog } from "@/components/admin/AddQuestionBankDialog";
 import { AddCourseDialog } from "@/components/admin/AddCourseDialog";
 import { AddRoadmapDialog } from "@/components/admin/AddRoadmapDialog";
 import { AddLibraryDialog } from "@/components/admin/AddLibraryDialog";
@@ -44,6 +45,7 @@ import {
   UserPlus,
   Presentation,
   Mic,
+  Award,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -71,6 +73,7 @@ const AdminPanelPage = () => {
   // Modal open states
   const [isAddNoteOpen, setIsAddNoteOpen] = useState(false);
   const [isAddPaperOpen, setIsAddPaperOpen] = useState(false);
+  const [isAddQuestionBankOpen, setIsAddQuestionBankOpen] = useState(false);
   const [isAddCourseOpen, setIsAddCourseOpen] = useState(false);
   const [isAddRoadmapOpen, setIsAddRoadmapOpen] = useState(false);
   const [isAddLibraryOpen, setIsAddLibraryOpen] = useState(false);
@@ -159,6 +162,13 @@ const AdminPanelPage = () => {
     queryFn: () => fetchExamPapersWithProfiles(),
     enabled: isAuthenticated,
   });
+
+  const examPapersList = allPapers.filter(
+    (p) => p.exam_type !== "question-bank",
+  );
+  const questionBanksList = allPapers.filter(
+    (p) => p.exam_type === "question-bank",
+  );
 
   const { data: visualRepresentList = [] } = useQuery({
     queryKey: ["visual-represent-items"],
@@ -391,7 +401,8 @@ const AdminPanelPage = () => {
       await api.examPapers.delete(paperId);
       queryClient.invalidateQueries({ queryKey: ["admin-all-papers"] });
       queryClient.invalidateQueries({ queryKey: ["exam-papers"] });
-      toast.success("Exam paper deleted.");
+      queryClient.invalidateQueries({ queryKey: ["question-banks"] });
+      toast.success("Deleted successfully.");
     } catch (err) {
       toast.error(getGenericErrorMessage(err));
     }
@@ -581,7 +592,9 @@ const AdminPanelPage = () => {
               Admin Management Hub
             </h1>
             <p className="text-sm text-muted-foreground">
-              Add and manage Notes, Exam Papers, Courses, and Career Roadmaps
+              Manage Academics, Resources, Question Bank, Free Courses, Course
+              Roadmaps, Technical Bodies, Student Perks, Visual Represent, and
+              Mock Viva
             </p>
           </div>
         </div>
@@ -610,36 +623,80 @@ const AdminPanelPage = () => {
 
       {/* Stats Cards */}
       <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="rounded-lg border bg-card p-4">
+        <button
+          type="button"
+          onClick={() => handleTabChange("notes")}
+          className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
+            activeTab === "notes" ? "border-primary ring-1 ring-primary/30" : ""
+          }`}
+        >
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
-            <FileText className="h-4 w-4" /> Notes
+            <FileText className="h-4 w-4" /> Academics
           </div>
           <p className="mt-1 text-2xl font-bold">{allNotes.length}</p>
-        </div>
-        <div className="rounded-lg border bg-card p-4">
+        </button>
+        <button
+          type="button"
+          onClick={() => handleTabChange("papers")}
+          className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
+            activeTab === "papers" ? "border-primary ring-1 ring-primary/30" : ""
+          }`}
+        >
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
-            <FileText className="h-4 w-4 text-amber-500" /> Exam Papers
+            <FileText className="h-4 w-4 text-amber-500" /> Resources
           </div>
-          <p className="mt-1 text-2xl font-bold">{allPapers.length}</p>
-        </div>
-        <div className="rounded-lg border bg-card p-4">
+          <p className="mt-1 text-2xl font-bold">{examPapersList.length}</p>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleTabChange("courses")}
+          className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
+            activeTab === "courses" ? "border-primary ring-1 ring-primary/30" : ""
+          }`}
+        >
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
-            <BookOpen className="h-4 w-4 text-primary" /> Courses
+            <BookOpen className="h-4 w-4 text-primary" /> Free Courses
           </div>
           <p className="mt-1 text-2xl font-bold">{coursesList.length}</p>
-        </div>
-        <div className="rounded-lg border bg-card p-4">
+        </button>
+        <button
+          type="button"
+          onClick={() => handleTabChange("roadmaps")}
+          className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
+            activeTab === "roadmaps" ? "border-primary ring-1 ring-primary/30" : ""
+          }`}
+        >
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
-            <Compass className="h-4 w-4 text-emerald-500" /> Roadmaps
+            <Compass className="h-4 w-4 text-emerald-500" /> Course Roadmaps
           </div>
           <p className="mt-1 text-2xl font-bold">{roadmapsList.length}</p>
-        </div>
-        <div className="rounded-lg border bg-card p-4">
+        </button>
+        <button
+          type="button"
+          onClick={() => handleTabChange("library")}
+          className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
+            activeTab === "library" ? "border-primary ring-1 ring-primary/30" : ""
+          }`}
+        >
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
-            <Library className="h-4 w-4 text-indigo-500" /> Library
+            <Library className="h-4 w-4 text-indigo-500" /> Technical Bodies
           </div>
           <p className="mt-1 text-2xl font-bold">{libraryList.length}</p>
-        </div>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleTabChange("student-perks")}
+          className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
+            activeTab === "student-perks"
+              ? "border-primary ring-1 ring-primary/30"
+              : ""
+          }`}
+        >
+          <div className="flex items-center gap-2 text-muted-foreground text-sm">
+            <Award className="h-4 w-4 text-violet-500" /> Student Perks
+          </div>
+          <p className="mt-1 text-2xl font-bold">{perksList.length}</p>
+        </button>
       </div>
 
       {/* Main Tabs */}
@@ -649,11 +706,21 @@ const AdminPanelPage = () => {
           className="inline-flex items-center rounded-md bg-muted p-1 text-muted-foreground mb-6 flex-wrap h-auto min-h-10 gap-1 justify-start"
         >
           {[
-            { value: "notes", label: `All Notes (${allNotes.length})` },
-            { value: "papers", label: `All Papers (${allPapers.length})` },
-            { value: "courses", label: `Courses (${coursesList.length})` },
-            { value: "roadmaps", label: `Roadmaps (${roadmapsList.length})` },
-            { value: "library", label: `Library (${libraryList.length})` },
+            { value: "notes", label: `Academics (${allNotes.length})` },
+            { value: "papers", label: `Resources (${examPapersList.length})` },
+            {
+              value: "question-bank",
+              label: `Question Bank (${questionBanksList.length})`,
+            },
+            { value: "courses", label: `Free Courses (${coursesList.length})` },
+            {
+              value: "roadmaps",
+              label: `Course Roadmaps (${roadmapsList.length})`,
+            },
+            {
+              value: "library",
+              label: `Technical Bodies (${libraryList.length})`,
+            },
             {
               value: "student-perks",
               label: `Student Perks (${perksList.length})`,
@@ -688,18 +755,27 @@ const AdminPanelPage = () => {
           ))}
         </div>
 
-        {/* All Notes Tab */}
+        {/* Academics (Notes) Tab */}
         {activeTab === "notes" && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Uploaded Study Notes</h2>
-              <button
-                type="button"
-                onClick={() => setIsAddNoteOpen(true)}
-                className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-              >
-                <Plus className="h-4 w-4" /> Upload Note
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-semibold">Academics — Notes</h2>
+                <p className="text-xs text-muted-foreground">
+                  Connected to{" "}
+                  <span className="font-medium text-foreground">Academics</span>{" "}
+                  (`/academics` &amp; `/browse`)
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAddNoteOpen(true)}
+                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
+                >
+                  <Plus className="h-4 w-4" /> Upload Note
+                </button>
+              </div>
             </div>
             {notesLoading ? (
               <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
@@ -713,24 +789,35 @@ const AdminPanelPage = () => {
           </div>
         )}
 
-        {/* All Papers Tab */}
+        {/* Resources (Exam Papers) Tab */}
         {activeTab === "papers" && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Previous Exam Papers</h2>
-              <button
-                type="button"
-                onClick={() => setIsAddPaperOpen(true)}
-                className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-              >
-                <Plus className="h-4 w-4" /> Upload Exam Paper
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-semibold">
+                  Resources — Exam Papers
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Connected to{" "}
+                  <span className="font-medium text-foreground">Resources</span>{" "}
+                  (`/resources` &amp; `/exam-papers`)
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAddPaperOpen(true)}
+                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
+                >
+                  <Plus className="h-4 w-4" /> Upload Exam Paper
+                </button>
+              </div>
             </div>
             {papersLoading ? (
               <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
             ) : (
               <ContentTable
-                items={allPapers}
+                items={examPapersList}
                 type="papers"
                 onDelete={handleDeletePaper}
               />
@@ -738,26 +825,69 @@ const AdminPanelPage = () => {
           </div>
         )}
 
-        {/* Courses Tab */}
+        {/* Question Bank Tab */}
+        {activeTab === "question-bank" && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-semibold flex items-center gap-2">
+                  <FileSpreadsheet className="h-5 w-5 text-primary" />
+                  Question Bank
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Connected to{" "}
+                  <span className="font-medium text-foreground">
+                    Resources → Question Bank
+                  </span>{" "}
+                  (`/resources?tab=question-bank`)
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAddQuestionBankOpen(true)}
+                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
+                >
+                  <Plus className="h-4 w-4" /> Upload Question Bank
+                </button>
+              </div>
+            </div>
+            {papersLoading ? (
+              <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+            ) : (
+              <ContentTable
+                items={questionBanksList}
+                type="papers"
+                onDelete={handleDeletePaper}
+              />
+            )}
+          </div>
+        )}
+
+        {/* Free Courses Tab */}
         {activeTab === "courses" && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-lg font-semibold">
-                  Curriculum & Technical Courses
-                </h2>
+                <h2 className="text-lg font-semibold">Free Courses</h2>
                 <p className="text-xs text-muted-foreground">
-                  Select &quot;NPTEL Video Course&quot; as the level when adding
-                  a course to list it under NPTEL Video Courses.
+                  Connected to{" "}
+                  <span className="font-medium text-foreground">
+                    Free Courses
+                  </span>{" "}
+                  (`/courses`). Select &quot;NPTEL Video Course&quot; as the
+                  level to list it under NPTEL Video Courses.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsAddCourseOpen(true)}
-                className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-              >
-                <Plus className="h-4 w-4" /> Add New Course
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAddCourseOpen(true)}
+                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
+                >
+                  <Plus className="h-4 w-4" /> Add New Course
+                </button>
+              </div>
             </div>
             <div className="overflow-x-auto rounded-lg border">
               <table className="w-full text-sm">
@@ -840,16 +970,18 @@ const AdminPanelPage = () => {
           </div>
         )}
 
-        {/* Roadmaps Tab */}
+        {/* Course Roadmaps Tab */}
         {activeTab === "roadmaps" && (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold">
-                  Career & Learning Roadmaps
-                </h2>
+                <h2 className="text-lg font-semibold">Course Roadmaps</h2>
                 <p className="text-xs text-muted-foreground">
-                  Generate real-time skills roadmaps via AI.
+                  Connected to{" "}
+                  <span className="font-medium text-foreground">
+                    Course Roadmaps
+                  </span>{" "}
+                  (`/roadmaps`). Generate real-time skills roadmaps via AI.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -955,20 +1087,29 @@ const AdminPanelPage = () => {
           </div>
         )}
 
-        {/* Library Tab */}
+        {/* Technical Bodies Tab */}
         {activeTab === "library" && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">
-                Academic Library & Digital Resources
-              </h2>
-              <button
-                type="button"
-                onClick={() => setIsAddLibraryOpen(true)}
-                className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-              >
-                <Plus className="h-4 w-4" /> Add Library Resource
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-semibold">Technical Bodies</h2>
+                <p className="text-xs text-muted-foreground">
+                  Connected to{" "}
+                  <span className="font-medium text-foreground">
+                    Technical Bodies
+                  </span>{" "}
+                  (`/technical-bodies`)
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAddLibraryOpen(true)}
+                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
+                >
+                  <Plus className="h-4 w-4" /> Add Resource
+                </button>
+              </div>
             </div>
             <div className="overflow-x-auto rounded-lg border">
               <table className="w-full text-sm">
@@ -1069,17 +1210,26 @@ const AdminPanelPage = () => {
         {/* Student Perks Tab */}
         {activeTab === "student-perks" && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">
-                Student Email Perks &amp; Free AI Tools
-              </h2>
-              <button
-                type="button"
-                onClick={() => setIsAddPerkOpen(true)}
-                className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-              >
-                <Plus className="h-4 w-4" /> Add Student Perk
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-semibold">Student Perks</h2>
+                <p className="text-xs text-muted-foreground">
+                  Connected to{" "}
+                  <span className="font-medium text-foreground">
+                    Student Perks
+                  </span>{" "}
+                  (`/student-perks`)
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAddPerkOpen(true)}
+                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
+                >
+                  <Plus className="h-4 w-4" /> Add Student Perk
+                </button>
+              </div>
             </div>
             <div className="rounded-xl border bg-card overflow-hidden">
               <table className="w-full text-sm">
@@ -1174,18 +1324,29 @@ const AdminPanelPage = () => {
         {/* Visual Represent Tab */}
         {activeTab === "visual-represent" && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold flex items-center gap-2">
-                <Presentation className="h-5 w-5 text-primary" />
-                Visual Represent Resources
-              </h2>
-              <button
-                type="button"
-                onClick={() => setIsAddVisualOpen(true)}
-                className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-              >
-                <Plus className="h-4 w-4" /> Add Visual
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-semibold flex items-center gap-2">
+                  <Presentation className="h-5 w-5 text-primary" />
+                  Visual Represent
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Connected to{" "}
+                  <span className="font-medium text-foreground">
+                    Visual Represent
+                  </span>{" "}
+                  (`/visual-represent`)
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAddVisualOpen(true)}
+                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
+                >
+                  <Plus className="h-4 w-4" /> Add Visual
+                </button>
+              </div>
             </div>
             <div className="rounded-xl border bg-card overflow-hidden">
               <table className="w-full text-sm">
@@ -1267,10 +1428,13 @@ const AdminPanelPage = () => {
               <div>
                 <h2 className="text-lg font-semibold flex items-center gap-2">
                   <Mic className="h-5 w-5 text-primary" />
-                  Mock Lab Viva Bank ({vivaQuestionsList.length}/{vivaMaxCapacity})
+                  AI Tools — Mock Viva ({vivaQuestionsList.length}/{vivaMaxCapacity})
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  Dump up to {vivaMaxCapacity} questions. Students filter this bank and receive 5 random questions per viva session.
+                  Connected to{" "}
+                  <span className="font-medium text-foreground">AI Tools</span>{" "}
+                  (`/ai-tools` &amp; `/mock-viva`). Dump up to {vivaMaxCapacity}{" "}
+                  questions; students receive 5 random questions per viva session.
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -1739,6 +1903,7 @@ const AdminPanelPage = () => {
         onSuccess={() => {
           queryClient.invalidateQueries({ queryKey: ["admin-all-notes"] });
           queryClient.invalidateQueries({ queryKey: ["notes"] });
+          queryClient.invalidateQueries({ queryKey: ["top-notes"] });
         }}
       />
 
@@ -1749,6 +1914,17 @@ const AdminPanelPage = () => {
         onSuccess={() => {
           queryClient.invalidateQueries({ queryKey: ["admin-all-papers"] });
           queryClient.invalidateQueries({ queryKey: ["exam-papers"] });
+        }}
+      />
+
+      {/* ================= MODAL: ADD QUESTION BANK ================= */}
+      <AddQuestionBankDialog
+        open={isAddQuestionBankOpen}
+        onOpenChange={setIsAddQuestionBankOpen}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ["admin-all-papers"] });
+          queryClient.invalidateQueries({ queryKey: ["exam-papers"] });
+          queryClient.invalidateQueries({ queryKey: ["question-banks"] });
         }}
       />
 

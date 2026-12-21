@@ -112,7 +112,7 @@ export async function getCoursesFromDB({ department, search } = {}) {
 
   try {
     const { data, error } = await supabase
-      .from("courses")
+      .from("free_courses")
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -159,7 +159,7 @@ export async function addCourseToDB(courseData) {
       topics: newCourse.topics,
       description: newCourse.description,
     };
-    const { error } = await supabase.from("courses").insert([
+    const { error } = await supabase.from("free_courses").insert([
       {
         ...basePayload,
         ...(newCourse.youtube_url
@@ -168,7 +168,7 @@ export async function addCourseToDB(courseData) {
       },
     ]);
     if (error && newCourse.youtube_url) {
-      await supabase.from("courses").insert([basePayload]);
+      await supabase.from("free_courses").insert([basePayload]);
     }
   } catch (err) {
     console.warn("[dbStore] Supabase courses insert skipped:", err.message);
@@ -188,7 +188,7 @@ export async function addCourseToDB(courseData) {
 }
 
 export async function deleteCourseFromDB(id) {
-  const { error } = await supabase.from("courses").delete().eq("id", id);
+  const { error } = await supabase.from("free_courses").delete().eq("id", id);
   if (error) {
     throw new Error(error.message || "Failed to delete course from database");
   }
@@ -254,7 +254,7 @@ export async function getRoadmapsFromDB({ department, category } = {}) {
 
   try {
     const { data, error } = await supabase
-      .from("roadmaps")
+      .from("course_roadmaps")
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -262,7 +262,7 @@ export async function getRoadmapsFromDB({ department, category } = {}) {
       if (data.length === 0 && memoryStore.roadmaps.length > 0) {
         // Table exists but is empty - seed initial
         try {
-          await supabase.from("roadmaps").upsert(
+          await supabase.from("course_roadmaps").upsert(
             memoryStore.roadmaps.map((r) => ({
               id: r.id,
               title: r.title,
@@ -367,7 +367,7 @@ export async function addRoadmapToDB(roadmapData) {
   };
 
   try {
-    const { error } = await supabase.from("roadmaps").insert([
+    const { error } = await supabase.from("course_roadmaps").insert([
       {
         ...basePayload,
         roadmap_steps: newRoadmap.roadmap_steps,
@@ -375,7 +375,7 @@ export async function addRoadmapToDB(roadmapData) {
       },
     ]);
     if (error) {
-      await supabase.from("roadmaps").insert([basePayload]);
+      await supabase.from("course_roadmaps").insert([basePayload]);
     }
   } catch (err) {
     console.warn("[dbStore] Supabase roadmaps insert skipped:", err.message);
@@ -441,11 +441,11 @@ export async function updateRoadmapInDB(id, updates = {}) {
       ...(nextCourses && { recommended_courses: nextCourses }),
     };
     const { error } = await supabase
-      .from("roadmaps")
+      .from("course_roadmaps")
       .update(extendedUpdate)
       .eq("id", id);
     if (error && Object.keys(baseUpdate).length > 0) {
-      await supabase.from("roadmaps").update(baseUpdate).eq("id", id);
+      await supabase.from("course_roadmaps").update(baseUpdate).eq("id", id);
     }
   } catch (err) {
     console.warn("[dbStore] Supabase roadmap update skipped:", err.message);
@@ -460,7 +460,7 @@ export async function updateRoadmapInDB(id, updates = {}) {
 }
 
 export async function deleteRoadmapFromDB(id) {
-  const { error } = await supabase.from("roadmaps").delete().eq("id", id);
+  const { error } = await supabase.from("course_roadmaps").delete().eq("id", id);
   if (error) {
     throw new Error(error.message || "Failed to delete roadmap from database");
   }
@@ -488,7 +488,7 @@ export async function getLibraryItemsFromDB({
 
   try {
     const { data, error } = await supabase
-      .from("library_items")
+      .from("technical_bodies")
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -496,7 +496,7 @@ export async function getLibraryItemsFromDB({
       if (data.length === 0 && memoryStore.library_items.length > 0) {
         // Seed initial library items to Supabase
         try {
-          await supabase.from("library_items").upsert(
+          await supabase.from("technical_bodies").upsert(
             memoryStore.library_items.map((item) => ({
               id: item.id,
               title: item.title,
@@ -549,7 +549,7 @@ export async function addLibraryItemToDB(itemData) {
   };
 
   try {
-    await supabase.from("library_items").insert([
+    await supabase.from("technical_bodies").insert([
       {
         id: newItem.id,
         title: newItem.title,
@@ -580,7 +580,7 @@ export async function addLibraryItemToDB(itemData) {
 }
 
 export async function deleteLibraryItemFromDB(id) {
-  const { error } = await supabase.from("library_items").delete().eq("id", id);
+  const { error } = await supabase.from("technical_bodies").delete().eq("id", id);
   if (error) {
     throw new Error(
       error.message || "Failed to delete library item from database",

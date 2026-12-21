@@ -91,7 +91,7 @@ router.get("/", async (req, res) => {
     }
 
     const fetchNotes = async () => {
-      let query = supabase.from("notes").select("*", { count: "exact" });
+      let query = supabase.from("academics_notes").select("*", { count: "exact" });
 
       if (orderBy === "downloads") {
         query = query.order("downloads", { ascending: false });
@@ -178,7 +178,7 @@ router.get("/:id", async (req, res) => {
       `notes:id:${id}`,
       async () => {
         const { data, error } = await supabase
-          .from("notes")
+          .from("academics_notes")
           .select("*")
           .eq("id", id)
           .single();
@@ -248,7 +248,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
     const client = getWriteClient(req);
     const authorUserId = await resolveAuthUserIdForInsert(client, req);
     const { data, error } = await client
-      .from("notes")
+      .from("academics_notes")
       .insert({
         user_id: authorUserId,
         title: title.trim(),
@@ -286,7 +286,7 @@ router.put("/:id", requireAuth, async (req, res) => {
 
     // Check ownership or admin
     const { data: note } = await supabase
-      .from("notes")
+      .from("academics_notes")
       .select("user_id")
       .eq("id", id)
       .maybeSingle();
@@ -322,7 +322,7 @@ router.put("/:id", requireAuth, async (req, res) => {
 
     const client = getWriteClient(req);
     const { data, error } = await client
-      .from("notes")
+      .from("academics_notes")
       .update(updates)
       .eq("id", id)
       .select()
@@ -343,7 +343,7 @@ router.delete("/:id", requireAuth, async (req, res) => {
     const { id } = req.params;
 
     const { data: note } = await supabase
-      .from("notes")
+      .from("academics_notes")
       .select("user_id, file_url")
       .eq("id", id)
       .maybeSingle();
@@ -370,7 +370,7 @@ router.delete("/:id", requireAuth, async (req, res) => {
     }
 
     const client = getWriteClient(req);
-    const { error } = await client.from("notes").delete().eq("id", id);
+    const { error } = await client.from("academics_notes").delete().eq("id", id);
     if (error) throw error;
 
     await invalidateNotesCaches();
@@ -385,7 +385,7 @@ router.post("/:id/download", async (req, res) => {
   try {
     const { id } = req.params;
     const { data: note, error: fetchErr } = await supabase
-      .from("notes")
+      .from("academics_notes")
       .select("downloads, status")
       .eq("id", id)
       .single();
@@ -397,7 +397,7 @@ router.post("/:id/download", async (req, res) => {
 
     const newCount = (note.downloads || 0) + 1;
     const { error: updateErr } = await supabase
-      .from("notes")
+      .from("academics_notes")
       .update({ downloads: newCount })
       .eq("id", id);
 

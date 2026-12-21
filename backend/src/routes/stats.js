@@ -13,8 +13,8 @@ router.get('/', async (req, res) => {
             STATS_CACHE_KEY,
             async () => {
                 const [notesRes, papersRes] = await Promise.all([
-                    supabase.from('notes').select('downloads', { count: 'exact' }),
-                    supabase.from('exam_papers').select('downloads', { count: 'exact' }),
+                    supabase.from('academics_notes').select('downloads', { count: 'exact' }),
+                    supabase.from('resources_exam_papers').select('downloads', { count: 'exact' }),
                 ]);
                 const totalNotes = notesRes.count ?? (notesRes.data?.length || 0);
                 const totalExamPapers = papersRes.count ?? (papersRes.data?.length || 0);

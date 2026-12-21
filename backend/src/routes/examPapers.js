@@ -80,7 +80,7 @@ router.get('/', async (req, res) => {
 
     const fetchPapers = async () => {
       let query = supabase
-        .from('exam_papers')
+        .from('resources_exam_papers')
         .select('*', { count: 'exact' });
 
       if (orderBy === 'downloads') {
@@ -167,7 +167,7 @@ router.get('/:id', async (req, res) => {
       `exam-papers:id:${id}`,
       async () => {
         const { data, error } = await supabase
-          .from('exam_papers')
+          .from('resources_exam_papers')
           .select('*')
           .eq('id', id)
           .single();
@@ -225,7 +225,7 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
     const client = getWriteClient(req);
     const authorUserId = await resolveAuthUserIdForInsert(client, req);
     const { data, error } = await client
-      .from('exam_papers')
+      .from('resources_exam_papers')
       .insert({
         user_id: authorUserId,
         title: title.trim(),
@@ -262,7 +262,7 @@ router.put('/:id', requireAuth, async (req, res) => {
     const { title, subject, department, semester, exam_type, year, status } = req.body;
 
     const { data: paper } = await supabase
-      .from('exam_papers')
+      .from('resources_exam_papers')
       .select('user_id')
       .eq('id', id)
       .maybeSingle();
@@ -297,7 +297,7 @@ router.put('/:id', requireAuth, async (req, res) => {
 
     const client = getWriteClient(req);
     const { data, error } = await client
-      .from('exam_papers')
+      .from('resources_exam_papers')
       .update(updates)
       .eq('id', id)
       .select()
@@ -318,7 +318,7 @@ router.delete('/:id', requireAuth, async (req, res) => {
     const { id } = req.params;
 
     const { data: paper } = await supabase
-      .from('exam_papers')
+      .from('resources_exam_papers')
       .select('user_id')
       .eq('id', id)
       .maybeSingle();
@@ -343,7 +343,7 @@ router.delete('/:id', requireAuth, async (req, res) => {
     }
 
     const client = getWriteClient(req);
-    const { error } = await client.from('exam_papers').delete().eq('id', id);
+    const { error } = await client.from('resources_exam_papers').delete().eq('id', id);
     if (error) throw error;
 
     await invalidateExamPaperCaches();
@@ -358,7 +358,7 @@ router.post('/:id/download', async (req, res) => {
   try {
     const { id } = req.params;
     const { data: paper, error: fetchErr } = await supabase
-      .from('exam_papers')
+      .from('resources_exam_papers')
       .select('downloads, status')
       .eq('id', id)
       .single();
@@ -370,7 +370,7 @@ router.post('/:id/download', async (req, res) => {
 
     const newCount = (paper.downloads || 0) + 1;
     const { error: updateErr } = await supabase
-      .from('exam_papers')
+      .from('resources_exam_papers')
       .update({ downloads: newCount })
       .eq('id', id);
 

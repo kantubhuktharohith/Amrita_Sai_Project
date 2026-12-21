@@ -8,7 +8,7 @@ router.get('/', async (req, res) => {
   let dbStatus = 'connected';
 
   try {
-    const { error } = await supabase.from('notes').select('id').limit(1);
+    const { error } = await supabase.from('academics_notes').select('id').limit(1);
     if (error) {
       dbStatus = 'error';
       logPrivateError('HealthCheckDBError', error, req);

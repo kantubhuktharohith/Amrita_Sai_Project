@@ -37,7 +37,7 @@ function writeLocalItems(items) {
 export async function getVisualRepresentationsFromDB() {
   try {
     const { data, error } = await getClient()
-      .from("visual_representations")
+      .from("visual_represent")
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -60,7 +60,7 @@ export async function addVisualRepresentationToDB(item) {
 
   try {
     const { data, error } = await getClient()
-      .from("visual_representations")
+      .from("visual_represent")
       .insert({
         title: newItem.title,
         url: newItem.url,
@@ -93,7 +93,7 @@ export async function addVisualRepresentationToDB(item) {
 export async function deleteVisualRepresentationFromDB(id) {
   try {
     const { error } = await getClient()
-      .from("visual_representations")
+      .from("visual_represent")
       .delete()
       .eq("id", id);
 

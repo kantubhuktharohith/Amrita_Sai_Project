@@ -118,7 +118,7 @@ export function pickRandomQuestions(items, count = DEFAULT_SESSION_COUNT) {
 export async function getVivaQuestionsFromDB() {
   try {
     const { data, error } = await getClient()
-      .from("viva_questions")
+      .from("mock_viva")
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -136,7 +136,7 @@ export async function addVivaQuestionToDB(item) {
 
   try {
     const { data, error } = await getClient()
-      .from("viva_questions")
+      .from("mock_viva")
       .insert({
         id: normalized.id,
         branch: normalized.branch,
@@ -185,7 +185,7 @@ export async function bulkDumpVivaQuestionsToDB(items, { replace = false } = {})
     const client = getClient();
     if (replace) {
       const { error: delError } = await client
-        .from("viva_questions")
+        .from("mock_viva")
         .delete()
         .neq("id", "");
       if (delError) throw delError;
@@ -202,7 +202,7 @@ export async function bulkDumpVivaQuestionsToDB(items, { replace = false } = {})
     }));
 
     const { data, error } = await client
-      .from("viva_questions")
+      .from("mock_viva")
       .insert(rows)
       .select();
 
@@ -232,7 +232,7 @@ export async function bulkDumpVivaQuestionsToDB(items, { replace = false } = {})
 export async function deleteVivaQuestionFromDB(id) {
   try {
     const { error } = await getClient()
-      .from("viva_questions")
+      .from("mock_viva")
       .delete()
       .eq("id", id);
 
@@ -255,7 +255,7 @@ export async function deleteVivaQuestionFromDB(id) {
 export async function clearVivaQuestionsFromDB() {
   try {
     const { error } = await getClient()
-      .from("viva_questions")
+      .from("mock_viva")
       .delete()
       .neq("id", "");
 

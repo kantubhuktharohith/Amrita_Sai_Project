@@ -111,14 +111,14 @@ const router = Router();
 router.get("/all-uploads", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { data: notes, error: notesErr } = await supabase
-      .from("notes")
+      .from("academics_notes")
       .select("*")
       .order("created_at", { ascending: false });
 
     if (notesErr) throw notesErr;
 
     const { data: papers, error: papersErr } = await supabase
-      .from("exam_papers")
+      .from("resources_exam_papers")
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -149,7 +149,7 @@ router.put("/notes/:id/status", requireAuth, requireAdmin, async (req, res) => {
     }
 
     const { data, error } = await supabase
-      .from("notes")
+      .from("academics_notes")
       .update({ status })
       .eq("id", id)
       .select()
@@ -180,7 +180,7 @@ router.put(
       }
 
       const { data, error } = await supabase
-        .from("exam_papers")
+        .from("resources_exam_papers")
         .update({ status })
         .eq("id", id)
         .select()
@@ -664,10 +664,10 @@ router.get(
           .select("*")
           .order("updated_at", { ascending: false }),
         supabase
-          .from("notes")
+          .from("academics_notes")
           .select("id, user_id, title, subject, status, downloads, created_at"),
         supabase
-          .from("exam_papers")
+          .from("resources_exam_papers")
           .select("id, user_id, title, subject, status, downloads, created_at"),
         getStudentsFromDB(),
         getAllStudentActivities(),

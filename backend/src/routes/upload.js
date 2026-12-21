@@ -112,11 +112,13 @@ router.post("/signed-url", requireAuth, async (req, res) => {
     }
     const objectKey = buildSafeObjectKey(req.user.id, ext);
 
-    const authToken = req.headers.authorization;
+    const isDbAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === "admin");
+    const authToken = isDbAdmin ? null : req.headers.authorization;
     const result = await createSignedUploadUrl({
       bucket,
       key: objectKey,
       authToken,
+      useAdminClient: isDbAdmin,
     });
 
     res.json({
@@ -175,13 +177,15 @@ router.post("/", requireAuth, upload.single("file"), async (req, res) => {
     }
     const fileName = buildSafeObjectKey(req.user.id, ext);
 
-    const authToken = req.headers.authorization;
+    const isDbAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === "admin");
+    const authToken = isDbAdmin ? null : req.headers.authorization;
     const uploaded = await uploadToSupabaseStorage({
       bucket,
       key: fileName,
       body: req.file.buffer,
       contentType: mimeType || "application/octet-stream",
       authToken,
+      useAdminClient: isDbAdmin,
     });
 
     res.json({
@@ -227,9 +231,10 @@ router.delete("/", requireAuth, async (req, res) => {
         .json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
-    const authToken = req.headers.authorization;
+    const isDbAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === "admin");
+    const authToken = isDbAdmin ? null : req.headers.authorization;
     const isOwner = normalizedPath.startsWith(`${req.user.id}/`);
-    if (!isOwner) {
+    if (!isOwner && !isDbAdmin) {
       const isAdmin = await isUserAdmin(req.user.id, authToken, req.user.email);
       if (!isAdmin) {
         logPrivateError(
@@ -243,7 +248,12 @@ router.delete("/", requireAuth, async (req, res) => {
       }
     }
 
-    await deleteFromSupabaseStorage({ bucket, key: normalizedPath, authToken });
+    await deleteFromSupabaseStorage({
+      bucket,
+      key: normalizedPath,
+      authToken,
+      useAdminClient: isDbAdmin,
+    });
 
     res.json({ success: true, message: "File deleted from storage" });
   } catch (error) {

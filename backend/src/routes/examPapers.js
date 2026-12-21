@@ -1,7 +1,12 @@
 import { Router } from 'express';
-import { supabase, getSupabaseClient } from '../services/supabase.js';
+import {
+  supabase,
+  getSupabaseAdminClient,
+  getSupabaseClient,
+} from '../services/supabase.js';
 import { requireAuth, requireAdmin } from '../middleware/authMiddleware.js';
 import { isUserAdmin } from '../utils/collegeEmail.js';
+import { resolveAuthUserIdForInsert } from '../utils/adminAuth.js';
 import { appCache } from '../utils/cache.js';
 import {
   GENERIC_ERROR_MESSAGE,
@@ -24,6 +29,17 @@ async function resolveOptionalCaller(req) {
   } catch {
     return null;
   }
+}
+
+function getWriteClient(req) {
+  if (req.user?.isDbAdmin && req.user?.role === 'admin') {
+    const adminClient = getSupabaseAdminClient();
+    if (!adminClient) {
+      throw new Error('SUPABASE_SERVICE_ROLE_KEY is required for DB admin write operations.');
+    }
+    return adminClient;
+  }
+  return getSupabaseClient(req.headers.authorization);
 }
 
 async function invalidateExamPaperCaches() {
@@ -206,11 +222,12 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
         ? 'image'
         : 'doc';
 
-    const client = getSupabaseClient(req.headers.authorization);
+    const client = getWriteClient(req);
+    const authorUserId = await resolveAuthUserIdForInsert(client, req);
     const { data, error } = await client
       .from('exam_papers')
       .insert({
-        user_id: req.user.id,
+        user_id: authorUserId,
         title: title.trim(),
         subject: subject.trim(),
         department: department || null,
@@ -255,8 +272,8 @@ router.put('/:id', requireAuth, async (req, res) => {
       return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
-    let isAdmin = false;
-    if (paper.user_id !== req.user.id) {
+    let isAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === 'admin');
+    if (paper.user_id !== req.user.id && !isAdmin) {
       isAdmin = await isUserAdmin(
         req.user.id,
         req.headers.authorization,
@@ -278,7 +295,7 @@ router.put('/:id', requireAuth, async (req, res) => {
     if (year !== undefined) updates.year = Number(year);
     if (status !== undefined && isAdmin) updates.status = status;
 
-    const client = getSupabaseClient(req.headers.authorization);
+    const client = getWriteClient(req);
     const { data, error } = await client
       .from('exam_papers')
       .update(updates)
@@ -311,7 +328,8 @@ router.delete('/:id', requireAuth, async (req, res) => {
       return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
     }
 
-    if (paper.user_id !== req.user.id) {
+    const isDbAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === 'admin');
+    if (paper.user_id !== req.user.id && !isDbAdmin) {
       const isAdmin = await isUserAdmin(
         req.user.id,
         req.headers.authorization,
@@ -324,7 +342,7 @@ router.delete('/:id', requireAuth, async (req, res) => {
       }
     }
 
-    const client = getSupabaseClient(req.headers.authorization);
+    const client = getWriteClient(req);
     const { error } = await client.from('exam_papers').delete().eq('id', id);
     if (error) throw error;
 

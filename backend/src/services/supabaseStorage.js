@@ -1,4 +1,4 @@
-import { getSupabaseClient, supabase } from './supabase.js';
+import { getSupabaseAdminClient, getSupabaseClient, supabase } from './supabase.js';
 
 const ALLOWED_BUCKETS = new Set(['notes', 'exam-papers', 'avatars']);
 
@@ -28,6 +28,17 @@ function cleanObjectKey(objectKey) {
   return String(objectKey || '').replace(/^\/+/, '');
 }
 
+function resolveStorageClient({ authToken, useAdminClient = false }) {
+  if (useAdminClient) {
+    const adminClient = getSupabaseAdminClient();
+    if (!adminClient) {
+      throw new Error('SUPABASE_SERVICE_ROLE_KEY is required for DB admin storage operations.');
+    }
+    return adminClient;
+  }
+  return authToken ? getSupabaseClient(authToken) : supabase;
+}
+
 /**
  * Upload a file buffer to Supabase Storage and return its public URL and object path.
  */
@@ -37,6 +48,7 @@ export async function uploadToSupabaseStorage({
   body,
   contentType,
   authToken,
+  useAdminClient = false,
 }) {
   validateBucket(bucket);
   const objectPath = cleanObjectKey(key);
@@ -44,7 +56,7 @@ export async function uploadToSupabaseStorage({
     throw new Error('Object key is required for upload');
   }
 
-  const client = authToken ? getSupabaseClient(authToken) : supabase;
+  const client = resolveStorageClient({ authToken, useAdminClient });
 
   const { error: uploadError } = await client.storage
     .from(bucket)
@@ -75,6 +87,7 @@ export async function deleteFromSupabaseStorage({
   bucket = 'notes',
   key,
   authToken,
+  useAdminClient = false,
 }) {
   validateBucket(bucket);
   const objectPath = cleanObjectKey(key);
@@ -82,7 +95,7 @@ export async function deleteFromSupabaseStorage({
     throw new Error('Object key is required for deletion');
   }
 
-  const client = authToken ? getSupabaseClient(authToken) : supabase;
+  const client = resolveStorageClient({ authToken, useAdminClient });
 
   const { error } = await client.storage.from(bucket).remove([objectPath]);
   if (error) {
@@ -98,6 +111,7 @@ export async function createSignedUploadUrl({
   bucket = 'notes',
   key,
   authToken,
+  useAdminClient = false,
 }) {
   validateBucket(bucket);
   const objectPath = cleanObjectKey(key);
@@ -105,7 +119,7 @@ export async function createSignedUploadUrl({
     throw new Error('Object key is required for signed upload URL');
   }
 
-  const client = authToken ? getSupabaseClient(authToken) : supabase;
+  const client = resolveStorageClient({ authToken, useAdminClient });
   const { data, error } = await client.storage
     .from(bucket)
     .createSignedUploadUrl(objectPath);

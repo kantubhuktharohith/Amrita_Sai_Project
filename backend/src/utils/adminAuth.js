@@ -105,3 +105,54 @@ export function buildAdminUserObject(payload) {
     },
   };
 }
+
+/**
+ * Resolves a valid auth.users UUID when a DB admin inserts into tables
+ * whose user_id column references auth.users(id) (e.g., notes, exam_papers).
+ */
+export async function resolveAuthUserIdForInsert(adminClient, req) {
+  if (!req.user?.isDbAdmin) {
+    return req.user.id;
+  }
+
+  const email = String(req.user.email || '').trim().toLowerCase();
+
+  // 1. Check profiles table by email (fast single query)
+  if (email) {
+    const { data: profile } = await adminClient
+      .from('profiles')
+      .select('user_id')
+      .ilike('email', email)
+      .limit(1)
+      .maybeSingle();
+    if (profile?.user_id) {
+      return profile.user_id;
+    }
+  }
+
+  // 2. Check auth.users directly via Admin API for the admin's email
+  if (email && adminClient?.auth?.admin?.listUsers) {
+    const { data: listData } = await adminClient.auth.admin.listUsers({
+      perPage: 200,
+    });
+    const matched = listData?.users?.find(
+      (u) => String(u.email || '').trim().toLowerCase() === email
+    );
+    if (matched?.id) {
+      return matched.id;
+    }
+  }
+
+  // 3. Fallback to an existing admin user_id in user_roles (if present)
+  const { data: existingAdminRole } = await adminClient
+    .from('user_roles')
+    .select('user_id')
+    .eq('role', 'admin')
+    .limit(1)
+    .maybeSingle();
+  if (existingAdminRole?.user_id) {
+    return existingAdminRole.user_id;
+  }
+
+  return req.user.id;
+}

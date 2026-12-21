@@ -9,10 +9,12 @@ import {
   MapPin,
   CheckCircle2,
   AlertCircle,
+  Loader2,
   FileText,
   Globe,
   Building2,
   ArrowRight,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { extractLinesFromPdf } from "@/lib/resumeParser";

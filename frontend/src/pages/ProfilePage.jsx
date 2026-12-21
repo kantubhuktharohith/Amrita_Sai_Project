@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { getUserProfile, saveUserProfile } from "@/lib/profileService";
-import { Loader2, User, Building, GraduationCap, Save, Camera, LogOut, Github, Linkedin, Twitter, Globe, ExternalLink, ArrowLeft, Settings, ShieldCheck, Share2 } from "lucide-react";
+import { Loader2, User, Mail, Building, GraduationCap, Save, Camera, LogOut, Github, Linkedin, Twitter, Globe, ExternalLink, ArrowLeft, Settings, ShieldCheck, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { DEPARTMENTS } from "@/data/academicConstants";
 const ProfilePage = () => {

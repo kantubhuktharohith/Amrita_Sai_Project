@@ -9,11 +9,11 @@ if (typeof window !== "undefined") {
 /**
  * Extracts text from a PDF file while preserving line breaks using Y-coordinates.
  */
-export async function extractLinesFromPdf(file) {
+export async function extractLinesFromPdf(file, options = {}) {
   const arrayBuffer = await file.arrayBuffer();
   const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
   const pdf = await loadingTask.promise;
-  const maxPages = Math.min(pdf.numPages, 6);
+  const maxPages = Math.min(pdf.numPages, options.maxPages || 6);
   const allLines = [];
 
   for (let i = 1; i <= maxPages; i += 1) {

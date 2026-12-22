@@ -1,73 +1,149 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { api, getGenericErrorMessage } from "@/lib/api";
+import { extractLinesFromPdf } from "@/lib/resumeParser";
 import { BRANCH_PILLS } from "@/data/academicConstants";
-import { Loader2, Mic, Upload, FileJson, PlusCircle } from "lucide-react";
+import { Loader2, Upload, FileText, X, CheckCircle2, Eye } from "lucide-react";
 import { toast } from "sonner";
 
-const SAMPLE_JSON = `[
-  {
-    "branch": "Computer Science & Engineering",
-    "subject": "Data Structures Lab",
-    "difficulty": "Basic",
-    "question": "What is the difference between a stack and a queue?",
-    "answer": "A stack follows LIFO while a queue follows FIFO.",
-    "tip": "Mention real-world examples like function call stack and CPU scheduling."
-  }
-]`;
-
-function parseBulkText(raw, defaultBranch, defaultSubject, defaultDifficulty) {
+function parseVivaText(raw, department, subject, difficulty) {
   const text = String(raw || "").trim();
-  if (!text) return { items: [], error: null };
+  if (!text) return [];
 
-  // Try JSON first
+  const base = {
+    subject: subject || "General Lab Viva",
+    branch: department || "General / All Branches",
+    difficulty: difficulty || "Basic",
+  };
+
+  // 1. JSON array / object
   if (text.startsWith("[") || text.startsWith("{")) {
     try {
       const parsed = JSON.parse(text);
       const arr = Array.isArray(parsed) ? parsed : [parsed];
-      const items = arr
+      return arr
         .map((q) => ({
-          branch: String(q?.branch || defaultBranch || "General / All Branches").trim(),
-          subject: String(q?.subject || defaultSubject || "General Lab Viva").trim(),
-          difficulty: String(q?.difficulty || defaultDifficulty || "Basic").trim(),
+          branch: String(q?.branch || base.branch).trim(),
+          subject: String(q?.subject || base.subject).trim(),
+          difficulty: String(q?.difficulty || base.difficulty).trim(),
           question: String(q?.question || "").trim(),
           answer: String(q?.answer || "").trim(),
           tip: String(q?.tip || "").trim(),
         }))
         .filter((q) => q.question && q.answer);
-      return { items, error: items.length === 0 ? "No valid items with both question and answer found." : null };
     } catch {
-      return { items: [], error: "Invalid JSON format. Check brackets, quotes, and commas." };
+      return [];
     }
   }
 
-  // Fallback: pipe-delimited lines -> question | answer | subject | branch | difficulty | tip
   const lines = text
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith("#"));
 
-  const items = lines
+  // 2. Pipe-delimited lines: Question | Answer | Subject | Branch | Difficulty | Tip
+  const pipeItems = lines
+    .filter((l) => l.includes("|"))
     .map((line) => {
       const parts = line.split("|").map((p) => p.trim());
-      const [question = "", answer = "", subject = "", branch = "", difficulty = "", tip = ""] = parts;
+      const [
+        question = "",
+        answer = "",
+        rowSubject = "",
+        rowBranch = "",
+        rowDifficulty = "",
+        tip = "",
+      ] = parts;
       return {
         question,
         answer,
-        subject: subject || defaultSubject || "General Lab Viva",
-        branch: branch || defaultBranch || "General / All Branches",
-        difficulty: difficulty || defaultDifficulty || "Basic",
+        subject: rowSubject || base.subject,
+        branch: rowBranch || base.branch,
+        difficulty: rowDifficulty || base.difficulty,
         tip,
       };
     })
     .filter((q) => q.question && q.answer);
+  if (pipeItems.length > 0) return pipeItems;
 
-  return {
-    items,
-    error:
-      items.length === 0
-        ? "Use JSON array or one line per question: Question | Answer | Subject | Branch | Difficulty | Tip"
-        : null,
-  };
+  // 3. Explicit Q / Ans format (PDF / TXT):
+  //    Supports BOTH same-line ("Q: ... – A: ...") AND multi-line ("Q1. ...\nAns: ...")
+  //    plus wrapped continuation lines (e.g. "+ r (0 <= r\n< b)").
+  const qaItems = [];
+  let current = null;
+  let field = null;
+  for (const line of lines) {
+    // Same-line pattern: Q: <question> [–—-] A: <answer (may wrap to next line)>
+    const sameLineMatch = line.match(
+      /^(?:Question\s*\d*|Q\.?\s*\d*|\d+)\s*[.:)\-]\s*(.+?)\s*(?:[–—\-]\s*)?(?:Ans(?:wer)?|Solution|A)\s*[.:)\-]\s*(.*)$/i,
+    );
+    const aMatch = line.match(/^(?:Ans(?:wer)?|Solution|A)\s*[.:)\-]\s*(.+)/i);
+    const tMatch = line.match(/^(?:Examiner\s+)?Tip\s*[.:)\-]\s*(.+)/i);
+    const qMatch = line.match(/^(?:Question\s*\d*|Q\.?\s*\d*|\d+)\s*[.:)\-]\s*(.+)/i);
+
+    if (sameLineMatch) {
+      if (current && current.question && current.answer) {
+        qaItems.push(current);
+      }
+      current = {
+        ...base,
+        question: sameLineMatch[1].trim(),
+        answer: sameLineMatch[2].trim(),
+        tip: "",
+      };
+      field = "answer";
+    } else if (aMatch && current) {
+      current.answer = current.answer
+        ? `${current.answer} ${aMatch[1].trim()}`
+        : aMatch[1].trim();
+      field = "answer";
+    } else if (tMatch && current) {
+      current.tip = tMatch[1].trim();
+      field = "tip";
+    } else if (qMatch && !aMatch) {
+      if (current && current.question && current.answer) {
+        qaItems.push(current);
+      }
+      current = {
+        ...base,
+        question: qMatch[1].trim(),
+        answer: "",
+        tip: "",
+      };
+      field = "question";
+    } else if (current && field) {
+      current[field] = `${current[field]} ${line}`.trim();
+    }
+  }
+  if (current && current.question && current.answer) qaItems.push(current);
+  if (qaItems.length > 0) return qaItems;
+
+  // 4. Smart fallback for plain PDFs where questions end with "?" (no "Ans:" label)
+  const smartItems = [];
+  let active = null;
+  for (const line of lines) {
+    const cleaned = line.replace(/^(?:Question\s*\d*|Q\.?\s*\d*|\d+)\s*[.:)\-]\s*/i, "").trim();
+    const looksLikeQuestion =
+      cleaned.length > 8 &&
+      (cleaned.endsWith("?") ||
+        /^(?:Question\s*\d+|Q\.?\s*\d+|\d+\s*[.)])\s+/i.test(line));
+
+    if (looksLikeQuestion) {
+      if (active && active.question && active.answer) {
+        smartItems.push(active);
+      }
+      active = {
+        ...base,
+        question: cleaned,
+        answer: "",
+        tip: "",
+      };
+    } else if (active) {
+      const ansText = line.replace(/^(?:Ans(?:wer)?|A|Solution)\s*[.:)\-]\s*/i, "").trim();
+      active.answer = active.answer ? `${active.answer} ${ansText}` : ansText;
+    }
+  }
+  if (active && active.question && active.answer) smartItems.push(active);
+  return smartItems;
 }
 
 export function AddVivaDumpDialog({
@@ -77,92 +153,111 @@ export function AddVivaDumpDialog({
   currentCount = 0,
   maxCapacity = 50,
 }) {
-  const [mode, setMode] = useState("bulk"); // "bulk" | "single"
-  const [bulkText, setBulkText] = useState("");
-  const [replaceExisting, setReplaceExisting] = useState(true);
-  const [defaultBranch, setDefaultBranch] = useState("General / All Branches");
-  const [defaultSubject, setDefaultSubject] = useState("General Lab Viva");
-  const [defaultDifficulty, setDefaultDifficulty] = useState("Basic");
-
-  // Single question fields
-  const [singleQuestion, setSingleQuestion] = useState("");
-  const [singleAnswer, setSingleAnswer] = useState("");
-  const [singleTip, setSingleTip] = useState("");
-
+  const [department, setDepartment] = useState("General / All Branches");
+  const [subject, setSubject] = useState("");
+  const [difficulty, setDifficulty] = useState("Basic");
+  const [rawText, setRawText] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [readingFile, setReadingFile] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const [replaceExisting, setReplaceExisting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const fileInputRef = useRef(null);
 
-  const parsedBulk = useMemo(
+  const parsedQuestions = useMemo(
     () =>
-      parseBulkText(
-        bulkText,
-        defaultBranch,
-        defaultSubject,
-        defaultDifficulty,
+      parseVivaText(
+        rawText,
+        department,
+        subject.trim() || "General Lab Viva",
+        difficulty,
       ),
-    [bulkText, defaultBranch, defaultSubject, defaultDifficulty],
+    [rawText, department, subject, difficulty],
   );
 
   const resetForm = () => {
-    setBulkText("");
-    setSingleQuestion("");
-    setSingleAnswer("");
-    setSingleTip("");
-    setReplaceExisting(true);
+    setRawText("");
+    setSelectedFile(null);
+    setShowPreview(false);
+    setReplaceExisting(false);
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleClose = () => {
-    if (!submitting) {
+    if (!submitting && !readingFile) {
       resetForm();
       onOpenChange(false);
     }
   };
 
-  const handleFileUpload = async (e) => {
+  const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    setSelectedFile(file);
+    setReadingFile(true);
     try {
-      const content = await file.text();
-      setBulkText(content);
-      toast.success(`Loaded "${file.name}"`);
-    } catch {
-      toast.error("Could not read file.");
+      const isPdf =
+        file.type === "application/pdf" ||
+        file.name.toLowerCase().endsWith(".pdf");
+      if (isPdf) {
+        const lines = await extractLinesFromPdf(file, { maxPages: 50 });
+        const text = lines.join("\n").trim();
+        if (!text) {
+          toast.error("No readable text found in this PDF (it may be a scanned image).");
+          setRawText("");
+          setShowPreview(false);
+        } else {
+          setRawText(text);
+          const found = parseVivaText(
+            text,
+            department,
+            subject.trim() || "General Lab Viva",
+            difficulty,
+          );
+          if (found.length === 0) {
+            setShowPreview(true);
+            toast.warning("PDF loaded, but no Q&A pairs were auto-detected. Check preview below.");
+          } else {
+            toast.success(`Found ${found.length} question(s) in "${file.name}".`);
+          }
+        }
+      } else {
+        const content = await file.text();
+        setRawText(content);
+      }
+    } catch (err) {
+      console.error("Viva file read error:", err);
+      toast.error("Could not read the selected file.");
+      setRawText("");
+    } finally {
+      setReadingFile(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
-    e.target.value = "";
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!subject.trim()) {
+      toast.error("Please enter a subject.");
+      return;
+    }
+    if (parsedQuestions.length === 0) {
+      toast.error(
+        "No valid questions found in the file. Click Preview to inspect the extracted text.",
+      );
+      return;
+    }
+
     setSubmitting(true);
     try {
-      if (mode === "bulk") {
-        if (parsedBulk.items.length === 0) {
-          toast.error(parsedBulk.error || "Please paste valid questions first.");
-          setSubmitting(false);
-          return;
-        }
-        const res = await api.viva.bulkDump({
-          questions: parsedBulk.items.slice(0, maxCapacity),
-          replace: replaceExisting,
-        });
-        toast.success(
-          res?.message || `Dumped ${parsedBulk.items.length} questions!`,
-        );
-      } else {
-        if (!singleQuestion.trim() || !singleAnswer.trim()) {
-          toast.error("Both question and answer are required.");
-          setSubmitting(false);
-          return;
-        }
-        await api.viva.create({
-          branch: defaultBranch,
-          subject: defaultSubject.trim() || "General Lab Viva",
-          difficulty: defaultDifficulty,
-          question: singleQuestion.trim(),
-          answer: singleAnswer.trim(),
-          tip: singleTip.trim(),
-        });
-        toast.success("Viva question added!");
-      }
+      const res = await api.viva.bulkDump({
+        questions: parsedQuestions.slice(0, maxCapacity),
+        replace: replaceExisting,
+      });
+      toast.success(
+        res?.message || `Uploaded ${parsedQuestions.length} viva question(s)!`,
+      );
       resetForm();
       onOpenChange(false);
       onSuccess?.();
@@ -181,217 +276,230 @@ export function AddVivaDumpDialog({
       onClick={handleClose}
     >
       <div
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border bg-card p-6 shadow-xl"
+        className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xl space-y-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex flex-col space-y-1.5 text-center sm:text-left mb-4">
-          <h2 className="text-lg font-semibold leading-none tracking-tight flex items-center gap-2">
-            <Mic className="h-5 w-5 text-primary" />
-            Manage Mock Lab Viva Bank ({currentCount}/{maxCapacity})
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Dump up to {maxCapacity} questions. Students filter this bank and get 5 random questions per session.
-          </p>
-        </div>
-
-        {/* Mode Switch */}
-        <div className="inline-flex rounded-md bg-muted p-1 mb-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">
+              Mock Lab Viva
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Select department, subject, and difficulty, then upload your
+              questions file. ({currentCount}/{maxCapacity} stored)
+            </p>
+          </div>
           <button
             type="button"
-            onClick={() => setMode("bulk")}
-            className={`inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-medium transition-all ${
-              mode === "bulk"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
+            onClick={handleClose}
+            aria-label="Close dialog"
+            className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
           >
-            <FileJson className="h-3.5 w-3.5" />
-            Bulk Dump (Up to {maxCapacity})
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("single")}
-            className={`inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-medium transition-all ${
-              mode === "single"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <PlusCircle className="h-3.5 w-3.5" />
-            Single Question
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Defaults / Single metadata */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {/* Department (matches student page) */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-foreground">
+              Department
+            </label>
+            <select
+              value={department}
+              onChange={(e) => setDepartment(e.target.value)}
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="General / All Branches">All Departments</option>
+              {BRANCH_PILLS.map((b) => (
+                <option key={b.value} value={b.value}>
+                  {b.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Subject (matches student page) */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-foreground">
+              Subject
+            </label>
+            <input
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="e.g. Data Structures Lab"
+              required
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </div>
+
+          {/* Difficulty & Parsed Count (matches student page 2-col row) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">
-                {mode === "bulk" ? "Default Branch" : "Branch"}
+              <label className="text-xs font-medium text-foreground">
+                Difficulty
               </label>
               <select
-                value={defaultBranch}
-                onChange={(e) => setDefaultBranch(e.target.value)}
-                className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <option value="General / All Branches">General / All Branches</option>
-                {BRANCH_PILLS.map((b) => (
-                  <option key={b.value} value={b.value}>
-                    {b.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">
-                {mode === "bulk" ? "Default Subject" : "Subject"}
-              </label>
-              <input
-                value={defaultSubject}
-                onChange={(e) => setDefaultSubject(e.target.value)}
-                placeholder="e.g. DBMS Lab"
-                className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 text-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">
-                {mode === "bulk" ? "Default Difficulty" : "Difficulty"}
-              </label>
-              <select
-                value={defaultDifficulty}
-                onChange={(e) => setDefaultDifficulty(e.target.value)}
-                className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                value={difficulty}
+                onChange={(e) => setDifficulty(e.target.value)}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="Basic">Basic</option>
                 <option value="Intermediate">Intermediate</option>
                 <option value="Advanced">Advanced</option>
               </select>
             </div>
-          </div>
 
-          {mode === "bulk" ? (
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="text-xs font-medium">
-                  Paste JSON Array or Pipe-Separated Lines
-                </label>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setBulkText(SAMPLE_JSON)}
-                    className="text-xs text-primary hover:underline"
-                  >
-                    Load JSON example
-                  </button>
-                  <label className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-2.5 py-1 text-xs font-medium hover:bg-accent cursor-pointer">
-                    <Upload className="h-3.5 w-3.5" />
-                    Upload File
-                    <input
-                      type="file"
-                      accept=".json,.txt,.csv"
-                      onChange={handleFileUpload}
-                      className="sr-only"
-                    />
-                  </label>
-                </div>
-              </div>
-
-              <textarea
-                rows={8}
-                value={bulkText}
-                onChange={(e) => setBulkText(e.target.value)}
-                placeholder={`Paste JSON array of up to 50 questions, OR one per line:\nWhat is deadlock? | Four conditions: mutual exclusion, hold & wait, no preemption, circular wait. | OS Lab | Computer Science & Engineering | Intermediate | Mention Banker's Algorithm`}
-                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                {parsedBulk.items.length > 0 ? (
-                  <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                    {parsedBulk.items.length} valid question{parsedBulk.items.length === 1 ? "" : "s"} parsed
-                    {parsedBulk.items.length > maxCapacity
-                      ? ` (only first ${maxCapacity} will be saved)`
-                      : ""}
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-foreground">
+                Questions Found
+              </label>
+              <div className="flex h-10 w-full items-center rounded-md border border-input bg-muted/40 px-3 text-sm text-foreground">
+                {readingFile ? (
+                  <span className="inline-flex items-center gap-2 text-muted-foreground">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> Reading...
                   </span>
                 ) : (
-                  <span className="text-muted-foreground">
-                    {bulkText.trim()
-                      ? parsedBulk.error
-                      : "Supports JSON [{question, answer, subject, branch, difficulty, tip}] or | delimited lines."}
+                  <span>
+                    {parsedQuestions.length} Question
+                    {parsedQuestions.length === 1 ? "" : "s"}
                   </span>
                 )}
-
-                <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={replaceExisting}
-                    onChange={(e) => setReplaceExisting(e.target.checked)}
-                    className="rounded border-input"
-                  />
-                  <span>Replace existing bank</span>
-                </label>
               </div>
             </div>
-          ) : (
-            <div className="space-y-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium">Question *</label>
-                <textarea
-                  rows={2}
-                  value={singleQuestion}
-                  onChange={(e) => setSingleQuestion(e.target.value)}
-                  placeholder="Enter the viva question..."
-                  required
-                  className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
-              </div>
+          </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium">Model Answer *</label>
-                <textarea
-                  rows={3}
-                  value={singleAnswer}
-                  onChange={(e) => setSingleAnswer(e.target.value)}
-                  placeholder="Enter the expected answer..."
-                  required
-                  className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
-              </div>
+          {/* Upload PDF / Document Dropzone */}
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-foreground">
+              Questions File (PDF, TXT, CSV, JSON)
+            </label>
+            {selectedFile ? (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <FileText className="h-5 w-5 text-primary shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground truncate">
+                        {selectedFile.name}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {readingFile
+                          ? "Extracting questions..."
+                          : parsedQuestions.length > 0
+                            ? `${parsedQuestions.length} valid question(s) ready`
+                            : "No valid Q&A pairs detected — check preview"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    {rawText && (
+                      <button
+                        type="button"
+                        onClick={() => setShowPreview((p) => !p)}
+                        className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-2 py-1 text-[11px] font-medium hover:bg-accent"
+                      >
+                        <Eye className="h-3 w-3" />
+                        {showPreview ? "Hide" : "Preview"}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={resetForm}
+                      aria-label="Remove file"
+                      className="rounded-md p-1.5 text-muted-foreground hover:text-destructive"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium">Examiner Tip (optional)</label>
+                {/* Compact parsed questions preview */}
+                {parsedQuestions.length > 0 && !showPreview && (
+                  <div className="rounded-lg border bg-muted/30 p-3 space-y-1.5 text-xs">
+                    {parsedQuestions.slice(0, 3).map((q, i) => (
+                      <p key={i} className="truncate text-foreground/90">
+                        <strong className="text-muted-foreground mr-1">
+                          Q{i + 1}.
+                        </strong>
+                        {q.question}
+                      </p>
+                    ))}
+                    {parsedQuestions.length > 3 && (
+                      <p className="text-muted-foreground">
+                        + {parsedQuestions.length - 3} more question(s)
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* Editable extracted text preview when toggled or 0 parsed */}
+                {showPreview && (
+                  <div className="space-y-1">
+                    <textarea
+                      rows={6}
+                      value={rawText}
+                      onChange={(e) => setRawText(e.target.value)}
+                      className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    />
+                    <p className="text-[11px] text-muted-foreground">
+                      Tip: Format each item as <code>Q1. ...</code> and{" "}
+                      <code>Ans: ...</code> (or end questions with <code>?</code>).
+                    </p>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-muted-foreground/30 hover:border-primary/60 bg-muted/20 p-6 text-center transition-colors">
+                <Upload className="h-7 w-7 text-muted-foreground" />
+                <span className="text-sm font-medium text-foreground">
+                  Click to upload PDF or document
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  Supports .pdf, .txt, .csv, .json
+                </span>
                 <input
-                  value={singleTip}
-                  onChange={(e) => setSingleTip(e.target.value)}
-                  placeholder="e.g. Give a real-world example."
-                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".pdf,.txt,.csv,.json"
+                  onChange={handleFileChange}
+                  className="hidden"
                 />
-              </div>
-            </div>
-          )}
+              </label>
+            )}
+          </div>
 
-          <div className="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 pt-2">
+          <label className="inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={replaceExisting}
+              onChange={(e) => setReplaceExisting(e.target.checked)}
+              className="rounded border-input"
+            />
+            <span>Replace existing questions in the bank</span>
+          </label>
+
+          {/* Actions */}
+          <div className="pt-2 flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={handleClose}
               disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 mt-2 sm:mt-0"
+              className="inline-flex items-center justify-center rounded-md border border-input bg-background hover:bg-accent text-sm font-medium h-10 px-4"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={
-                submitting ||
-                (mode === "bulk" && parsedBulk.items.length === 0)
-              }
-              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 h-10 px-4 py-2"
+              disabled={submitting || readingFile || parsedQuestions.length === 0}
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-hero-gradient text-white text-sm font-semibold h-10 px-6 shadow-sm hover:opacity-95 disabled:opacity-50"
             >
-              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              {mode === "bulk"
-                ? `Dump ${Math.min(parsedBulk.items.length, maxCapacity) || ""} Questions`
-                : "Add Question"}
+              {submitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <CheckCircle2 className="h-4 w-4" />
+              )}
+              Upload Viva
             </button>
           </div>
         </form>

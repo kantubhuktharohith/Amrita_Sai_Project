@@ -254,7 +254,10 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
         title: title.trim(),
         subject: subject.trim(),
         department: department || null,
-        semester: semester ? Number(semester) : null,
+        semester:
+          semester !== undefined && semester !== null && semester !== ""
+            ? Number(semester)
+            : null,
         description: description?.trim() || null,
         file_url,
         file_name:

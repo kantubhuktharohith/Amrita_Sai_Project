@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { Upload, FileText, Loader2 } from "lucide-react";
 import { SEMESTERS } from "@/data/academicConstants";
 import { toast } from "sonner";
@@ -10,6 +11,7 @@ const UploadPage = () => {
   const { user } = useAuth();
   const { isAdmin, isLoading: adminLoading } = useIsAdmin();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [subject, setSubject] = useState("");
   const [department] = useState("");
@@ -17,9 +19,13 @@ const UploadPage = () => {
   const [description, setDescription] = useState("");
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
+  useEffect(() => {
+    if (user && !adminLoading && !isAdmin) {
+      toast.error("Only administrators are permitted to upload study notes.");
+    }
+  }, [user, adminLoading, isAdmin]);
   if (!user) return <Navigate to="/login" replace />;
   if (!adminLoading && !isAdmin) {
-    toast.error("Only administrators are permitted to upload study notes.");
     return <Navigate to="/" replace />;
   }
   const getFileType = (fileName) => {
@@ -59,6 +65,7 @@ const UploadPage = () => {
         file_size: file.size,
       });
 
+      queryClient.invalidateQueries({ queryKey: ["notes"] });
       toast.success("Notes uploaded successfully!");
       navigate("/my-uploads");
     } catch (err) {
@@ -157,14 +164,14 @@ const UploadPage = () => {
                   Click to upload PDF, image, or document
                 </span>
                 <span className="text-xs text-muted-foreground/70">
-                  Supported formats: PDF, DOC, DOCX, PNG, JPG
+                  Supported formats: PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, TXT, PNG, JPG, WEBP
                 </span>
               </>
             )}
             <input
               type="file"
               className="hidden"
-              accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
+              accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.webp"
               onChange={(e) => setFile(e.target.files?.[0] || null)}
             />
           </label>

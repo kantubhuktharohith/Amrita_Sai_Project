@@ -58,8 +58,8 @@ const ProfilePage = () => {
         const file = e.target.files?.[0];
         if (!file || !user)
             return;
-        if (!file.type.startsWith("image/")) {
-            toast.error("Please select an image file");
+        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+            toast.error("Please select a PNG, JPG, or WEBP image");
             return;
         }
         if (file.size > 2 * 1024 * 1024) {
@@ -306,7 +306,7 @@ const ProfilePage = () => {
                 <button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploadingAvatar} className="absolute inset-0 flex items-center justify-center rounded-full bg-foreground/50 opacity-0 group-hover:opacity-100 transition-opacity" title="Upload profile photo">
                   {uploadingAvatar ? (<Loader2 className="h-5 w-5 animate-spin text-background"/>) : (<Camera className="h-5 w-5 text-background"/>)}
                 </button>
-                <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload}/>
+                <input ref={fileInputRef} type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" className="hidden" onChange={handleAvatarUpload}/>
               </div>
 
               <div>

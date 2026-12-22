@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Upload, FileText, Loader2, X } from "lucide-react";
 import { SEMESTERS } from "@/data/academicConstants";
@@ -21,9 +21,13 @@ const UploadExamPaperPage = () => {
   const [description, setDescription] = useState("");
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
+  useEffect(() => {
+    if (user && !adminLoading && !isAdmin) {
+      toast.error("Only administrators are permitted to upload exam papers.");
+    }
+  }, [user, adminLoading, isAdmin]);
   if (!user) return <Navigate to="/login" replace />;
   if (!adminLoading && !isAdmin) {
-    toast.error("Only administrators are permitted to upload exam papers.");
     return <Navigate to="/" replace />;
   }
   const getFileType = (fileName) => {
@@ -61,7 +65,7 @@ const UploadExamPaperPage = () => {
       // Upload to backend storage
       const uploadRes = await api.upload.uploadFile(file, "exam-papers");
       const semNum = Number(semester) || 1;
-      const academicYear = Math.ceil(semNum / 2) || 1;
+      const calendarYear = new Date().getFullYear();
 
       // Insert record into exam_papers table via Express backend
       await api.examPapers.create({
@@ -69,7 +73,7 @@ const UploadExamPaperPage = () => {
         subject: subject.trim(),
         department,
         semester: semNum,
-        year: academicYear,
+        year: calendarYear,
         description: description.trim() || null,
         file_url: uploadRes.url,
         file_name: file.name,
@@ -205,13 +209,13 @@ const UploadExamPaperPage = () => {
                   Click to select Question Paper
                 </span>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Supported formats: PDF, PNG, JPG, JPEG, DOC, DOCX
+                  Supported formats: PDF, DOC, DOCX, PNG, JPG, JPEG, WEBP
                 </p>
               </div>
               <input
                 type="file"
                 className="hidden"
-                accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
+                accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp"
                 onChange={(e) => setFile(e.target.files?.[0] || null)}
               />
             </label>

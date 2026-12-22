@@ -134,6 +134,19 @@ router.post("/signed-url", requireAuth, async (req, res) => {
 
     const isDbAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === "admin");
     const authToken = isDbAdmin ? null : req.headers.authorization;
+    if (bucket !== "avatars" && !isDbAdmin) {
+      const isAdmin = await isUserAdmin(req.user.id, authToken, req.user.email);
+      if (!isAdmin) {
+        logPrivateError(
+          "UploadSignedUrlForbidden",
+          { bucket, userId: req.user?.id },
+          req,
+        );
+        return res
+          .status(403)
+          .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      }
+    }
     const result = await createSignedUploadUrl({
       bucket,
       key: objectKey,
@@ -199,6 +212,19 @@ router.post("/", requireAuth, upload.single("file"), async (req, res) => {
 
     const isDbAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === "admin");
     const authToken = isDbAdmin ? null : req.headers.authorization;
+    if (bucket !== "avatars" && !isDbAdmin) {
+      const isAdmin = await isUserAdmin(req.user.id, authToken, req.user.email);
+      if (!isAdmin) {
+        logPrivateError(
+          "UploadFileForbidden",
+          { bucket, userId: req.user?.id },
+          req,
+        );
+        return res
+          .status(403)
+          .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      }
+    }
     const uploaded = await uploadToSupabaseStorage({
       bucket,
       key: fileName,

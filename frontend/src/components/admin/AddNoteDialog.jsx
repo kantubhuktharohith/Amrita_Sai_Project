@@ -130,7 +130,7 @@ export function AddNoteDialog({ open, onOpenChange, onSuccess }) {
             <label className="leading-none text-xs font-medium">File (PDF, Doc) *</label>
             <input
               type="file"
-              accept=".pdf,.doc,.docx,.png,.jpg"
+              accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.webp"
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               onChange={(e) => setFile(e.target.files?.[0] || null)}
               required

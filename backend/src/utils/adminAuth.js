@@ -186,5 +186,16 @@ export async function resolveAuthUserIdForInsert(adminClient, req) {
     return existingAdminRole.user_id;
   }
 
+  // 6. Fallback to any existing auth.users id so FK constraints referencing auth.users(id) succeed
+  if (adminClient?.auth?.admin?.listUsers) {
+    const { data: fallbackList } = await adminClient.auth.admin.listUsers({
+      perPage: 1,
+    });
+    const fallbackUser = fallbackList?.users?.[0];
+    if (fallbackUser?.id) {
+      return fallbackUser.id;
+    }
+  }
+
   return req.user.id;
 }

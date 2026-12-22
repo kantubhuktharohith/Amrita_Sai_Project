@@ -123,7 +123,7 @@ const DocumentViewerPage = () => {
   return (
     <div
       ref={viewerRef}
-      className="h-screen w-full bg-neutral-950 text-white flex flex-col overflow-hidden"
+      className="h-dvh w-full bg-neutral-950 text-white flex flex-col overflow-hidden"
     >
       {/* Dedicated Top Reader Bar */}
       <div className="shrink-0 flex items-center justify-between gap-2 px-3 py-2 bg-neutral-900 border-b border-neutral-800 shadow-sm">

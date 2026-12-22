@@ -144,8 +144,8 @@ const AiToolsPage = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {AI_TOOL_ITEMS.map(({ id, tag, title, desc, Illustration, tileClass }) => (
-              <button key={id} type="button" onClick={() => handleTabChange(id)} className={`group flex items-center gap-4 sm:gap-5 rounded-2xl border p-5 sm:p-6 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tileClass}`}>
-                <div className="flex h-24 w-24 shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl bg-white dark:bg-card/90 p-2 shadow-xs">
+              <button key={id} type="button" onClick={() => handleTabChange(id)} className={`group flex items-center gap-3 sm:gap-5 rounded-2xl border p-4 sm:p-6 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tileClass}`}>
+                <div className="flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 flex-col items-center justify-center gap-1 sm:gap-1.5 rounded-xl bg-white dark:bg-card/90 p-2 shadow-xs">
                   <Illustration />
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
                     {tag}
@@ -161,7 +161,7 @@ const AiToolsPage = () => {
                   </p>
                 </div>
 
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-card/90 text-slate-700 dark:text-foreground shadow-xs transition-transform duration-200 group-hover:translate-x-1">
+                <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-card/90 text-slate-700 dark:text-foreground shadow-xs transition-transform duration-200 group-hover:translate-x-1">
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </div>
               </button>

@@ -347,7 +347,7 @@ const AppContent = () => {
           />
         )}
         <div
-          className={`flex flex-1 flex-col min-w-0 ${hideShell ? "" : "pb-14 md:pb-0"}`}
+          className={`flex flex-1 flex-col min-w-0 ${hideShell ? "" : "pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] md:pb-0"}`}
         >
           <main id="main-content" className="flex-1">
             <ErrorBoundary key={location.pathname}>

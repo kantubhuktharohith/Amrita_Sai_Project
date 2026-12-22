@@ -75,9 +75,9 @@ const VIRTUAL_LABS = [
   {
     id: "moe-vlab",
     tag: "IIT / MOE",
-    title: "Virtual Labs",
-    desc: "Official Ministry of Education & IIT remote-access engineering labs across CSE, ECE, EEE, Mechanical, and Civil.",
-    labUrl: "",
+    title: "Computer Science and Engineering Lab",
+    desc: "Official Ministry of Education & IIT remote-access engineering labs across CSE.",
+    labUrl: "https://www.vlab.co.in/broad-area-computer-science-and-engineering",
     Illustration: VlabIllustration,
     tileClass:
       "bg-blue-50/90 border-blue-100/90 hover:border-blue-200 dark:bg-blue-950/30 dark:border-blue-800/40 dark:hover:border-blue-700/60",
@@ -87,7 +87,7 @@ const VIRTUAL_LABS = [
     tag: "CIRCUITS",
     title: "Electronics & Circuits Lab",
     desc: "Design and simulate analog & digital circuits, op-amps, filters, and oscilloscopes in real time.",
-    labUrl: "",
+    labUrl: "https://www.vlab.co.in/broad-area-electrical-engineering",
     Illustration: CircuitsIllustration,
     tileClass:
       "bg-emerald-50/90 border-emerald-100/90 hover:border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800/40 dark:hover:border-emerald-700/60",
@@ -97,7 +97,7 @@ const VIRTUAL_LABS = [
     tag: "IOT & MCU",
     title: "IoT & Embedded Systems",
     desc: "Simulate Arduino, ESP32, Raspberry Pi Pico, sensors, LCDs, and serial monitors right in the browser.",
-    labUrl: "",
+    labUrl: "https://www.vlab.co.in/broad-area-electronics-and-communications",
     Illustration: IotIllustration,
     tileClass:
       "bg-amber-50/90 border-amber-100/90 hover:border-amber-200 dark:bg-amber-950/30 dark:border-amber-800/40 dark:hover:border-amber-700/60",
@@ -107,7 +107,7 @@ const VIRTUAL_LABS = [
     tag: "DIGITAL LOGIC",
     title: "Digital Logic & COA Lab",
     desc: "Build logic gates, adders, flip-flops, multiplexers, registers, and CPU datapaths interactively.",
-    labUrl: "",
+    labUrl: "https://www.vlab.co.in/broad-area-computer-science-and-engineering",
     Illustration: LogicIllustration,
     tileClass:
       "bg-violet-50/90 border-violet-100/90 hover:border-violet-200 dark:bg-violet-950/30 dark:border-violet-800/40 dark:hover:border-violet-700/60",
@@ -117,7 +117,7 @@ const VIRTUAL_LABS = [
     tag: "PHYSICS",
     title: "Physics & Mechanics Sims",
     desc: "Interactive wave optics, electromagnetism, kinematics, circuits, and quantum physics simulations.",
-    labUrl: "",
+    labUrl: "https://www.vlab.co.in/broad-area-physical-sciences",
     Illustration: PhysicsIllustration,
     tileClass:
       "bg-rose-50/90 border-rose-100/90 hover:border-rose-200 dark:bg-rose-950/30 dark:border-rose-800/40 dark:hover:border-rose-700/60",
@@ -127,7 +127,7 @@ const VIRTUAL_LABS = [
     tag: "CHEMISTRY",
     title: "Chemistry & Materials Lab",
     desc: "Virtual acid-base titrations, molecular geometry, reaction kinetics, and spectroscopy experiments.",
-    labUrl: "",
+    labUrl: "https://www.vlab.co.in/broad-area-chemical-sciences",
     Illustration: ChemistryIllustration,
     tileClass:
       "bg-teal-50/90 border-teal-100/90 hover:border-teal-200 dark:bg-teal-950/30 dark:border-teal-800/40 dark:hover:border-teal-700/60",

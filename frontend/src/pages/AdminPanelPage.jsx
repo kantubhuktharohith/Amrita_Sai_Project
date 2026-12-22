@@ -883,8 +883,7 @@ const AdminPanelPage = () => {
                   <span className="font-medium text-foreground">
                     Free Courses
                   </span>{" "}
-                  (`/courses`). Select &quot;NPTEL Video Course&quot; as the
-                  level to list it under NPTEL Video Courses.
+                  (`/courses`).
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -908,13 +907,7 @@ const AdminPanelPage = () => {
                       Title
                     </th>
                     <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
-                      Department
-                    </th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
                       Semester
-                    </th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
-                      Level
                     </th>
                     <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">
                       Actions
@@ -933,24 +926,8 @@ const AdminPanelPage = () => {
                       <td className="p-4 align-middle font-medium max-w-[220px] truncate">
                         {c.title}
                       </td>
-                      <td className="p-4 align-middle text-sm max-w-[200px] truncate">
-                        {c.dept}
-                      </td>
                       <td className="p-4 align-middle text-sm">
                         {c.semester ? `Sem ${c.semester}` : "—"}
-                      </td>
-                      <td className="p-4 align-middle">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                            `${c.title || ""} ${c.provider || ""} ${c.level || ""}`
-                              .toLowerCase()
-                              .includes("nptel")
-                              ? "bg-primary/15 text-primary"
-                              : "bg-muted"
-                          }`}
-                        >
-                          {c.level || "Core"}
-                        </span>
                       </td>
                       <td className="p-4 align-middle text-right">
                         <button

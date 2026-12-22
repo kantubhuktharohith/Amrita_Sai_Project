@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Search, CheckCircle2, Loader2, Play, ExternalLink, Youtube, Clock, Check } from "lucide-react";
+import { BookOpen, Search, Loader2, Play, ExternalLink, Youtube, Clock, Check } from "lucide-react";
 import { coursesStore } from "@/lib/coursesStore";
 import { getYouTubeInfo } from "@/data/youtubeCourses";
 import { useAuth } from "@/contexts/AuthContext";
@@ -203,50 +203,15 @@ const CoursesPage = () => {
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-foreground/80 truncate">
                         <Youtube className="h-3.5 w-3.5 text-red-500 shrink-0" />
-                        <span className="truncate">{c.provider || c.dept || "YouTube"}</span>
+                        <span className="truncate">{c.provider || "YouTube"}</span>
                       </span>
-                      {c.level && (
-                        <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 font-semibold transition-colors text-[10px] shrink-0">
-                          {c.level}
-                        </span>
-                      )}
                     </div>
 
                     <div>
                       <h3 className="font-display text-base font-semibold text-foreground leading-snug">
                         {c.title}
                       </h3>
-                      {c.description && (
-                        <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 leading-relaxed">
-                          {c.description}
-                        </p>
-                      )}
                     </div>
-
-                    {c.topics && c.topics.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {c.topics.slice(0, 4).map((t) => {
-                          const topicDone = prog.completedTopics.includes(t);
-                          return (
-                            <span
-                              key={t}
-                              className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium ${
-                                topicDone
-                                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                                  : "bg-muted text-muted-foreground"
-                              }`}
-                            >
-                              <CheckCircle2
-                                className={`h-2.5 w-2.5 ${
-                                  topicDone ? "text-emerald-500" : "text-primary"
-                                }`}
-                              />
-                              <span>{t}</span>
-                            </span>
-                          );
-                        })}
-                      </div>
-                    )}
 
                     {/* Progress bar for enrolled courses */}
                     {prog.enrolled && (

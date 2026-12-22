@@ -3,17 +3,11 @@ import { api, getGenericErrorMessage } from "@/lib/api";
 import { coursesStore } from "@/lib/coursesStore";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { DEPARTMENTS } from "./adminConstants";
 
 export function AddCourseDialog({ open, onOpenChange, onSuccess }) {
   const [title, setTitle] = useState("");
-  const [department, setDepartment] = useState(
-    "Computer Science & Engineering",
-  );
-  const [level, setLevel] = useState("Core Course");
   const [topics, setTopics] = useState("");
   const [youtubeUrl, setYoutubeUrl] = useState("");
-  const [description, setDescription] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -28,17 +22,12 @@ export function AddCourseDialog({ open, onOpenChange, onSuccess }) {
       const res = await api.courses.generateModules({
         youtube_url: youtubeUrl.trim(),
         title: title.trim(),
-        description: description.trim(),
-        level,
       });
       const data = res?.data;
       if (data) {
         if (!title.trim() && data.title) setTitle(data.title);
         if (Array.isArray(data.topics) && data.topics.length > 0) {
           setTopics(data.topics.join(", "));
-        }
-        if (!description.trim() && data.description) {
-          setDescription(data.description);
         }
         toast.success(`Generated ${data.topics?.length || 0} modules from video!`);
       }
@@ -65,16 +54,11 @@ export function AddCourseDialog({ open, onOpenChange, onSuccess }) {
 
       await coursesStore.addCourse({
         title: title.trim(),
-        dept: department,
-        level,
         topics:
           topicsArray.length > 0
             ? topicsArray
             : ["Foundations", "Core Units", "Practical Applications"],
         youtube_url: youtubeUrl.trim(),
-        description:
-          description.trim() ||
-          `${title} course covering core curriculum concepts and practicals.`,
       });
 
       toast.success("Course saved to database catalog!");
@@ -82,7 +66,6 @@ export function AddCourseDialog({ open, onOpenChange, onSuccess }) {
       setTitle("");
       setTopics("");
       setYoutubeUrl("");
-      setDescription("");
       onSuccess?.();
     } catch (err) {
       toast.error(getGenericErrorMessage(err));
@@ -118,36 +101,6 @@ export function AddCourseDialog({ open, onOpenChange, onSuccess }) {
               onChange={(e) => setTitle(e.target.value)}
               required
             />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="leading-none text-xs font-medium">Department</label>
-              <select
-                value={department}
-                onChange={(e) => setDepartment(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {DEPARTMENTS.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-1">
-              <label className="leading-none text-xs font-medium">Level</label>
-              <select
-                value={level}
-                onChange={(e) => setLevel(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <option value="Core Course">Core Course</option>
-                <option value="NPTEL Video Course">NPTEL Video Course</option>
-                <option value="Elective Course">Elective Course</option>
-                <option value="Advanced Course">Advanced Course</option>
-                <option value="Foundation">Foundation</option>
-              </select>
-            </div>
           </div>
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
@@ -187,16 +140,6 @@ export function AddCourseDialog({ open, onOpenChange, onSuccess }) {
               placeholder="Search Algorithms, Knowledge Rep, Machine Learning, Heuristics"
               value={topics}
               onChange={(e) => setTopics(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1">
-            <label className="leading-none text-xs font-medium">Description</label>
-            <textarea
-              className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="Overview of the course and objectives..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={2}
             />
           </div>
           <div className="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 mt-4">

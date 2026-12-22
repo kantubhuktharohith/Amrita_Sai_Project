@@ -513,29 +513,9 @@ export const RoadmapShFlowchart = ({
   const handleOpenTopic = useCallback(
     (topic) => {
       if (!topic) return;
-      const rawUrl = String(topic.courseUrl || "").trim();
-      if (rawUrl) {
-        if (/^https?:\/\//i.test(rawUrl)) {
-          window.open(rawUrl, "_blank", "noopener,noreferrer");
-          return;
-        }
-        if (rawUrl.startsWith("/")) {
-          navigate(rawUrl);
-          return;
-        }
-      }
-      if (topic.courseId) {
-        navigate(`/watch/${topic.courseId}`);
-        return;
-      }
-      const matched = findMatchingCourse(topic, courses);
-      if (matched?.id) {
-        navigate(`/watch/${matched.id}`);
-        return;
-      }
       navigate(`/courses?search=${encodeURIComponent(topic.name || "")}`);
     },
-    [courses, navigate]
+    [navigate]
   );
 
   const canvasRef = useRef(null);

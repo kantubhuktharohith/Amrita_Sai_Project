@@ -93,10 +93,7 @@ const RoadmapDetailPage = () => {
     );
   }
 
-  const collegeCourses = career.recommendedCoursesInCollege || [];
   const recruiters = career.topRecruiters || [];
-  const primarySkills = career.primarySkills || career.coreSkills || [];
-  const tools = career.toolsAndFrameworks || [];
   const validImageUrl = imageUrl && !imageError ? imageUrl : null;
 
   return (
@@ -284,135 +281,6 @@ const RoadmapDetailPage = () => {
           </div>
         )}
 
-        {/* Semester Subjects Connected to this Roadmap */}
-        {collegeCourses.length > 0 && (
-          <div className="rounded-2xl border bg-card p-6 shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-primary" />
-                Semester Subjects Connected to this Roadmap
-              </h3>
-              <Link
-                to="/browse"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 text-primary hover:bg-primary/10 h-7 px-3"
-              >
-                Browse Notes →
-              </Link>
-            </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Mastering these college courses builds your academic CGPA while preparing for campus placement technical rounds.
-            </p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              {collegeCourses.map((subject) => (
-                <span
-                  key={subject}
-                  className="inline-flex items-center rounded-full border font-semibold text-foreground text-xs py-1 px-3 border-border/80 hover:border-primary/60 transition-colors"
-                >
-                  {subject}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Skills & Tools Section */}
-        {(primarySkills.length > 0 || tools.length > 0) && (
-          <div className="grid gap-6 md:grid-cols-2">
-            {primarySkills.length > 0 && (
-              <div className="rounded-2xl border bg-card p-6 shadow-sm space-y-3">
-                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-primary" /> Core Skills
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {primarySkills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="text-xs px-2.5 py-1 rounded-md bg-muted text-foreground font-medium"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {tools.length > 0 && (
-              <div className="rounded-2xl border bg-card p-6 shadow-sm space-y-3">
-                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                  <Wrench className="h-4 w-4 text-primary" /> Tools & Frameworks
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {tools.map((tool) => (
-                    <span
-                      key={tool}
-                      className="text-xs px-2.5 py-1 rounded-md bg-muted text-foreground font-medium"
-                    >
-                      {tool}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Related Roadmaps */}
-        {relatedRoadmaps.length > 0 && (
-          <div className="pt-8 border-t space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <span className="text-[11px] font-mono uppercase tracking-wider text-primary font-bold">
-                  Keep Exploring
-                </span>
-                <h3 className="text-lg font-extrabold text-foreground mt-0.5">
-                  Other {career.department || "Engineering"} Roadmaps
-                </h3>
-              </div>
-              <Link
-                to="/roadmaps"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 px-3 text-primary"
-              >
-                View all roadmaps →
-              </Link>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {relatedRoadmaps.map((r) => (
-                <div
-                  key={r.id}
-                  onClick={() => {
-                    navigate(`/roadmap/${r.id}`);
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                  className="group rounded-xl border border-border/80 bg-card p-5 hover:border-primary/60 transition-all cursor-pointer shadow-xs hover:shadow-md flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded">
-                        {r.department || "Roadmap"}
-                      </span>
-                      {r.demandLevel && (
-                        <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                          {r.demandLevel}
-                        </span>
-                      )}
-                    </div>
-                    <h4 className="font-semibold text-base text-foreground group-hover:text-primary transition-colors leading-snug">
-                      {r.title}
-                    </h4>
-                    <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 leading-relaxed">
-                      {r.summary}
-                    </p>
-                  </div>
-                  <div className="mt-5 pt-3 border-t border-border/60 flex items-center justify-between text-xs text-primary font-semibold">
-                    <span>Explore Roadmap</span>
-                    <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

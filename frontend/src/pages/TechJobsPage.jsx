@@ -97,37 +97,6 @@ const TechJobsPage = () => {
   const [matchResult, setMatchResult] = useState(null);
   const [selectedRoleQuery, setSelectedRoleQuery] = useState("");
 
-  const [liveJobs, setLiveJobs] = useState([]);
-  const [isLiveLoading, setIsLiveLoading] = useState(true);
-  const [liveError, setLiveError] = useState("");
-  const [liveFilter, setLiveFilter] = useState("");
-
-  const loadLiveJobs = async (skills = [], role = "") => {
-    setIsLiveLoading(true);
-    setLiveError("");
-    try {
-      const params = new URLSearchParams();
-      if (skills.length) params.set("skills", skills.join(","));
-      if (role) params.set("role", role);
-      params.set("limit", "18");
-
-      const res = await fetch(`/api/career/live-jobs?${params.toString()}`);
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json?.success) {
-        throw new Error(res.status === 429 ? RATE_LIMIT_ERROR : GENERIC_USER_ERROR);
-      }
-      setLiveJobs(Array.isArray(json.data) ? json.data : []);
-    } catch (err) {
-      setLiveError(getGenericErrorMessage(err));
-    } finally {
-      setIsLiveLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadLiveJobs();
-  }, []);
-
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -212,29 +181,12 @@ const TechJobsPage = () => {
       const topRole = json.data?.recommendedRoles?.[0]?.searchQuery || "";
       setSelectedRoleQuery(topRole);
       toast.success("Matched tech roles to your resume!");
-
-      loadLiveJobs(json.data?.detectedSkills || [], topRole);
     } catch (err) {
       toast.error(getGenericErrorMessage(err));
     } finally {
       setIsMatching(false);
     }
   };
-
-  const handleRoleSelect = (roleQuery) => {
-    setSelectedRoleQuery(roleQuery);
-    loadLiveJobs(matchResult?.detectedSkills || [], roleQuery);
-  };
-
-  const filteredLiveJobs = liveJobs.filter((job) => {
-    if (!liveFilter.trim()) return true;
-    const q = liveFilter.toLowerCase();
-    return (
-      job.title?.toLowerCase().includes(q) ||
-      job.company?.toLowerCase().includes(q) ||
-      job.tags?.some((t) => t.toLowerCase().includes(q))
-    );
-  });
 
   return (
     <div className="min-h-screen bg-background pb-16">
@@ -276,19 +228,6 @@ const TechJobsPage = () => {
                 onChange={handleFileUpload}
                 className="hidden"
               />
-              <button
-                type="button"
-                disabled={isParsingFile}
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3"
-              >
-                {isParsingFile ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Upload className="h-3.5 w-3.5 text-primary" />
-                )}
-                {fileName ? `Uploaded: ${fileName}` : "Upload Resume (PDF / Image)"}
-              </button>
               {(resumeText || fileName || imagePayload) && (
                 <button
                   type="button"
@@ -307,52 +246,24 @@ const TechJobsPage = () => {
             </div>
           </div>
 
-          <textarea
-            value={resumeText}
-            onChange={(e) => setResumeText(e.target.value)}
-            placeholder="Paste your resume text, skills, projects, and experience here — or upload a PDF/image above..."
-            className="flex w-full rounded-md border border-input px-3 py-2 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 min-h-[120px] text-sm bg-background/60 resize-y"
-          />
+          <div
+            onClick={() => !isParsingFile && fileInputRef.current?.click()}
+            className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-muted-foreground/30 hover:border-primary/60 bg-background/60 p-6 text-center transition-colors"
+          >
+            {isParsingFile ? (
+              <Loader2 className="h-7 w-7 animate-spin text-primary" />
+            ) : (
+              <Upload className="h-7 w-7 text-primary" />
+            )}
+            <span className="text-sm font-medium text-foreground">
+              {fileName ? `Uploaded: ${fileName}` : "Click to upload your resume (PDF, TXT, MD, or Image)"}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {fileName ? "Click to replace file" : "Your skills will be extracted automatically"}
+            </span>
+          </div>
 
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-1">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-xs font-medium text-muted-foreground mr-1">Level:</span>
-                {EXPERIENCE_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setExperienceLevel(opt.id)}
-                    className={`px-2.5 py-1 rounded-full text-xs font-medium transition ${
-                      experienceLevel === opt.id
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-xs font-medium text-muted-foreground mr-1">Location:</span>
-                {LOCATION_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setLocationPreference(opt.id)}
-                    className={`px-2.5 py-1 rounded-full text-xs font-medium transition ${
-                      locationPreference === opt.id
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
+          <div className="flex justify-end pt-1">
             <button
               type="button"
               onClick={handleMatchJobs}
@@ -490,14 +401,6 @@ const TechJobsPage = () => {
                           </a>
                         ))}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleRoleSelect(role.searchQuery || role.title)}
-                        className="text-[11px] font-semibold text-primary hover:underline inline-flex items-center gap-1"
-                      >
-                        Filter live remote jobs for this role
-                        <ArrowRight className="h-3 w-3" />
-                      </button>
                     </div>
                   </div>
                 );
@@ -506,135 +409,6 @@ const TechJobsPage = () => {
           </div>
         )}
 
-        {/* Step 3: Live Remote Tech Jobs (Remotive) */}
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 className="font-display text-xl font-semibold text-foreground flex items-center gap-2">
-                <Globe className="h-5 w-5 text-primary" />
-                Live Tech Openings
-                {selectedRoleQuery && (
-                  <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors border-transparent bg-secondary text-secondary-foreground text-xs font-medium">
-                    Ranked for: {selectedRoleQuery}
-                  </span>
-                )}
-              </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Real-time remote software & tech opportunities ranked by your resume skills.
-              </p>
-            </div>
-
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-              <input
-                value={liveFilter}
-                onChange={(e) => setLiveFilter(e.target.value)}
-                placeholder="Filter by title, company, skill..."
-                className="flex w-full rounded-md border border-input bg-background px-3 py-2 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pl-8 h-9 text-xs"
-              />
-            </div>
-          </div>
-
-          {isLiveLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div
-                  key={i}
-                  className="h-40 rounded-2xl border bg-card p-4 animate-pulse space-y-3"
-                >
-                  <div className="h-4 w-2/3 bg-muted rounded" />
-                  <div className="h-3 w-1/3 bg-muted rounded" />
-                  <div className="h-3 w-full bg-muted rounded mt-4" />
-                </div>
-              ))}
-            </div>
-          ) : liveError ? (
-            <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-              {liveError}
-            </div>
-          ) : filteredLiveJobs.length === 0 ? (
-            <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-              No live openings match "{liveFilter}". Try clearing the filter.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredLiveJobs.map((job) => (
-                <div
-                  key={job.id}
-                  className="rounded-2xl border bg-card p-4 flex flex-col justify-between space-y-3 hover:border-primary/50 transition"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h3 className="font-semibold text-sm text-foreground line-clamp-2 leading-snug">
-                          {job.title}
-                        </h3>
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
-                          <Building2 className="h-3.5 w-3.5 shrink-0" />
-                          <span className="truncate">{job.company}</span>
-                        </div>
-                      </div>
-                      {matchResult && (
-                        <span
-                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors text-[11px] font-semibold shrink-0 ${getScoreStyle(job.matchScore)}`}
-                        >
-                          {job.matchScore}%
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="h-3 w-3" />
-                        {job.location}
-                      </span>
-                      {job.jobType && (
-                        <span className="inline-flex items-center rounded-full border font-semibold transition-colors border-transparent bg-secondary text-secondary-foreground text-[10px] px-1.5 py-0">
-                          {job.jobType}
-                        </span>
-                      )}
-                      {job.salary && (
-                        <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                          {job.salary}
-                        </span>
-                      )}
-                    </div>
-
-                    {job.tags?.length > 0 && (
-                      <div className="flex flex-wrap gap-1 pt-1">
-                        {job.tags.slice(0, 4).map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="pt-2 border-t border-border/60 flex items-center justify-between">
-                    <span className="text-[11px] text-muted-foreground">
-                      {job.publishedAt
-                        ? new Date(job.publishedAt).toLocaleDateString()
-                        : "Recently posted"}
-                    </span>
-                    <a
-                      href={job.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-7 px-3"
-                    >
-                      Apply
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
       </div>
     </div>
   );

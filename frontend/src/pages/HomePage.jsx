@@ -2,12 +2,6 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import StudentShowcaseCarousel from "@/components/StudentShowcaseCarousel";
 import collegeLogo from "@/assets/college-logo.webp";
-import homeBottomBannerWebp from "@/assets/home-bottom-banner.webp";
-import homeBottomBanner720Webp from "@/assets/home-bottom-banner-720.webp";
-import homeBottomBanner640Webp from "@/assets/home-bottom-banner-640.webp";
-import homeBottomBannerAvif from "@/assets/home-bottom-banner.avif";
-import homeBottomBanner720Avif from "@/assets/home-bottom-banner-720.avif";
-import homeBottomBanner640Avif from "@/assets/home-bottom-banner-640.avif";
 import library400Webp from "@/assets/cards/library-400.webp";
 import library640Webp from "@/assets/cards/library-640.webp";
 import library400Avif from "@/assets/cards/library-400.avif";
@@ -256,33 +250,6 @@ const HomePage = () => {
               </Link>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* ================= BOTTOM BANNER IMAGE ================= */}
-      <div className="pt-2">
-        <div className="rounded-2xl border border-border/70 bg-white overflow-hidden shadow-xs">
-          <picture className="block w-full">
-            <source
-              type="image/avif"
-              srcSet={`${homeBottomBanner640Avif} 640w, ${homeBottomBanner720Avif} 720w, ${homeBottomBannerAvif} 1024w`}
-              sizes="(max-width: 640px) 100vw, 1024px"
-            />
-            <source
-              type="image/webp"
-              srcSet={`${homeBottomBanner640Webp} 640w, ${homeBottomBanner720Webp} 720w, ${homeBottomBannerWebp} 1024w`}
-              sizes="(max-width: 640px) 100vw, 1024px"
-            />
-            <img
-              src={homeBottomBannerWebp}
-              alt="Amrita Sai — Education is the passport to the future"
-              width={1024}
-              height={544}
-              className="w-full h-auto object-contain"
-              loading="lazy"
-              decoding="async"
-            />
-          </picture>
         </div>
       </div>
 

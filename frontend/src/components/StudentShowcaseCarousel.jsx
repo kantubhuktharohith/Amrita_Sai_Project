@@ -1,46 +1,42 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import freeCoursesImg from "@/assets/home-cards/free-courses.jpg";
+import examPapersImg from "@/assets/home-cards/exam-papers.jpg";
+import resumeBuilderImg from "@/assets/home-cards/resume-builder.jpg";
+import techJobsImg from "@/assets/home-cards/tech-jobs.jpg";
 
 const SHOWCASE_SLIDES = [
   {
-    step: "01",
-    tag: "NOTES & EXAMS",
-    title: "All semester notes & past papers in one place",
-    desc: "Browse organized, department-wise study notes and previous year question papers before every exam.",
-    action: "Browse Notes & Papers",
-    to: "/browse",
-    image: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=800&auto=format&fit=crop&q=80",
-    alt: "Students organizing semester notes and previous year exam papers on laptops and tablets",
-  },
-  {
-    step: "02",
-    tag: "COURSES & LIBRARY",
-    title: "Learn faster with free courses & digital library",
-    desc: "Watch structured video courses, track your progress, and open reference textbooks anytime.",
+    title: "Learn faster with structured video courses",
+    desc: "Watch free curated video courses across engineering topics and track your learning progress.",
     action: "Explore Free Courses",
     to: "/courses",
-    image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=800&auto=format&fit=crop&q=80",
-    alt: "Student watching structured video courses alongside digital library textbooks",
+    image: freeCoursesImg,
+    alt: "Student watching structured video courses with headphones at a sunlit desk",
   },
   {
-    step: "03",
-    tag: "ROADMAPS & RESUME",
-    title: "Turn your skills into an ATS-ready resume",
-    desc: "Follow step-by-step tech career roadmaps and build a recruiter-ready resume with instant feedback.",
-    action: "View Career Roadmaps",
-    to: "/roadmaps",
-    image: "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=800&auto=format&fit=crop&q=80",
-    alt: "Step-by-step career roadmap milestones leading to an ATS-friendly resume",
+    title: "Previous year papers & question banks",
+    desc: "Practice mid, semester, and model question papers organized across departments and semesters.",
+    action: "Browse Exam Papers",
+    to: "/exam-papers",
+    image: examPapersImg,
+    alt: "Neatly stacked exam question papers with calculator and highlighter on a study desk",
   },
   {
-    step: "04",
-    tag: "AI MOCK INTERVIEWS",
-    title: "Practice placements before the real interview",
-    desc: "Sharpen your coding and communication skills with AI mock interviews and placement prep.",
-    action: "Try Mock Interviews",
-    to: "/mock-interview",
-    image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=800&auto=format&fit=crop&q=80",
-    alt: "Student practicing an AI mock interview with code snippets and readiness gauge",
+    title: "Build an ATS-ready technical resume",
+    desc: "Create a recruiter-ready resume with instant ATS scoring and actionable improvement feedback.",
+    action: "Open Resume Builder",
+    to: "/resume-builder",
+    image: resumeBuilderImg,
+    alt: "Clean printed resume layout beside a sleek laptop on a sunlit desk",
+  },
+  {
+    title: "Match your resume to real tech roles",
+    desc: "Upload your resume to discover best-fit software roles, skill gaps, and direct apply links.",
+    action: "Explore Tech Jobs",
+    to: "/tech-jobs",
+    image: techJobsImg,
+    alt: "Software developer working on a laptop inside a bright modern tech office",
   },
 ];
 
@@ -88,11 +84,6 @@ const StudentShowcaseCarousel = () => {
                       decoding="async"
                       className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
                     />
-                    <div className="absolute top-2.5 left-2.5">
-                      <span className="rounded-md bg-white/95 dark:bg-black/85 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur">
-                        {slide.step} &bull; {slide.tag}
-                      </span>
-                    </div>
                   </div>
 
                   <div className="p-4 flex flex-col justify-between flex-1">

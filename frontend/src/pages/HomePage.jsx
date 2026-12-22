@@ -2,59 +2,47 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import StudentShowcaseCarousel from "@/components/StudentShowcaseCarousel";
 import collegeLogo from "@/assets/college-logo.webp";
-import library400Webp from "@/assets/cards/library-400.webp";
-import library640Webp from "@/assets/cards/library-640.webp";
-import library400Avif from "@/assets/cards/library-400.avif";
-import library640Avif from "@/assets/cards/library-640.avif";
-import services400Webp from "@/assets/cards/services-400.webp";
-import services640Webp from "@/assets/cards/services-640.webp";
-import services400Avif from "@/assets/cards/services-400.avif";
-import services640Avif from "@/assets/cards/services-640.avif";
+import academicsImg from "@/assets/home-cards/academics.jpg";
+import technicalBodiesImg from "@/assets/home-cards/technical-bodies.jpg";
+import studentServicesImg from "@/assets/home-cards/student-services.jpg";
+import aiMockInterviewsImg from "@/assets/home-cards/ai-mock-interviews.jpg";
 
 const cards = [
   {
-    tag: "LEARN",
+    
     title: "Academics",
     desc: "get every academic collect .",
     action: "Access academics",
     to: "/browse",
     alt: "Students reviewing academic notes and classroom materials",
-    avifSrcSet:
-      "/images/hero-academics-400.avif 400w, /images/hero-academics-640.avif 640w",
-    webpSrcSet:
-      "/images/hero-academics-400.webp 400w, /images/hero-academics-640.webp 640w",
-    fallbackSrc: "/images/hero-academics-640.webp",
+    fallbackSrc: academicsImg,
   },
   {
-    tag: "DISCOVER",
+    
     title: "Technical Bodies",
     desc: "A world of knowledge, always open.",
     action: "Explore technical bodies",
     to: "/technical-bodies",
-    alt: "Digital library shelves with textbooks and exam papers",
-    avifSrcSet: `${library400Avif} 400w, ${library640Avif} 640w`,
-    webpSrcSet: `${library400Webp} 400w, ${library640Webp} 640w`,
-    fallbackSrc: library640Webp,
+    alt: "Modern digital library and research hub with study tables and laptops",
+    fallbackSrc: technicalBodiesImg,
   },
   {
-    tag: "CONNECT",
+    
     title: "Student services",
     desc: "The right support for your next step.",
     action: "Access student course studies",
     to: "/roadmaps",
-    alt: "Students collaborating on career roadmaps and services",
-    avifSrcSet: `${services400Avif} 400w, ${services640Avif} 640w`,
-    webpSrcSet: `${services400Webp} 400w, ${services640Webp} 640w`,
-    fallbackSrc: services640Webp,
+    alt: "Mentor guiding college students on career roadmaps and services",
+    fallbackSrc: studentServicesImg,
   },
   {
-    tag: "PREPARE",
+    
     title: "AI Mock Interviews",
     desc: "Practice coding, system design, and behavioral interviews.",
     action: "Start mock interview",
     to: "/mock-interview",
-    alt: "Student practicing an AI mock interview with code snippets and readiness gauge",
-    fallbackSrc: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=800&auto=format&fit=crop&q=80",
+    alt: "Student practicing an AI mock interview on a laptop with headphones",
+    fallbackSrc: aiMockInterviewsImg,
   },
 ];
 
@@ -164,11 +152,6 @@ const HomePage = () => {
                         decoding={idx < 2 ? "sync" : "async"}
                       />
                     </picture>
-                    <div className="absolute top-3 left-3">
-                      <span className="rounded-md bg-white/95 dark:bg-black/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground shadow-xs backdrop-blur">
-                        {card.tag}
-                      </span>
-                    </div>
                   </div>
 
                   {/* Card Body */}

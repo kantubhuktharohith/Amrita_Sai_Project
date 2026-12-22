@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Search, Loader2, Play, ExternalLink, Youtube, Clock, Check } from "lucide-react";
+import { ArrowLeft, BookOpen, Search, Loader2, Play, ExternalLink, Youtube, Clock, Check } from "lucide-react";
 import { coursesStore } from "@/lib/coursesStore";
 import { getYouTubeInfo } from "@/data/youtubeCourses";
 import { useAuth } from "@/contexts/AuthContext";
@@ -107,12 +107,10 @@ const CoursesPage = () => {
     <div className="min-h-full py-8 px-4 md:px-8 max-w-7xl mx-auto space-y-6">
       {/* Coursera-style Header */}
       <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1">
-          
+        <div className="space-y-2">
           <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
             Free Courses
           </h1>
-          
         </div>
 
         {/* Search */}
@@ -126,7 +124,6 @@ const CoursesPage = () => {
           />
         </div>
       </div>
-
 
       {/* Course Grid */}
       {isLoading ? (

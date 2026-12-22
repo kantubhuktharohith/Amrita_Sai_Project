@@ -263,32 +263,6 @@ const ResumeBuilderPage = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border bg-muted/50 p-0.5 mr-1">
-              <button
-                type="button"
-                onClick={() => setPageMode("builder")}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                  pageMode === "builder"
-                    ? "bg-background text-primary shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                
-                Builder
-              </button>
-              <button
-                type="button"
-                onClick={() => setPageMode("analyzer")}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                  pageMode === "analyzer"
-                    ? "bg-background text-primary shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                
-                Resume Analyzer
-              </button>
-            </div>
             <input
               ref={fileInputRef}
               type="file"

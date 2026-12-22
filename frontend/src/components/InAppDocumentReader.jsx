@@ -41,10 +41,12 @@ function PdfPageCanvas({
   pageNumber,
   scale,
   maxWidth,
+  maxHeight,
   className = "",
 }) {
   const canvasRef = useRef(null);
   const renderTaskRef = useRef(null);
+  const [pageError, setPageError] = useState(false);
 
   useEffect(() => {
     if (
@@ -57,6 +59,7 @@ function PdfPageCanvas({
     }
 
     let cancelled = false;
+    setPageError(false);
 
     const render = async () => {
       try {
@@ -76,10 +79,10 @@ function PdfPageCanvas({
 
         const baseViewport = page.getViewport({ scale: 1 });
         const widthFit = maxWidth ? maxWidth / baseViewport.width : 1.5;
-        const heightFit = 640 / baseViewport.height;
+        const heightFit = maxHeight ? maxHeight / baseViewport.height : 1.5;
         const fitScale = Math.min(
           1.5,
-          Math.max(0.35, Math.min(widthFit, heightFit)),
+          Math.max(0.05, Math.min(widthFit, heightFit)),
         );
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const viewport = page.getViewport({ scale: fitScale * scale });
@@ -99,6 +102,7 @@ function PdfPageCanvas({
       } catch (err) {
         if (err?.name !== "RenderingCancelledException") {
           console.warn("PDF page render error:", err);
+          if (!cancelled) setPageError(true);
         }
       }
     };
@@ -114,7 +118,20 @@ function PdfPageCanvas({
         }
       }
     };
-  }, [pdfDoc, pageNumber, scale, maxWidth]);
+  }, [pdfDoc, pageNumber, scale, maxWidth, maxHeight]);
+
+  if (pageError) {
+    return (
+      <div
+        className={`flex flex-col items-center justify-center bg-white text-neutral-500 p-6 min-h-[320px] min-w-[240px] gap-2 ${className}`}
+      >
+        <AlertCircle className="h-6 w-6" />
+        <span className="text-xs text-center">
+          Unable to render page {pageNumber}.
+        </span>
+      </div>
+    );
+  }
 
   return (
     <canvas
@@ -142,34 +159,66 @@ export function InAppDocumentReader({
     typeof window !== "undefined" ? window.innerWidth >= 768 : true,
   );
   const [loading, setLoading] = useState(true);
-  const [useGviewFallback, setUseGviewFallback] = useState(false);
+  const [loadProgress, setLoadProgress] = useState(null);
+  const [pdfFailed, setPdfFailed] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
   const [showMore, setShowMore] = useState(false);
-  const [stageWidth, setStageWidth] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth : 1024,
-  );
+  const [stageSize, setStageSize] = useState(() => ({
+    width: typeof window !== "undefined" ? window.innerWidth : 1024,
+    height: typeof window !== "undefined" ? window.innerHeight : 768,
+  }));
+  const stageWidth = stageSize.width;
+  const stageHeight = stageSize.height;
   const isMobile = stageWidth < 768;
 
   useEffect(() => {
-    const updateWidth = () => {
-      const w = stageRef.current?.clientWidth || window.innerWidth;
-      setStageWidth(w);
+    const el = stageRef.current;
+    const updateSize = () => {
+      const target = stageRef.current;
+      setStageSize({
+        width: target?.clientWidth || window.innerWidth,
+        height: target?.clientHeight || window.innerHeight,
+      });
     };
-    updateWidth();
-    window.addEventListener("resize", updateWidth);
-    return () => window.removeEventListener("resize", updateWidth);
+    updateSize();
+    window.addEventListener("resize", updateSize);
+    let observer;
+    if (el && typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(updateSize);
+      observer.observe(el);
+    }
+    return () => {
+      window.removeEventListener("resize", updateSize);
+      if (observer) observer.disconnect();
+    };
   }, []);
 
-  const fileUrlLower = (url || "").toLowerCase();
+  const getUrlExtension = (rawUrl) => {
+    if (!rawUrl) return "";
+    try {
+      const pathname = new URL(rawUrl, window.location.origin).pathname;
+      const lastSegment = pathname.split("/").pop() || "";
+      const dotIdx = lastSegment.lastIndexOf(".");
+      return dotIdx !== -1 ? lastSegment.slice(dotIdx + 1).toLowerCase() : "";
+    } catch {
+      const clean = rawUrl.split("?")[0].split("#")[0];
+      const dotIdx = clean.lastIndexOf(".");
+      return dotIdx !== -1 ? clean.slice(dotIdx + 1).toLowerCase() : "";
+    }
+  };
+
+  const normalizedFileType = (fileType || "").toLowerCase();
+  const urlExt = getUrlExtension(url);
+  const isPdf = normalizedFileType === "pdf" || urlExt === "pdf";
   const isImage =
-    fileType === "image" ||
-    ["png", "jpg", "jpeg", "webp", "gif"].some((ext) =>
-      fileUrlLower.includes(`.${ext}`),
-    );
-  const isOfficeDoc = ["doc", "docx", "ppt", "pptx", "xls", "xlsx"].some(
-    (ext) => fileUrlLower.includes(`.${ext}`),
-  );
+    !isPdf &&
+    (normalizedFileType === "image" ||
+      ["png", "jpg", "jpeg", "webp", "gif"].includes(urlExt));
+  const isOfficeDoc =
+    !isPdf &&
+    !isImage &&
+    ["doc", "docx", "ppt", "pptx", "xls", "xlsx"].includes(urlExt);
 
   useEffect(() => {
     if (!url || isImage || isOfficeDoc) {
@@ -178,60 +227,88 @@ export function InAppDocumentReader({
     }
 
     let cancelled = false;
+    let loadingTask = null;
+    let loadedDoc = null;
     setLoading(true);
-    setUseGviewFallback(false);
+    setLoadProgress(null);
+    setPdfFailed(false);
     setLoadError(false);
     setPdfDoc(null);
     setCurrentPage(1);
+    setZoom(1);
 
     const loadPdf = async () => {
       try {
-        let taskOptions = {
-          cMapUrl: `https://unpkg.com/pdfjs-dist@${pdfjsLib.version || "5.4.149"}/cmaps/`,
-          cMapPacked: true,
-        };
-        try {
-          const response = await fetch(url);
-          if (response.ok) {
-            const buffer = await response.arrayBuffer();
-            taskOptions = { ...taskOptions, data: buffer };
-          } else {
-            taskOptions = { ...taskOptions, url, withCredentials: false };
-          }
-        } catch {
-          taskOptions = { ...taskOptions, url, withCredentials: false };
-        }
+        const version = pdfjsLib.version || "6.5.438";
+        const cdnBase = `https://unpkg.com/pdfjs-dist@${version}`;
 
-        const doc = await pdfjsLib.getDocument(taskOptions).promise;
-        if (cancelled) return;
+        // Stream PDF directly via HTTP Range requests so large (e.g. 50 MB)
+        // PDFs open fast without buffering the entire file in JS memory.
+        loadingTask = pdfjsLib.getDocument({
+          url,
+          withCredentials: false,
+          rangeChunkSize: 1024 * 1024, // 1 MB chunks
+          disableAutoFetch: true,
+          disableStream: false,
+          cMapUrl: `${cdnBase}/cmaps/`,
+          cMapPacked: true,
+          standardFontDataUrl: `${cdnBase}/standard_fonts/`,
+          wasmUrl: `${cdnBase}/wasm/`,
+        });
+
+        loadingTask.onProgress = ({ loaded, total }) => {
+          if (cancelled) return;
+          if (total && total > 0) {
+            setLoadProgress(
+              Math.min(100, Math.round((loaded / total) * 100)),
+            );
+          }
+        };
+
+        const doc = await loadingTask.promise;
+        if (cancelled) {
+          try {
+            Promise.resolve(doc?.destroy?.()).catch(() => {});
+          } catch {
+            // ignore destroy error
+          }
+          return;
+        }
+        loadedDoc = doc;
         setPdfDoc(doc);
         setNumPages(doc.numPages);
         setLoading(false);
       } catch (err) {
-        console.warn(
-          "PDF.js failed, switching to Google Docs in-app viewer:",
-          err,
-        );
-        if (!cancelled) {
-          setUseGviewFallback(true);
-          setLoading(false);
-        }
+        if (cancelled) return;
+        console.warn("PDF.js streaming load failed:", err);
+        setPdfFailed(true);
+        setLoading(false);
       }
     };
 
     loadPdf();
     return () => {
       cancelled = true;
+      try {
+        if (loadedDoc) {
+          Promise.resolve(loadedDoc.destroy?.()).catch(() => {});
+        } else if (loadingTask) {
+          Promise.resolve(loadingTask.destroy?.()).catch(() => {});
+        }
+      } catch {
+        // ignore synchronous destroy errors during unmount
+      }
     };
   }, [url, isImage, isOfficeDoc]);
 
   const isSpread = bookMode && !isMobile && numPages > 1;
   const step = isSpread ? 2 : 1;
 
-  // Max width per page so mobile fits 100% cleanly without horizontal overflow
+  // Fit page(s) completely inside the visible stage so there is never scrolling
   const perPageMaxWidth = isSpread
-    ? Math.max(260, Math.floor((stageWidth - 130) / 2))
-    : Math.max(260, Math.floor(stageWidth - (isMobile ? 32 : 120)));
+    ? Math.max(120, Math.floor((stageWidth - 130) / 2))
+    : Math.max(120, Math.floor(stageWidth - (isMobile ? 32 : 120)));
+  const perPageMaxHeight = Math.max(160, Math.floor(stageHeight - 104));
 
   const goPrev = useCallback(() => {
     setCurrentPage((p) => Math.max(1, p - step));
@@ -285,8 +362,8 @@ export function InAppDocumentReader({
     );
   }
 
-  // Use Google Docs Viewer for Office docs OR as PDF fallback (never raw PDF iframe, which triggers mobile download!)
-  if (isOfficeDoc || useGviewFallback) {
+  // Use Google Docs Viewer for Office docs (DOCX, PPTX, etc.)
+  if (isOfficeDoc) {
     const gviewUrl = `https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true`;
     return (
       <div className="flex-1 min-h-0 w-full bg-white dark:bg-neutral-900 relative">
@@ -301,7 +378,7 @@ export function InAppDocumentReader({
               onClick={() => onDownload?.()}
               className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
             >
-              Download PDF
+              Download Document
             </button>
           </div>
         ) : (
@@ -312,6 +389,42 @@ export function InAppDocumentReader({
             className="w-full h-full border-0"
           />
         )}
+      </div>
+    );
+  }
+
+  // Fallback for PDFs that PDF.js could not load (do NOT force large PDFs through Google Docs Viewer,
+  // which fails/shows blank above ~25 MB).
+  if (pdfFailed) {
+    return (
+      <div className="flex-1 min-h-0 w-full bg-[#f4f5f7] dark:bg-neutral-900 flex flex-col items-center justify-center p-6 text-center gap-4">
+        <AlertCircle className="h-10 w-10 text-muted-foreground" />
+        <div className="space-y-1 max-w-sm">
+          <p className="text-sm font-medium text-foreground">
+            Unable to render this PDF inline
+          </p>
+          <p className="text-xs text-muted-foreground">
+            This file may be very large or use an unsupported encoding. You can
+            open it directly in your browser or download it.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition"
+          >
+            Open in New Tab
+          </a>
+          <button
+            type="button"
+            onClick={() => onDownload?.()}
+            className="px-4 py-2 rounded-lg border border-border bg-background text-foreground text-xs font-semibold hover:bg-muted transition"
+          >
+            Download PDF
+          </button>
+        </div>
       </div>
     );
   }
@@ -331,19 +444,24 @@ export function InAppDocumentReader({
       {loading && (
         <div className="flex flex-col items-center gap-2 text-muted-foreground">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <span className="text-xs font-medium">Opening book pages...</span>
+          <span className="text-xs font-medium">
+            {loadProgress !== null
+              ? `Loading book pages... ${loadProgress}%`
+              : "Opening book pages..."}
+          </span>
         </div>
       )}
 
       {/* Book Spread Canvas Area */}
       {!loading && pdfDoc && (
-        <div className="relative w-full h-full flex items-center justify-center overflow-auto px-3 sm:px-14 pt-3 pb-20">
+        <div className="relative w-full h-full flex items-center justify-center overflow-hidden px-3 sm:px-14 pt-3 pb-20">
           <div className="inline-flex items-stretch shadow-[0_12px_40px_rgba(0,0,0,0.14)] rounded-sm overflow-hidden border border-neutral-200 dark:border-neutral-700 bg-white">
             <PdfPageCanvas
               pdfDoc={pdfDoc}
               pageNumber={leftPage}
               scale={zoom}
               maxWidth={perPageMaxWidth}
+              maxHeight={perPageMaxHeight}
             />
             {rightPage && (
               <>
@@ -353,6 +471,7 @@ export function InAppDocumentReader({
                   pageNumber={rightPage}
                   scale={zoom}
                   maxWidth={perPageMaxWidth}
+                  maxHeight={perPageMaxHeight}
                 />
               </>
             )}

@@ -83,6 +83,26 @@ function hasValidMagicBytes(buffer, ext) {
   return true;
 }
 
+const EXT_TO_CONTENT_TYPE = {
+  pdf: "application/pdf",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ppt: "application/vnd.ms-powerpoint",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  xls: "application/vnd.ms-excel",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  txt: "text/plain",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+};
+
+function resolveUploadContentType(mimeType, ext) {
+  if (mimeType && mimeType !== "application/octet-stream") return mimeType;
+  return EXT_TO_CONTENT_TYPE[ext] || "application/octet-stream";
+}
+
 function buildSafeObjectKey(userId, ext) {
   return `${userId}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
 }
@@ -183,7 +203,7 @@ router.post("/", requireAuth, upload.single("file"), async (req, res) => {
       bucket,
       key: fileName,
       body: req.file.buffer,
-      contentType: mimeType || "application/octet-stream",
+      contentType: resolveUploadContentType(mimeType, ext),
       authToken,
       useAdminClient: isDbAdmin,
     });

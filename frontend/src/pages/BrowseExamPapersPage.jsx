@@ -52,7 +52,7 @@ const BrowseExamPapersPage = () => {
             </button>)}
         </div>
         {(filtersOpen || !isMobile) && (
-          <div className="overflow-hidden animate-fade-in">
+          <div className="overflow-hidden">
               <div className="flex flex-wrap items-center gap-3">
                 <FilterPanel department={department} semester={semester} onDepartmentChange={setDepartment} onSemesterChange={setSemester} showYear={false}/>
                 <div className="hidden md:flex md:items-center md:gap-3">

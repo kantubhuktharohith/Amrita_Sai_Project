@@ -270,7 +270,7 @@ const TechJobsPage = () => {
 
         {/* Step 2: Matched Tech Roles & Direct Portal Links */}
         {matchResult && (
-          <div className="space-y-5 animate-fade-in">
+          <div className="space-y-5">
             {matchResult.detectedSkills?.length > 0 && (
               <div className="rounded-xl border bg-card/70 p-4 flex flex-wrap items-center gap-2">
                 <span className="text-xs font-semibold text-foreground mr-1">

@@ -42,16 +42,11 @@ const AcademicsPage = () => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
               return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => handleTabChange(tab.id)}
-                  className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition-all whitespace-nowrap ${
+                <button key={tab.id} type="button" onClick={() => handleTabChange(tab.id)} className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition-all whitespace-nowrap ${
                     active
                       ? "border-primary text-primary"
                       : "border-transparent text-muted-foreground hover:text-foreground"
-                  }`}
-                >
+                  }`}>
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{tab.label}</span>
                 </button>

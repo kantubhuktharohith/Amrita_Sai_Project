@@ -357,7 +357,7 @@ export const LibraryPage = () => {
 
   return (
     <div
-      className={`container mx-auto px-4 animate-fade-in ${
+      className={`container mx-auto px-4 ${
         activeTab === "overview" ? "max-w-6xl py-8 sm:py-10" : "max-w-7xl py-4 space-y-4"
       }`}
     >

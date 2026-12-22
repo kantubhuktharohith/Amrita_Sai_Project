@@ -168,12 +168,7 @@ const RoadmapDetailPage = () => {
         {/* Hero Header */}
         <div className="space-y-3 pb-6 border-b border-border/60">
           <div className="flex flex-wrap items-center gap-2">
-            {career.department && (
-              <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors border-primary/20 bg-primary/5 text-primary">
-                {career.department}
-              </span>
-            )}
-            {career.category && career.category !== career.department && (
+            {career.category && (
               <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors border-transparent bg-secondary text-secondary-foreground">
                 {career.category}
               </span>

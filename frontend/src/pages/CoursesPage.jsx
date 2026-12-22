@@ -116,12 +116,7 @@ const CoursesPage = () => {
         {/* Search */}
         <div className="relative w-full lg:w-80">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
-            placeholder="Search courses, skills, or channels..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="flex w-full rounded-md border border-input px-3 py-2 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pl-9 h-10 text-xs bg-background"
-          />
+          <input placeholder="Search courses, skills, or channels..." value={search}onChange={(e) => setSearch(e.target.value)} className="flex w-full rounded-md border border-input px-3 py-2 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pl-9 h-10 text-xs bg-background"/>
         </div>
       </div>
 
@@ -138,28 +133,13 @@ const CoursesPage = () => {
             const prog = getCourseProgress(user?.id, c.id, c.topics || []);
 
             return (
-              <div
-                key={c.id}
-                className="rounded-2xl border border-border/80 bg-card overflow-hidden shadow-xs flex flex-col justify-between hover:shadow-md hover:border-primary/40 transition-all duration-200 animate-fade-in"
-              >
+              <div key={c.id} className="rounded-2xl border border-border/80 bg-card overflow-hidden shadow-xs flex flex-col justify-between hover:shadow-md hover:border-primary/40 transition-all duration-200">
                 <div>
                   {/* 16:9 YouTube Thumbnail -> Opens Full-Mode Course Player */}
                   {yt ? (
-                    <Link
-                      to={`/watch/${c.id}`}
-                      className="group relative block aspect-video w-full bg-neutral-950 overflow-hidden"
-                      aria-label={`Watch ${c.title}`}
-                    >
+                    <Link to={`/watch/${c.id}`} className="group relative block aspect-video w-full bg-neutral-950 overflow-hidden" aria-label={`Watch ${c.title}`}>
                       {yt.thumbnailUrl ? (
-                        <img
-                          src={yt.thumbnailUrl}
-                          alt={c.title}
-                          width={480}
-                          height={270}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
+                        <img src={yt.thumbnailUrl} alt={c.title} width={480} height={270} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-neutral-900 to-neutral-800 text-neutral-200 p-4">
                           <Youtube className="h-10 w-10 text-red-500" />
@@ -222,10 +202,7 @@ const CoursesPage = () => {
                           </span>
                         </div>
                         <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                          <div
-                            className="h-full bg-primary transition-all duration-300"
-                            style={{ width: `${prog.progressPercent}%` }}
-                          />
+                          <div className="h-full bg-primary transition-all duration-300" style={{ width: `${prog.progressPercent}%` }}/>
                         </div>
                       </div>
                     )}
@@ -236,19 +213,12 @@ const CoursesPage = () => {
                 <div className="px-5 py-3.5 border-t border-border/60 flex items-center justify-between gap-2 bg-muted/20">
                   <div className="flex items-center gap-2">
                     {!prog.enrolled ? (
-                      <button
-                        type="button"
-                        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-7 text-xs px-3"
-                        onClick={() => handleEnroll(c)}
-                      >
+                      <button type="button" className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-7 text-xs px-3" onClick={() => handleEnroll(c)}>
                         Enroll Free
                       </button>
                     ) : (
                       <Link to={`/watch/${c.id}`}>
-                        <button
-                          type="button"
-                          className="inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-7 text-xs px-3 gap-1"
-                        >
+                        <button type="button" className="inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-7 text-xs px-3 gap-1">
                           <Play className="h-3 w-3" />
                           <span>{prog.completed ? "Rewatch" : "Continue"}</span>
                         </button>
@@ -257,12 +227,7 @@ const CoursesPage = () => {
                   </div>
 
                   {c.youtube_url && (
-                    <a
-                      href={c.youtube_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
-                    >
+                    <a href={c.youtube_url} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
                       <span>YouTube</span>
                       <ExternalLink className="h-3 w-3" />
                     </a>
@@ -282,11 +247,7 @@ const CoursesPage = () => {
             Try adjusting your search.
           </p>
           <div className="pt-2">
-            <button
-              type="button"
-              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3"
-              onClick={() => setSearch("")}
-            >
+            <button type="button" className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3" onClick={() => setSearch("")}>
               Clear Search
             </button>
           </div>

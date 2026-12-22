@@ -54,7 +54,7 @@ export const BranchInterviewPrepView = () => {
 
       <div
         key={selectedBranch}
-        className="space-y-8 animate-fade-in"
+        className="space-y-8"
       >
           {/* Top Info Banner */}
           <div className="rounded-xl border bg-card p-5 sm:p-6 shadow-card">

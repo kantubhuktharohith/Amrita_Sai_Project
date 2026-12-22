@@ -3,10 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, getGenericErrorMessage, getStoredToken } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  fetchNotesWithProfiles,
-  fetchExamPapersWithProfiles,
-} from "@/lib/noteQueries";
+import { fetchNotesWithProfiles, fetchExamPapersWithProfiles } from "@/lib/noteQueries";
 import { coursesStore } from "@/lib/coursesStore";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import { studentPerksStore } from "@/lib/studentPerksStore";
@@ -23,29 +20,7 @@ import { AddUserDialog } from "@/components/admin/AddUserDialog";
 import { AddVisualRepresentDialog } from "@/components/admin/AddVisualRepresentDialog";
 import { AddVivaDumpDialog } from "@/components/admin/AddVivaDumpDialog";
 import { DEPARTMENTS } from "@/components/admin/adminConstants";
-import {
-  Loader2,
-  Trash2,
-  Shield,
-  FileText,
-  Lock,
-  Eye,
-  EyeOff,
-  Plus,
-  BookOpen,
-  Compass,
-  Library,
-  ExternalLink,
-  RefreshCw,
-  Search,
-  X,
-  FileSpreadsheet,
-  TrendingUp,
-  UserPlus,
-  Presentation,
-  Mic,
-  Award,
-} from "lucide-react";
+import { Loader2, Trash2, Shield, FileText, Lock, Eye, EyeOff, Plus, BookOpen, Compass, Library, ExternalLink, RefreshCw, Search, X, FileSpreadsheet, TrendingUp, UserPlus, Presentation, Mic, Award} from "lucide-react";
 import { toast } from "sonner";
 
 const AdminPanelPage = () => {
@@ -498,46 +473,20 @@ const AdminPanelPage = () => {
 
             <form onSubmit={handleAdminLogin} className="space-y-4">
               <div className="space-y-2">
-                <label
-                  htmlFor="admin-id"
-                  className="text-sm font-medium leading-none"
-                >
+                <label htmlFor="admin-id" className="text-sm font-medium leading-none">
                   Admin ID / Email
                 </label>
-                <input
-                  id="admin-id"
-                  type="text"
-                  placeholder="Enter admin email or ID"
-                  value={adminId}
-                  onChange={(e) => setAdminId(e.target.value)}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                  autoFocus
-                  required
-                />
+                <input id="admin-id" type="text" placeholder="Enter admin email or ID" value={adminId} onChange={(e) => setAdminId(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" autoFocus required/>
               </div>
 
               <div className="space-y-2">
-                <label
-                  htmlFor="admin-password"
-                  className="text-sm font-medium leading-none"
-                >
+                <label htmlFor="admin-password" className="text-sm font-medium leading-none">
                   Password
                 </label>
                 <div className="relative">
-                  <input
-                    id="admin-password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Enter password"
-                    value={adminPassword}
-                    onChange={(e) => setAdminPassword(e.target.value)}
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                  >
+                  <input id="admin-password" type={showPassword ? "text" : "password"} placeholder="Enter password" value={adminPassword} onChange={(e) => setAdminPassword(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                    required/>
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" />
                     ) : (
@@ -553,11 +502,7 @@ const AdminPanelPage = () => {
                 </p>
               )}
 
-              <button
-                type="submit"
-                disabled={isLoggingIn}
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 px-4 py-2 w-full bg-hero-gradient text-white font-semibold h-10"
-              >
+              <button type="submit" disabled={isLoggingIn} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 px-4 py-2 w-full bg-hero-gradient text-white font-semibold h-10">
                 {isLoggingIn ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -573,10 +518,7 @@ const AdminPanelPage = () => {
             </form>
 
             <div className="text-center">
-              <Link
-                to="/"
-                className="text-xs text-muted-foreground hover:text-primary transition-colors"
-              >
+              <Link to="/" className="text-xs text-muted-foreground hover:text-primary transition-colors">
                 ← Back to Home
               </Link>
             </div>
@@ -605,23 +547,15 @@ const AdminPanelPage = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => handleTabChange("student-search")}
-            className={`inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 rounded-md px-3 gap-1.5 ${
+          <button type="button" onClick={() => handleTabChange("student-search")} className={`inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 rounded-md px-3 gap-1.5 ${
               activeTab === "student-search"
                 ? "bg-primary text-primary-foreground hover:bg-primary/90"
                 : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
-            }`}
-          >
+            }`}>
             <Search className="h-3.5 w-3.5" />
             Student Search
           </button>
-          <button
-            type="button"
-            onClick={handleAdminLogout}
-            className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3"
-          >
+          <button type="button" onClick={handleAdminLogout} className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3">
             Logout
           </button>
         </div>
@@ -629,77 +563,53 @@ const AdminPanelPage = () => {
 
       {/* Stats Cards */}
       <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        <button
-          type="button"
-          onClick={() => handleTabChange("notes")}
-          className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
+        <button type="button" onClick={() => handleTabChange("notes")} className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
             activeTab === "notes" ? "border-primary ring-1 ring-primary/30" : ""
-          }`}
-        >
+          }`}>
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
             <FileText className="h-4 w-4" /> Academics
           </div>
           <p className="mt-1 text-2xl font-bold">{allNotes.length}</p>
         </button>
-        <button
-          type="button"
-          onClick={() => handleTabChange("papers")}
-          className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
+        <button type="button" onClick={() => handleTabChange("papers")} className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
             activeTab === "papers" ? "border-primary ring-1 ring-primary/30" : ""
-          }`}
-        >
+          }`}>
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
             <FileText className="h-4 w-4 text-amber-500" /> Resources
           </div>
           <p className="mt-1 text-2xl font-bold">{examPapersList.length}</p>
         </button>
-        <button
-          type="button"
-          onClick={() => handleTabChange("courses")}
-          className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
+        <button type="button" onClick={() => handleTabChange("courses")} className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
             activeTab === "courses" ? "border-primary ring-1 ring-primary/30" : ""
-          }`}
-        >
+          }`}>
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
             <BookOpen className="h-4 w-4 text-primary" /> Free Courses
           </div>
           <p className="mt-1 text-2xl font-bold">{coursesList.length}</p>
         </button>
-        <button
-          type="button"
-          onClick={() => handleTabChange("roadmaps")}
-          className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
+        <button type="button" onClick={() => handleTabChange("roadmaps")} className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
             activeTab === "roadmaps" ? "border-primary ring-1 ring-primary/30" : ""
-          }`}
-        >
+          }`}>
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
             <Compass className="h-4 w-4 text-emerald-500" /> Course Roadmaps
           </div>
           <p className="mt-1 text-2xl font-bold">{roadmapsList.length}</p>
         </button>
-        <button
-          type="button"
-          onClick={() => handleTabChange("college-books")}
-          className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
+        <button type="button" onClick={() => handleTabChange("college-books")} className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
             activeTab === "college-books"
               ? "border-primary ring-1 ring-primary/30"
               : ""
-          }`}
-        >
+          }`}>
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
             <Library className="h-4 w-4 text-indigo-500" /> College Library
           </div>
           <p className="mt-1 text-2xl font-bold">{collegeBooksTotal}</p>
         </button>
-        <button
-          type="button"
-          onClick={() => handleTabChange("student-perks")}
-          className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
+        <button type="button" onClick={() => handleTabChange("student-perks")} className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
             activeTab === "student-perks"
               ? "border-primary ring-1 ring-primary/30"
               : ""
-          }`}
-        >
+          }`}>
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
             <Award className="h-4 w-4 text-violet-500" /> Student Perks
           </div>
@@ -709,10 +619,7 @@ const AdminPanelPage = () => {
 
       {/* Main Tabs */}
       <div>
-        <div
-          role="tablist"
-          className="inline-flex items-center rounded-md bg-muted p-1 text-muted-foreground mb-6 flex-wrap h-auto min-h-10 gap-1 justify-start"
-        >
+        <div role="tablist" className="inline-flex items-center rounded-md bg-muted p-1 text-muted-foreground mb-6 flex-wrap h-auto min-h-10 gap-1 justify-start">
           {[
             { value: "notes", label: `Academics (${allNotes.length})` },
             { value: "papers", label: `Resources (${examPapersList.length})` },
@@ -746,18 +653,11 @@ const AdminPanelPage = () => {
               label: `Student Search (${trackedStudents.length})`,
             },
           ].map((tab) => (
-            <button
-              key={tab.value}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tab.value}
-              onClick={() => handleTabChange(tab.value)}
-              className={`inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            <button key={tab.value} type="button" role="tab" aria-selected={activeTab === tab.value} onClick={() => handleTabChange(tab.value)} className={`inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 activeTab === tab.value
                   ? "bg-background text-foreground shadow-sm"
                   : "hover:text-foreground"
-              }`}
-            >
+              }`}>
               {tab.label}
             </button>
           ))}
@@ -776,11 +676,7 @@ const AdminPanelPage = () => {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddNoteOpen(true)}
-                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-                >
+                <button type="button" onClick={() => setIsAddNoteOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
                   <Plus className="h-4 w-4" /> Upload Note
                 </button>
               </div>
@@ -812,11 +708,7 @@ const AdminPanelPage = () => {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddPaperOpen(true)}
-                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-                >
+                <button type="button" onClick={() => setIsAddPaperOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
                   <Plus className="h-4 w-4" /> Upload Exam Paper
                 </button>
               </div>
@@ -824,11 +716,7 @@ const AdminPanelPage = () => {
             {papersLoading ? (
               <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
             ) : (
-              <ContentTable
-                items={examPapersList}
-                type="papers"
-                onDelete={handleDeletePaper}
-              />
+              <ContentTable items={examPapersList} type="papers" onDelete={handleDeletePaper}/>
             )}
           </div>
         )}
@@ -851,11 +739,7 @@ const AdminPanelPage = () => {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddQuestionBankOpen(true)}
-                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-                >
+                <button type="button" onClick={() => setIsAddQuestionBankOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
                   <Plus className="h-4 w-4" /> Upload Question Bank
                 </button>
               </div>
@@ -887,11 +771,7 @@ const AdminPanelPage = () => {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddCourseOpen(true)}
-                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-                >
+                <button type="button" onClick={() => setIsAddCourseOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
                   <Plus className="h-4 w-4" /> Add New Course
                 </button>
               </div>
@@ -916,10 +796,7 @@ const AdminPanelPage = () => {
                 </thead>
                 <tbody>
                   {coursesList.map((c) => (
-                    <tr
-                      key={c.id}
-                      className="border-b transition-colors hover:bg-muted/50"
-                    >
+                    <tr key={c.id} className="border-b transition-colors hover:bg-muted/50">
                       <td className="p-4 align-middle font-mono font-semibold text-primary">
                         {c.code || "—"}
                       </td>
@@ -930,20 +807,7 @@ const AdminPanelPage = () => {
                         {c.semester ? `Sem ${c.semester}` : "—"}
                       </td>
                       <td className="p-4 align-middle text-right">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setDeleteConfirm({
-                              title: `Delete "${c.title}"?`,
-                              description:
-                                "This will remove this course from the courses catalog.",
-                              destructive: false,
-                              onConfirm: () => handleDeleteCourse(c.id),
-                            })
-                          }
-                          className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 w-8 text-destructive hover:bg-destructive/10"
-                          title="Delete Course"
-                        >
+                        <button type="button" onClick={() => setDeleteConfirm({ title: `Delete "${c.title}"?`,description: "This will remove this course from the courses catalog.", destructive: false,onConfirm: () => handleDeleteCourse(c.id),})} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 w-8 text-destructive hover:bg-destructive/10" title="Delete Course">
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </td>
@@ -970,11 +834,7 @@ const AdminPanelPage = () => {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddRoadmapOpen(true)}
-                  className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5 text-xs bg-hero-gradient text-white"
-                >
+                <button type="button" onClick={() => setIsAddRoadmapOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5 text-xs bg-hero-gradient text-white">
                   AI Generate Roadmap
                 </button>
               </div>
@@ -999,10 +859,7 @@ const AdminPanelPage = () => {
                 </thead>
                 <tbody>
                   {roadmapsList.map((r) => (
-                    <tr
-                      key={r.id}
-                      className="border-b transition-colors hover:bg-muted/50"
-                    >
+                    <tr key={r.id} className="border-b transition-colors hover:bg-muted/50">
                       <td className="p-4 align-middle font-medium max-w-[220px] truncate">
                         {r.title}
                       </td>
@@ -1025,41 +882,17 @@ const AdminPanelPage = () => {
                       </td>
                       <td className="p-4 align-middle text-right">
                         <div className="flex items-center justify-end gap-1">
-                          <button
-                            type="button"
-                            disabled={refreshingRoadmapId === r.id}
-                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 w-8 text-amber-600 hover:bg-amber-500/10"
-                            title="Generate / Refresh Real-Time AI Skills Roadmap"
-                            onClick={() => handleRefreshRoadmapWithAI(r)}
-                          >
+                          <button type="button" disabled={refreshingRoadmapId === r.id} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 w-8 text-amber-600 hover:bg-amber-500/10" title="Generate / Refresh Real-Time AI Skills Roadmap" onClick={() => handleRefreshRoadmapWithAI(r)}>
                             {refreshingRoadmapId === r.id ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
                             ) : (
                               <RefreshCw className="h-4 w-4" />
                             )}
                           </button>
-                          <Link
-                            to={`/roadmap/${r.id}`}
-                            target="_blank"
-                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-8 w-8 text-muted-foreground hover:text-foreground"
-                            title="View on Roadmaps Page"
-                          >
+                          <Link to={`/roadmap/${r.id}`} target="_blank" className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-8 w-8 text-muted-foreground hover:text-foreground" title="View on Roadmaps Page">
                             <ExternalLink className="h-4 w-4" />
                           </Link>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setDeleteConfirm({
-                                title: `Delete "${r.title}"?`,
-                                description:
-                                  "This will remove this roadmap from the career guidance portal.",
-                                destructive: false,
-                                onConfirm: () => handleDeleteRoadmap(r.id),
-                              })
-                            }
-                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 w-8 text-destructive hover:bg-destructive/10"
-                            title="Delete Roadmap"
-                          >
+                          <button type="button" onClick={() => setDeleteConfirm({ title: `Delete "${r.title}"?`, description: "This will remove this roadmap from the career guidance portal.", destructive: false, onConfirm: () => handleDeleteRoadmap(r.id),})} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 w-8 text-destructive hover:bg-destructive/10" title="Delete Roadmap">
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </div>
@@ -1084,14 +917,7 @@ const AdminPanelPage = () => {
               </div>
               <div className="flex items-center gap-2">
                 {collegeBooksTotal > 0 && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDeleteConfirm({
-                        title: "Clear All Library Books?",
-                        description: `This will remove all ${collegeBooksTotal} book(s) from the college library catalog.`,
-                        destructive: true,
-                        onConfirm: async () => {
+                  <button type="button" onClick={() => setDeleteConfirm({ title: "Clear All Library Books?", description: `This will remove all ${collegeBooksTotal} book(s) from the college library catalog.`, destructive: true, onConfirm: async () => {
                           try {
                             await api.library.clearCollegeBooks();
                             setCollegeBooksList([]);
@@ -1102,17 +928,11 @@ const AdminPanelPage = () => {
                           }
                         },
                       })
-                    }
-                    className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium border border-destructive/40 text-destructive hover:bg-destructive/10 h-9 rounded-md px-3 gap-1.5"
-                  >
+                    } className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium border border-destructive/40 text-destructive hover:bg-destructive/10 h-9 rounded-md px-3 gap-1.5">
                     <Trash2 className="h-4 w-4" /> Clear All
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => setIsImportBooksOpen(true)}
-                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-                >
+                <button type="button" onClick={() => setIsImportBooksOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
                   <Plus className="h-4 w-4" /> Import Excel
                 </button>
               </div>
@@ -1149,14 +969,7 @@ const AdminPanelPage = () => {
                           </span>
                         </td>
                         <td className="px-4 py-2.5">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setDeleteConfirm({
-                                title: "Delete Book?",
-                                description: `Remove "${b.title}" (${b.accession_number}) from the catalog?`,
-                                destructive: true,
-                                onConfirm: async () => {
+                          <button type="button" onClick={() => setDeleteConfirm({ title: "Delete Book?", description: `Remove "${b.title}" (${b.accession_number}) from the catalog?`,destructive: true, onConfirm: async () => {
                                   try {
                                     await api.library.deleteCollegeBook(b.id);
                                     setCollegeBooksList((prev) => prev.filter((x) => x.id !== b.id));
@@ -1168,8 +981,7 @@ const AdminPanelPage = () => {
                                 },
                               })
                             }
-                            className="inline-flex items-center justify-center rounded-md h-8 w-8 text-destructive hover:bg-destructive/10"
-                          >
+                            className="inline-flex items-center justify-center rounded-md h-8 w-8 text-destructive hover:bg-destructive/10">
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </td>
@@ -1202,11 +1014,7 @@ const AdminPanelPage = () => {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddPerkOpen(true)}
-                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-                >
+                <button type="button" onClick={() => setIsAddPerkOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
                   <Plus className="h-4 w-4" /> Add Student Perk
                 </button>
               </div>
@@ -1235,19 +1043,13 @@ const AdminPanelPage = () => {
                 <tbody>
                   {perksList.length === 0 ? (
                     <tr className="border-b transition-colors hover:bg-muted/50">
-                      <td
-                        colSpan={5}
-                        className="p-4 align-middle text-center py-8 text-muted-foreground text-sm"
-                      >
+                      <td colSpan={5} className="p-4 align-middle text-center py-8 text-muted-foreground text-sm">
                         No student perks in database yet.
                       </td>
                     </tr>
                   ) : (
                     perksList.map((perk) => (
-                      <tr
-                        key={perk.id}
-                        className="border-b transition-colors hover:bg-muted/50"
-                      >
+                      <tr key={perk.id} className="border-b transition-colors hover:bg-muted/50">
                         <td className="p-4 align-middle">
                           <div className="font-medium text-sm">{perk.name}</div>
                           {perk.provider && (
@@ -1265,30 +1067,13 @@ const AdminPanelPage = () => {
                           {perk.badge || "Free for Students"}
                         </td>
                         <td className="p-4 align-middle">
-                          <a
-                            href={perk.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
-                          >
+                          <a href={perk.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
                             <span>Open</span>
                             <ExternalLink className="h-3 w-3" />
                           </a>
                         </td>
                         <td className="p-4 align-middle text-right">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setDeleteConfirm({
-                                title: "Delete Student Perk?",
-                                description: `This will remove "${perk.name}" from the Student Email Perks page.`,
-                                destructive: true,
-                                onConfirm: () =>
-                                  handleDeleteStudentPerk(perk.id),
-                              })
-                            }
-                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-8 w-8 text-destructive hover:text-destructive"
-                          >
+                          <button type="button" onClick={() => setDeleteConfirm({ title: "Delete Student Perk?",description: `This will remove "${perk.name}" from the Student Email Perks page.`, destructive: true, onConfirm: () => handleDeleteStudentPerk(perk.id), })}className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-8 w-8 text-destructive hover:text-destructive">
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </td>
@@ -1319,11 +1104,7 @@ const AdminPanelPage = () => {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddVisualOpen(true)}
-                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-                >
+                <button type="button" onClick={() => setIsAddVisualOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
                   <Plus className="h-4 w-4" /> Add Visual
                 </button>
               </div>
@@ -1346,49 +1127,26 @@ const AdminPanelPage = () => {
                 <tbody>
                   {visualRepresentList.length === 0 ? (
                     <tr className="border-b transition-colors hover:bg-muted/50">
-                      <td
-                        colSpan={3}
-                        className="p-4 align-middle text-center py-8 text-muted-foreground text-sm"
-                      >
+                      <td colSpan={3} className="p-4 align-middle text-center py-8 text-muted-foreground text-sm">
                         No visual representations added yet.
                       </td>
                     </tr>
                   ) : (
                     visualRepresentList.map((item) => (
-                      <tr
-                        key={item.id}
-                        className="border-b transition-colors hover:bg-muted/50"
-                      >
+                      <tr key={item.id} className="border-b transition-colors hover:bg-muted/50">
                         <td className="p-4 align-middle">
                           <div className="font-medium text-sm">
                             {item.title}
                           </div>
                         </td>
                         <td className="p-4 align-middle">
-                          <a
-                            href={item.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-primary hover:underline max-w-xs truncate"
-                          >
+                          <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline max-w-xs truncate">
                             <span className="truncate">{item.url}</span>
                             <ExternalLink className="h-3 w-3 shrink-0" />
                           </a>
                         </td>
                         <td className="p-4 align-middle text-right">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setDeleteConfirm({
-                                title: "Delete Visual Representation?",
-                                description: `This will remove "${item.title}" from the Visual Represent page.`,
-                                destructive: true,
-                                onConfirm: () =>
-                                  handleDeleteVisualItem(item.id),
-                              })
-                            }
-                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-8 w-8 text-destructive hover:text-destructive"
-                          >
+                          <button type="button" onClick={() => setDeleteConfirm({ title: "Delete Visual Representation?", description: `This will remove "${item.title}" from the Visual Represent page.`, destructive: true, onConfirm: () => handleDeleteVisualItem(item.id),})} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-8 w-8 text-destructive hover:text-destructive">
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </td>
@@ -1419,26 +1177,11 @@ const AdminPanelPage = () => {
               </div>
               <div className="flex items-center gap-2">
                 {vivaQuestionsList.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDeleteConfirm({
-                        title: "Clear All Viva Questions?",
-                        description: `This will remove all ${vivaQuestionsList.length} questions from the Mock Lab Viva bank.`,
-                        destructive: true,
-                        onConfirm: handleClearVivaBank,
-                      })
-                    }
-                    className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors border border-input bg-background hover:bg-accent text-destructive h-9 rounded-md px-3 gap-1.5"
-                  >
+                  <button type="button" onClick={() => setDeleteConfirm({ title: "Clear All Viva Questions?", description: `This will remove all ${vivaQuestionsList.length} questions from the Mock Lab Viva bank.`, destructive: true, onConfirm: handleClearVivaBank,})} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors border border-input bg-background hover:bg-accent text-destructive h-9 rounded-md px-3 gap-1.5">
                     <Trash2 className="h-4 w-4" /> Clear Bank
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => setIsAddVivaOpen(true)}
-                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-                >
+                <button type="button" onClick={() => setIsAddVivaOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
                   <Plus className="h-4 w-4" /> Dump / Add Questions
                 </button>
               </div>
@@ -1470,10 +1213,7 @@ const AdminPanelPage = () => {
                 <tbody>
                   {vivaQuestionsList.length === 0 ? (
                     <tr>
-                      <td
-                        colSpan={6}
-                        className="p-8 text-center text-muted-foreground text-sm"
-                      >
+                      <td colSpan={6} className="p-8 text-center text-muted-foreground text-sm">
                         No admin viva questions dumped yet. Click{" "}
                         <strong>Dump / Add Questions</strong> to upload up to{" "}
                         {vivaMaxCapacity} questions.
@@ -1481,10 +1221,7 @@ const AdminPanelPage = () => {
                     </tr>
                   ) : (
                     vivaQuestionsList.map((item, idx) => (
-                      <tr
-                        key={item.id}
-                        className="border-b transition-colors hover:bg-muted/50"
-                      >
+                      <tr key={item.id} className="border-b transition-colors hover:bg-muted/50" >
                         <td className="p-4 align-middle font-mono text-xs text-muted-foreground">
                           {idx + 1}
                         </td>
@@ -1505,19 +1242,7 @@ const AdminPanelPage = () => {
                           </span>
                         </td>
                         <td className="p-4 align-middle text-right">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setDeleteConfirm({
-                                title: "Delete Viva Question?",
-                                description: `This will remove "${item.question.slice(0, 80)}" from the Mock Viva bank.`,
-                                destructive: true,
-                                onConfirm: () =>
-                                  handleDeleteVivaQuestion(item.id),
-                              })
-                            }
-                            className="inline-flex items-center justify-center rounded-md text-sm font-medium hover:bg-accent h-8 w-8 text-destructive hover:text-destructive"
-                          >
+                          <button type="button" onClick={() =>setDeleteConfirm({title: "Delete Viva Question?",description: `This will remove "${item.question.slice(0, 80)}" from the Mock Viva bank.`,destructive: true,onConfirm: () =>handleDeleteVivaQuestion(item.id),})}className="inline-flex items-center justify-center rounded-md text-sm font-medium hover:bg-accent h-8 w-8 text-destructive hover:text-destructive">
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </td>
@@ -1546,18 +1271,10 @@ const AdminPanelPage = () => {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-                <button
-                  type="button"
-                  onClick={() => setIsAddUserOpen(true)}
-                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-                >
+                <button type="button" onClick={() => setIsAddUserOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
                   <UserPlus className="h-4 w-4" /> Create User
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setIsImportStudentsOpen(true)}
-                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 gap-1.5"
-                >
+                <button type="button"onClick={() => setIsImportStudentsOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 gap-1.5">
                   <FileSpreadsheet className="h-4 w-4 text-emerald-600" />{" "}
                   Import Excel
                 </button>
@@ -1568,30 +1285,15 @@ const AdminPanelPage = () => {
             <div className="flex flex-col md:flex-row gap-3">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <input
-                  placeholder="Search by name, roll no, skills, bio, department, GitHub, LinkedIn, email, or courses..."
-                  value={studentSearch}
-                  onChange={(e) => setStudentSearch(e.target.value)}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 pl-9 pr-9 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                />
+                <input placeholder="Search by name, roll no, skills, bio, department, GitHub, LinkedIn, email, or courses..." value={studentSearch}onChange={(e) => setStudentSearch(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 pl-9 pr-9 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"/>
                 {studentSearch && (
-                  <button
-                    type="button"
-                    onClick={() => setStudentSearch("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    aria-label="Clear search"
-                  >
+                  <button type="button" onClick={() => setStudentSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label="Clear search">
                     <X className="h-4 w-4" />
                   </button>
                 )}
               </div>
 
-              <select
-                value={studentDeptFilter}
-                onChange={(e) => setStudentDeptFilter(e.target.value)}
-                aria-label="Filter by department"
-                className="flex h-10 w-full md:w-[210px] rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              >
+              <select value={studentDeptFilter} onChange={(e) => setStudentDeptFilter(e.target.value)} aria-label="Filter by department" className="flex h-10 w-full md:w-[210px] rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50">
                 <option value="all">All Departments</option>
                 {DEPARTMENTS.map((dept) => (
                   <option key={dept} value={dept}>
@@ -1600,12 +1302,7 @@ const AdminPanelPage = () => {
                 ))}
               </select>
 
-              <select
-                value={studentYearFilter}
-                onChange={(e) => setStudentYearFilter(e.target.value)}
-                aria-label="Filter by year"
-                className="flex h-10 w-full md:w-[130px] rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              >
+              <select value={studentYearFilter} onChange={(e) => setStudentYearFilter(e.target.value)} aria-label="Filter by year" className="flex h-10 w-full md:w-[130px] rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50">
                 <option value="all">All Years</option>
                 <option value="1">Year 1</option>
                 <option value="2">Year 2</option>
@@ -1613,12 +1310,7 @@ const AdminPanelPage = () => {
                 <option value="4">Year 4</option>
               </select>
 
-              <select
-                value={studentSourceFilter}
-                onChange={(e) => setStudentSourceFilter(e.target.value)}
-                aria-label="Filter by source"
-                className="flex h-10 w-full md:w-[160px] rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              >
+              <select value={studentSourceFilter} onChange={(e) => setStudentSourceFilter(e.target.value)} aria-label="Filter by source" className="flex h-10 w-full md:w-[160px] rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50">
                 <option value="all">All Students</option>
                 <option value="profile">Registered Profiles</option>
                 <option value="directory">Directory Only</option>
@@ -1631,16 +1323,7 @@ const AdminPanelPage = () => {
                   Showing {filteredStudents.length} of {trackedStudents.length}{" "}
                   students
                 </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStudentSearch("");
-                    setStudentDeptFilter("all");
-                    setStudentYearFilter("all");
-                    setStudentSourceFilter("all");
-                  }}
-                  className="text-primary hover:underline font-medium"
-                >
+                <button type="button" onClick={() => { setStudentSearch(""); setStudentDeptFilter("all"); setStudentYearFilter("all"); setStudentSourceFilter("all");}} className="text-primary hover:underline font-medium">
                   Clear filters
                 </button>
               </div>
@@ -1677,10 +1360,7 @@ const AdminPanelPage = () => {
                     <tbody>
                       {filteredStudents.length === 0 ? (
                         <tr className="border-b transition-colors hover:bg-muted/50">
-                          <td
-                            colSpan={6}
-                            className="p-4 align-middle text-center py-8 text-muted-foreground"
-                          >
+                          <td colSpan={6} className="p-4 align-middle text-center py-8 text-muted-foreground">
                             {hasStudentFilters
                               ? "No students match your search criteria."
                               : 'No student profiles or records found yet. Students appear here as they register or when you click "Import Excel".'}
@@ -1705,11 +1385,7 @@ const AdminPanelPage = () => {
                                 <div className="flex items-center gap-3 min-w-[200px]">
                                   <div className="relative flex shrink-0 overflow-hidden rounded-full h-9 w-9 border">
                                     {s.avatar_url ? (
-                                      <img
-                                        src={s.avatar_url}
-                                        alt={s.full_name || "Student"}
-                                        className="aspect-square h-full w-full object-cover"
-                                      />
+                                      <img src={s.avatar_url} alt={s.full_name || "Student"}className="aspect-square h-full w-full object-cover"/>
                                     ) : (
                                       <span className="flex h-full w-full items-center justify-center rounded-full text-xs font-semibold bg-primary/10 text-primary">
                                         {initials}
@@ -1747,10 +1423,7 @@ const AdminPanelPage = () => {
                                 s.skills.length > 0 ? (
                                   <div className="flex flex-wrap gap-1">
                                     {s.skills.slice(0, 3).map((skill) => (
-                                      <span
-                                        key={skill}
-                                        className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium"
-                                      >
+                                      <span key={skill} className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium" >
                                         {skill}
                                       </span>
                                     ))}
@@ -1785,34 +1458,13 @@ const AdminPanelPage = () => {
                                   </span>
                                 </div>
                               </td>
-                              <td
-                                className="p-4 align-middle text-right whitespace-nowrap"
-                                onClick={(e) => e.stopPropagation()}
-                              >
+                              <td className="p-4 align-middle text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                                 <div className="inline-flex items-center gap-1">
-                                  <button
-                                    type="button"
-                                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md h-7 text-xs px-2.5"
-                                    onClick={() => navigate(studentDetailUrl)}
-                                  >
+                                  <button type="button" className="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md h-7 text-xs px-2.5" onClick={() => navigate(studentDetailUrl)} >
                                     Profile &amp; Track
                                   </button>
                                   {s.student_id && (
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        setDeleteConfirm({
-                                          title: `Delete "${s.full_name}" (${s.roll_number})?`,
-                                          description:
-                                            "This will remove this student directory record from Student Search.",
-                                          destructive: true,
-                                          onConfirm: () =>
-                                            handleDeleteStudent(s.student_id),
-                                        })
-                                      }
-                                      className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 w-8 text-destructive hover:bg-destructive/10"
-                                      title="Delete Directory Record"
-                                    >
+                                    <button type="button" onClick={() => setDeleteConfirm({ title: `Delete "${s.full_name}" (${s.roll_number})?`, description: "This will remove this student directory record from Student Search.", destructive: true, onConfirm: () => handleDeleteStudent(s.student_id), })} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 w-8 text-destructive hover:bg-destructive/10" title="Delete Directory Record">
                                       <Trash2 className="h-4 w-4" />
                                     </button>
                                   )}
@@ -1832,14 +1484,8 @@ const AdminPanelPage = () => {
       </div>
 
       {deleteConfirm && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur p-4"
-          onClick={() => setDeleteConfirm(null)}
-        >
-          <div
-            className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border bg-card p-6 shadow-xl space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur p-4" onClick={() => setDeleteConfirm(null)}>
+          <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border bg-card p-6 shadow-xl space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="space-y-2">
               <h3 className="text-lg font-semibold text-foreground">
                 {deleteConfirm.title}
@@ -1849,26 +1495,10 @@ const AdminPanelPage = () => {
               </p>
             </div>
             <div className="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 gap-2 sm:gap-0">
-              <button
-                type="button"
-                onClick={() => setDeleteConfirm(null)}
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
-              >
+              <button type="button" onClick={() => setDeleteConfirm(null)} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2">
                 Cancel
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const confirmFn = deleteConfirm.onConfirm;
-                  setDeleteConfirm(null);
-                  confirmFn();
-                }}
-                className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2 ${
-                  deleteConfirm.destructive
-                    ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                    : "bg-primary text-primary-foreground hover:bg-primary/90"
-                }`}
-              >
+              <button type="button" onClick={() => { const confirmFn = deleteConfirm.onConfirm (null); confirmFn();}} className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2 ${deleteConfirm.destructive ? "bg-destructive text-destructive-foreground hover:bg-destructive/90" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}>
                 Delete
               </button>
             </div>

@@ -71,7 +71,7 @@ const BrowsePage = () => {
           
         </div>
         {(filtersOpen || !isMobile) && (
-          <div className="overflow-hidden animate-fade-in">
+          <div className="overflow-hidden">
               <div className="flex flex-wrap items-center gap-3">
                 <FilterPanel department={department} semester={semester} onDepartmentChange={setDepartment} onSemesterChange={setSemester} showYear={false}/>
                 

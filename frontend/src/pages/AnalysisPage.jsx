@@ -9,19 +9,7 @@ import { getInterviewHistory } from "@/lib/mockInterviewHistory";
 import { getUserNoteDownloads } from "@/lib/noteDownloadHistory";
 import DailyStreakCard from "@/components/DailyStreakCard";
 import { toast } from "sonner";
-import {
-  Clock,
-  BookOpen,
-  GraduationCap,
-  Play,
-  Bot,
-  ArrowRight,
-  CheckCircle2,
-  Circle,
-  TrendingUp,
-  BarChart3,
-  FileText,
-} from "lucide-react";
+import { Clock, BookOpen, GraduationCap, Play, Bot, ArrowRight, CheckCircle2, Circle, TrendingUp, BarChart3,FileText } from "lucide-react";
 
 const AnalysisPage = () => {
   const { user } = useAuth();
@@ -232,9 +220,7 @@ const AnalysisPage = () => {
   return (
     <div className="min-h-full py-8 px-4 md:px-8 max-w-7xl mx-auto space-y-6">
       {/* ================= HERO WELCOME ================= */}
-      <div
-        className="rounded-2xl border border-border/80 bg-card p-6 md:p-8 shadow-xs relative overflow-hidden animate-fade-in"
-      >
+      <div className="rounded-2xl border border-border/80 bg-card p-6 md:p-8 shadow-xs relative overflow-hidden">
         <div className="relative z-10 max-w-2xl space-y-2">
           <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
             Welcome back, {studentName}
@@ -249,7 +235,7 @@ const AnalysisPage = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {statCards.map((card) => {
           const content = (
-            <div className="group rounded-2xl border border-border/70 bg-card p-5 shadow-xs hover:shadow-md hover:border-primary/30 transition-all flex items-start justify-between animate-fade-in h-full">
+            <div className="group rounded-2xl border border-border/70 bg-card p-5 shadow-xs hover:shadow-md hover:border-primary/30 transition-all flex items-start justify-between h-full">
               <div className="space-y-1 min-w-0">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                   {card.title}
@@ -337,11 +323,7 @@ const AnalysisPage = () => {
                             <span>{c.progress.completed ? "Rewatch" : "Continue"}</span>
                           </button>
                         </Link>
-                        <button
-                          type="button"
-                          onClick={() => handleEnrollToggle(c)}
-                          className="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent rounded-md text-xs text-muted-foreground hover:text-destructive h-8 px-2"
-                        >
+                        <button type="button" onClick={() => handleEnrollToggle(c)} className="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent rounded-md text-xs text-muted-foreground hover:text-destructive h-8 px-2" >
                           Drop
                         </button>
                       </div>
@@ -367,10 +349,7 @@ const AnalysisPage = () => {
           </div>
 
           {/* Study Time by Course Breakdown */}
-          <div
-            id="study-breakdown"
-            className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4"
-          >
+          <div id="study-breakdown" className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h2 className="font-display text-lg font-semibold text-foreground flex items-center gap-2">
@@ -405,10 +384,7 @@ const AnalysisPage = () => {
                         </span>
                       </div>
                       <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-purple-600 dark:bg-purple-400 transition-all duration-300"
-                          style={{ width: `${barWidth}%` }}
-                        />
+                        <div className="h-full rounded-full bg-purple-600 dark:bg-purple-400 transition-all duration-300" style={{ width: `${barWidth}%` }}/>
                       </div>
                     </div>
                   );
@@ -450,11 +426,7 @@ const AnalysisPage = () => {
                     .map((session) => {
                       const score = Math.max(0, Math.min(100, Number(session.overallScore) || 0));
                       return (
-                        <div
-                          key={session.id}
-                          className="flex-1 flex flex-col items-center justify-end gap-1 h-full"
-                          title={`${session.targetRole}: ${score}/100`}
-                        >
+                        <div key={session.id} className="flex-1 flex flex-col items-center justify-end gap-1 h-full" title={`${session.targetRole}: ${score}/100`}>
                           <span className="text-[10px] font-bold text-foreground">
                             {score}
                           </span>

@@ -199,16 +199,6 @@ const AdminPanelPage = () => {
     }
   };
 
-  const handleClearVivaBank = async () => {
-    try {
-      await api.viva.clearAll();
-      queryClient.invalidateQueries({ queryKey: ["viva-questions-bank"] });
-      toast.success("Mock Viva question bank cleared.");
-    } catch (err) {
-      toast.error(getGenericErrorMessage(err));
-    }
-  };
-
   const { data: trackedStudents = [], isLoading: studentsLoading } = useQuery({
     queryKey: ["admin-student-tracking"],
     queryFn: async () => {
@@ -916,22 +906,6 @@ const AdminPanelPage = () => {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                {collegeBooksTotal > 0 && (
-                  <button type="button" onClick={() => setDeleteConfirm({ title: "Clear All Library Books?", description: `This will remove all ${collegeBooksTotal} book(s) from the college library catalog.`, destructive: true, onConfirm: async () => {
-                          try {
-                            await api.library.clearCollegeBooks();
-                            setCollegeBooksList([]);
-                            setCollegeBooksTotal(0);
-                            toast.success("All college library books cleared.");
-                          } catch (err) {
-                            toast.error(getGenericErrorMessage(err));
-                          }
-                        },
-                      })
-                    } className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium border border-destructive/40 text-destructive hover:bg-destructive/10 h-9 rounded-md px-3 gap-1.5">
-                    <Trash2 className="h-4 w-4" /> Clear All
-                  </button>
-                )}
                 <button type="button" onClick={() => setIsImportBooksOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
                   <Plus className="h-4 w-4" /> Import Excel
                 </button>
@@ -1176,11 +1150,6 @@ const AdminPanelPage = () => {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                {vivaQuestionsList.length > 0 && (
-                  <button type="button" onClick={() => setDeleteConfirm({ title: "Clear All Viva Questions?", description: `This will remove all ${vivaQuestionsList.length} questions from the Mock Lab Viva bank.`, destructive: true, onConfirm: handleClearVivaBank,})} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors border border-input bg-background hover:bg-accent text-destructive h-9 rounded-md px-3 gap-1.5">
-                    <Trash2 className="h-4 w-4" /> Clear Bank
-                  </button>
-                )}
                 <button type="button" onClick={() => setIsAddVivaOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
                   <Plus className="h-4 w-4" /> Dump / Add Questions
                 </button>

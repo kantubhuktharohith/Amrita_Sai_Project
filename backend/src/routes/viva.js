@@ -9,7 +9,6 @@ import {
   addVivaQuestionToDB,
   bulkDumpVivaQuestionsToDB,
   deleteVivaQuestionFromDB,
-  clearVivaQuestionsFromDB,
 } from "../services/vivaQuestionsStore.js";
 import {
   GENERIC_ERROR_MESSAGE,
@@ -197,23 +196,6 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
   } catch (error) {
     return sendGenericError(res, error, {
       context: "VivaQuestionDeleteError",
-      status: 500,
-      req,
-    });
-  }
-});
-
-// DELETE /api/viva - Clear all viva questions (Admin only)
-router.delete("/", requireAuth, requireAdmin, async (req, res) => {
-  try {
-    await clearVivaQuestionsFromDB();
-    res.json({
-      success: true,
-      message: "All viva questions cleared successfully",
-    });
-  } catch (error) {
-    return sendGenericError(res, error, {
-      context: "VivaQuestionsClearError",
       status: 500,
       req,
     });

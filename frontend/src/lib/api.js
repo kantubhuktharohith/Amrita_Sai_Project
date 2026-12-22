@@ -392,7 +392,6 @@ export const api = {
         body: JSON.stringify({ questions, replace }),
       }),
     delete: (id) => request(`/viva/${id}`, { method: "DELETE" }),
-    clearAll: () => request("/viva", { method: "DELETE" }),
   },
 
   // Career & Roadmaps API
@@ -560,8 +559,6 @@ export const api = {
     },
     deleteCollegeBook: (id) =>
       request(`/library/college-books/${id}`, { method: "DELETE" }),
-    clearCollegeBooks: () =>
-      request("/library/college-books", { method: "DELETE" }),
     create: (data) =>
       request("/library", { method: "POST", body: JSON.stringify(data) }),
     delete: (id) => request(`/library/${id}`, { method: "DELETE" }),

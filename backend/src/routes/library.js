@@ -246,29 +246,6 @@ router.delete("/college-books/:id", requireAuth, requireAdmin, async (req, res) 
   }
 });
 
-// DELETE /api/library/college-books - Clear all college books (Admin only)
-router.delete("/college-books", requireAuth, requireAdmin, async (req, res) => {
-  try {
-    const adminClient = getBooksAdminClient();
-    const { error, count } = await adminClient
-      .from("college_books")
-      .delete({ count: "exact" })
-      .not("id", "is", null);
-    if (error) throw error;
-    res.json({
-      success: true,
-      message: `Cleared ${count ?? 0} book(s).`,
-      deletedCount: count ?? 0,
-    });
-  } catch (error) {
-    return sendGenericError(res, error, {
-      context: "CollegeBooksClearError",
-      status: 500,
-      req,
-    });
-  }
-});
-
 // GET /api/library/portal-credentials - Authenticated institutional portal credentials
 router.get("/portal-credentials", requireAuth, (_req, res) => {
   try {

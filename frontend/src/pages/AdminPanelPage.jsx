@@ -63,6 +63,8 @@ const AdminPanelPage = () => {
   const [studentDeptFilter, setStudentDeptFilter] = useState("all");
   const [studentYearFilter, setStudentYearFilter] = useState("all");
   const [studentSourceFilter, setStudentSourceFilter] = useState("all");
+  const [studentPage, setStudentPage] = useState(1);
+  const STUDENTS_PER_PAGE = 100;
   const [refreshingRoadmapId, setRefreshingRoadmapId] = useState(null);
 
   // Database lists for courses & roadmaps
@@ -324,6 +326,26 @@ const AdminPanelPage = () => {
     studentDeptFilter !== "all" ||
     studentYearFilter !== "all" ||
     studentSourceFilter !== "all";
+
+  useEffect(() => {
+    setStudentPage(1);
+  }, [
+    studentSearch,
+    studentDeptFilter,
+    studentYearFilter,
+    studentSourceFilter,
+  ]);
+
+  const totalStudentPages = Math.max(
+    1,
+    Math.ceil(filteredStudents.length / STUDENTS_PER_PAGE),
+  );
+  const safeStudentPage = Math.min(studentPage, totalStudentPages);
+  const studentStartIndex = (safeStudentPage - 1) * STUDENTS_PER_PAGE;
+  const paginatedStudents = filteredStudents.slice(
+    studentStartIndex,
+    studentStartIndex + STUDENTS_PER_PAGE,
+  );
 
   const handleAdminLogin = async (e) => {
     e.preventDefault();
@@ -1261,7 +1283,7 @@ const AdminPanelPage = () => {
                           </td>
                         </tr>
                       ) : (
-                        filteredStudents.map((s) => {
+                        paginatedStudents.map((s) => {
                           const studentDetailUrl = `/admin/students/${encodeURIComponent(s.id)}`;
                           const initials = (s.full_name || "ST")
                             .split(" ")
@@ -1371,6 +1393,46 @@ const AdminPanelPage = () => {
                     </tbody>
                   </table>
                 </div>
+                {filteredStudents.length > 0 && (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted-foreground">
+                    <span>
+                      Showing {studentStartIndex + 1}–
+                      {Math.min(
+                        studentStartIndex + STUDENTS_PER_PAGE,
+                        filteredStudents.length,
+                      )}{" "}
+                      of {filteredStudents.length} students
+                      {hasStudentFilters ? ` (filtered from ${trackedStudents.length})` : ""}
+                    </span>
+                    {totalStudentPages > 1 && (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setStudentPage((p) => Math.max(1, p - 1))}
+                          disabled={safeStudentPage <= 1}
+                          className="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 h-8 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50"
+                        >
+                          Previous
+                        </button>
+                        <span className="font-medium text-foreground tabular-nums">
+                          Page {safeStudentPage} of {totalStudentPages}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setStudentPage((p) =>
+                              Math.min(totalStudentPages, p + 1),
+                            )
+                          }
+                          disabled={safeStudentPage >= totalStudentPages}
+                          className="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 h-8 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50"
+                        >
+                          Next
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>

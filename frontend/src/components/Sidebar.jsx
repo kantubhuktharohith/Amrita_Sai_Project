@@ -58,7 +58,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
       return (
         location.pathname.startsWith("/academics") ||
         location.pathname.startsWith("/browse") ||
-        location.pathname.startsWith("/techment-class")
+        location.pathname.startsWith("/teachmint-class")
       );
     }
     if (path === "/resources") {
@@ -280,7 +280,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
                 <Icon className="h-4.5 w-4.5" aria-hidden="true" />
               </Link>
             );
-          })
+          }),
         )}
       </div>
 

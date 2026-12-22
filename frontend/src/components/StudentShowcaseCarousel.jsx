@@ -52,21 +52,6 @@ const StudentShowcaseCarousel = () => {
       aria-label="How CampusOrbit helps students"
       className="rounded-2xl border border-border/70 bg-card/80 py-4 sm:py-5 shadow-xs overflow-hidden"
     >
-      {/* Header Row */}
-      <div className="px-4 sm:px-6 pb-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-            <span>BUILT FOR STUDENTS</span>
-          </span>
-          <h2 className="font-display text-base sm:text-lg font-semibold text-foreground tracking-tight">
-            How this portal helps you every day
-          </h2>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Click any card to jump straight in
-        </p>
-      </div>
-
       {/* Continuous Non-Stop Marquee Track */}
       <div className="relative overflow-hidden">
         {/* Subtle edge fades */}

@@ -242,30 +242,6 @@ const AnalysisPage = () => {
           <p className="text-sm text-muted-foreground leading-relaxed">
             Track your enrolled courses, study hours, downloaded notes, and AI mock interview readiness.
           </p>
-          <div className="pt-2 flex flex-wrap gap-2.5">
-            <Link to="/courses">
-              <button type="button" className="inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 h-9 rounded-md px-3 bg-hero-gradient text-white text-xs font-semibold">
-                Browse Courses
-              </button>
-            </Link>
-            <Link to="/browse">
-              <button type="button" className="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 text-xs">
-                Browse Notes
-              </button>
-            </Link>
-            <Link to="/ai-tools?tab=mock-interview">
-              <button type="button" className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 text-xs gap-1.5">
-                <Bot className="h-3.5 w-3.5" />
-                AI Mock Interview
-              </button>
-            </Link>
-            <Link to="/ai-tools?tab=resume-builder">
-              <button type="button" className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 text-xs gap-1.5">
-                <FileText className="h-3.5 w-3.5" />
-                Resume Builder
-              </button>
-            </Link>
-          </div>
         </div>
       </div>
 

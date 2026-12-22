@@ -1,11 +1,11 @@
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import SearchBar from "@/components/SearchBar";
 import FilterPanel from "@/components/FilterPanel";
 import NoteCard from "@/components/NoteCard";
 import { fetchNotesWithProfiles } from "@/lib/noteQueries";
-import { ArrowUpDown, X, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useDebounce } from "@/hooks/useDebounce";
 const SKELETON_IDS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"];
@@ -24,22 +24,14 @@ const BrowsePage = () => {
     }, [searchParams]);
     const [department, setDepartment] = useState("all");
     const [semester, setSemester] = useState("all");
-    const [year, setYear] = useState("all");
-    const [sort, setSort] = useState("newest");
     const { data: notes = [], isLoading } = useQuery({
         queryKey: ["notes"],
         queryFn: ({ signal }) => fetchNotesWithProfiles({ status: "approved" }, { signal }),
     });
-    const hasActiveFilters = Boolean(search || department !== "all" || semester !== "all" || year !== "all");
-    const clearFilters = useCallback(() => {
-        setSearch("");
-        setDepartment("all");
-        setSemester("all");
-        setYear("all");
-    }, []);
+    const hasActiveFilters = Boolean(search || department !== "all" || semester !== "all");
     const filtered = useMemo(() => {
         const q = debouncedSearch.trim().toLowerCase();
-        const result = notes
+        return notes
             .filter((n) => {
             if (!q)
                 return true;
@@ -58,21 +50,11 @@ const BrowsePage = () => {
             return false;
         })
             .filter((n) => department === "all" || n.department === department)
-            .filter((n) => semester === "all" || n.semester === Number(semester))
-            .filter((n) => year === "all" || n.year === Number(year));
-        switch (sort) {
-            case "newest": return result.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-            case "oldest": return result.sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
-            case "most-downloaded": return result.sort((a, b) => b.downloads - a.downloads);
-            case "title-az": return result.sort((a, b) => a.title.localeCompare(b.title));
-            case "title-za": return result.sort((a, b) => b.title.localeCompare(a.title));
-            default: return result;
-        }
-    }, [notes, debouncedSearch, department, semester, year, sort]);
+            .filter((n) => semester === "all" || n.semester === Number(semester));
+    }, [notes, debouncedSearch, department, semester]);
     return (<div className="container py-8">
       <div className="mb-6">
         <h1 className="font-display text-3xl font-semibold mb-1">Browse Notes</h1>
-        
       </div>
       <div className="mb-6 space-y-4">
         <SearchBar value={search} onChange={setSearch}/>
@@ -85,61 +67,14 @@ const BrowsePage = () => {
             <SlidersHorizontal className="h-3.5 w-3.5"/> Filters
             {hasActiveFilters && <span className="ml-1 h-2 w-2 rounded-full bg-primary"/>}
           </button>
-          <div className="relative w-[150px]">
-            <ArrowUpDown className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground"/>
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              aria-label="Sort by"
-              className="flex h-10 w-full rounded-md border border-input bg-card pl-8 pr-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <option value="newest">Newest First</option>
-              <option value="oldest">Oldest First</option>
-              <option value="most-downloaded">Most Downloaded</option>
-              <option value="title-az">Title A → Z</option>
-              <option value="title-za">Title Z → A</option>
-            </select>
-          </div>
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 px-3 text-muted-foreground"
-            >
-              <X className="h-3.5 w-3.5"/>
-            </button>
-          )}
+          
+          
         </div>
         {(filtersOpen || !isMobile) && (
           <div className="overflow-hidden animate-fade-in">
               <div className="flex flex-wrap items-center gap-3">
-                <FilterPanel department={department} semester={semester} year={year} onDepartmentChange={setDepartment} onSemesterChange={setSemester} onYearChange={setYear}/>
-                <div className="hidden md:flex md:items-center md:gap-3">
-                  <div className="relative w-[170px]">
-                    <ArrowUpDown className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground"/>
-                    <select
-                      value={sort}
-                      onChange={(e) => setSort(e.target.value)}
-                      aria-label="Sort by"
-                      className="flex h-10 w-full rounded-md border border-input bg-card pl-8 pr-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <option value="newest">Newest First</option>
-                      <option value="oldest">Oldest First</option>
-                      <option value="most-downloaded">Most Downloaded</option>
-                      <option value="title-az">Title A → Z</option>
-                      <option value="title-za">Title Z → A</option>
-                    </select>
-                  </div>
-                  {hasActiveFilters && (
-                    <button
-                      type="button"
-                      onClick={clearFilters}
-                      className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 px-3 text-muted-foreground"
-                    >
-                      <X className="mr-1 h-3.5 w-3.5"/> Clear filters
-                    </button>
-                  )}
-                </div>
+                <FilterPanel department={department} semester={semester} onDepartmentChange={setDepartment} onSemesterChange={setSemester} showYear={false}/>
+                
               </div>
             </div>)}
       </div>

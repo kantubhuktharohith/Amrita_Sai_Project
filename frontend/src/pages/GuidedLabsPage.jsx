@@ -1,20 +1,8 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import {
-  FlaskConical,
-  Code2,
-  ShieldCheck,
   ArrowRight,
-  ArrowLeft,
   ExternalLink,
-  Network,
-  KeyRound,
-  SearchCode,
-  Terminal,
-  Cpu,
-  Bot,
-  BarChart3,
 } from "lucide-react";
+import { toast } from "sonner";
 
 const ProgrammingIllustration = () => (
   <svg viewBox="0 0 48 48" fill="none" className="h-11 w-11" aria-hidden="true">
@@ -158,17 +146,15 @@ const StatSimulationIllustration = () => (
   </svg>
 );
 
+// Paste your external lab source links in each `labUrl` field below.
+// When `labUrl` is set, clicking the card redirects directly to that external URL.
 const GUIDED_LABS = [
   {
     id: "programming",
     tag: "CODE & CLOUD",
     title: "Programming",
     desc: "Practice full-stack development, C/C++, Java, Python, Git workflows, and cloud sandboxes.",
-    level: "Beginner – Advanced",
-    topics: ["Python", "C / C++", "Java", "Data Structures", "Git"],
-    labUrl: "https://replit.com/",
-    labLabel: "Open Replit Sandbox",
-    icon: Code2,
+    labUrl: "",
     Illustration: ProgrammingIllustration,
     tileClass:
       "bg-emerald-50/90 border-emerald-100/90 hover:border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800/40 dark:hover:border-emerald-700/60",
@@ -178,11 +164,7 @@ const GUIDED_LABS = [
     tag: "NETWORKING",
     title: "Computer Networks",
     desc: "Explore TCP/IP, subnetting, DNS, Wireshark packet inspection, routing, and socket labs.",
-    level: "Intermediate",
-    topics: ["TCP/IP", "Subnetting", "Wireshark", "DNS & Routing", "Sockets"],
-    labUrl: "https://www.netacad.com/courses/packet-tracer",
-    labLabel: "Open Packet Tracer",
-    icon: Network,
+    labUrl: "",
     Illustration: NetworksIllustration,
     tileClass:
       "bg-cyan-50/90 border-cyan-100/90 hover:border-cyan-200 dark:bg-cyan-950/30 dark:border-cyan-800/40 dark:hover:border-cyan-700/60",
@@ -192,11 +174,7 @@ const GUIDED_LABS = [
     tag: "CRYPTOGRAPHY",
     title: "Cryptography",
     desc: "Practice symmetric & asymmetric ciphers, AES, RSA, hashing, key exchange, and PKI.",
-    level: "Intermediate",
-    topics: ["AES / DES", "RSA & ECC", "SHA Hashing", "PKI", "CryptoHack"],
-    labUrl: "https://cryptohack.org/",
-    labLabel: "Open CryptoHack",
-    icon: KeyRound,
+    labUrl: "",
     Illustration: CryptographyIllustration,
     tileClass:
       "bg-amber-50/90 border-amber-100/90 hover:border-amber-200 dark:bg-amber-950/30 dark:border-amber-800/40 dark:hover:border-amber-700/60",
@@ -206,11 +184,7 @@ const GUIDED_LABS = [
     tag: "SECURITY",
     title: "Ethical Hacking",
     desc: "Hands-on ethical hacking rooms, Linux wargames, OWASP Top 10, and CTF challenges.",
-    level: "Beginner – Intermediate",
-    topics: ["OWASP Top 10", "Linux Security", "Nmap", "Web App Sec", "CTF"],
-    labUrl: "https://tryhackme.com/",
-    labLabel: "Open TryHackMe",
-    icon: ShieldCheck,
+    labUrl: "",
     Illustration: CyberIllustration,
     tileClass:
       "bg-blue-50/90 border-blue-100/90 hover:border-blue-200 dark:bg-blue-950/30 dark:border-blue-800/40 dark:hover:border-blue-700/60",
@@ -220,11 +194,7 @@ const GUIDED_LABS = [
     tag: "DFIR & LOGS",
     title: "Cyber Forensics",
     desc: "Investigate disk images, memory dumps, network PCAP captures, and incident logs.",
-    level: "Intermediate",
-    topics: ["PCAP Analysis", "Memory Forensics", "Log Triage", "Autopsy", "SIEM"],
-    labUrl: "https://cyberdefenders.org/",
-    labLabel: "Open CyberDefenders",
-    icon: SearchCode,
+    labUrl: "",
     Illustration: ForensicsIllustration,
     tileClass:
       "bg-indigo-50/90 border-indigo-100/90 hover:border-indigo-200 dark:bg-indigo-950/30 dark:border-indigo-800/40 dark:hover:border-indigo-700/60",
@@ -234,11 +204,7 @@ const GUIDED_LABS = [
     tag: "PENTESTING",
     title: "Penetration Testing",
     desc: "Practice reconnaissance, Burp Suite testing, SQLi/XSS exploitation, and privilege escalation.",
-    level: "Intermediate – Advanced",
-    topics: ["Recon", "Burp Suite", "SQLi & XSS", "PrivEsc", "Reporting"],
-    labUrl: "https://portswigger.net/web-security",
-    labLabel: "Open PortSwigger Labs",
-    icon: Terminal,
+    labUrl: "",
     Illustration: PentestIllustration,
     tileClass:
       "bg-teal-50/90 border-teal-100/90 hover:border-teal-200 dark:bg-teal-950/30 dark:border-teal-800/40 dark:hover:border-teal-700/60",
@@ -248,11 +214,7 @@ const GUIDED_LABS = [
     tag: "MACHINE LEARNING",
     title: "ML Labs",
     desc: "Interactive Python, Scikit-Learn, regression, clustering, and model training with free GPUs.",
-    level: "Beginner – Advanced",
-    topics: ["Scikit-Learn", "Regression", "Classification", "Clustering", "Kaggle"],
-    labUrl: "https://colab.research.google.com/",
-    labLabel: "Open Google Colab",
-    icon: Cpu,
+    labUrl: "",
     Illustration: MlIllustration,
     tileClass:
       "bg-rose-50/90 border-rose-100/90 hover:border-rose-200 dark:bg-rose-950/30 dark:border-rose-800/40 dark:hover:border-rose-700/60",
@@ -262,11 +224,7 @@ const GUIDED_LABS = [
     tag: "AI & DEEP LEARNING",
     title: "AI Labs",
     desc: "Experiment with neural networks, deep learning, transformers, LLMs, and computer vision.",
-    level: "Intermediate – Advanced",
-    topics: ["Neural Nets", "PyTorch", "Transformers", "LLMs", "Vision"],
-    labUrl: "https://playground.tensorflow.org/",
-    labLabel: "Open TensorFlow Playground",
-    icon: Bot,
+    labUrl: "",
     Illustration: AiIllustration,
     tileClass:
       "bg-orange-50/90 border-orange-100/90 hover:border-orange-200 dark:bg-orange-950/30 dark:border-orange-800/40 dark:hover:border-orange-700/60",
@@ -276,11 +234,7 @@ const GUIDED_LABS = [
     tag: "SIMULATIONS",
     title: "Statistical Testing",
     desc: "Visual hypothesis testing, t-tests, ANOVA, chi-square, p-values, and probability models.",
-    level: "Beginner – Intermediate",
-    topics: ["Hypothesis Testing", "t-Test & ANOVA", "Chi-Square", "p-Values", "R / Python"],
-    labUrl: "https://seeing-theory.brown.edu/",
-    labLabel: "Open Seeing Theory",
-    icon: BarChart3,
+    labUrl: "",
     Illustration: StatSimulationIllustration,
     tileClass:
       "bg-violet-50/90 border-violet-100/90 hover:border-violet-200 dark:bg-violet-950/30 dark:border-violet-800/40 dark:hover:border-violet-700/60",
@@ -288,53 +242,20 @@ const GUIDED_LABS = [
 ];
 
 const GuidedLabsPage = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const initialCat = searchParams.get("category") || "all";
-  const [selectedLabId, setSelectedLabId] = useState(
-    GUIDED_LABS.some((l) => l.id === initialCat) ? initialCat : "all"
-  );
-
-  useEffect(() => {
-    const urlCat = searchParams.get("category") || "all";
-    if (urlCat === "all" || GUIDED_LABS.some((l) => l.id === urlCat)) {
-      setSelectedLabId(urlCat);
-    }
-  }, [searchParams]);
-
-  const handleSelectLab = (labId) => {
-    setSelectedLabId(labId);
-    if (labId === "all") {
-      setSearchParams({});
-    } else {
-      setSearchParams({ category: labId });
-    }
-  };
-
-  const activeLab = GUIDED_LABS.find((l) => l.id === selectedLabId);
-  const ActiveIcon = activeLab?.icon || FlaskConical;
-
   return (
     <div className="bg-background">
-      {selectedLabId === "all" || !activeLab ? (
-        <div className="container mx-auto max-w-6xl px-4 py-8 sm:py-10">
-          <div className="mb-7">
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
-              Guided Labs
-            </h1>
-            <div className="mt-1.5 h-1 w-10 rounded-full bg-indigo-600 dark:bg-indigo-400" />
-            <p className="mt-3 text-sm sm:text-base text-muted-foreground">
-              Explore interactive hands-on labs across programming, networks, cybersecurity, AI/ML, and statistical testing.
-            </p>
-          </div>
+      <div className="container mx-auto max-w-6xl px-4 py-8 sm:py-10">
+        <div className="mb-7">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
+            Guided Labs
+          </h1>
+          <div className="mt-1.5 h-1 w-10 rounded-full bg-indigo-600 dark:bg-indigo-400" />
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {GUIDED_LABS.map(({ id, tag, title, desc, Illustration, tileClass }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => handleSelectLab(id)}
-                className={`group flex items-center gap-4 sm:gap-5 rounded-2xl border p-5 sm:p-6 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tileClass}`}
-              >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {GUIDED_LABS.map(({ id, tag, title, desc, labUrl, Illustration, tileClass }) => {
+            const cardContent = (
+              <>
                 <div className="flex h-24 w-24 shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl bg-white dark:bg-card/90 p-2 shadow-xs">
                   <Illustration />
                   <span className="text-[9px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 text-center leading-tight">
@@ -352,85 +273,40 @@ const GuidedLabsPage = () => {
                 </div>
 
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-card/90 text-slate-700 dark:text-foreground shadow-xs transition-transform duration-200 group-hover:translate-x-1">
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  {labUrl ? (
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  )}
                 </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <>
-          <div className="border-b border-border bg-card/50">
-            <div className="container mx-auto max-w-7xl px-4 py-3.5">
-              <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-                Guided Labs — {activeLab.title}
-              </h1>
-            </div>
-          </div>
+              </>
+            );
 
-          <div className="container mx-auto max-w-4xl px-4 py-6 space-y-6">
-            <div>
-              <button
-                type="button"
-                onClick={() => handleSelectLab("all")}
-                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 px-3 text-muted-foreground -ml-2"
+            const cardClass = `group flex items-center gap-4 sm:gap-5 rounded-2xl border p-5 sm:p-6 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tileClass}`;
+
+            return labUrl ? (
+              <a
+                key={id}
+                href={labUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cardClass}
               >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                Back to Guided Labs
+                {cardContent}
+              </a>
+            ) : (
+              <button
+                key={id}
+                type="button"
+                onClick={() => toast.info(`External link for "${title}" has not been added yet.`)}
+                className={cardClass}
+              >
+                {cardContent}
               </button>
-            </div>
-
-            <div className={`rounded-2xl border p-6 sm:p-8 shadow-xs space-y-5 ${activeLab.tileClass}`}>
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white dark:bg-card shadow-xs">
-                    <activeLab.Illustration />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 text-xs font-semibold transition-colors">{activeLab.tag}</span>
-                      <span className="text-xs font-medium text-muted-foreground">
-                        {activeLab.level}
-                      </span>
-                    </div>
-                    <h2 className="font-display text-2xl font-semibold text-foreground mt-1">
-                      {activeLab.title}
-                    </h2>
-                  </div>
-                </div>
-                <ActiveIcon className="h-6 w-6 text-muted-foreground hidden sm:block" aria-hidden="true" />
-              </div>
-
-              <p className="text-sm sm:text-base text-slate-700 dark:text-muted-foreground leading-relaxed">
-                {activeLab.desc}
-              </p>
-
-              <div className="flex flex-wrap gap-2">
-                {activeLab.topics.map((topic) => (
-                  <span
-                    key={topic}
-                    className="rounded-lg bg-white/80 dark:bg-card px-3 py-1 text-xs font-medium text-foreground border border-border/60"
-                  >
-                    {topic}
-                  </span>
-                ))}
-              </div>
-
-              <div className="pt-2">
-                <a
-                  href={activeLab.labUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-11 px-8"
-                >
-                  {activeLab.labLabel}
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 };

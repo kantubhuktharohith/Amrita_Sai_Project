@@ -1,6 +1,14 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation, matchPath } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  Outlet,
+  useLocation,
+  matchPath,
+} from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -22,20 +30,24 @@ const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const CareerGuidancePage = lazy(() => import("./pages/CareerGuidancePage"));
 const InterviewPrepPage = lazy(() => import("./pages/InterviewPrepPage"));
 const MockInterviewPage = lazy(() => import("./pages/MockInterviewPage"));
-const MockInterviewSessionPage = lazy(() => import("./pages/MockInterviewSessionPage"));
+const MockInterviewSessionPage = lazy(
+  () => import("./pages/MockInterviewSessionPage"),
+);
 const MockVivaPage = lazy(() => import("./pages/MockVivaPage"));
 const ResumeBuilderPage = lazy(() => import("./pages/ResumeBuilderPage"));
 const RoadmapDetailPage = lazy(() => import("./pages/RoadmapDetailPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const TechNewsPage = lazy(() => import("./pages/TechNewsPage"));
 const AdminPanelPage = lazy(() => import("./pages/AdminPanelPage"));
-const AdminStudentDetailPage = lazy(() => import("./pages/AdminStudentDetailPage"));
+const AdminStudentDetailPage = lazy(
+  () => import("./pages/AdminStudentDetailPage"),
+);
 const CoursesPage = lazy(() => import("./pages/CoursesPage"));
 const CourseViewerPage = lazy(() => import("./pages/CourseViewerPage"));
 const GuidedLabsPage = lazy(() => import("./pages/GuidedLabsPage"));
 const VirtualLabsPage = lazy(() => import("./pages/VirtualLabsPage"));
 const VisualRepresentPage = lazy(() => import("./pages/VisualRepresentPage"));
-const TechmentClassPage = lazy(() => import("./pages/TechmentClassPage"));
+const TeachmintClassPage = lazy(() => import("./pages/TeachmintClassPage"));
 const AcademicsPage = lazy(() => import("./pages/AcademicsPage"));
 const ResourcesPage = lazy(() => import("./pages/ResourcesPage"));
 const AiToolsPage = lazy(() => import("./pages/AiToolsPage"));
@@ -48,29 +60,121 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const SITE_ORIGIN = "https://amritasaiinteractive.vercel.app";
 
 const ROUTE_META = [
-  { path: "/", title: "Amrita Sai Interactive — CampusOrbit Student Portal", desc: "Access Amrita Sai Institute study notes, previous exam papers, free courses, digital library, and career roadmaps." },
-  { path: "/academics", title: "Academics | Amrita Sai Interactive", desc: "Access Class Notes and Techment Class live & recorded academic sessions." },
-  { path: "/resources", title: "Resources | Amrita Sai Interactive", desc: "Browse Exam Papers and Question Banks across engineering departments." },
-  { path: "/ai-tools", title: "AI Tools | Amrita Sai Interactive", desc: "Practice with Mock Lab Viva, Mock Interview, Resume Builder, and Resume Analyzer." },
-  { path: "/browse", title: "Browse Academic Notes | Amrita Sai Interactive", desc: "Browse and download semester-wise study notes and academic materials for Amrita Sai Institute." },
-  { path: "/techment-class", title: "Techment Class | Amrita Sai Interactive", desc: "Join Teachmint online classrooms, live lectures, and recorded academic sessions." },
-  { path: "/exam-papers", title: "Exam Papers Archive | Amrita Sai Interactive", desc: "Access previous year question papers and exam resources across engineering departments." },
-  { path: "/courses", title: "Free Courses | Amrita Sai Interactive", desc: "Explore structured video courses and track your learning progress." },
-  { path: "/guided-labs", title: "Guided Labs | Amrita Sai Interactive", desc: "Practice with interactive cloud sandboxes, AI notebooks, coding labs, and virtual electronics simulators." },
-  { path: "/virtual-labs", title: "Virtual Labs | Amrita Sai Interactive", desc: "Run engineering virtual labs, circuit simulators, IoT boards, and science experiments online." },
-  { path: "/visual-represent", title: "Visual Represent | Amrita Sai Interactive", desc: "Explore interactive visual diagrams, algorithm animations, and concept explainers." },
-  { path: "/technical-bodies", title: "Technical Bodies | Amrita Sai Interactive", desc: "Discover technical bodies, reference repositories, and campus resources." },
-  { path: "/student-perks", title: "Student Email Perks & Free AI Tools | Amrita Sai Interactive", desc: "Explore free AI tools, cloud credits, developer packs, and software perks unlocked with your student email." },
-  { path: "/tech-jobs", title: "Tech Jobs & Resume Matcher | Amrita Sai Interactive", desc: "Upload your resume to get matched tech job roles, skill gaps, and live software job openings." },
-  { path: "/roadmaps", title: "Course & Career Roadmaps | Amrita Sai Interactive", desc: "Follow step-by-step developer and engineering career roadmaps." },
-  { path: "/interview-prep", title: "Interview Preparation | Amrita Sai Interactive", desc: "Branch-wise campus placement preparation, recruiter insights, and technical interview questions." },
-  { path: "/mock-interview", title: "AI Mock Interviews | Amrita Sai Interactive", desc: "Practice realistic coding, system design, and behavioral mock interviews." },
-  { path: "/mock-viva", title: "Mock Viva Questions | Amrita Sai Interactive", desc: "Practice branch-wise lab viva and final year project questions with examiner tips." },
-  { path: "/resume-builder", title: "Resume Builder & ATS Analyzer | Amrita Sai Interactive", desc: "Build an ATS-friendly technical resume and get instant feedback." },
-  { path: "/live-news", title: "Live News | Amrita Sai Interactive", desc: "Stay updated with real-time engineering, AI, and technology news." },
-  { path: "/analysis", title: "Learning Analysis | Amrita Sai Interactive", desc: "Track your courses, study streak, downloads, and interview readiness." },
-  { path: "/login", title: "Sign In | Amrita Sai Interactive", desc: "Sign in to your CampusOrbit student account." },
-  { path: "/signup", title: "Create Account | Amrita Sai Interactive", desc: "Create a CampusOrbit student account at Amrita Sai Institute." },
+  {
+    path: "/",
+    title: "Amrita Sai Interactive — CampusOrbit Student Portal",
+    desc: "Access Amrita Sai Institute study notes, previous exam papers, free courses, digital library, and career roadmaps.",
+  },
+  {
+    path: "/academics",
+    title: "Academics | Amrita Sai Interactive",
+    desc: "Access Class Notes and Teachmint Class live & recorded academic sessions.",
+  },
+  {
+    path: "/resources",
+    title: "Resources | Amrita Sai Interactive",
+    desc: "Browse Exam Papers and Question Banks across engineering departments.",
+  },
+  {
+    path: "/ai-tools",
+    title: "AI Tools | Amrita Sai Interactive",
+    desc: "Practice with Mock Lab Viva, Mock Interview, Resume Builder, and Resume Analyzer.",
+  },
+  {
+    path: "/browse",
+    title: "Browse Academic Notes | Amrita Sai Interactive",
+    desc: "Browse and download semester-wise study notes and academic materials for Amrita Sai Institute.",
+  },
+  {
+    path: "/teachmint-class",
+    title: "Teachmint Class | Amrita Sai Interactive",
+    desc: "Join Teachmint online classrooms, live lectures, and recorded academic sessions.",
+  },
+  {
+    path: "/exam-papers",
+    title: "Exam Papers Archive | Amrita Sai Interactive",
+    desc: "Access previous year question papers and exam resources across engineering departments.",
+  },
+  {
+    path: "/courses",
+    title: "Free Courses | Amrita Sai Interactive",
+    desc: "Explore structured video courses and track your learning progress.",
+  },
+  {
+    path: "/guided-labs",
+    title: "Guided Labs | Amrita Sai Interactive",
+    desc: "Practice with interactive cloud sandboxes, AI notebooks, coding labs, and virtual electronics simulators.",
+  },
+  {
+    path: "/virtual-labs",
+    title: "Virtual Labs | Amrita Sai Interactive",
+    desc: "Run engineering virtual labs, circuit simulators, IoT boards, and science experiments online.",
+  },
+  {
+    path: "/visual-represent",
+    title: "Visual Represent | Amrita Sai Interactive",
+    desc: "Explore interactive visual diagrams, algorithm animations, and concept explainers.",
+  },
+  {
+    path: "/technical-bodies",
+    title: "Technical Bodies | Amrita Sai Interactive",
+    desc: "Discover technical bodies, reference repositories, and campus resources.",
+  },
+  {
+    path: "/student-perks",
+    title: "Student Email Perks & Free AI Tools | Amrita Sai Interactive",
+    desc: "Explore free AI tools, cloud credits, developer packs, and software perks unlocked with your student email.",
+  },
+  {
+    path: "/tech-jobs",
+    title: "Tech Jobs & Resume Matcher | Amrita Sai Interactive",
+    desc: "Upload your resume to get matched tech job roles, skill gaps, and live software job openings.",
+  },
+  {
+    path: "/roadmaps",
+    title: "Course & Career Roadmaps | Amrita Sai Interactive",
+    desc: "Follow step-by-step developer and engineering career roadmaps.",
+  },
+  {
+    path: "/interview-prep",
+    title: "Interview Preparation | Amrita Sai Interactive",
+    desc: "Branch-wise campus placement preparation, recruiter insights, and technical interview questions.",
+  },
+  {
+    path: "/mock-interview",
+    title: "AI Mock Interviews | Amrita Sai Interactive",
+    desc: "Practice realistic coding, system design, and behavioral mock interviews.",
+  },
+  {
+    path: "/mock-viva",
+    title: "Mock Viva Questions | Amrita Sai Interactive",
+    desc: "Practice branch-wise lab viva and final year project questions with examiner tips.",
+  },
+  {
+    path: "/resume-builder",
+    title: "Resume Builder & ATS Analyzer | Amrita Sai Interactive",
+    desc: "Build an ATS-friendly technical resume and get instant feedback.",
+  },
+  {
+    path: "/live-news",
+    title: "Live News | Amrita Sai Interactive",
+    desc: "Stay updated with real-time engineering, AI, and technology news.",
+  },
+  {
+    path: "/analysis",
+    title: "Learning Analysis | Amrita Sai Interactive",
+    desc: "Track your courses, study streak, downloads, and interview readiness.",
+  },
+  {
+    path: "/login",
+    title: "Sign In | Amrita Sai Interactive",
+    desc: "Sign in to your CampusOrbit student account.",
+  },
+  {
+    path: "/signup",
+    title: "Create Account | Amrita Sai Interactive",
+    desc: "Create a CampusOrbit student account at Amrita Sai Institute.",
+  },
 ];
 
 const RouteMetadataUpdater = () => {
@@ -145,7 +249,7 @@ const KNOWN_ROUTES = [
   "/resources",
   "/ai-tools",
   "/browse",
-  "/techment-class",
+  "/teachmint-class",
   "/guided-labs",
   "/virtual-labs",
   "/visual-represent",
@@ -179,7 +283,7 @@ const KNOWN_ROUTES = [
 const AppContent = () => {
   const location = useLocation();
   const isKnownRoute = KNOWN_ROUTES.some((route) =>
-    matchPath(route, location.pathname)
+    matchPath(route, location.pathname),
   );
   const isAdminRoute =
     location.pathname === "/admin" || location.pathname.startsWith("/admin/");
@@ -249,57 +353,117 @@ const AppContent = () => {
             <ErrorBoundary key={location.pathname}>
               <Suspense
                 fallback={
-                  <div className="flex min-h-[50vh] items-center justify-center" role="status" aria-label="Loading page">
+                  <div
+                    className="flex min-h-[50vh] items-center justify-center"
+                    role="status"
+                    aria-label="Loading page"
+                  >
                     <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
                   </div>
                 }
               >
-              <Routes>
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/signup" element={<Navigate to="/login" replace />} />
-                <Route path="/auth/callback" element={<Navigate to="/login" replace />} />
-                <Route path="/admin" caseSensitive element={<AdminPanelPage />} />
+                <Routes>
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route
+                    path="/signup"
+                    element={<Navigate to="/login" replace />}
+                  />
+                  <Route
+                    path="/auth/callback"
+                    element={<Navigate to="/login" replace />}
+                  />
+                  <Route
+                    path="/admin"
+                    caseSensitive
+                    element={<AdminPanelPage />}
+                  />
 
-                <Route element={<RequireAuth />}>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/academics" element={<AcademicsPage />} />
-                  <Route path="/resources" element={<ResourcesPage />} />
-                  <Route path="/ai-tools" element={<AiToolsPage />} />
-                  <Route path="/browse" element={<BrowsePage />} />
-                  <Route path="/techment-class" element={<TechmentClassPage />} />
-                  <Route path="/guided-labs" element={<GuidedLabsPage />} />
-                  <Route path="/virtual-labs" element={<VirtualLabsPage />} />
-                  <Route path="/visual-represent" element={<VisualRepresentPage />} />
-                  <Route path="/technical-bodies" element={<LibraryPage />} />
-                  <Route path="/library" element={<Navigate to="/technical-bodies" replace />} />
-                  <Route path="/exam-papers" element={<BrowseExamPapersPage />} />
-                  <Route path="/courses" element={<CoursesPage />} />
-                  <Route path="/watch/:id" element={<CourseViewerPage />} />
-                  <Route path="/analysis" element={<AnalysisPage />} />
-                  <Route path="/upload" element={<UploadPage />} />
-                  <Route path="/upload-exam-paper" element={<UploadExamPaperPage />} />
-                  <Route path="/note/:id" element={<NoteDetailPage />} />
-                  <Route path="/exam-paper/:id" element={<ExamPaperDetailPage />} />
-                  <Route path="/view/:type/:id" element={<DocumentViewerPage />} />
-                  <Route path="/my-uploads" element={<MyUploadsPage />} />
-                  <Route path="/profile" element={<ProfilePage />} />
-                  <Route path="/profile/:userId" element={<ProfilePage />} />
-                  <Route path="/roadmaps" element={<CareerGuidancePage />} />
-                  <Route path="/roadmap/:id" element={<RoadmapDetailPage />} />
-                  <Route path="/interview-prep" element={<InterviewPrepPage />} />
-                  <Route path="/mock-interview" element={<MockInterviewPage />} />
-                  <Route path="/mock-interview/session" element={<MockInterviewSessionPage />} />
-                  <Route path="/mock-viva" element={<MockVivaPage />} />
-                  <Route path="/resume-builder" element={<ResumeBuilderPage />} />
-                  <Route path="/student-perks" element={<StudentPerksPage />} />
-                  <Route path="/tech-jobs" element={<TechJobsPage />} />
-                  <Route path="/live-news" element={<TechNewsPage />} />
-                  <Route path="/tech-news" element={<Navigate to="/live-news" replace />} />
-                  <Route path="/admin/students/:studentId" caseSensitive element={<AdminStudentDetailPage />} />
-                </Route>
+                  <Route element={<RequireAuth />}>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/academics" element={<AcademicsPage />} />
+                    <Route path="/resources" element={<ResourcesPage />} />
+                    <Route path="/ai-tools" element={<AiToolsPage />} />
+                    <Route path="/browse" element={<BrowsePage />} />
+                    <Route
+                      path="/teachmint-class"
+                      element={<TeachmintClassPage />}
+                    />
+                    <Route path="/guided-labs" element={<GuidedLabsPage />} />
+                    <Route path="/virtual-labs" element={<VirtualLabsPage />} />
+                    <Route
+                      path="/visual-represent"
+                      element={<VisualRepresentPage />}
+                    />
+                    <Route path="/technical-bodies" element={<LibraryPage />} />
+                    <Route
+                      path="/library"
+                      element={<Navigate to="/technical-bodies" replace />}
+                    />
+                    <Route
+                      path="/exam-papers"
+                      element={<BrowseExamPapersPage />}
+                    />
+                    <Route path="/courses" element={<CoursesPage />} />
+                    <Route path="/watch/:id" element={<CourseViewerPage />} />
+                    <Route path="/analysis" element={<AnalysisPage />} />
+                    <Route path="/upload" element={<UploadPage />} />
+                    <Route
+                      path="/upload-exam-paper"
+                      element={<UploadExamPaperPage />}
+                    />
+                    <Route path="/note/:id" element={<NoteDetailPage />} />
+                    <Route
+                      path="/exam-paper/:id"
+                      element={<ExamPaperDetailPage />}
+                    />
+                    <Route
+                      path="/view/:type/:id"
+                      element={<DocumentViewerPage />}
+                    />
+                    <Route path="/my-uploads" element={<MyUploadsPage />} />
+                    <Route path="/profile" element={<ProfilePage />} />
+                    <Route path="/profile/:userId" element={<ProfilePage />} />
+                    <Route path="/roadmaps" element={<CareerGuidancePage />} />
+                    <Route
+                      path="/roadmap/:id"
+                      element={<RoadmapDetailPage />}
+                    />
+                    <Route
+                      path="/interview-prep"
+                      element={<InterviewPrepPage />}
+                    />
+                    <Route
+                      path="/mock-interview"
+                      element={<MockInterviewPage />}
+                    />
+                    <Route
+                      path="/mock-interview/session"
+                      element={<MockInterviewSessionPage />}
+                    />
+                    <Route path="/mock-viva" element={<MockVivaPage />} />
+                    <Route
+                      path="/resume-builder"
+                      element={<ResumeBuilderPage />}
+                    />
+                    <Route
+                      path="/student-perks"
+                      element={<StudentPerksPage />}
+                    />
+                    <Route path="/tech-jobs" element={<TechJobsPage />} />
+                    <Route path="/live-news" element={<TechNewsPage />} />
+                    <Route
+                      path="/tech-news"
+                      element={<Navigate to="/live-news" replace />}
+                    />
+                    <Route
+                      path="/admin/students/:studentId"
+                      caseSensitive
+                      element={<AdminStudentDetailPage />}
+                    />
+                  </Route>
 
-                <Route path="*" element={<NotFound />} />
-              </Routes>
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
               </Suspense>
             </ErrorBoundary>
           </main>

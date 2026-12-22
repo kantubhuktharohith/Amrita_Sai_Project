@@ -1,16 +1,8 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import {
-  MonitorPlay,
-  Cpu,
-  CircuitBoard,
-  Atom,
-  FlaskRound,
-  Binary,
   ArrowRight,
-  ArrowLeft,
   ExternalLink,
 } from "lucide-react";
+import { toast } from "sonner";
 
 const VlabIllustration = () => (
   <svg viewBox="0 0 48 48" fill="none" className="h-11 w-11" aria-hidden="true">
@@ -77,17 +69,15 @@ const ChemistryIllustration = () => (
   </svg>
 );
 
+// Paste your external lab source links in each `labUrl` field below.
+// When `labUrl` is set, clicking the card redirects directly to that external URL.
 const VIRTUAL_LABS = [
   {
     id: "moe-vlab",
     tag: "IIT / MOE",
-    title: "Virtual Labs (IIT & MoE)",
+    title: "Virtual Labs",
     desc: "Official Ministry of Education & IIT remote-access engineering labs across CSE, ECE, EEE, Mechanical, and Civil.",
-    level: "All Departments",
-    topics: ["CSE", "ECE / EEE", "Mechanical", "Civil", "Remote Experiments"],
-    labUrl: "https://www.vlab.co.in/",
-    labLabel: "Open Virtual Labs",
-    icon: MonitorPlay,
+    labUrl: "",
     Illustration: VlabIllustration,
     tileClass:
       "bg-blue-50/90 border-blue-100/90 hover:border-blue-200 dark:bg-blue-950/30 dark:border-blue-800/40 dark:hover:border-blue-700/60",
@@ -97,11 +87,7 @@ const VIRTUAL_LABS = [
     tag: "CIRCUITS",
     title: "Electronics & Circuits Lab",
     desc: "Design and simulate analog & digital circuits, op-amps, filters, and oscilloscopes in real time.",
-    level: "Beginner – Advanced",
-    topics: ["Analog Circuits", "Op-Amps", "RLC", "Oscilloscope", "AC / DC"],
-    labUrl: "https://www.falstad.com/circuit/",
-    labLabel: "Open CircuitJS Simulator",
-    icon: CircuitBoard,
+    labUrl: "",
     Illustration: CircuitsIllustration,
     tileClass:
       "bg-emerald-50/90 border-emerald-100/90 hover:border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800/40 dark:hover:border-emerald-700/60",
@@ -111,11 +97,7 @@ const VIRTUAL_LABS = [
     tag: "IOT & MCU",
     title: "IoT & Embedded Systems",
     desc: "Simulate Arduino, ESP32, Raspberry Pi Pico, sensors, LCDs, and serial monitors right in the browser.",
-    level: "Beginner – Intermediate",
-    topics: ["Arduino", "ESP32", "Sensors", "PWM & I2C", "MicroPython"],
-    labUrl: "https://wokwi.com/",
-    labLabel: "Open Wokwi Simulator",
-    icon: Cpu,
+    labUrl: "",
     Illustration: IotIllustration,
     tileClass:
       "bg-amber-50/90 border-amber-100/90 hover:border-amber-200 dark:bg-amber-950/30 dark:border-amber-800/40 dark:hover:border-amber-700/60",
@@ -125,11 +107,7 @@ const VIRTUAL_LABS = [
     tag: "DIGITAL LOGIC",
     title: "Digital Logic & COA Lab",
     desc: "Build logic gates, adders, flip-flops, multiplexers, registers, and CPU datapaths interactively.",
-    level: "Beginner – Intermediate",
-    topics: ["Logic Gates", "Flip-Flops", "Counters", "MUX", "CPU Design"],
-    labUrl: "https://circuitverse.org/simulator",
-    labLabel: "Open CircuitVerse",
-    icon: Binary,
+    labUrl: "",
     Illustration: LogicIllustration,
     tileClass:
       "bg-violet-50/90 border-violet-100/90 hover:border-violet-200 dark:bg-violet-950/30 dark:border-violet-800/40 dark:hover:border-violet-700/60",
@@ -139,11 +117,7 @@ const VIRTUAL_LABS = [
     tag: "PHYSICS",
     title: "Physics & Mechanics Sims",
     desc: "Interactive wave optics, electromagnetism, kinematics, circuits, and quantum physics simulations.",
-    level: "First Year – B.Tech",
-    topics: ["Optics", "Electromagnetism", "Mechanics", "Waves", "Quantum"],
-    labUrl: "https://phet.colorado.edu/en/simulations/filter?subjects=physics",
-    labLabel: "Open PhET Physics",
-    icon: Atom,
+    labUrl: "",
     Illustration: PhysicsIllustration,
     tileClass:
       "bg-rose-50/90 border-rose-100/90 hover:border-rose-200 dark:bg-rose-950/30 dark:border-rose-800/40 dark:hover:border-rose-700/60",
@@ -153,11 +127,7 @@ const VIRTUAL_LABS = [
     tag: "CHEMISTRY",
     title: "Chemistry & Materials Lab",
     desc: "Virtual acid-base titrations, molecular geometry, reaction kinetics, and spectroscopy experiments.",
-    level: "First Year – B.Tech",
-    topics: ["Titration", "Molecules", "Thermodynamics", "pH Scale", "Kinetics"],
-    labUrl: "https://phet.colorado.edu/en/simulations/filter?subjects=chemistry",
-    labLabel: "Open PhET Chemistry",
-    icon: FlaskRound,
+    labUrl: "",
     Illustration: ChemistryIllustration,
     tileClass:
       "bg-teal-50/90 border-teal-100/90 hover:border-teal-200 dark:bg-teal-950/30 dark:border-teal-800/40 dark:hover:border-teal-700/60",
@@ -165,53 +135,20 @@ const VIRTUAL_LABS = [
 ];
 
 const VirtualLabsPage = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const initialLab = searchParams.get("lab") || "all";
-  const [selectedLabId, setSelectedLabId] = useState(
-    VIRTUAL_LABS.some((l) => l.id === initialLab) ? initialLab : "all"
-  );
-
-  useEffect(() => {
-    const urlLab = searchParams.get("lab") || "all";
-    if (urlLab === "all" || VIRTUAL_LABS.some((l) => l.id === urlLab)) {
-      setSelectedLabId(urlLab);
-    }
-  }, [searchParams]);
-
-  const handleSelectLab = (labId) => {
-    setSelectedLabId(labId);
-    if (labId === "all") {
-      setSearchParams({});
-    } else {
-      setSearchParams({ lab: labId });
-    }
-  };
-
-  const activeLab = VIRTUAL_LABS.find((l) => l.id === selectedLabId);
-  const ActiveIcon = activeLab?.icon || MonitorPlay;
-
   return (
     <div className="bg-background">
-      {selectedLabId === "all" || !activeLab ? (
-        <div className="container mx-auto max-w-6xl px-4 py-8 sm:py-10">
-          <div className="mb-7">
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
-              Virtual Labs
-            </h1>
-            <div className="mt-1.5 h-1 w-10 rounded-full bg-indigo-600 dark:bg-indigo-400" />
-            <p className="mt-3 text-sm sm:text-base text-muted-foreground">
-              Run interactive engineering simulations, virtual circuits, IoT boards, and science experiments online.
-            </p>
-          </div>
+      <div className="container mx-auto max-w-6xl px-4 py-8 sm:py-10">
+        <div className="mb-7">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
+            Virtual Labs
+          </h1>
+          <div className="mt-1.5 h-1 w-10 rounded-full bg-indigo-600 dark:bg-indigo-400" />
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {VIRTUAL_LABS.map(({ id, tag, title, desc, Illustration, tileClass }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => handleSelectLab(id)}
-                className={`group flex items-center gap-4 sm:gap-5 rounded-2xl border p-5 sm:p-6 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tileClass}`}
-              >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {VIRTUAL_LABS.map(({ id, tag, title, desc, labUrl, Illustration, tileClass }) => {
+            const cardContent = (
+              <>
                 <div className="flex h-24 w-24 shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl bg-white dark:bg-card/90 p-2 shadow-xs">
                   <Illustration />
                   <span className="text-[9px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 text-center leading-tight">
@@ -229,85 +166,40 @@ const VirtualLabsPage = () => {
                 </div>
 
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-card/90 text-slate-700 dark:text-foreground shadow-xs transition-transform duration-200 group-hover:translate-x-1">
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  {labUrl ? (
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  )}
                 </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <>
-          <div className="border-b border-border bg-card/50">
-            <div className="container mx-auto max-w-7xl px-4 py-3.5">
-              <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-                Virtual Labs — {activeLab.title}
-              </h1>
-            </div>
-          </div>
+              </>
+            );
 
-          <div className="container mx-auto max-w-4xl px-4 py-6 space-y-6">
-            <div>
-              <button
-                type="button"
-                onClick={() => handleSelectLab("all")}
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 gap-1.5 text-muted-foreground hover:text-foreground -ml-2"
+            const cardClass = `group flex items-center gap-4 sm:gap-5 rounded-2xl border p-5 sm:p-6 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tileClass}`;
+
+            return labUrl ? (
+              <a
+                key={id}
+                href={labUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cardClass}
               >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                Back to Virtual Labs
+                {cardContent}
+              </a>
+            ) : (
+              <button
+                key={id}
+                type="button"
+                onClick={() => toast.info(`External link for "${title}" has not been added yet.`)}
+                className={cardClass}
+              >
+                {cardContent}
               </button>
-            </div>
-
-            <div className={`rounded-2xl border p-6 sm:p-8 shadow-xs space-y-5 ${activeLab.tileClass}`}>
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white dark:bg-card shadow-xs">
-                    <activeLab.Illustration />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors border-transparent bg-secondary text-secondary-foreground">{activeLab.tag}</span>
-                      <span className="text-xs font-medium text-muted-foreground">
-                        {activeLab.level}
-                      </span>
-                    </div>
-                    <h2 className="font-display text-2xl font-semibold text-foreground mt-1">
-                      {activeLab.title}
-                    </h2>
-                  </div>
-                </div>
-                <ActiveIcon className="h-6 w-6 text-muted-foreground hidden sm:block" aria-hidden="true" />
-              </div>
-
-              <p className="text-sm sm:text-base text-slate-700 dark:text-muted-foreground leading-relaxed">
-                {activeLab.desc}
-              </p>
-
-              <div className="flex flex-wrap gap-2">
-                {activeLab.topics.map((topic) => (
-                  <span
-                    key={topic}
-                    className="rounded-lg bg-white/80 dark:bg-card px-3 py-1 text-xs font-medium text-foreground border border-border/60"
-                  >
-                    {topic}
-                  </span>
-                ))}
-              </div>
-
-              <div className="pt-2">
-                <a
-                  href={activeLab.labUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-11 rounded-md px-8 gap-2"
-                >
-                  {activeLab.labLabel}
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 };

@@ -6,7 +6,6 @@ import { coursesStore } from "@/lib/coursesStore";
 import { getYouTubeInfo } from "@/data/youtubeCourses";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAllCourseProgress, getCourseProgress, enrollInCourse } from "@/lib/courseProgress";
-import { BRANCH_PILLS } from "@/data/academicConstants";
 import { toast } from "sonner";
 
 const CoursesPage = () => {
@@ -14,8 +13,6 @@ const CoursesPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState(searchParams.get("search") || "");
-  const [selectedDept, setSelectedDept] = useState("All");
-  const [courseTrack, setCourseTrack] = useState("all"); // "all" | "nptel"
 
   useEffect(() => {
     const urlSearch = searchParams.get("search");
@@ -45,28 +42,11 @@ const CoursesPage = () => {
     refetchOnMount: "always",
   });
 
-  const isNptelCourse = (course) => {
-    const text = `${course?.title || ""} ${course?.provider || ""} ${course?.level || ""}`.toLowerCase();
-    return text.includes("nptel");
-  };
-
   const allCourses = useMemo(() => dbCourses || [], [dbCourses]);
-
-  const nptelCount = useMemo(
-    () => allCourses.filter(isNptelCourse).length,
-    [allCourses]
-  );
 
   const filteredCourses = useMemo(() => {
     const q = search.trim().toLowerCase();
     return allCourses.filter((course) => {
-      if (courseTrack === "nptel" && !isNptelCourse(course)) return false;
-
-      const isEnrolled = Boolean(progressMap[course.id]?.enrolled);
-      const matchesDept =
-        selectedDept === "All" ||
-        (selectedDept === "Enrolled" && isEnrolled) ||
-        course.dept === selectedDept;
       const content = [
         course.title,
         course.provider,
@@ -106,9 +86,9 @@ const CoursesPage = () => {
           });
         }
       }
-      return matchesDept && matchesSearch;
+      return matchesSearch;
     });
-  }, [allCourses, search, selectedDept, progressMap, courseTrack]);
+  }, [allCourses, search]);
 
   const handleEnroll = (course) => {
     if (!user) {
@@ -147,49 +127,6 @@ const CoursesPage = () => {
         </div>
       </div>
 
-
-      {/* Course Track Tabs & Department Dropdown */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setCourseTrack("all")}
-            className={`inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 px-3 text-xs rounded-xl ${
-              courseTrack === "all"
-                ? "bg-hero-gradient text-white border border-transparent shadow-sm"
-                : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
-            }`}
-          >
-            All Courses ({allCourses.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setCourseTrack("nptel")}
-            className={`inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 px-3 text-xs rounded-xl gap-1.5 ${
-              courseTrack === "nptel"
-                ? "bg-hero-gradient text-white border border-transparent shadow-sm"
-                : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
-            }`}
-          >
-            <Youtube className="h-3.5 w-3.5" />
-            NPTEL Video Courses ({nptelCount})
-          </button>
-        </div>
-
-        <select
-          value={selectedDept}
-          onChange={(e) => setSelectedDept(e.target.value)}
-          aria-label="All Departments"
-          className="flex rounded-md border border-input px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 w-full sm:w-64 h-9 text-xs bg-card"
-        >
-          <option value="All">All Departments</option>
-          {BRANCH_PILLS.map((b) => (
-            <option key={b.value} value={b.value}>
-              {b.label}
-            </option>
-          ))}
-        </select>
-      </div>
 
       {/* Course Grid */}
       {isLoading ? (
@@ -377,25 +314,18 @@ const CoursesPage = () => {
         <div className="py-16 text-center rounded-2xl border border-dashed border-border/70 p-8 space-y-3">
           <BookOpen className="h-10 w-10 text-muted-foreground/40 mx-auto" />
           <h3 className="text-base font-semibold text-foreground">
-            {selectedDept === "Enrolled"
-              ? "No enrolled courses yet"
-              : "No matching courses found"}
+            No matching courses found
           </h3>
           <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-            {selectedDept === "Enrolled"
-              ? "Click Enroll Free on any course to start tracking your progress."
-              : "Try adjusting your search or branch filter."}
+            Try adjusting your search.
           </p>
           <div className="pt-2">
             <button
               type="button"
               className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3"
-              onClick={() => {
-                setSearch("");
-                setSelectedDept("All");
-              }}
+              onClick={() => setSearch("")}
             >
-              Show All Courses
+              Clear Search
             </button>
           </div>
         </div>

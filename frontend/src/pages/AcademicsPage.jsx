@@ -3,18 +3,18 @@ import { useSearchParams } from "react-router-dom";
 import { BookOpen, Video } from "lucide-react";
 
 const BrowsePage = lazy(() => import("@/pages/BrowsePage"));
-const TechmentClassPage = lazy(() => import("@/pages/TechmentClassPage"));
+const TeachmintClassPage = lazy(() => import("@/pages/TeachmintClassPage"));
 
 const TABS = [
   { id: "class-notes", label: "Class Notes", icon: BookOpen },
-  { id: "techment-class", label: "Techment Class", icon: Video },
+  { id: "teachmint-class", label: "Teachmint Class", icon: Video },
 ];
 
 const AcademicsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get("tab") || "class-notes";
   const [activeTab, setActiveTab] = useState(
-    TABS.some((t) => t.id === initialTab) ? initialTab : "class-notes"
+    TABS.some((t) => t.id === initialTab) ? initialTab : "class-notes",
   );
 
   useEffect(() => {
@@ -68,7 +68,7 @@ const AcademicsPage = () => {
           </div>
         }
       >
-        {activeTab === "class-notes" ? <BrowsePage /> : <TechmentClassPage />}
+        {activeTab === "class-notes" ? <BrowsePage /> : <TeachmintClassPage />}
       </Suspense>
     </div>
   );

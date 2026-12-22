@@ -530,21 +530,9 @@ const AdminPanelPage = () => {
             <h1 className="font-display text-2xl font-semibold">
               Admin Management Hub
             </h1>
-            <p className="text-sm text-muted-foreground">
-              Manage Academics, Resources, Question Bank, Free Courses, Course
-              Roadmaps, Student Perks, Visual Represent, and Mock Viva
-            </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => handleTabChange("student-search")} className={`inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 rounded-md px-3 gap-1.5 ${
-              activeTab === "student-search"
-                ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
-            }`}>
-            <Search className="h-3.5 w-3.5" />
-            Student Search
-          </button>
           <button type="button" onClick={handleAdminLogout} className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3">
             Logout
           </button>
@@ -659,11 +647,6 @@ const AdminPanelPage = () => {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-lg font-semibold">Academics — Notes</h2>
-                <p className="text-xs text-muted-foreground">
-                  Connected to{" "}
-                  <span className="font-medium text-foreground">Academics</span>{" "}
-                  (`/academics` &amp; `/browse`)
-                </p>
               </div>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setIsAddNoteOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
@@ -691,11 +674,6 @@ const AdminPanelPage = () => {
                 <h2 className="text-lg font-semibold">
                   Resources — Exam Papers
                 </h2>
-                <p className="text-xs text-muted-foreground">
-                  Connected to{" "}
-                  <span className="font-medium text-foreground">Resources</span>{" "}
-                  (`/resources` &amp; `/exam-papers`)
-                </p>
               </div>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setIsAddPaperOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
@@ -717,16 +695,8 @@ const AdminPanelPage = () => {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-lg font-semibold flex items-center gap-2">
-                  <FileSpreadsheet className="h-5 w-5 text-primary" />
                   Question Bank
                 </h2>
-                <p className="text-xs text-muted-foreground">
-                  Connected to{" "}
-                  <span className="font-medium text-foreground">
-                    Resources → Question Bank
-                  </span>{" "}
-                  (`/resources?tab=question-bank`)
-                </p>
               </div>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setIsAddQuestionBankOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
@@ -752,13 +722,6 @@ const AdminPanelPage = () => {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-lg font-semibold">Free Courses</h2>
-                <p className="text-xs text-muted-foreground">
-                  Connected to{" "}
-                  <span className="font-medium text-foreground">
-                    Free Courses
-                  </span>{" "}
-                  (`/courses`).
-                </p>
               </div>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setIsAddCourseOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
@@ -815,13 +778,6 @@ const AdminPanelPage = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold">Course Roadmaps</h2>
-                <p className="text-xs text-muted-foreground">
-                  Connected to{" "}
-                  <span className="font-medium text-foreground">
-                    Course Roadmaps
-                  </span>{" "}
-                  (`/roadmaps`). Generate real-time skills roadmaps via AI.
-                </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" onClick={() => setIsAddRoadmapOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5 text-xs bg-hero-gradient text-white">
@@ -901,9 +857,6 @@ const AdminPanelPage = () => {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-lg font-semibold">College Library Books</h2>
-                <p className="text-xs text-muted-foreground">
-                  Import your Excel catalog (S.No:, Accession number, Title, Author, Department). Shown in Amrita Sai Library Search.
-                </p>
               </div>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setIsImportBooksOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
@@ -979,13 +932,6 @@ const AdminPanelPage = () => {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-lg font-semibold">Student Perks</h2>
-                <p className="text-xs text-muted-foreground">
-                  Connected to{" "}
-                  <span className="font-medium text-foreground">
-                    Student Perks
-                  </span>{" "}
-                  (`/student-perks`)
-                </p>
               </div>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setIsAddPerkOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
@@ -1066,16 +1012,8 @@ const AdminPanelPage = () => {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-lg font-semibold flex items-center gap-2">
-                  <Presentation className="h-5 w-5 text-primary" />
                   Visual Represent
                 </h2>
-                <p className="text-xs text-muted-foreground">
-                  Connected to{" "}
-                  <span className="font-medium text-foreground">
-                    Visual Represent
-                  </span>{" "}
-                  (`/visual-represent`)
-                </p>
               </div>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setIsAddVisualOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
@@ -1139,15 +1077,8 @@ const AdminPanelPage = () => {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold flex items-center gap-2">
-                  <Mic className="h-5 w-5 text-primary" />
                   AI Tools — Mock Viva ({vivaQuestionsList.length}/{vivaMaxCapacity})
                 </h2>
-                <p className="text-xs text-muted-foreground">
-                  Connected to{" "}
-                  <span className="font-medium text-foreground">AI Tools</span>{" "}
-                  (`/ai-tools` &amp; `/mock-viva`). Dump up to {vivaMaxCapacity}{" "}
-                  questions; students receive 5 random questions per viva session.
-                </p>
               </div>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setIsAddVivaOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
@@ -1232,12 +1163,6 @@ const AdminPanelPage = () => {
                 <h2 className="text-lg font-semibold">
                   Student Search & Tracking
                 </h2>
-                <p className="text-xs text-muted-foreground">
-                  Search students across all profile inputs (name, department,
-                  year, bio, skills, GitHub/LinkedIn/portfolio) & directory
-                  records, and view complete performance tracking below their
-                  profile.
-                </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
                 <button type="button" onClick={() => setIsAddUserOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
@@ -1254,7 +1179,7 @@ const AdminPanelPage = () => {
             <div className="flex flex-col md:flex-row gap-3">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <input placeholder="Search by name, roll no, skills, bio, department, GitHub, LinkedIn, email, or courses..." value={studentSearch}onChange={(e) => setStudentSearch(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 pl-9 pr-9 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"/>
+                <input placeholder="Search by name or roll no" value={studentSearch}onChange={(e) => setStudentSearch(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 pl-9 pr-9 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"/>
                 {studentSearch && (
                   <button type="button" onClick={() => setStudentSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label="Clear search">
                     <X className="h-4 w-4" />

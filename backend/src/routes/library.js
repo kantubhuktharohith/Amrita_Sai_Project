@@ -1,5 +1,8 @@
 import { Router } from "express";
+import multer from "multer";
+import * as XLSX from "xlsx";
 import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
+import { getSupabaseAdminClient, supabase } from "../services/supabase.js";
 import {
   getLibraryItemsFromDB,
   addLibraryItemToDB,
@@ -12,6 +15,259 @@ import {
 } from "../utils/errorHandler.js";
 
 const router = Router();
+const excelUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 20 * 1024 * 1024 },
+});
+
+function normalizeHeader(key) {
+  return String(key || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function cleanAccession(val) {
+  return String(val ?? "")
+    .trim()
+    .replace(/^['"]+|['"]+$/g, "")
+    .trim();
+}
+
+function getBooksReadClient() {
+  return getSupabaseAdminClient() || supabase;
+}
+
+function getBooksAdminClient() {
+  const adminClient = getSupabaseAdminClient();
+  if (!adminClient) {
+    throw new Error(
+      "SUPABASE_SERVICE_ROLE_KEY is required for college books write operations.",
+    );
+  }
+  return adminClient;
+}
+
+// GET /api/library/college-books - Search college library catalog (no images)
+router.get("/college-books", async (req, res) => {
+  try {
+    const q = String(req.query.q || "").trim();
+    const department = String(req.query.department || "").trim();
+    const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 500);
+    const offset = Math.max(Number(req.query.offset) || 0, 0);
+
+    const client = getBooksReadClient();
+    let query = client
+      .from("college_books")
+      .select("id, s_no, accession_number, title, author, department", {
+        count: "exact",
+      })
+      .order("s_no", { ascending: true, nullsFirst: false })
+      .order("accession_number", { ascending: true })
+      .range(offset, offset + limit - 1);
+
+    if (department && department !== "all") {
+      query = query.ilike("department", department);
+    }
+
+    if (q) {
+      const safeQ = q.replace(/[%_,()]/g, " ").trim();
+      if (safeQ) {
+        query = query.or(
+          `title.ilike.%${safeQ}%,author.ilike.%${safeQ}%,accession_number.ilike.%${safeQ}%,department.ilike.%${safeQ}%`,
+        );
+      }
+    }
+
+    const { data, error, count } = await query;
+    if (error) throw error;
+
+    // Fetch distinct departments for dropdown filter
+    const { data: deptRows } = await client
+      .from("college_books")
+      .select("department")
+      .not("department", "is", null)
+      .neq("department", "")
+      .limit(5000);
+    const departments = Array.from(
+      new Set((deptRows || []).map((r) => String(r.department).trim()).filter(Boolean)),
+    ).sort((a, b) => a.localeCompare(b));
+
+    res.json({
+      success: true,
+      count: data?.length || 0,
+      total: count ?? data?.length ?? 0,
+      departments,
+      data: data || [],
+    });
+  } catch (error) {
+    return sendGenericError(res, error, {
+      context: "CollegeBooksSearchError",
+      status: 500,
+      req,
+    });
+  }
+});
+
+// POST /api/library/college-books/import - Bulk import Excel/CSV catalog (Admin only)
+router.post(
+  "/college-books/import",
+  requireAuth,
+  requireAdmin,
+  excelUpload.single("file"),
+  async (req, res) => {
+    try {
+      if (!req.file) {
+        return res
+          .status(400)
+          .json({ success: false, error: "Please upload an Excel or CSV file." });
+      }
+
+      const workbook = XLSX.read(req.file.buffer, { type: "buffer" });
+      const firstSheet = workbook.SheetNames[0];
+      if (!firstSheet) {
+        return res
+          .status(400)
+          .json({ success: false, error: "Uploaded file contains no sheets." });
+      }
+
+      const rows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet], {
+        defval: "",
+        raw: false,
+      });
+
+      if (!rows.length) {
+        return res
+          .status(400)
+          .json({ success: false, error: "Uploaded file is empty." });
+      }
+
+      const prepared = [];
+      let skipped = 0;
+
+      for (const rawRow of rows) {
+        const mapped = {};
+        for (const [k, v] of Object.entries(rawRow)) {
+          mapped[normalizeHeader(k)] = v;
+        }
+
+        const rawSno = mapped.sno ?? mapped.srno ?? mapped.slno ?? "";
+        const sNoNum = parseInt(String(rawSno).trim(), 10);
+        const accession = cleanAccession(
+          mapped.accessionnumber ??
+            mapped.accessionno ??
+            mapped.accno ??
+            mapped.accession ??
+            "",
+        );
+        const title = String(
+          mapped.title ?? mapped.booktitle ?? mapped.name ?? "",
+        ).trim();
+        const author = String(
+          mapped.author ?? mapped.authors ?? mapped.writer ?? "",
+        ).trim();
+        const department = String(
+          mapped.department ?? mapped.dept ?? mapped.branch ?? "",
+        ).trim();
+
+        if (!accession || !title) {
+          skipped++;
+          continue;
+        }
+
+        prepared.push({
+          s_no: Number.isFinite(sNoNum) ? sNoNum : null,
+          accession_number: accession,
+          title,
+          author: author || null,
+          department: department || null,
+        });
+      }
+
+      if (!prepared.length) {
+        return res.status(400).json({
+          success: false,
+          error:
+            "No valid rows found. Ensure columns include: S.No:, Accession number, Title, Author, Department.",
+        });
+      }
+
+      // Deduplicate within file by accession_number (last row wins)
+      const dedupedMap = new Map();
+      for (const row of prepared) {
+        dedupedMap.set(row.accession_number, row);
+      }
+      const uniqueRows = Array.from(dedupedMap.values());
+
+      const adminClient = getBooksAdminClient();
+      const CHUNK_SIZE = 500;
+      let importedCount = 0;
+
+      for (let i = 0; i < uniqueRows.length; i += CHUNK_SIZE) {
+        const chunk = uniqueRows.slice(i, i + CHUNK_SIZE);
+        const { error } = await adminClient
+          .from("college_books")
+          .upsert(chunk, { onConflict: "accession_number" });
+        if (error) throw error;
+        importedCount += chunk.length;
+      }
+
+      res.json({
+        success: true,
+        message: `Imported ${importedCount} book(s) successfully.`,
+        importedCount,
+        skippedCount: skipped,
+      });
+    } catch (error) {
+      return sendGenericError(res, error, {
+        context: "CollegeBooksImportError",
+        status: 500,
+        req,
+      });
+    }
+  },
+);
+
+// DELETE /api/library/college-books/:id - Delete single book (Admin only)
+router.delete("/college-books/:id", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const adminClient = getBooksAdminClient();
+    const { error } = await adminClient
+      .from("college_books")
+      .delete()
+      .eq("id", req.params.id);
+    if (error) throw error;
+    res.json({ success: true, message: "Book deleted successfully." });
+  } catch (error) {
+    return sendGenericError(res, error, {
+      context: "CollegeBooksDeleteError",
+      status: 500,
+      req,
+    });
+  }
+});
+
+// DELETE /api/library/college-books - Clear all college books (Admin only)
+router.delete("/college-books", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const adminClient = getBooksAdminClient();
+    const { error, count } = await adminClient
+      .from("college_books")
+      .delete({ count: "exact" })
+      .not("id", "is", null);
+    if (error) throw error;
+    res.json({
+      success: true,
+      message: `Cleared ${count ?? 0} book(s).`,
+      deletedCount: count ?? 0,
+    });
+  } catch (error) {
+    return sendGenericError(res, error, {
+      context: "CollegeBooksClearError",
+      status: 500,
+      req,
+    });
+  }
+});
 
 // GET /api/library/portal-credentials - Authenticated institutional portal credentials
 router.get("/portal-credentials", requireAuth, (_req, res) => {

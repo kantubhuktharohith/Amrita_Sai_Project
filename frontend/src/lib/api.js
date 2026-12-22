@@ -542,6 +542,26 @@ export const api = {
     },
     getPortalCredentials: (options = {}) =>
       request("/library/portal-credentials", options),
+    getCollegeBooks: (params = {}, options = {}) => {
+      const query = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== "") query.append(k, v);
+      });
+      const q = query.toString();
+      return request(`/library/college-books${q ? `?${q}` : ""}`, options);
+    },
+    importCollegeBooks: (file) => {
+      const formData = new FormData();
+      formData.append("file", file);
+      return request("/library/college-books/import", {
+        method: "POST",
+        body: formData,
+      });
+    },
+    deleteCollegeBook: (id) =>
+      request(`/library/college-books/${id}`, { method: "DELETE" }),
+    clearCollegeBooks: () =>
+      request("/library/college-books", { method: "DELETE" }),
     create: (data) =>
       request("/library", { method: "POST", body: JSON.stringify(data) }),
     delete: (id) => request(`/library/${id}`, { method: "DELETE" }),

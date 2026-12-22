@@ -288,9 +288,13 @@ export const LibraryPage = () => {
   const [portalCredentials, setPortalCredentials] = useState({});
   const [activeTab, setActiveTab] = useState("overview"); // "overview" | "ieee" | "portals" | "nptel" | "openlibrary"
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedTopic, setSelectedTopic] = useState("computer_science");
+  const [selectedDept, setSelectedDept] = useState("all");
+  const [departments, setDepartments] = useState([]);
+  const [totalBooks, setTotalBooks] = useState(0);
+  const [page, setPage] = useState(0);
+  const PAGE_SIZE = 100;
   const [books, setBooks] = useState([]);
-  const [isBooksLoading, setIsBooksLoading] = useState(true);
+  const [isBooksLoading, setIsBooksLoading] = useState(false);
   const [savedBookKeys, setSavedBookKeys] = useState(() => {
     try {
       const saved = localStorage.getItem("saved_library_books");
@@ -343,65 +347,64 @@ export const LibraryPage = () => {
     }
   };
 
-  // Fetch real books via backend Google Books API proxy
-  const fetchRealBooks = useCallback(async (queryText) => {
-    if (booksAbortRef.current) {
-      booksAbortRef.current.abort();
-    }
-    const controller = new AbortController();
-    booksAbortRef.current = controller;
+  // Fetch college library books from Supabase via backend API (no images, list view)
+  const fetchRealBooks = useCallback(
+    async (queryText = "", dept = "all", pageIdx = 0) => {
+      if (booksAbortRef.current) {
+        booksAbortRef.current.abort();
+      }
+      const controller = new AbortController();
+      booksAbortRef.current = controller;
 
-    setIsBooksLoading(true);
-    const query = queryText?.trim() || "computer science";
-
-    try {
-      const apiRes = await fetch(
-        `/api/library/books?q=${encodeURIComponent(query)}`,
-        { signal: controller.signal },
-      );
-      if (apiRes.ok) {
-        const apiData = await apiRes.json();
+      setIsBooksLoading(true);
+      try {
+        const res = await api.library.getCollegeBooks(
+          {
+            q: queryText.trim(),
+            department: dept !== "all" ? dept : "",
+            limit: PAGE_SIZE,
+            offset: pageIdx * PAGE_SIZE,
+          },
+          { signal: controller.signal },
+        );
         if (controller.signal.aborted) return;
-        if (apiData?.success && Array.isArray(apiData.data)) {
-          setBooks(apiData.data);
-          return;
+        if (res?.success && Array.isArray(res.data)) {
+          setBooks(res.data);
+          setTotalBooks(res.total ?? res.data.length);
+          if (Array.isArray(res.departments)) {
+            setDepartments(res.departments);
+          }
+        } else {
+          setBooks([]);
+          setTotalBooks(0);
+        }
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+        console.warn("Error fetching college library books:", err);
+        toast.error("Could not load college library books.");
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsBooksLoading(false);
         }
       }
-      if (!controller.signal.aborted) {
-        setBooks([]);
-      }
-    } catch (err) {
-      if (err?.name === "AbortError") return;
-      console.warn("Error fetching real books:", err);
-      toast.error(
-        "Could not load online library books. Check internet connection.",
-      );
-    } finally {
-      if (!controller.signal.aborted) {
-        setIsBooksLoading(false);
-      }
-    }
-  }, []);
+    },
+    [],
+  );
 
-  // Lazy-load default books only when the user opens the Library Search tab
+  // Lazy-load college books when the user opens the Library Search tab or changes filters
   useEffect(() => {
-    if (activeTab === "openlibrary" && !hasLoadedBooksRef.current) {
+    if (activeTab !== "openlibrary") return;
+    const timer = setTimeout(() => {
       hasLoadedBooksRef.current = true;
-      fetchRealBooks("computer science");
-    }
-  }, [activeTab, fetchRealBooks]);
-
-  const handleTopicClick = (topic) => {
-    setSelectedTopic(topic.id);
-    setSearchQuery("");
-    fetchRealBooks(topic.query);
-  };
+      fetchRealBooks(searchQuery, selectedDept, page);
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [activeTab, searchQuery, selectedDept, page, fetchRealBooks]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    if (!searchQuery.trim()) return;
-    setSelectedTopic("custom");
-    fetchRealBooks(searchQuery.trim());
+    setPage(0);
+    fetchRealBooks(searchQuery, selectedDept, 0);
   };
 
   const toggleBookmark = (key, title) => {
@@ -490,10 +493,10 @@ export const LibraryPage = () => {
         </div>
       )}
 
-      {/* TAB 1: Real Books Live from Open Library */}
+      {/* TAB: Amrita Sai College Library Catalog (List View, No Images) */}
       {activeTab === "openlibrary" && (
-        <div className="space-y-6">
-          {/* Real Search Input */}
+        <div className="space-y-4">
+          {/* Search & Department Filter */}
           <form
             onSubmit={handleSearchSubmit}
             className="flex flex-col sm:flex-row gap-3 items-stretch bg-card p-3 rounded-2xl border"
@@ -501,163 +504,122 @@ export const LibraryPage = () => {
             <div className="relative flex-1">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
-                placeholder="Search real books by title"
+                placeholder="Search by Title, Author, Accession number, or Department..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background/60 px-3 py-2 pl-9 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setPage(0);
+                }}
+                className="flex h-10 w-full rounded-md border border-input bg-background/60 px-3 py-2 pl-9 pr-9 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => {
                     setSearchQuery("");
-                    fetchRealBooks("computer science");
+                    setPage(0);
                   }}
+                  aria-label="Clear search"
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>
               )}
             </div>
+
+            <select
+              value={selectedDept}
+              onChange={(e) => {
+                setSelectedDept(e.target.value);
+                setPage(0);
+              }}
+              aria-label="Filter by Department"
+              className="flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-52"
+            >
+              <option value="all">All Departments</option>
+              {departments.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept}
+                </option>
+              ))}
+            </select>
           </form>
 
-          {/* Quick Academic Topics Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-            {ACADEMIC_TOPICS.map((topic) => (
-              <button
-                key={topic.id}
-                type="button"
-                onClick={() => handleTopicClick(topic)}
-                className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium transition-all shrink-0 ${
-                  selectedTopic === topic.id
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "bg-card border text-muted-foreground hover:text-foreground hover:bg-accent"
-                }`}
-              >
-                {topic.label}
-              </button>
-            ))}
+          {/* Count Summary */}
+          <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+            <span>
+              {isBooksLoading
+                ? "Searching catalog..."
+                : `${totalBooks} book${totalBooks === 1 ? "" : "s"} found`}
+            </span>
+            {totalBooks > PAGE_SIZE && (
+              <span>
+                Page {page + 1} of {Math.ceil(totalBooks / PAGE_SIZE)}
+              </span>
+            )}
           </div>
 
-          {/* Books List Grid */}
+          {/* Books Table List (No Images) */}
           {isBooksLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {["book-sk-1", "book-sk-2", "book-sk-3", "book-sk-4", "book-sk-5", "book-sk-6"].map((sk) => (
-                <div
-                  key={sk}
-                  className="p-4 rounded-2xl border bg-card flex gap-4"
-                >
-                  <div className="animate-pulse rounded-lg bg-muted w-20 h-28 shrink-0" />
-                  <div className="space-y-2 flex-1">
-                    <div className="animate-pulse rounded bg-muted h-4 w-3/4" />
-                    <div className="animate-pulse rounded bg-muted h-3 w-1/2" />
-                    <div className="animate-pulse rounded bg-muted h-3 w-full mt-4" />
-                    <div className="animate-pulse rounded-lg bg-muted h-8 w-24 mt-2" />
-                  </div>
-                </div>
-              ))}
+            <div className="overflow-x-auto rounded-2xl border bg-card">
+              <div className="p-6 space-y-3">
+                {["sk-1", "sk-2", "sk-3", "sk-4", "sk-5"].map((sk) => (
+                  <div
+                    key={sk}
+                    className="h-8 w-full animate-pulse rounded bg-muted"
+                  />
+                ))}
+              </div>
             </div>
           ) : books.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {books.map((book) => {
-                const isSaved = savedBookKeys.includes(book.key);
-                return (
-                  <div
-                    key={book.key}
-                    className="group relative flex flex-col justify-between rounded-2xl border bg-card p-5 hover:border-primary/40 hover:shadow-lg transition-all animate-fade-in"
-                  >
-                    <div className="flex gap-4">
-                      {/* Real Book Cover or Fallback */}
-                      <div className="w-20 h-28 shrink-0 rounded-lg overflow-hidden border bg-muted/40 flex items-center justify-center relative shadow-xs">
-                        {book.coverUrl ? (
-                          <img
-                            src={book.coverUrl}
-                            alt={`Book cover for ${book.title}`}
-                            width={80}
-                            height={112}
-                            className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-300"
-                            loading="lazy"
-                            decoding="async"
-                            onError={(e) => {
-                              e.currentTarget.style.display = "none";
-                            }}
-                          />
-                        ) : (
-                          <BookOpen className="h-8 w-8 text-muted-foreground/40" />
-                        )}
-                      </div>
-
-                      {/* Book Details */}
-                      <div className="flex-1 space-y-1">
-                        <div className="flex items-start justify-between gap-1">
-                          <h3 className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
-                            {book.title}
-                          </h3>
-                          <button
-                            type="button"
-                            onClick={() => toggleBookmark(book.key, book.title)}
-                            className={`p-1.5 rounded-lg border shrink-0 transition-colors ${
-                              isSaved
-                                ? "bg-primary text-primary-foreground border-primary"
-                                : "text-muted-foreground hover:text-foreground border-border"
-                            }`}
-                            title={isSaved ? "Saved" : "Save to shelf"}
-                            aria-label={isSaved ? `Remove ${book.title} from shelf` : `Save ${book.title} to shelf`}
-                          >
-                            <Bookmark
-                              className={`h-3.5 w-3.5 ${isSaved ? "fill-current" : ""}`}
-                            />
-                          </button>
-                        </div>
-
-                        <p className="text-xs text-muted-foreground line-clamp-1">
-                          By{" "}
-                          <span className="text-foreground font-medium">
-                            {book.author}
-                          </span>
-                        </p>
-
-                        <div className="flex items-center gap-2 text-[11px] text-muted-foreground pt-1">
-                          <span>Published: {book.firstYear}</span>
-                          <span>•</span>
-                          <span>{book.metaLabel}</span>
-                        </div>
-
-                        {book.subjects && book.subjects.length > 0 && (
-                          <div className="flex flex-wrap gap-1 pt-1.5">
-                            {book.subjects.slice(0, 2).map((s) => (
-                              <span
-                                key={s}
-                                className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground line-clamp-1"
-                              >
-                                {s}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Bottom Link Action */}
-                    <div className="mt-4 pt-3 border-t flex items-center justify-between text-xs">
-                      <span className="text-muted-foreground flex items-center gap-1 text-[11px]">
-                        <Layers className="h-3 w-3" />
-                        <span>Open Library Catalog</span>
-                      </span>
-
-                      <a
-                        href={book.readUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground font-semibold text-xs transition-colors"
-                      >
-                        <span>View / Read</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="overflow-x-auto rounded-2xl border bg-card">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b bg-muted/40">
+                    <th className="h-11 px-4 text-left font-semibold text-muted-foreground w-[72px]">
+                      S.No
+                    </th>
+                    <th className="h-11 px-4 text-left font-semibold text-muted-foreground w-[150px]">
+                      Accession No.
+                    </th>
+                    <th className="h-11 px-4 text-left font-semibold text-muted-foreground">
+                      Title
+                    </th>
+                    <th className="h-11 px-4 text-left font-semibold text-muted-foreground">
+                      Author
+                    </th>
+                    <th className="h-11 px-4 text-left font-semibold text-muted-foreground w-[130px]">
+                      Department
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {books.map((book) => (
+                    <tr
+                      key={book.id}
+                      className="border-b last:border-b-0 hover:bg-muted/40 transition-colors"
+                    >
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {book.s_no ?? "—"}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs text-foreground">
+                        {book.accession_number}
+                      </td>
+                      <td className="px-4 py-3 font-medium text-foreground">
+                        {book.title}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {book.author || "—"}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded bg-muted text-xs font-medium text-foreground">
+                          {book.department || "—"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           ) : (
             <div className="text-center py-16 px-4 border rounded-3xl bg-card/40">
@@ -666,15 +628,43 @@ export const LibraryPage = () => {
                 No books found
               </h3>
               <p className="text-xs text-muted-foreground max-w-sm mx-auto mt-1">
-                Try searching for a different textbook title, author, or
-                keyword.
+                Try searching by a different Title, Author, Accession number, or
+                Department.
               </p>
+              {(searchQuery || selectedDept !== "all") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSelectedDept("all");
+                    setPage(0);
+                  }}
+                  className="inline-flex items-center justify-center rounded-xl text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 mt-4"
+                >
+                  Clear Filters
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Pagination */}
+          {totalBooks > PAGE_SIZE && (
+            <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 type="button"
-                onClick={() => fetchRealBooks("computer science")}
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 mt-4"
+                disabled={page === 0}
+                onClick={() => setPage((p) => Math.max(p - 1, 0))}
+                className="inline-flex items-center justify-center rounded-lg border border-input bg-background hover:bg-accent px-3 h-9 text-xs font-medium disabled:opacity-50"
               >
-                Reset to Computer Science
+                Previous
+              </button>
+              <button
+                type="button"
+                disabled={(page + 1) * PAGE_SIZE >= totalBooks}
+                onClick={() => setPage((p) => p + 1)}
+                className="inline-flex items-center justify-center rounded-lg border border-input bg-background hover:bg-accent px-3 h-9 text-xs font-medium disabled:opacity-50"
+              >
+                Next
               </button>
             </div>
           )}

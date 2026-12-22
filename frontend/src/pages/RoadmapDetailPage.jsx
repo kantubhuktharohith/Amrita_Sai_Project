@@ -46,10 +46,6 @@ const RoadmapDetailPage = () => {
     }
   }, [career]);
 
-  const relatedRoadmaps = allRoadmaps
-    .filter((r) => r.id !== career?.id && (!career?.department || r.department === career?.department))
-    .slice(0, 3);
-
   const handleShare = () => {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(window.location.href);

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { getGenericErrorMessage, getStoredToken, RATE_LIMIT_ERROR, GENERIC_USER_ERROR } from "@/lib/api";
 import {
@@ -18,18 +18,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { extractLinesFromPdf } from "@/lib/resumeParser";
-
-const EXPERIENCE_OPTIONS = [
-  { id: "intern", label: "Intern / Student" },
-  { id: "fresher", label: "Fresher (0–1 yr)" },
-  { id: "junior", label: "Junior (1–3 yrs)" },
-];
-
-const LOCATION_OPTIONS = [
-  { id: "India / Remote", label: "India / Remote" },
-  { id: "India", label: "India" },
-  { id: "Remote Global", label: "Remote Global" },
-];
 
 function buildPortalLinks(query, experienceLevel, locationPref) {
   const q = encodeURIComponent(query);
@@ -89,8 +77,8 @@ const TechJobsPage = () => {
   const [resumeText, setResumeText] = useState("");
   const [fileName, setFileName] = useState("");
   const [imagePayload, setImagePayload] = useState(null);
-  const [experienceLevel, setExperienceLevel] = useState("fresher");
-  const [locationPreference, setLocationPreference] = useState("India / Remote");
+  const experienceLevel = "fresher";
+  const locationPreference = "India / Remote";
 
   const [isMatching, setIsMatching] = useState(false);
   const [isParsingFile, setIsParsingFile] = useState(false);

@@ -20,7 +20,7 @@ const CoursesPage = () => {
       setSearch(urlSearch);
     }
   }, [searchParams]);
-  const [progressMap, setProgressMap] = useState(() =>
+  const [, setProgressMap] = useState(() =>
     getAllCourseProgress(user?.id)
   );
 

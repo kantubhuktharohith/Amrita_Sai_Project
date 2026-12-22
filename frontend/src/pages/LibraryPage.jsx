@@ -5,7 +5,6 @@ import {
   Search,
   ExternalLink,
   Layers,
-  Bookmark,
   X,
   ArrowRight,
   ArrowLeft,
@@ -16,49 +15,6 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { api } from "@/lib/api";
 import collegeLogo from "@/assets/college-logo.webp";
-
-const ACADEMIC_TOPICS = [
-  {
-    id: "computer_science",
-    label: "Computer Science",
-    query: "computer science",
-  },
-  {
-    id: "data_structures",
-    label: "Data Structures",
-    query: "data structures algorithms",
-  },
-  {
-    id: "operating_systems",
-    label: "Operating Systems",
-    query: "operating systems concepts",
-  },
-  {
-    id: "artificial_intelligence",
-    label: "AI & Machine Learning",
-    query: "artificial intelligence machine learning",
-  },
-  {
-    id: "database_systems",
-    label: "Databases & SQL",
-    query: "database system concepts",
-  },
-  {
-    id: "electronics",
-    label: "Electronics & Circuits",
-    query: "electronic devices circuits",
-  },
-  {
-    id: "engineering_math",
-    label: "Engineering Mathematics",
-    query: "higher engineering mathematics",
-  },
-  {
-    id: "mechanical",
-    label: "Mechanical & Thermal",
-    query: "engineering thermodynamics",
-  },
-];
 
 const IeeeIllustration = () => (
   <div className="flex flex-col items-center justify-center gap-1" aria-hidden="true">
@@ -295,14 +251,6 @@ export const LibraryPage = () => {
   const PAGE_SIZE = 100;
   const [books, setBooks] = useState([]);
   const [isBooksLoading, setIsBooksLoading] = useState(false);
-  const [savedBookKeys, setSavedBookKeys] = useState(() => {
-    try {
-      const saved = localStorage.getItem("saved_library_books");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
 
   const [copiedValue, setCopiedValue] = useState(null);
   const booksAbortRef = useRef(null);
@@ -405,26 +353,6 @@ export const LibraryPage = () => {
     e.preventDefault();
     setPage(0);
     fetchRealBooks(searchQuery, selectedDept, 0);
-  };
-
-  const toggleBookmark = (key, title) => {
-    setSavedBookKeys((prev) => {
-      const exists = prev.includes(key);
-      const updated = exists
-        ? prev.filter((item) => item !== key)
-        : [...prev, key];
-      try {
-        localStorage.setItem("saved_library_books", JSON.stringify(updated));
-      } catch {
-        /* ignore storage errors */
-      }
-      if (exists) {
-        toast.info(`Removed "${title}" from your shelf`);
-      } else {
-        toast.success(`Saved "${title}" to your personal shelf`);
-      }
-      return updated;
-    });
   };
 
   return (

@@ -74,11 +74,11 @@ function parseVivaText(raw, department, subject, difficulty) {
   for (const line of lines) {
     // Same-line pattern: Q: <question> [–—-] A: <answer (may wrap to next line)>
     const sameLineMatch = line.match(
-      /^(?:Question\s*\d*|Q\.?\s*\d*|\d+)\s*[.:)\-]\s*(.+?)\s*(?:[–—\-]\s*)?(?:Ans(?:wer)?|Solution|A)\s*[.:)\-]\s*(.*)$/i,
+      /^(?:Question\s*\d*|Q\.?\s*\d*|\d+)\s*[.:)-]\s*(.+?)\s*(?:[–—-]\s*)?(?:Ans(?:wer)?|Solution|A)\s*[.:)-]\s*(.*)$/i,
     );
-    const aMatch = line.match(/^(?:Ans(?:wer)?|Solution|A)\s*[.:)\-]\s*(.+)/i);
-    const tMatch = line.match(/^(?:Examiner\s+)?Tip\s*[.:)\-]\s*(.+)/i);
-    const qMatch = line.match(/^(?:Question\s*\d*|Q\.?\s*\d*|\d+)\s*[.:)\-]\s*(.+)/i);
+    const aMatch = line.match(/^(?:Ans(?:wer)?|Solution|A)\s*[.:)-]\s*(.+)/i);
+    const tMatch = line.match(/^(?:Examiner\s+)?Tip\s*[.:)-]\s*(.+)/i);
+    const qMatch = line.match(/^(?:Question\s*\d*|Q\.?\s*\d*|\d+)\s*[.:)-]\s*(.+)/i);
 
     if (sameLineMatch) {
       if (current && current.question && current.answer) {
@@ -121,7 +121,7 @@ function parseVivaText(raw, department, subject, difficulty) {
   const smartItems = [];
   let active = null;
   for (const line of lines) {
-    const cleaned = line.replace(/^(?:Question\s*\d*|Q\.?\s*\d*|\d+)\s*[.:)\-]\s*/i, "").trim();
+    const cleaned = line.replace(/^(?:Question\s*\d*|Q\.?\s*\d*|\d+)\s*[.:)-]\s*/i, "").trim();
     const looksLikeQuestion =
       cleaned.length > 8 &&
       (cleaned.endsWith("?") ||
@@ -138,7 +138,7 @@ function parseVivaText(raw, department, subject, difficulty) {
         tip: "",
       };
     } else if (active) {
-      const ansText = line.replace(/^(?:Ans(?:wer)?|A|Solution)\s*[.:)\-]\s*/i, "").trim();
+      const ansText = line.replace(/^(?:Ans(?:wer)?|A|Solution)\s*[.:)-]\s*/i, "").trim();
       active.answer = active.answer ? `${active.answer} ${ansText}` : ansText;
     }
   }

@@ -31,13 +31,13 @@ router.get("/portal-credentials", requireAuth, (_req, res) => {
   }
 });
 
-// GET /api/library/books - Search live books via Google Books API (with Open Library fallback)
+// GET /api/library/books - Search live books via Google Books API
 router.get("/books", async (req, res) => {
   try {
     const query = String(req.query.q || "computer science").trim() || "computer science";
     const googleApiKey = process.env.GOOGLE_BOOKS_API_KEY;
 
-    let result = null;
+    let result = { source: "none", books: [] };
     if (googleApiKey) {
       const gbRes = await fetch(
         `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=18&printType=books&key=${encodeURIComponent(googleApiKey)}`,
@@ -74,33 +74,6 @@ router.get("/books", async (req, res) => {
           result = { source: "google_books", books };
         }
       }
-    }
-
-    if (!result) {
-      const olRes = await fetch(
-        `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=18&mode=everything`,
-      );
-      if (!olRes.ok) {
-        throw new Error("Failed to fetch from Open Library");
-      }
-      const olData = await olRes.json();
-      const books = Array.isArray(olData?.docs)
-        ? olData.docs.map((doc) => ({
-            key: doc.key,
-            title: doc.title,
-            author: doc.author_name
-              ? doc.author_name.slice(0, 3).join(", ")
-              : "Various Authors",
-            firstYear: doc.first_publish_year || "N/A",
-            metaLabel: `${doc.edition_count || 1} editions`,
-            coverUrl: doc.cover_i
-              ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`
-              : "",
-            subjects: doc.subject ? doc.subject.slice(0, 3) : [],
-            readUrl: `https://openlibrary.org${doc.key}`,
-          }))
-        : [];
-      result = { source: "open_library", books };
     }
 
     res.json({

@@ -9,15 +9,17 @@ const fileIcons = {
   doc: File,
 };
 
-const ExamPaperCard = ({ paper }) => {
+const ExamPaperCard = ({ paper, isQuestionBank = false }) => {
   const Icon = fileIcons[paper.file_type] || FileText;
-  const examLabel =
-    EXAM_TYPES.find((t) => t.value === paper.exam_type)?.label ||
-    paper.exam_type;
+  const examLabel = isQuestionBank
+    ? "Question Bank"
+    : EXAM_TYPES.find((t) => t.value === paper.exam_type)?.label ||
+      paper.exam_type ||
+      "Question Bank";
 
   return (
     <Link
-      to={`/exam-paper/${paper.id}`}
+      to={`/exam-paper/${paper.id}${isQuestionBank ? "?type=question-bank" : ""}`}
       className="group block rounded-lg border bg-card p-4 shadow-card transition-all duration-200 hover:shadow-card-hover hover:-translate-y-0.5"
     >
       <div className="mb-3 flex items-start justify-between">

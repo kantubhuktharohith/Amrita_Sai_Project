@@ -343,7 +343,7 @@ export const LibraryPage = () => {
     }
   };
 
-  // Fetch real books via backend Google Books API proxy (with Open Library fallback)
+  // Fetch real books via backend Google Books API proxy
   const fetchRealBooks = useCallback(async (queryText) => {
     if (booksAbortRef.current) {
       booksAbortRef.current.abort();
@@ -367,30 +367,8 @@ export const LibraryPage = () => {
           return;
         }
       }
-
-      const res = await fetch(
-        `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=18&mode=everything`,
-        { signal: controller.signal },
-      );
-      if (!res.ok) throw new Error("Failed to fetch from Open Library");
-      const data = await res.json();
-      if (controller.signal.aborted) return;
-      if (data && Array.isArray(data.docs)) {
-        const formatted = data.docs.map((doc) => ({
-          key: doc.key,
-          title: doc.title,
-          author: doc.author_name
-            ? doc.author_name.slice(0, 3).join(", ")
-            : "Various Authors",
-          firstYear: doc.first_publish_year || "N/A",
-          metaLabel: `${doc.edition_count || 1} editions`,
-          coverUrl: doc.cover_i
-            ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`
-            : "",
-          subjects: doc.subject ? doc.subject.slice(0, 3) : [],
-          readUrl: `https://openlibrary.org${doc.key}`,
-        }));
-        setBooks(formatted);
+      if (!controller.signal.aborted) {
+        setBooks([]);
       }
     } catch (err) {
       if (err?.name === "AbortError") return;

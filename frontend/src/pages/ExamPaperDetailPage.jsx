@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Download, Loader2, Calendar, Flag } from "lucide-react";
 import { api } from "@/lib/api";
@@ -11,14 +11,33 @@ import { useAuth } from "@/contexts/AuthContext";
 
 const ExamPaperDetailPage = () => {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [isFullscreen, setIsFullscreen] = useState(false);
   const readerRef = useRef(null);
+  const isQuestionBankHint = searchParams.get("type") === "question-bank";
 
   const { data: paper, isLoading } = useQuery({
-    queryKey: ["exam-paper", id],
-    queryFn: ({ signal }) => fetchExamPaperById(id, { signal }),
+    queryKey: [isQuestionBankHint ? "question-bank" : "exam-paper", id],
+    queryFn: async ({ signal }) => {
+      if (isQuestionBankHint) {
+        try {
+          const res = await api.questionBanks.get(id, { signal });
+          return res?.data ? { ...res.data, _isQuestionBank: true } : null;
+        } catch {
+          return null;
+        }
+      }
+      const examPaper = await fetchExamPaperById(id, { signal });
+      if (examPaper) return examPaper;
+      try {
+        const res = await api.questionBanks.get(id, { signal });
+        return res?.data ? { ...res.data, _isQuestionBank: true } : null;
+      } catch {
+        return null;
+      }
+    },
     enabled: !!id,
   });
 
@@ -33,22 +52,26 @@ const ExamPaperDetailPage = () => {
   if (!paper) {
     return (
       <div className="container py-16 text-center">
-        <p className="text-muted-foreground mb-4">Exam paper not found.</p>
-        <Link to="/exam-papers">
+        <p className="text-muted-foreground mb-4">
+          {isQuestionBankHint ? "Question bank not found." : "Exam paper not found."}
+        </p>
+        <Link to={isQuestionBankHint ? "/resources?tab=question-bank" : "/exam-papers"}>
           <button
             type="button"
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
           >
-            Back to Exam Papers
+            {isQuestionBankHint ? "Back to Question Banks" : "Back to Exam Papers"}
           </button>
         </Link>
       </div>
     );
   }
 
-  const examLabel =
-    EXAM_TYPES.find((t) => t.value === paper.exam_type)?.label ||
-    paper.exam_type;
+  const examLabel = paper._isQuestionBank
+    ? "Question Bank"
+    : EXAM_TYPES.find((t) => t.value === paper.exam_type)?.label ||
+      paper.exam_type ||
+      "Question Bank";
 
   const handleDownload = async () => {
     if (!user) {
@@ -70,7 +93,10 @@ const ExamPaperDetailPage = () => {
       a.click();
       document.body.removeChild(a);
       window.URL.revokeObjectURL(blobUrl);
-      await api.examPapers.download(paper.id).catch(() => {});
+      await (paper._isQuestionBank
+        ? api.questionBanks.download(paper.id)
+        : api.examPapers.download(paper.id)
+      ).catch(() => {});
       toast.success("Downloaded successfully!");
     } catch (err) {
       console.error("Download error:", err);

@@ -9,7 +9,6 @@ import {
 } from "@/lib/noteQueries";
 import { coursesStore } from "@/lib/coursesStore";
 import { roadmapsStore } from "@/lib/roadmapsStore";
-import { libraryStore } from "@/lib/libraryStore";
 import { studentPerksStore } from "@/lib/studentPerksStore";
 import { ContentTable } from "@/components/admin/ContentTable";
 import { AddNoteDialog } from "@/components/admin/AddNoteDialog";
@@ -17,7 +16,6 @@ import { AddExamPaperDialog } from "@/components/admin/AddExamPaperDialog";
 import { AddQuestionBankDialog } from "@/components/admin/AddQuestionBankDialog";
 import { AddCourseDialog } from "@/components/admin/AddCourseDialog";
 import { AddRoadmapDialog } from "@/components/admin/AddRoadmapDialog";
-import { AddLibraryDialog } from "@/components/admin/AddLibraryDialog";
 import { AddStudentPerkDialog } from "@/components/admin/AddStudentPerkDialog";
 import { ImportStudentsDialog } from "@/components/admin/ImportStudentsDialog";
 import { AddUserDialog } from "@/components/admin/AddUserDialog";
@@ -35,7 +33,6 @@ import {
   Plus,
   BookOpen,
   Compass,
-  Library,
   ExternalLink,
   RefreshCw,
   Search,
@@ -76,7 +73,6 @@ const AdminPanelPage = () => {
   const [isAddQuestionBankOpen, setIsAddQuestionBankOpen] = useState(false);
   const [isAddCourseOpen, setIsAddCourseOpen] = useState(false);
   const [isAddRoadmapOpen, setIsAddRoadmapOpen] = useState(false);
-  const [isAddLibraryOpen, setIsAddLibraryOpen] = useState(false);
   const [isAddPerkOpen, setIsAddPerkOpen] = useState(false);
   const [isImportStudentsOpen, setIsImportStudentsOpen] = useState(false);
   const [isAddUserOpen, setIsAddUserOpen] = useState(false);
@@ -89,15 +85,12 @@ const AdminPanelPage = () => {
   const [studentSourceFilter, setStudentSourceFilter] = useState("all");
   const [refreshingRoadmapId, setRefreshingRoadmapId] = useState(null);
 
-  // Database lists for courses, roadmaps & library
+  // Database lists for courses & roadmaps
   const [coursesList, setCoursesList] = useState(() =>
     coursesStore.getCourses(),
   );
   const [roadmapsList, setRoadmapsList] = useState(() =>
     roadmapsStore.getRoadmaps(),
-  );
-  const [libraryList, setLibraryList] = useState(() =>
-    libraryStore.getLibraryItems(),
   );
   const [perksList, setPerksList] = useState(() =>
     studentPerksStore.getStudentPerks(),
@@ -109,7 +102,6 @@ const AdminPanelPage = () => {
     if (isAuthenticated) {
       coursesStore.fetchCourses().then(setCoursesList);
       roadmapsStore.fetchRoadmaps().then(setRoadmapsList);
-      libraryStore.fetchLibraryItems().then(setLibraryList);
       studentPerksStore.fetchStudentPerks().then(setPerksList);
     }
   }, [isAuthenticated]);
@@ -448,19 +440,6 @@ const AdminPanelPage = () => {
     }
   };
 
-  const handleDeleteLibraryItem = async (itemId) => {
-    try {
-      await libraryStore.deleteLibraryItem(itemId);
-      setLibraryList((prev) => prev.filter((item) => item.id !== itemId));
-      const updated = await libraryStore.fetchLibraryItems();
-      setLibraryList(updated);
-      queryClient.invalidateQueries({ queryKey: ["database-library-items"] });
-      toast.success("Library item deleted successfully.");
-    } catch (err) {
-      toast.error(getGenericErrorMessage(err));
-    }
-  };
-
   const handleDeleteStudentPerk = async (perkId) => {
     try {
       await studentPerksStore.deleteStudentPerk(perkId);
@@ -607,8 +586,7 @@ const AdminPanelPage = () => {
             </h1>
             <p className="text-sm text-muted-foreground">
               Manage Academics, Resources, Question Bank, Free Courses, Course
-              Roadmaps, Technical Bodies, Student Perks, Visual Represent, and
-              Mock Viva
+              Roadmaps, Student Perks, Visual Represent, and Mock Viva
             </p>
           </div>
         </div>
@@ -687,18 +665,6 @@ const AdminPanelPage = () => {
         </button>
         <button
           type="button"
-          onClick={() => handleTabChange("library")}
-          className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
-            activeTab === "library" ? "border-primary ring-1 ring-primary/30" : ""
-          }`}
-        >
-          <div className="flex items-center gap-2 text-muted-foreground text-sm">
-            <Library className="h-4 w-4 text-indigo-500" /> Technical Bodies
-          </div>
-          <p className="mt-1 text-2xl font-bold">{libraryList.length}</p>
-        </button>
-        <button
-          type="button"
           onClick={() => handleTabChange("student-perks")}
           className={`rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary/50 ${
             activeTab === "student-perks"
@@ -730,10 +696,6 @@ const AdminPanelPage = () => {
             {
               value: "roadmaps",
               label: `Course Roadmaps (${roadmapsList.length})`,
-            },
-            {
-              value: "library",
-              label: `Technical Bodies (${libraryList.length})`,
             },
             {
               value: "student-perks",
@@ -1095,126 +1057,6 @@ const AdminPanelPage = () => {
                       </td>
                     </tr>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* Technical Bodies Tab */}
-        {activeTab === "library" && (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-lg font-semibold">Technical Bodies</h2>
-                <p className="text-xs text-muted-foreground">
-                  Connected to{" "}
-                  <span className="font-medium text-foreground">
-                    Technical Bodies
-                  </span>{" "}
-                  (`/technical-bodies`)
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddLibraryOpen(true)}
-                  className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-                >
-                  <Plus className="h-4 w-4" /> Add Resource
-                </button>
-              </div>
-            </div>
-            <div className="overflow-x-auto rounded-lg border">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b transition-colors hover:bg-muted/50">
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
-                      Title
-                    </th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
-                      Author / Org
-                    </th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
-                      Type
-                    </th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
-                      Department
-                    </th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
-                      Category / Badge
-                    </th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
-                      URL
-                    </th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground w-[80px]">
-                      Action
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {libraryList.length === 0 ? (
-                    <tr className="border-b transition-colors hover:bg-muted/50">
-                      <td
-                        colSpan={7}
-                        className="p-4 align-middle text-center py-8 text-muted-foreground"
-                      >
-                        No library resources in database yet.
-                      </td>
-                    </tr>
-                  ) : (
-                    libraryList.map((item) => (
-                      <tr
-                        key={item.id}
-                        className="border-b transition-colors hover:bg-muted/50"
-                      >
-                        <td className="p-4 align-middle font-medium max-w-[220px] truncate">
-                          {item.title}
-                        </td>
-                        <td className="p-4 align-middle text-sm max-w-[160px] truncate">
-                          {item.author || "—"}
-                        </td>
-                        <td className="p-4 align-middle">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-muted">
-                            {item.resource_type || item.resourceType || "book"}
-                          </span>
-                        </td>
-                        <td className="p-4 align-middle text-sm max-w-[160px] truncate">
-                          {item.department || "All Departments"}
-                        </td>
-                        <td className="p-4 align-middle text-sm">
-                          {item.badge || item.category || "—"}
-                        </td>
-                        <td className="p-4 align-middle text-xs text-primary max-w-[150px] truncate">
-                          <a
-                            href={item.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hover:underline"
-                          >
-                            {item.url}
-                          </a>
-                        </td>
-                        <td className="p-4 align-middle">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setDeleteConfirm({
-                                title: "Delete Library Resource?",
-                                description: `This will remove "${item.title}" from the database library catalog.`,
-                                destructive: true,
-                                onConfirm: () =>
-                                  handleDeleteLibraryItem(item.id),
-                              })
-                            }
-                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-10 w-10 text-destructive hover:bg-destructive/10"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
                 </tbody>
               </table>
             </div>
@@ -1959,19 +1801,6 @@ const AdminPanelPage = () => {
           const updated = await roadmapsStore.fetchRoadmaps();
           setRoadmapsList(updated);
           queryClient.invalidateQueries({ queryKey: ["database-roadmaps"] });
-        }}
-      />
-
-      {/* ================= MODAL: ADD LIBRARY ================= */}
-      <AddLibraryDialog
-        open={isAddLibraryOpen}
-        onOpenChange={setIsAddLibraryOpen}
-        onSuccess={async () => {
-          const updated = await libraryStore.fetchLibraryItems();
-          setLibraryList(updated);
-          queryClient.invalidateQueries({
-            queryKey: ["database-library-items"],
-          });
         }}
       />
 

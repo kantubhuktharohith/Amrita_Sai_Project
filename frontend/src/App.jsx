@@ -207,12 +207,11 @@ const RouteMetadataUpdater = () => {
       ROUTE_META.find((r) => r.path === pathname) ||
       ROUTE_META.find((r) => r.path !== "/" && pathname.startsWith(r.path));
 
-    const title = match?.title || "Amrita Sai Interactive — CampusOrbit";
     const desc =
       match?.desc ||
       "A collaborative academic notes, exam papers, digital library, and career guidance platform for Amrita Sai Institute of Science and Technology students.";
 
-    document.title = title;
+    document.title = "Amrita Sai Interactive — CampusOrbit";
 
     const descMeta = document.querySelector('meta[name="description"]');
     if (descMeta) descMeta.setAttribute("content", desc);

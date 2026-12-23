@@ -39,6 +39,28 @@ const RoadmapDetailPage = lazy(() => import("./pages/RoadmapDetailPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const TechNewsPage = lazy(() => import("./pages/TechNewsPage"));
 const AdminPanelPage = lazy(() => import("./pages/AdminPanelPage"));
+const AdminNotesPage = lazy(() => import("./pages/admin/AdminNotesPage"));
+const AdminExamPapersPage = lazy(
+  () => import("./pages/admin/AdminExamPapersPage"),
+);
+const AdminQuestionBankPage = lazy(
+  () => import("./pages/admin/AdminQuestionBankPage"),
+);
+const AdminCoursesPage = lazy(() => import("./pages/admin/AdminCoursesPage"));
+const AdminRoadmapsPage = lazy(() => import("./pages/admin/AdminRoadmapsPage"));
+const AdminCollegeBooksPage = lazy(
+  () => import("./pages/admin/AdminCollegeBooksPage"),
+);
+const AdminStudentPerksPage = lazy(
+  () => import("./pages/admin/AdminStudentPerksPage"),
+);
+const AdminVisualRepresentPage = lazy(
+  () => import("./pages/admin/AdminVisualRepresentPage"),
+);
+const AdminMockVivaPage = lazy(() => import("./pages/admin/AdminMockVivaPage"));
+const AdminStudentSearchPage = lazy(
+  () => import("./pages/admin/AdminStudentSearchPage"),
+);
 const AdminStudentDetailPage = lazy(
   () => import("./pages/AdminStudentDetailPage"),
 );
@@ -244,6 +266,16 @@ const KNOWN_ROUTES = [
   "/signup",
   "/auth/callback",
   { path: "/admin", caseSensitive: true },
+  { path: "/admin/notes", caseSensitive: true },
+  { path: "/admin/papers", caseSensitive: true },
+  { path: "/admin/question-bank", caseSensitive: true },
+  { path: "/admin/courses", caseSensitive: true },
+  { path: "/admin/roadmaps", caseSensitive: true },
+  { path: "/admin/college-books", caseSensitive: true },
+  { path: "/admin/student-perks", caseSensitive: true },
+  { path: "/admin/visual-represent", caseSensitive: true },
+  { path: "/admin/mock-viva", caseSensitive: true },
+  { path: "/admin/student-search", caseSensitive: true },
   { path: "/admin/students/:studentId", caseSensitive: true },
   "/academics",
   "/resources",
@@ -376,7 +408,34 @@ const AppContent = () => {
                     path="/admin"
                     caseSensitive
                     element={<AdminPanelPage />}
-                  />
+                  >
+                    <Route index element={<AdminNotesPage />} />
+                    <Route path="notes" element={<AdminNotesPage />} />
+                    <Route path="papers" element={<AdminExamPapersPage />} />
+                    <Route
+                      path="question-bank"
+                      element={<AdminQuestionBankPage />}
+                    />
+                    <Route path="courses" element={<AdminCoursesPage />} />
+                    <Route path="roadmaps" element={<AdminRoadmapsPage />} />
+                    <Route
+                      path="college-books"
+                      element={<AdminCollegeBooksPage />}
+                    />
+                    <Route
+                      path="student-perks"
+                      element={<AdminStudentPerksPage />}
+                    />
+                    <Route
+                      path="visual-represent"
+                      element={<AdminVisualRepresentPage />}
+                    />
+                    <Route path="mock-viva" element={<AdminMockVivaPage />} />
+                    <Route
+                      path="student-search"
+                      element={<AdminStudentSearchPage />}
+                    />
+                  </Route>
 
                   <Route element={<RequireAuth />}>
                     <Route path="/" element={<HomePage />} />

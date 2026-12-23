@@ -36,7 +36,7 @@ const AdminStudentDetailPage = () => {
   );
 
   const handleBack = () => {
-    navigate("/admin?tab=student-search");
+    navigate("/admin/student-search");
   };
 
   if (!isAuthenticated) {

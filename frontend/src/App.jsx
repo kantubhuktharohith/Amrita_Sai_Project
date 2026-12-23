@@ -17,6 +17,7 @@ import Sidebar from "@/components/Sidebar";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { Toaster } from "sonner";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 import HomePage from "./pages/HomePage";
 const BrowsePage = lazy(() => import("./pages/BrowsePage"));
 const BrowseExamPapersPage = lazy(() => import("./pages/BrowseExamPapersPage"));
@@ -547,6 +548,7 @@ const App = () => (
             <RouteMetadataUpdater />
             <AppContent />
           </BrowserRouter>
+          <SpeedInsights />
         </AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>

@@ -153,7 +153,7 @@ const GUIDED_LABS = [
     id: "programming",
     tag: "CODE & CLOUD",
     title: "Programming",
-    desc: "Practice full-stack development, C/C++, Java, Python, Git workflows, and cloud sandboxes.",
+    desc: "Practice full-stack development, C/C++, Java, Python",
     labUrl: "",
     Illustration: ProgrammingIllustration,
     tileClass:

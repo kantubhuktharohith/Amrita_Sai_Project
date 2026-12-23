@@ -47,7 +47,7 @@ const UserAccountMenu = ({ user, isAdmin, signOut }) => {
         aria-expanded={open}
         aria-haspopup="menu"
       >
-        {getUserInitial()}
+        <span aria-hidden="true">{getUserInitial()}</span>
       </button>
 
       {open && (

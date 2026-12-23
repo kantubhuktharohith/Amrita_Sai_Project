@@ -315,8 +315,8 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
       <div
         className={`fixed inset-0 z-50 flex md:hidden transition-opacity duration-200 ${
           mobileOpen
-            ? "pointer-events-auto opacity-100"
-            : "pointer-events-none opacity-0"
+            ? "pointer-events-auto opacity-100 visible"
+            : "pointer-events-none opacity-0 invisible"
         }`}
         aria-hidden={!mobileOpen}
       >

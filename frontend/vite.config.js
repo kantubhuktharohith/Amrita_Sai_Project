@@ -46,7 +46,7 @@ export default defineConfig(() => ({
           /^\/robots\.txt/,
         ],
         globPatterns: ["**/*.{js,mjs,css,html,ico,png,svg,webp,avif,woff2}"],
-        globIgnores: ["**/pdf-*.js"],
+        globIgnores: ["**/pdf-*.js", "**/pdf.worker*.mjs"],
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,

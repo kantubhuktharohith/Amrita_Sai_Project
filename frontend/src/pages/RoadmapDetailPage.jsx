@@ -145,7 +145,7 @@ const RoadmapDetailPage = () => {
                 href={validImageUrl}
                 download={career.file_name || `${career.title}-roadmap`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 px-3"
               >
                 <Download className="h-3.5 w-3.5" />

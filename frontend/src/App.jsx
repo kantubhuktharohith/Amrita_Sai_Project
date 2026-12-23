@@ -385,7 +385,7 @@ const AppContent = () => {
               <Suspense
                 fallback={
                   <div
-                    className="flex min-h-[50vh] items-center justify-center"
+                    className="flex min-h-[80vh] items-center justify-center"
                     role="status"
                     aria-label="Loading page"
                   >

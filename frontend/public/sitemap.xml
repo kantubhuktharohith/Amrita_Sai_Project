@@ -21,7 +21,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://amritasaiinteractive.vercel.app/library</loc>
+    <loc>https://amritasaiinteractive.vercel.app/technical-bodies</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -36,7 +36,7 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://amritasaiinteractive.vercel.app/tech-news</loc>
+    <loc>https://amritasaiinteractive.vercel.app/live-news</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>

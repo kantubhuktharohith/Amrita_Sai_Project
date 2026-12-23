@@ -57,14 +57,23 @@
 }
 
 @layer base {
+  @font-face {
+    font-family: "Outfit Fallback";
+    src: local("Arial"), local("Helvetica Neue"), local("Roboto");
+    ascent-override: 100%;
+    descent-override: 26%;
+    line-gap-override: 0%;
+    size-adjust: 100%;
+  }
+
   * {
     @apply border-border;
-    font-family: 'Outfit', sans-serif;
+    font-family: "Outfit", "Outfit Fallback", sans-serif;
   }
 
   html,
   body {
-    font-family: 'Outfit', sans-serif;
+    font-family: "Outfit", "Outfit Fallback", sans-serif;
     @apply bg-background text-foreground antialiased;
   }
 
@@ -82,7 +91,7 @@
   h4,
   h5,
   h6 {
-    font-family: 'Outfit', sans-serif;
+    font-family: "Outfit", "Outfit Fallback", sans-serif;
     font-weight: 600;
   }
 }

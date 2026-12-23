@@ -1,5 +1,10 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { api, getStoredSession, setStoredSession } from "@/lib/api";
+import {
+  api,
+  getStoredSession,
+  getStoredToken,
+  setStoredSession,
+} from "@/lib/api";
 
 const AuthContext = createContext({
   session: null,
@@ -14,7 +19,9 @@ export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(() => getStoredSession());
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() =>
+    Boolean(getStoredSession() || getStoredToken()),
+  );
 
   const refreshSession = async () => {
     try {
@@ -29,7 +36,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   useEffect(() => {
-    refreshSession();
+    if (getStoredSession() || getStoredToken()) {
+      refreshSession();
+    }
   }, []);
 
   const signOut = async () => {

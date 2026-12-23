@@ -19,6 +19,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import { Toaster } from "sonner";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import HomePage from "./pages/HomePage";
+import LoginPage from "./pages/LoginPage";
 const BrowsePage = lazy(() => import("./pages/BrowsePage"));
 const BrowseExamPapersPage = lazy(() => import("./pages/BrowseExamPapersPage"));
 const UploadPage = lazy(() => import("./pages/UploadPage"));
@@ -37,7 +38,6 @@ const MockInterviewSessionPage = lazy(
 const MockVivaPage = lazy(() => import("./pages/MockVivaPage"));
 const ResumeBuilderPage = lazy(() => import("./pages/ResumeBuilderPage"));
 const RoadmapDetailPage = lazy(() => import("./pages/RoadmapDetailPage"));
-const LoginPage = lazy(() => import("./pages/LoginPage"));
 const TechNewsPage = lazy(() => import("./pages/TechNewsPage"));
 const AdminPanelPage = lazy(() => import("./pages/AdminPanelPage"));
 const AdminNotesPage = lazy(() => import("./pages/admin/AdminNotesPage"));
@@ -314,6 +314,7 @@ const KNOWN_ROUTES = [
 
 const AppContent = () => {
   const location = useLocation();
+  const { user, loading: authLoading } = useAuth();
   const isKnownRoute = KNOWN_ROUTES.some((route) =>
     matchPath(route, location.pathname),
   );
@@ -327,6 +328,7 @@ const AppContent = () => {
     !isKnownRoute ||
     isAdminRoute ||
     isAuthRoute ||
+    (!authLoading && !user) ||
     location.pathname.startsWith("/view/") ||
     location.pathname.startsWith("/watch/");
   const { isAdmin, isLoading: adminLoading } = useIsAdmin();

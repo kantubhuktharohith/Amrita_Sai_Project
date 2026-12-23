@@ -4,12 +4,17 @@ import {
   BookOpen,
   Search,
   ExternalLink,
-  Layers,
   X,
   ArrowRight,
   ArrowLeft,
   Copy,
   Check,
+  Cpu,
+  Network,
+  Newspaper,
+  Library,
+  GraduationCap,
+  PlayCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -17,105 +22,56 @@ import { api } from "@/lib/api";
 import collegeLogo from "@/assets/college-logo.webp";
 
 const IeeeIllustration = () => (
-  <div className="flex flex-col items-center justify-center gap-1" aria-hidden="true">
-    <svg viewBox="0 0 40 40" fill="none" className="h-11 w-11">
-      <path
-        d="M20 4L35 20L20 36L5 20L20 4Z"
-        fill="#00629B"
-      />
-      <path
-        d="M20 9.5V30.5M14 17.5C14 14.5 16.7 13 20 13C23.3 13 26 14.5 26 17.5C26 20.5 23.3 22 20 22C16.7 22 14 23.5 14 26.5"
-        stroke="#FFFFFF"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M15 20H25"
-        stroke="#FFFFFF"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-    <span className="text-[11px] font-extrabold tracking-wider text-[#00629B] dark:text-sky-400">
-      IEEE
-    </span>
+  <div
+    className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+    aria-hidden="true"
+  >
+    <Cpu className="h-6 w-6" />
   </div>
 );
 
 const DelnetIllustration = () => (
-  <div className="flex flex-col items-center justify-center gap-1" aria-hidden="true">
-    <svg viewBox="0 0 44 44" fill="none" className="h-11 w-11">
-      <circle cx="22" cy="22" r="10" stroke="#1E3A5F" strokeWidth="1.8" />
-      <ellipse cx="22" cy="22" rx="5" ry="10" stroke="#1E3A5F" strokeWidth="1.4" />
-      <path d="M12 22h20" stroke="#1E3A5F" strokeWidth="1.4" />
-      <circle cx="22" cy="6" r="2.2" fill="#0284C7" />
-      <circle cx="36" cy="14" r="2.2" fill="#0284C7" />
-      <circle cx="36" cy="30" r="2.2" fill="#0284C7" />
-      <circle cx="22" cy="38" r="2.2" fill="#0284C7" />
-      <circle cx="8" cy="30" r="2.2" fill="#0284C7" />
-      <circle cx="8" cy="14" r="2.2" fill="#0284C7" />
-      <path d="M22 8v4M34 15l-3.5 2M34 29l-3.5-2M22 36v-4M10 29l3.5-2M10 15l3.5 2" stroke="#0284C7" strokeWidth="1.4" />
-    </svg>
-    <span className="text-[10px] font-extrabold tracking-wider text-[#1E3A5F] dark:text-sky-400">
-      DELNET
-    </span>
+  <div
+    className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
+    aria-hidden="true"
+  >
+    <Network className="h-6 w-6" />
   </div>
 );
 
 const MagzterIllustration = () => (
-  <div className="flex flex-col items-center justify-center gap-1" aria-hidden="true">
-    <svg viewBox="0 0 48 40" fill="none" className="h-10 w-12">
-      <path
-        d="M6 32L12 8h7l5 13 5-13h7l6 24h-7l-3.5-14-5.5 14h-4l-5.5-14L13 32H6Z"
-        fill="#E11D48"
-      />
-    </svg>
-    <span className="text-[10px] font-extrabold tracking-wider text-[#BE123C] dark:text-rose-400">
-      MAGZTER
-    </span>
+  <div
+    className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+    aria-hidden="true"
+  >
+    <Newspaper className="h-6 w-6" />
   </div>
 );
 
 const NdlIllustration = () => (
-  <div className="flex flex-col items-center justify-center gap-1" aria-hidden="true">
-    <svg viewBox="0 0 44 44" fill="none" className="h-11 w-11">
-      <circle cx="22" cy="22" r="16" stroke="#0F766E" strokeWidth="2" fill="#CCFBF1" fillOpacity="0.5" />
-      <path d="M13 24c3-2 6-2 9 0 3-2 6-2 9 0v7c-3-2-6-2-9 0-3-2-6-2-9 0v-7Z" fill="#0F766E" />
-      <circle cx="22" cy="14" r="3" fill="#0D9488" />
-    </svg>
-    <span className="text-[10px] font-extrabold tracking-wider text-[#0F766E] dark:text-teal-400">
-      NDL INDIA
-    </span>
+  <div
+    className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300"
+    aria-hidden="true"
+  >
+    <Library className="h-6 w-6" />
   </div>
 );
 
 const InflibnetIllustration = () => (
-  <div className="flex flex-col items-center justify-center gap-1" aria-hidden="true">
-    <svg viewBox="0 0 44 44" fill="none" className="h-11 w-11">
-      <circle cx="22" cy="13" r="7" stroke="#3730A3" strokeWidth="2" fill="#E0E7FF" />
-      <ellipse cx="22" cy="13" rx="3.5" ry="7" stroke="#3730A3" strokeWidth="1.4" />
-      <path d="M15 13h14" stroke="#3730A3" strokeWidth="1.4" />
-      <rect x="17" y="21" width="10" height="14" rx="1.5" fill="#4338CA" />
-      <path d="M14 35h16" stroke="#312E81" strokeWidth="2.4" strokeLinecap="round" />
-    </svg>
-    <span className="text-[9.5px] font-extrabold tracking-wider text-[#3730A3] dark:text-indigo-400">
-      INFLIBNET
-    </span>
+  <div
+    className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300"
+    aria-hidden="true"
+  >
+    <GraduationCap className="h-6 w-6" />
   </div>
 );
 
 const NptelIllustration = () => (
-  <div className="flex flex-col items-center justify-center gap-1" aria-hidden="true">
-    <svg viewBox="0 0 44 44" fill="none" className="h-11 w-11">
-      <circle cx="22" cy="22" r="16" stroke="#D97706" strokeWidth="2.5" strokeDasharray="3 2" />
-      <ellipse cx="22" cy="22" rx="11" ry="4.5" transform="rotate(30 22 22)" stroke="#B91C1C" strokeWidth="1.6" />
-      <ellipse cx="22" cy="22" rx="11" ry="4.5" transform="rotate(-30 22 22)" stroke="#B91C1C" strokeWidth="1.6" />
-      <ellipse cx="22" cy="22" rx="11" ry="4.5" transform="rotate(90 22 22)" stroke="#B91C1C" strokeWidth="1.6" />
-      <circle cx="22" cy="22" r="2.5" fill="#B91C1C" />
-    </svg>
-    <span className="text-[11px] font-extrabold tracking-wider text-[#B91C1C] dark:text-rose-400">
-      NPTEL
-    </span>
+  <div
+    className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300"
+    aria-hidden="true"
+  >
+    <PlayCircle className="h-6 w-6" />
   </div>
 );
 

@@ -103,11 +103,11 @@ const VIRTUAL_LABS = [
       "bg-amber-50/90 border-amber-100/90 hover:border-amber-200 dark:bg-amber-950/30 dark:border-amber-800/40 dark:hover:border-amber-700/60",
   },
   {
-    id: "digital-logic",
-    tag: "DIGITAL LOGIC",
-    title: "Digital Logic & COA Lab",
-    desc: "Build logic gates, adders, flip-flops, multiplexers, registers, and CPU datapaths interactively.",
-    labUrl: "https://www.vlab.co.in/broad-area-computer-science-and-engineering",
+    id: "Practical Connections",
+    tag: "DIGITAL ASSEMBLING",
+    title: "Mechanical Simulation Lab",
+    desc: "design, analyze, manufacture, and maintain mechanical systems—ranging from tiny sensors and medical devices to engines, robots, and aircraft.",
+    labUrl: "https://www.vlab.co.in/broad-area-mechanical-engineering",
     Illustration: LogicIllustration,
     tileClass:
       "bg-violet-50/90 border-violet-100/90 hover:border-violet-200 dark:bg-violet-950/30 dark:border-violet-800/40 dark:hover:border-violet-700/60",

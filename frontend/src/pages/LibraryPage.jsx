@@ -7,8 +7,6 @@ import {
   X,
   ArrowRight,
   ArrowLeft,
-  Copy,
-  Check,
   Cpu,
   Network,
   Newspaper,
@@ -17,7 +15,6 @@ import {
   PlayCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useAuth } from "@/contexts/AuthContext";
 import { api } from "@/lib/api";
 import collegeLogo from "@/assets/college-logo.webp";
 
@@ -150,7 +147,6 @@ const COLLEGE_RESOURCES = {
     primaryLabel: "Access IEEE",
     secondaryUrl: "https://www.ieee.org/membership",
     secondaryLabel: "Open IEEE Membership",
-    hasCredentials: true,
   },
   delnet: {
     title: "DELNET",
@@ -159,14 +155,12 @@ const COLLEGE_RESOURCES = {
     primaryLabel: "Open DELNET Portal",
     secondaryUrl: "http://164.100.247.30",
     secondaryLabel: "Open Discovery Portal (164.100.247.30)",
-    hasCredentials: true,
   },
   magzter: {
     title: "MAGZTER",
     scope: "10,000+ Magazines, Newspapers and Curated Premium Stories",
     primaryUrl: "https://www.magzter.com",
     primaryLabel: "Open Magzter",
-    hasCredentials: true,
   },
   ndl: {
     title: "National Digital Library (NDL)",
@@ -175,14 +169,12 @@ const COLLEGE_RESOURCES = {
     primaryLabel: "Open NDL Registration",
     secondaryUrl: "https://ndl.iitkgp.ac.in/",
     secondaryLabel: "Open NDL Portal",
-    hasCredentials: true,
   },
   inflibnet: {
     title: "INFLIBNET (SHODH SINDHU)",
     scope: "Research Made Easy",
     primaryUrl: "https://www.inflibnet.ac.in",
     primaryLabel: "Open INFLIBNET",
-    hasCredentials: true,
   },
   nptel: {
     title: "SWAYAM NPTEL",
@@ -191,13 +183,10 @@ const COLLEGE_RESOURCES = {
     primaryLabel: "Open SWAYAM NPTEL",
     internalLink: "/courses?track=nptel",
     internalLabel: "Browse In-App NPTEL Courses",
-    hasCredentials: false,
   },
 };
 
 export const LibraryPage = () => {
-  const { user } = useAuth();
-  const [portalCredentials, setPortalCredentials] = useState({});
   const [activeTab, setActiveTab] = useState("overview"); // "overview" | "ieee" | "portals" | "nptel" | "openlibrary"
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDept, setSelectedDept] = useState("all");
@@ -208,48 +197,14 @@ export const LibraryPage = () => {
   const [books, setBooks] = useState([]);
   const [isBooksLoading, setIsBooksLoading] = useState(false);
 
-  const [copiedValue, setCopiedValue] = useState(null);
   const booksAbortRef = useRef(null);
   const hasLoadedBooksRef = useRef(false);
-  const copyTimerRef = useRef(null);
 
   useEffect(() => {
     return () => {
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       if (booksAbortRef.current) booksAbortRef.current.abort();
     };
   }, []);
-
-  useEffect(() => {
-    if (!user) {
-      setPortalCredentials({});
-      return;
-    }
-    const controller = new AbortController();
-    api.library
-      .getPortalCredentials({ signal: controller.signal })
-      .then((res) => {
-        if (!controller.signal.aborted && res?.data && typeof res.data === "object") {
-          setPortalCredentials(res.data);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      controller.abort();
-    };
-  }, [user]);
-
-  const handleCopy = async (label, value) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedValue(value);
-      toast.success(`${label} copied`);
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = setTimeout(() => setCopiedValue(null), 1800);
-    } catch {
-      toast.error("Failed to copy to clipboard");
-    }
-  };
 
   // Fetch college library books from Supabase via backend API (no images, list view)
   const fetchRealBooks = useCallback(
@@ -324,9 +279,7 @@ export const LibraryPage = () => {
             Technical Bodies
           </h1>
           <div className="mt-1.5 h-1 w-10 rounded-full bg-indigo-600 dark:bg-indigo-400" />
-          <p className="mt-3 text-sm sm:text-base text-muted-foreground">
-            Explore our curated academic resources and learning materials.
-          </p>
+          
         </div>
       ) : (
         <>
@@ -558,9 +511,6 @@ export const LibraryPage = () => {
       {/* TAB: Institutional Digital Resource Details (No Fake Data) */}
       {COLLEGE_RESOURCES[activeTab] && (() => {
         const res = COLLEGE_RESOURCES[activeTab];
-        const creds = Array.isArray(portalCredentials[activeTab])
-          ? portalCredentials[activeTab]
-          : [];
         const overviewItem = LIBRARY_OVERVIEW_ITEMS.find((i) => i.id === activeTab);
         const Illustration = overviewItem?.Illustration;
         return (
@@ -589,49 +539,6 @@ export const LibraryPage = () => {
                 )}
               </div>
             </div>
-
-            {res.hasCredentials && !user && (
-              <div className="rounded-xl border border-border/70 bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
-                Sign in with your college account to view Amrita Sai Institute access credentials.
-              </div>
-            )}
-
-            {creds.length > 0 && (
-              <div className="space-y-2.5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Amrita Sai Institute Access Credentials
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {creds.map((cred) => (
-                    <div
-                      key={cred.label}
-                      className="flex items-center justify-between gap-3 rounded-xl border bg-muted/40 px-4 py-3"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-[11px] font-medium text-muted-foreground">
-                          {cred.label}
-                        </p>
-                        <p className="text-sm font-semibold text-foreground break-all select-all">
-                          {cred.value}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(cred.label, cred.value)}
-                        aria-label={`Copy ${cred.label}`}
-                        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground shrink-0 h-8 w-8"
-                      >
-                        {copiedValue === cred.value ? (
-                          <Check className="h-4 w-4 text-emerald-600" />
-                        ) : (
-                          <Copy className="h-4 w-4 text-muted-foreground" />
-                        )}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               {res.primaryUrl && (

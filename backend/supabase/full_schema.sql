@@ -235,6 +235,8 @@ CREATE TABLE IF NOT EXISTS public.student_activity (
   course_progress JSONB NOT NULL DEFAULT '{}'::jsonb,
   interview_history JSONB NOT NULL DEFAULT '[]'::jsonb,
   note_downloads JSONB NOT NULL DEFAULT '{"totalDownloads":0,"noteIds":[]}'::jsonb,
+  daily_activity JSONB NOT NULL DEFAULT '{}'::jsonb,
+  resume_draft JSONB,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

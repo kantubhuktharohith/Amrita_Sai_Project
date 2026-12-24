@@ -1,3 +1,5 @@
+import { api } from "@/lib/api";
+
 const STORAGE_PREFIX = "campusorbit_daily_activity_v1";
 
 function getStorageKey(userId) {
@@ -22,14 +24,33 @@ export function getDailyActivityMap(userId) {
   }
 }
 
+export function setDailyActivityMap(userId, map = {}) {
+  try {
+    localStorage.setItem(getStorageKey(userId), JSON.stringify(map || {}));
+  } catch {
+    // Ignore storage errors
+  }
+  return map || {};
+}
+
+export function mergeDailyActivityMaps(localMap = {}, remoteMap = {}) {
+  const merged = { ...(remoteMap && typeof remoteMap === "object" ? remoteMap : {}) };
+  if (localMap && typeof localMap === "object") {
+    for (const [key, count] of Object.entries(localMap)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) continue;
+      merged[key] = Math.max(Number(merged[key]) || 0, Number(count) || 0);
+    }
+  }
+  return merged;
+}
+
 export function recordDailyActivity(userId, amount = 1) {
   const map = getDailyActivityMap(userId);
   const key = toLocalDateKey(new Date());
   map[key] = (Number(map[key]) || 0) + amount;
-  try {
-    localStorage.setItem(getStorageKey(userId), JSON.stringify(map));
-  } catch {
-    // Ignore storage errors
+  setDailyActivityMap(userId, map);
+  if (userId && userId !== "guest") {
+    api.profiles.syncActivity(userId, { dailyActivity: map }).catch(() => {});
   }
   return map;
 }
@@ -43,8 +64,12 @@ const MONTH_NAMES = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-export function buildStreakHeatmapData(userId, interviewHistory = []) {
-  const activityMap = { ...getDailyActivityMap(userId) };
+export function buildStreakHeatmapData(userId, interviewHistory = [], dailyActivityOverride = null) {
+  const activityMap = {
+    ...(dailyActivityOverride && typeof dailyActivityOverride === "object"
+      ? dailyActivityOverride
+      : getDailyActivityMap(userId)),
+  };
 
   // Also count completed mock interviews by their date
   if (Array.isArray(interviewHistory)) {

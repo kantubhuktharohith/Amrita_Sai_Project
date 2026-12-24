@@ -5,6 +5,7 @@ import { Mic, Bot, ScrollText, FileSearch, LayoutGrid, ArrowRight, ArrowLeft } f
 const MockVivaPage = lazy(() => import("@/pages/MockVivaPage"));
 const MockInterviewPage = lazy(() => import("@/pages/MockInterviewPage"));
 const ResumeBuilderPage = lazy(() => import("@/pages/ResumeBuilderPage"));
+const ResumeAnalyzerPage = lazy(() => import("@/pages/ResumeAnalyzerPage"));
 
 const TABS = [
   { id: "overview", label: "All AI Tools", icon: LayoutGrid },
@@ -117,11 +118,7 @@ const AiToolsPage = () => {
 
   const handleTabChange = (tabId) => {
     setActiveTab(tabId);
-    if (tabId === "resume-analyzer") {
-      setSearchParams({ tab: tabId, mode: "analyzer" });
-    } else if (tabId === "resume-builder") {
-      setSearchParams({ tab: tabId, mode: "builder" });
-    } else if (tabId === "overview") {
+    if (tabId === "overview") {
       setSearchParams({});
     } else {
       setSearchParams({ tab: tabId });
@@ -190,10 +187,8 @@ const AiToolsPage = () => {
               }>
               {activeTab === "mock-viva" && <MockVivaPage />}
               {activeTab === "mock-interview" && <MockInterviewPage />}
-              {(activeTab === "resume-builder" ||
-                activeTab === "resume-analyzer") && (
-                <ResumeBuilderPage key={activeTab} />
-              )}
+              {activeTab === "resume-builder" && <ResumeBuilderPage />}
+              {activeTab === "resume-analyzer" && <ResumeAnalyzerPage />}
             </Suspense>
           </div>
         </>

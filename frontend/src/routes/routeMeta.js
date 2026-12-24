@@ -73,7 +73,7 @@ export const ROUTE_META = [
   },
   {
     path: "/roadmaps",
-    title: "Course & Career Roadmaps | Amrita Sai Interactive",
+    title: "Open Source & Software Repository | Amrita Sai Interactive",
     desc: "Follow step-by-step developer and engineering career roadmaps.",
   },
   {

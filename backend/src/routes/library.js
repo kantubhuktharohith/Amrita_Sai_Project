@@ -249,24 +249,6 @@ router.delete("/college-books/:id", requireAuth, requireAdmin, async (req, res) 
   }
 });
 
-// GET /api/library/portal-credentials - Authenticated institutional portal credentials
-router.get("/portal-credentials", requireAuth, (_req, res) => {
-  try {
-    const raw = process.env.LIBRARY_PORTAL_CREDENTIALS_JSON;
-    if (!raw) {
-      return res.json({ success: true, data: {} });
-    }
-    const parsed = JSON.parse(raw);
-    return res.json({
-      success: true,
-      data: parsed && typeof parsed === "object" ? parsed : {},
-    });
-  } catch (error) {
-    console.error("Error parsing LIBRARY_PORTAL_CREDENTIALS_JSON:", error.message);
-    return res.json({ success: true, data: {} });
-  }
-});
-
 // GET /api/library/books - Search live books via Google Books API
 router.get("/books", async (req, res) => {
   try {

@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { getGenericErrorMessage } from "@/lib/api";
+import { api, getGenericErrorMessage } from "@/lib/api";
 import ResumePreview from "@/components/ResumePreview";
-import ResumeAnalyzerPanel from "@/components/ResumeAnalyzerPanel";
-import { extractLinesFromPdf, parseResumeLines } from "@/lib/resumeParser";
+import { parseResumeFile } from "@/lib/resumeParser";
 import {
   RESUME_STORAGE_KEY,
   RESUME_TEMPLATES,
@@ -56,19 +55,8 @@ const SKILL_CATEGORIES = [
 
 const ResumeBuilderPage = () => {
   const { user, loading: authLoading } = useAuth();
-  const [searchParams] = useSearchParams();
   const fileInputRef = useRef(null);
   const [isImporting, setIsImporting] = useState(false);
-  const [pageMode, setPageMode] = useState(() =>
-    searchParams.get("mode") === "analyzer" ? "analyzer" : "builder",
-  );
-
-  useEffect(() => {
-    const mode = searchParams.get("mode");
-    if (mode === "analyzer" || mode === "builder") {
-      setPageMode(mode);
-    }
-  }, [searchParams]);
   const [mobileView, setMobileView] = useState("edit");
   const [activeSection, setActiveSection] = useState("personal");
   const [skillInputs, setSkillInputs] = useState({
@@ -77,6 +65,12 @@ const ResumeBuilderPage = () => {
     core: "",
     tools: "",
   });
+
+  const resumeCacheKey = user?.id
+    ? `${RESUME_STORAGE_KEY}_${user.id}`
+    : RESUME_STORAGE_KEY;
+  const hasHydratedRemoteRef = useRef(false);
+  const skipNextRemoteSaveRef = useRef(false);
 
   const [resume, setResume] = useState(() => {
     try {
@@ -88,30 +82,127 @@ const ResumeBuilderPage = () => {
     return createEmptyResume();
   });
 
-  // Pre-fill name/email from logged-in user if blank on first visit
+  // Load saved resume draft from Supabase (with per-user localStorage cache fallback)
   useEffect(() => {
-    if (!user) return;
-    setResume((prev) => {
-      if (prev.personal?.fullName || prev.personal?.email) return prev;
-      return {
-        ...prev,
-        personal: {
-          ...prev.personal,
-          fullName: user.user_metadata?.full_name || user.fullName || "",
-          email: user.email || "",
-        },
-      };
-    });
-  }, [user]);
+    if (!user?.id) {
+      hasHydratedRemoteRef.current = false;
+      return;
+    }
 
-  // Auto-save to localStorage
+    let cancelled = false;
+    hasHydratedRemoteRef.current = false;
+
+    const readLocalDraft = () => {
+      try {
+        const userRaw = localStorage.getItem(resumeCacheKey);
+        if (userRaw) return JSON.parse(userRaw);
+        const legacyRaw = localStorage.getItem(RESUME_STORAGE_KEY);
+        if (legacyRaw) return JSON.parse(legacyRaw);
+      } catch {
+        // Ignore storage errors
+      }
+      return null;
+    };
+
+    const hasMeaningfulContent = (draft) => {
+      if (!draft || typeof draft !== "object") return false;
+      const p = draft.personal || {};
+      return Boolean(
+        p.fullName ||
+          p.email ||
+          p.phone ||
+          draft.summary ||
+          (draft.education || []).length ||
+          (draft.projects || []).length ||
+          (draft.experience || []).length ||
+          (draft.certifications || []).length,
+      );
+    };
+
+    api.profiles
+      .getActivity(user.id)
+      .then((res) => {
+        if (cancelled) return;
+        const remoteDraft = res?.data?.resumeDraft;
+        const localDraft = readLocalDraft();
+
+        if (remoteDraft && typeof remoteDraft === "object") {
+          skipNextRemoteSaveRef.current = true;
+          setResume(remoteDraft);
+          try {
+            localStorage.setItem(resumeCacheKey, JSON.stringify(remoteDraft));
+          } catch {
+            // Ignore storage errors
+          }
+        } else if (hasMeaningfulContent(localDraft)) {
+          skipNextRemoteSaveRef.current = true;
+          setResume(localDraft);
+          api.profiles
+            .syncActivity(user.id, { resumeDraft: localDraft })
+            .catch(() => {});
+        } else {
+          setResume((prev) => {
+            if (prev.personal?.fullName || prev.personal?.email) return prev;
+            return {
+              ...prev,
+              personal: {
+                ...prev.personal,
+                fullName: user.user_metadata?.full_name || user.fullName || "",
+                email: user.email || "",
+              },
+            };
+          });
+        }
+        hasHydratedRemoteRef.current = true;
+      })
+      .catch(() => {
+        if (cancelled) return;
+        const localDraft = readLocalDraft();
+        if (localDraft) {
+          setResume(localDraft);
+        } else {
+          setResume((prev) => {
+            if (prev.personal?.fullName || prev.personal?.email) return prev;
+            return {
+              ...prev,
+              personal: {
+                ...prev.personal,
+                fullName: user.user_metadata?.full_name || user.fullName || "",
+                email: user.email || "",
+              },
+            };
+          });
+        }
+        hasHydratedRemoteRef.current = true;
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, resumeCacheKey]);
+
+  // Auto-save to localStorage immediately and sync to Supabase (debounced)
   useEffect(() => {
     try {
-      localStorage.setItem(RESUME_STORAGE_KEY, JSON.stringify(resume));
+      localStorage.setItem(resumeCacheKey, JSON.stringify(resume));
     } catch {
       // Ignore storage write errors
     }
-  }, [resume]);
+
+    if (!user?.id || !hasHydratedRemoteRef.current) return;
+    if (skipNextRemoteSaveRef.current) {
+      skipNextRemoteSaveRef.current = false;
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      api.profiles
+        .syncActivity(user.id, { resumeDraft: resume })
+        .catch(() => {});
+    }, 800);
+
+    return () => clearTimeout(timer);
+  }, [resume, user?.id, resumeCacheKey]);
 
   const { score: atsScore, checks: atsChecks } = useMemo(
     () => calculateAtsScore(resume),
@@ -219,50 +310,17 @@ const ResumeBuilderPage = () => {
     window.print();
   };
 
-  const handleResumeFileChange = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
+  const importResumeFile = async (file) => {
     if (!file) return;
 
     setIsImporting(true);
     try {
-      const lower = file.name.toLowerCase();
-      if (lower.endsWith(".json")) {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        if (!parsed || typeof parsed !== "object" || !parsed.personal) {
-          throw new Error("Invalid resume JSON format.");
-        }
-        setResume((prev) => ({
-          ...createEmptyResume(),
-          ...parsed,
-          template: parsed.template || prev.template,
-          accentColor: parsed.accentColor || prev.accentColor,
-        }));
-        toast.success(`Imported "${file.name}" successfully!`);
-        return;
-      }
-
-      let lines = [];
-      if (lower.endsWith(".pdf") || file.type === "application/pdf") {
-        lines = await extractLinesFromPdf(file);
-      } else {
-        const text = await file.text();
-        lines = text
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter(Boolean);
-      }
-
-      if (!lines.length) {
-        throw new Error(
-          "No readable text found in this file. Try a text-based PDF or JSON export.",
-        );
-      }
-
-      setResume((prev) =>
-        parseResumeLines(lines, prev.template, prev.accentColor),
+      const parsed = await parseResumeFile(
+        file,
+        resume.template,
+        resume.accentColor,
       );
+      setResume(parsed);
       toast.success(
         `Imported "${file.name}"! Review each tab to fine-tune the parsed details.`,
       );
@@ -271,6 +329,12 @@ const ResumeBuilderPage = () => {
     } finally {
       setIsImporting(false);
     }
+  };
+
+  const handleResumeFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    await importResumeFile(file);
   };
 
   if (authLoading) {
@@ -332,16 +396,6 @@ const ResumeBuilderPage = () => {
           </div>
         </div>
 
-        {pageMode === "analyzer" ? (
-          <div className="print:hidden">
-            <ResumeAnalyzerPanel
-              resume={resume}
-              onSwitchToBuilder={() => setPageMode("builder")}
-              onTriggerUpload={() => fileInputRef.current?.click()}
-            />
-          </div>
-        ) : (
-          <>
             {/* Mobile Edit / Preview Switcher */}
             <div className="flex lg:hidden rounded-xl border bg-card p-1 print:hidden">
               <button
@@ -1238,8 +1292,6 @@ const ResumeBuilderPage = () => {
                 </div>
               </div>
             </div>
-          </>
-        )}
       </div>
     </div>
   );

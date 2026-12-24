@@ -8,6 +8,11 @@ import { getAllCourseProgress, getCourseProgress, enrollInCourse, dropCourse, ge
 import { getInterviewHistory } from "@/lib/mockInterviewHistory";
 import { getUserNoteDownloads } from "@/lib/noteDownloadHistory";
 import DailyStreakCard from "@/components/DailyStreakCard";
+import {
+  getDailyActivityMap,
+  setDailyActivityMap,
+  mergeDailyActivityMaps,
+} from "@/lib/dailyStreak";
 import { toast } from "sonner";
 import { Clock, BookOpen, GraduationCap, Play, Bot, ArrowRight, CheckCircle2, Circle, TrendingUp, BarChart3,FileText } from "lucide-react";
 
@@ -43,24 +48,54 @@ const AnalysisPage = () => {
   const [noteDownloads, setNoteDownloads] = useState(() =>
     getUserNoteDownloads()
   );
+  const [dailyActivity, setDailyActivity] = useState(() =>
+    getDailyActivityMap(user?.id)
+  );
 
   useEffect(() => {
     const progress = getAllCourseProgress(user?.id);
     const interviews = getInterviewHistory(user?.id);
     const downloads = getUserNoteDownloads();
+    const localDaily = getDailyActivityMap(user?.id);
     setProgressMap(progress);
     setInterviewHistory(interviews);
     setNoteDownloads(downloads);
+    setDailyActivity(localDaily);
 
-    if (user?.id) {
-      api.profiles
-        .syncActivity(user.id, {
+    if (!user?.id) return;
+
+    let cancelled = false;
+    api.profiles
+      .getActivity(user.id)
+      .then((res) => {
+        if (cancelled) return;
+        const remoteDaily = res?.data?.dailyActivity || {};
+        const mergedDaily = mergeDailyActivityMaps(localDaily, remoteDaily);
+        setDailyActivityMap(user.id, mergedDaily);
+        setDailyActivity(mergedDaily);
+
+        return api.profiles.syncActivity(user.id, {
           courseProgress: progress,
           interviewHistory: interviews,
           noteDownloads: downloads,
-        })
-        .catch(() => {});
-    }
+          dailyActivity: mergedDaily,
+        });
+      })
+      .catch(() => {
+        if (cancelled) return;
+        api.profiles
+          .syncActivity(user.id, {
+            courseProgress: progress,
+            interviewHistory: interviews,
+            noteDownloads: downloads,
+            dailyActivity: localDaily,
+          })
+          .catch(() => {});
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [user?.id]);
 
   const enrolledCourses = useMemo(() => {
@@ -485,7 +520,11 @@ const AnalysisPage = () => {
           </div>
 
           {/* Daily Study Streak Heatmap */}
-          <DailyStreakCard userId={user?.id} interviewHistory={interviewHistory} />
+          <DailyStreakCard
+            userId={user?.id}
+            interviewHistory={interviewHistory}
+            dailyActivity={dailyActivity}
+          />
         </div>
 
         {/* Right: Recommended Courses & Learning Milestones */}

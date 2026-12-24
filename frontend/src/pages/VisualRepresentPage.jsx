@@ -124,16 +124,11 @@ const VisualRepresentPage = () => {
     <div className="container mx-auto max-w-6xl px-4 py-8 space-y-6">
       <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <Presentation className="h-5 w-5" aria-hidden="true" />
-          </div>
+          
           <div>
             <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
               Visual Represent
             </h1>
-            <p className="text-sm text-muted-foreground">
-              Interactive visual resources curated by your admin.
-            </p>
           </div>
         </div>
 

@@ -190,16 +190,6 @@ const GUIDED_LABS = [
       "bg-blue-50/90 border-blue-100/90 hover:border-blue-200 dark:bg-blue-950/30 dark:border-blue-800/40 dark:hover:border-blue-700/60",
   },
   {
-    id: "cyber-forensics",
-    tag: "DFIR & LOGS",
-    title: "Cyber Forensics",
-    desc: "Investigate disk images, memory dumps, network PCAP captures, and incident logs.",
-    labUrl: "",
-    Illustration: ForensicsIllustration,
-    tileClass:
-      "bg-indigo-50/90 border-indigo-100/90 hover:border-indigo-200 dark:bg-indigo-950/30 dark:border-indigo-800/40 dark:hover:border-indigo-700/60",
-  },
-  {
     id: "penetration",
     tag: "PENTESTING",
     title: "Penetration Testing",
@@ -208,6 +198,16 @@ const GUIDED_LABS = [
     Illustration: PentestIllustration,
     tileClass:
       "bg-teal-50/90 border-teal-100/90 hover:border-teal-200 dark:bg-teal-950/30 dark:border-teal-800/40 dark:hover:border-teal-700/60",
+  },
+  {
+    id: "cyber-forensics",
+    tag: "DFIR & LOGS",
+    title: "Cyber Forensics",
+    desc: "Investigate disk images, memory dumps, network PCAP captures, and incident logs.",
+    labUrl: "",
+    Illustration: ForensicsIllustration,
+    tileClass:
+      "bg-indigo-50/90 border-indigo-100/90 hover:border-indigo-200 dark:bg-indigo-950/30 dark:border-indigo-800/40 dark:hover:border-indigo-700/60",
   },
   {
     id: "ml-labs",
@@ -230,9 +230,9 @@ const GUIDED_LABS = [
       "bg-orange-50/90 border-orange-100/90 hover:border-orange-200 dark:bg-orange-950/30 dark:border-orange-800/40 dark:hover:border-orange-700/60",
   },
   {
-    id: "statistical-testing",
+    id: "statistical simulation",
     tag: "SIMULATIONS",
-    title: "Statistical Testing",
+    title: "Statistical Simulations",
     desc: "Visual hypothesis testing, t-tests, ANOVA, chi-square, p-values, and probability models.",
     labUrl: "",
     Illustration: StatSimulationIllustration,

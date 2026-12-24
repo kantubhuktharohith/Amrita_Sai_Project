@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 const tabs = [
     { to: "/", icon: Home, label: "Home" },
     { to: "/courses", icon: BookOpen, label: "Courses" },
-    { to: "/roadmaps", icon: Compass, label: "Roadmaps" },
+    { to: "/roadmaps", icon: Compass, label: "Open Source" },
     { to: "/analysis", icon: Activity, label: "Analysis" },
 ];
 const MobileBottomNav = () => {

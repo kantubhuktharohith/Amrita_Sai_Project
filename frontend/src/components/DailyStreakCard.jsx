@@ -14,7 +14,7 @@ const DAY_LABELS = [
   { row: 5, text: "Fri" },
 ];
 
-const DailyStreakCard = ({ userId, interviewHistory = [] }) => {
+const DailyStreakCard = ({ userId, interviewHistory = [], dailyActivity = null }) => {
   const {
     year,
     weeks,
@@ -23,8 +23,8 @@ const DailyStreakCard = ({ userId, interviewHistory = [] }) => {
     currentStreak,
     longestStreak,
   } = useMemo(
-    () => buildStreakHeatmapData(userId, interviewHistory),
-    [userId, interviewHistory]
+    () => buildStreakHeatmapData(userId, interviewHistory, dailyActivity),
+    [userId, interviewHistory, dailyActivity]
   );
 
   return (

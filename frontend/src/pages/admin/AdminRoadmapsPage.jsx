@@ -67,7 +67,7 @@ const AdminRoadmapsPage = () => {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Course Roadmaps</h2>
+          <h2 className="text-lg font-semibold">Open Source & Software Repository</h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button

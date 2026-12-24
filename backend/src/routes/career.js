@@ -7,6 +7,11 @@ import {
   limitMockInterviewAiCall,
 } from "../middleware/mockInterviewLimit.js";
 import {
+  getResumeAnalyzerUsage,
+  checkResumeAnalyzerLimit,
+  recordResumeAnalyzerSuccess,
+} from "../middleware/resumeAnalyzerLimit.js";
+import {
   createRateLimiter,
   getTokenOrIpKey,
 } from "../middleware/securityMiddleware.js";
@@ -14,6 +19,7 @@ import { getRoadmapsFromDB, addRoadmapToDB, updateRoadmapInDB, deleteRoadmapFrom
 import { analyzeRoadmapImage, generateRealtimeRoadmap, getAiStatus, VALID_CATEGORIES } from "../services/roadmapAnalyzer.js";
 import { startMockInterview, evaluateMockAnswer, generateInterviewSummary, suggestTargetRolesFromResume,conductInterviewChatTurn } from "../services/mockInterviewService.js";
 import { matchJobsFromResume, fetchLiveTechJobs } from "../services/jobMatcherService.js";
+import { analyzeResumeWithGemini } from "../services/resumeAnalyzerService.js";
 import {
   GENERIC_ERROR_MESSAGE,
   logPrivateError,
@@ -386,6 +392,48 @@ router.get("/live-jobs", async (req, res) => {
     });
   }
 });
+
+const resumeAnalyzeLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  keyGenerator: getTokenOrIpKey,
+  max: 25,
+});
+
+// GET /api/career/resume/usage - Check remaining weekly resume analysis quota & last report
+router.get("/resume/usage", requireAuth, (req, res) => {
+  res.json({
+    success: true,
+    data: getResumeAnalyzerUsage(req),
+  });
+});
+
+// POST /api/career/resume/analyze - Analyze resume using Gemini AI (weekly limit enforced)
+router.post(
+  "/resume/analyze",
+  requireAuth,
+  checkResumeAnalyzerLimit,
+  resumeAnalyzeLimiter,
+  async (req, res) => {
+    try {
+      const { resume, fileName } = req.body || {};
+      const data = await analyzeResumeWithGemini({ resume });
+      const usage = recordResumeAnalyzerSuccess(req, {
+        fileName,
+        analysis: data,
+      });
+      res.json({ success: true, data, usage });
+    } catch (error) {
+      return sendGenericError(res, error, {
+        context: "CareerResumeAnalyzeError",
+        status: error?.message?.includes("not configured") ? 503 : 400,
+        req,
+        message: error?.message && !String(error.message).includes("\n")
+          ? error.message
+          : "Failed to analyze resume with Gemini AI. Please try again.",
+      });
+    }
+  }
+);
 
 // Mount roadmaps sub-router under /api/career/roadmaps
 router.use("/roadmaps", roadmapsRouter);

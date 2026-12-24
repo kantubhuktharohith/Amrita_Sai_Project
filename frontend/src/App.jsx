@@ -29,6 +29,7 @@ const MockInterviewSessionPage = lazy(
 );
 const MockVivaPage = lazy(() => import("@/pages/MockVivaPage"));
 const ResumeBuilderPage = lazy(() => import("@/pages/ResumeBuilderPage"));
+const ResumeAnalyzerPage = lazy(() => import("@/pages/ResumeAnalyzerPage"));
 const RoadmapDetailPage = lazy(() => import("@/pages/RoadmapDetailPage"));
 const TechNewsPage = lazy(() => import("@/pages/TechNewsPage"));
 const AdminPanelPage = lazy(() => import("@/pages/AdminPanelPage"));
@@ -139,6 +140,7 @@ const AppRoutes = () => (
       />
       <Route path="/mock-viva" element={<MockVivaPage />} />
       <Route path="/resume-builder" element={<ResumeBuilderPage />} />
+      <Route path="/resume-analyzer" element={<ResumeAnalyzerPage />} />
       <Route path="/student-perks" element={<StudentPerksPage />} />
       <Route path="/tech-jobs" element={<TechJobsPage />} />
       <Route path="/live-news" element={<TechNewsPage />} />

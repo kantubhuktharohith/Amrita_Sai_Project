@@ -187,20 +187,12 @@ const TechJobsPage = () => {
         <div className="container mx-auto max-w-7xl px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-foreground flex items-center gap-2.5">
-              <Briefcase className="h-6 w-6 text-primary shrink-0" />
+              
               Tech Jobs & Resume Matcher
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              Upload or paste your resume to discover matching tech roles, skill gaps, and live job openings.
-            </p>
+            
           </div>
-          <Link
-            to="/ai-tools?tab=resume-builder"
-            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 self-start sm:self-auto"
-          >
-            <FileText className="h-4 w-4 text-primary" />
-            Build / Edit Resume
-          </Link>
+          
         </div>
       </div>
 

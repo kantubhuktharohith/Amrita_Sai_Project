@@ -68,7 +68,7 @@ const StudentPerksPage = () => {
           <div className="space-y-1.5">
             
             <h1 className="font-display text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">
-              Free AI Tools &amp; Perks with Your Student Email
+              Free AI Tools & Perks with College Student Email
             </h1>
             
           </div>

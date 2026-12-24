@@ -305,7 +305,7 @@ const AdminPanelPage = () => {
           }`}
         >
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
-            <Compass className="h-4 w-4 text-emerald-500" /> Course Roadmaps
+            <Compass className="h-4 w-4 text-emerald-500" /> Open Source & Software Repository
           </div>
           <p className="mt-1 text-2xl font-bold">{roadmapsList.length}</p>
         </button>
@@ -355,7 +355,7 @@ const AdminPanelPage = () => {
             { value: "courses", label: `Free Courses (${coursesList.length})` },
             {
               value: "roadmaps",
-              label: `Course Roadmaps (${roadmapsList.length})`,
+              label: `Open Source & Software Repository (${roadmapsList.length})`,
             },
             {
               value: "college-books",

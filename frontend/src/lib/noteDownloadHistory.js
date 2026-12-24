@@ -49,7 +49,7 @@ export function recordNoteDownload(noteId, userId) {
   } catch {
     // Ignore storage errors
   }
-  recordDailyActivity(undefined, 1);
+  recordDailyActivity(uid, 1);
   if (uid) {
     api.profiles.syncActivity(uid, { noteDownloads: next }).catch(() => {});
   }

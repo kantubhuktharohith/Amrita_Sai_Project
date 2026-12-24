@@ -97,7 +97,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
     { to: "/technical-bodies", label: "Technical Bodies", icon: Library },
     { to: "/student-perks", label: "Student Perks", icon: Award },
     { to: "/tech-jobs", label: "Tech Jobs", icon: Briefcase },
-    { to: "/roadmaps", label: "Course Roadmaps", icon: Compass },
+    { to: "/roadmaps", label: "Open Source & Software Repository", icon: Compass },
     { to: "/live-news", label: "Live News", icon: Newspaper },
   ];
 

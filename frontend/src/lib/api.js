@@ -534,6 +534,12 @@ export const api = {
       });
     },
     getInterviewPrep: () => request("/career/interview-prep"),
+    getResumeAnalyzeUsage: () => request("/career/resume/usage"),
+    analyzeResume: (resume, fileName = "") =>
+      request("/career/resume/analyze", {
+        method: "POST",
+        body: JSON.stringify({ resume, fileName }),
+      }),
     mockInterview: {
       getUsage: () => request("/career/mock-interview/usage"),
       suggestRoles: (payload) =>
@@ -617,8 +623,6 @@ export const api = {
       const q = query.toString();
       return request(`/library${q ? `?${q}` : ""}`, options);
     },
-    getPortalCredentials: (options = {}) =>
-      request("/library/portal-credentials", options),
     getCollegeBooks: (params = {}, options = {}) => {
       const query = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => {

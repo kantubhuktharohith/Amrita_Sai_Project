@@ -319,3 +319,46 @@ export function parseResumeLines(lines, currentTemplate = "classic", currentAcce
 
   return base;
 }
+
+/**
+ * Parses an uploaded resume file (.pdf, .json, .txt, .md) into the structured resume object.
+ */
+export async function parseResumeFile(file, template = "classic", accentColor = "#15803d") {
+  if (!file) {
+    throw new Error("Please select a resume file.");
+  }
+
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith(".json")) {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object" || !parsed.personal) {
+      throw new Error("Invalid resume JSON format.");
+    }
+    return {
+      ...createEmptyResume(),
+      ...parsed,
+      template: parsed.template || template,
+      accentColor: parsed.accentColor || accentColor,
+    };
+  }
+
+  let lines = [];
+  if (lower.endsWith(".pdf") || file.type === "application/pdf") {
+    lines = await extractLinesFromPdf(file);
+  } else {
+    const text = await file.text();
+    lines = text
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+  }
+
+  if (!lines.length) {
+    throw new Error(
+      "No readable text found in this file. Try a text-based PDF or JSON export."
+    );
+  }
+
+  return parseResumeLines(lines, template, accentColor);
+}

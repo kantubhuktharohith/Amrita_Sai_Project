@@ -1,0 +1,58 @@
+{
+  "dad59142-d577-4b8e-b6a9-5eca9eeeca12": {
+    "used": 1,
+    "resetAt": 1798757191789,
+    "lastFileName": "Rohith_Kantubhuktha_Resume.pdf",
+    "lastAnalyzedAt": "2026-12-24T22:52:19.921Z",
+    "lastAnalysis": {
+      "totalScore": 72,
+      "grade": "Strong",
+      "summaryFeedback": "The resume showcases solid full-stack project experience and clear contact details. However, it lacks quantified metrics in bullet points and misses dedicated sections for programming languages and core technical skills.",
+      "wordCount": 218,
+      "bulletCount": 5,
+      "verbBulletCount": 3,
+      "quantifiedCount": 1,
+      "categories": [
+        {
+          "label": "Contact & Links",
+          "score": 18,
+          "max": 20
+        },
+        {
+          "label": "Section Completeness",
+          "score": 22,
+          "max": 30
+        },
+        {
+          "label": "Action Verbs & Clarity",
+          "score": 18,
+          "max": 25
+        },
+        {
+          "label": "Quantified Impact",
+          "score": 14,
+          "max": 25
+        }
+      ],
+      "recommendations": [
+        {
+          "priority": "high",
+          "text": "Add a structured technical skills section categorizing your programming languages (e.g., JavaScript, Python), backend tools (Node.js, FastAPI), and databases (PostgreSQL, Supabase) instead of only listing 'Hackathon workflows'."
+        },
+        {
+          "priority": "high",
+          "text": "Quantify your project achievements across Amrita Study Hub and GreenCart E-Commerce by adding metrics such as user load capacity, API response times, or transaction volumes."
+        },
+        {
+          "priority": "medium",
+          "text": "Remove the stray sentence 'Available for internships & full-time opportunities · Open to remote or on-site roles' from the end of the Travel Planner project section and place availability details into the contact or summary section."
+        },
+        {
+          "priority": "medium",
+          "text": "Start every project bullet point with a strong action verb (e.g., 'Architected', 'Engineered', 'Integrated') to enhance clarity and impact."
+        }
+      ],
+      "analyzedWith": "gemini"
+    }
+  }
+}

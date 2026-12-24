@@ -1,7 +1,3 @@
--- =============================================================================
--- Separate Admin Login Table for Supabase (CampusOrbit / Amrita Sai)
--- Run this entire script in: Supabase Dashboard -> SQL Editor -> New query
--- =============================================================================
 
 -- 1. Enable pgcrypto for bcrypt password hashing
 CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
@@ -81,27 +77,3 @@ $$;
 REVOKE ALL ON FUNCTION public.verify_admin_login(text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.verify_admin_login(text, text) TO service_role;
 
--- =============================================================================
--- 5. Add your Admin Accounts (CHANGE THE PASSWORDS BEFORE RUNNING!)
--- =============================================================================
--- Example:
---
--- INSERT INTO public.admin_accounts (admin_id, email, password_hash, full_name)
--- VALUES
---   (
---     'rohith-admin',
---     'kantubhuktharohith@gmail.com',
---     extensions.crypt('CHANGE_ME_STRONG_PASSWORD_1', extensions.gen_salt('bf')),
---     'Rohith'
---   ),
---   (
---     'sanjeev-admin',
---     'sanjeevchintala111@gmail.com',
---     extensions.crypt('CHANGE_ME_STRONG_PASSWORD_2', extensions.gen_salt('bf')),
---     'Sanjeev'
---   )
--- ON CONFLICT (email) DO UPDATE SET
---   admin_id = EXCLUDED.admin_id,
---   password_hash = EXCLUDED.password_hash,
---   full_name = EXCLUDED.full_name,
---   is_active = true;

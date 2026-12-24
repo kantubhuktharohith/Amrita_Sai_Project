@@ -1,8 +1,4 @@
--- ============================================================
--- College Library Books Table (Excel Catalog Import & Search)
--- Columns mirror the college Excel sheet:
---   S.No: | Accession number | Title | Author | Department
--- ============================================================
+
 
 CREATE TABLE IF NOT EXISTS public.college_books (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

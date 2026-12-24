@@ -1,7 +1,4 @@
--- =============================================================================
--- Dedicated Question Banks table for Supabase (CampusOrbit / Amrita Sai)
--- Run this entire script in: Supabase Dashboard -> SQL Editor -> New query
--- =============================================================================
+
 
 CREATE TABLE IF NOT EXISTS public.question_banks (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,

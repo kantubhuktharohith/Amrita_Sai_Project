@@ -130,12 +130,14 @@ const AdminPanelPage = () => {
       return {
         items: res?.data || [],
         maxCapacity: res?.maxCapacity || 50,
+        sessionSize: res?.sessionSize || 5,
       };
     },
     enabled: isAuthenticated,
   });
   const vivaQuestionsList = vivaBankData?.items || [];
   const vivaMaxCapacity = vivaBankData?.maxCapacity || 50;
+  const vivaSessionSize = vivaBankData?.sessionSize || 5;
 
   const { data: trackedStudents = [], isLoading: studentsLoading } = useQuery({
     queryKey: ["admin-student-tracking"],
@@ -369,7 +371,7 @@ const AdminPanelPage = () => {
             },
             {
               value: "mock-viva",
-              label: `Mock Viva (${vivaQuestionsList.length}/${vivaMaxCapacity})`,
+              label: `Mock Viva (${vivaQuestionsList.length})`,
             },
             {
               value: "student-search",
@@ -414,6 +416,7 @@ const AdminPanelPage = () => {
             visualRepresentList,
             vivaQuestionsList,
             vivaMaxCapacity,
+            vivaSessionSize,
             trackedStudents,
             studentsLoading,
             setDeleteConfirm,

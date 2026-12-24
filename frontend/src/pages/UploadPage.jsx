@@ -125,8 +125,7 @@ const UploadPage = () => {
             onChange={(e) => setSemester(e.target.value)}
             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <option value="">Optional (Non-Syllabus)</option>
-            <option value="0">Skill / Non-Syllabus (None)</option>
+            <option value="">Select semester</option>
             {SEMESTERS.map((s) => (
               <option key={s} value={String(s)}>
                 Semester {s}

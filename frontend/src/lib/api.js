@@ -463,6 +463,12 @@ export const api = {
         method: "POST",
         body: JSON.stringify({ questions, replace }),
       }),
+    getSettings: () => request("/viva/settings"),
+    updateSettings: (data) =>
+      request("/viva/settings", {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
     delete: (id) => request(`/viva/${id}`, { method: "DELETE" }),
   },
 

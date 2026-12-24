@@ -255,7 +255,7 @@ router.get("/ai-status", (_req, res) => {
   });
 });
 
-// GET /api/career/mock-interview/usage - Check remaining daily mock interview quota
+// GET /api/career/mock-interview/usage - Check remaining weekly mock interview quota
 router.get("/mock-interview/usage", requireAuth, (req, res) => {
   res.json({
     success: true,

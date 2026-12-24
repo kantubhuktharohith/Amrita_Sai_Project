@@ -6,5 +6,4 @@ export const DEPARTMENTS = [
   "Electrical & Electronics",
   "Mechanical Engineering",
   "Civil Engineering",
-  "Programming & Tech",
 ];

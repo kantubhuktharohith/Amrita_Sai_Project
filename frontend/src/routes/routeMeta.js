@@ -33,7 +33,7 @@ export const ROUTE_META = [
   },
   {
     path: "/exam-papers",
-    title: "Exam Papers Archive | Amrita Sai Interactive",
+    title: "Previous Years Exam Papers | Amrita Sai Interactive",
     desc: "Access previous year question papers and exam resources across engineering departments.",
   },
   {

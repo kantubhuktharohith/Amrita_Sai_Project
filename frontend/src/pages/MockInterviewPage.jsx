@@ -5,7 +5,7 @@ import { api, getGenericErrorMessage } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { getInterviewHistory, deleteInterviewSession, formatInterviewDuration } from "@/lib/mockInterviewHistory";
 import { saveActiveInterviewSession } from "@/lib/mockInterviewSessionStore";
-import { Upload, ArrowLeft, RotateCcw, Loader2, X, History, Trash2, Eye } from "lucide-react";
+import { Upload, ArrowLeft, RotateCcw, Loader2, X, History, Trash2, Eye, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 
 if (typeof window !== "undefined") {
@@ -155,7 +155,7 @@ const MockInterviewPage = () => {
         const text = await extractTextFromPdf(file);
         if (!text || text.length < 30) {
           toast.warning(
-            "Could not extract much text from this PDF (it may be scanned). You can paste your resume text below or upload an image.",
+            "Could not extract much text from this PDF (it may be scanned). Please try uploading a clear PDF or image.",
           );
         } else {
           toast.success(`Extracted resume text from ${file.name}`);
@@ -189,7 +189,7 @@ const MockInterviewPage = () => {
       }
     } catch (err) {
       console.error("Resume parse error:", err);
-      toast.error("Failed to read resume file. Try pasting your resume text.");
+      toast.error("Failed to read resume file. Please try uploading another PDF or image.");
     } finally {
       setIsParsingFile(false);
     }
@@ -199,12 +199,12 @@ const MockInterviewPage = () => {
     e.preventDefault();
     if (usage && usage.remainingSessions <= 0) {
       toast.error(
-        `Daily limit reached (${usage.sessionsLimit} mock interviews per day). Please try again tomorrow.`
+        `Weekly limit reached (${usage.sessionsLimit} mock interviews per week). Please try again next week.`
       );
       return;
     }
     if (!resumeText.trim() && !resumeImageBase64) {
-      toast.error("Please upload your resume or paste your resume text first.");
+      toast.error("Please upload your resume first.");
       return;
     }
 
@@ -332,7 +332,7 @@ const MockInterviewPage = () => {
                     : "bg-destructive text-destructive-foreground"
                 }`}
               >
-                Daily Limit: {usage.remainingSessions}/{usage.sessionsLimit} left
+                Weekly Limit: {usage.remainingSessions}/{usage.sessionsLimit} left
               </span>
             )}
             <button
@@ -353,8 +353,8 @@ const MockInterviewPage = () => {
               onSubmit={handleStartInterview}
               className="grid gap-6 lg:grid-cols-5"
             >
-              {/* Resume Upload & Text */}
-              <div className="lg:col-span-3 rounded-xl border bg-card p-5 shadow-card space-y-4">
+              {/* Resume Upload */}
+              <div className="lg:col-span-3 rounded-xl border bg-card p-5 shadow-card flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <h2 className="font-display font-semibold text-base text-foreground flex items-center gap-2">
                     1. Upload Your Resume
@@ -388,7 +388,11 @@ const MockInterviewPage = () => {
                     const file = e.dataTransfer.files?.[0];
                     if (file) handleFileUpload(file);
                   }}
-                  className="border-2 border-dashed rounded-xl p-6 text-center cursor-pointer hover:border-primary/60 hover:bg-primary/[0.02] transition-colors"
+                  className={`flex-1 min-h-[200px] border-2 border-dashed rounded-xl p-6 text-center cursor-pointer flex flex-col items-center justify-center transition-colors ${
+                    resumeFileName
+                      ? "border-emerald-500/50 bg-emerald-500/[0.03] hover:border-emerald-500/70"
+                      : "hover:border-primary/60 hover:bg-primary/[0.02]"
+                  }`}
                 >
                   <input
                     ref={fileInputRef}
@@ -408,36 +412,45 @@ const MockInterviewPage = () => {
                         Reading resume...
                       </span>
                     </div>
+                  ) : resumeFileName ? (
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="h-10 w-10 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <CheckCircle2 className="h-5 w-5" />
+                      </div>
+                      <p className="text-xs sm:text-sm font-medium text-foreground">
+                        Resume Uploaded
+                      </p>
+                      <p className="text-xs text-muted-foreground max-w-full truncate px-2">
+                        {resumeFileName}
+                      </p>
+                      
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setResumeFileName("");
+                          setResumeText("");
+                          setResumeImageBase64("");
+                          setResumeMimeType("");
+                          setSuggestedRoles([]);
+                          setTargetRole("Software Engineer");
+                        }}
+                        className="mt-1 inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-destructive hover:border-destructive/50 transition-colors"
+                      >
+                        <X className="h-3 w-3" />
+                        Remove
+                      </button>
+                    </div>
                   ) : (
                     <div className="flex flex-col items-center gap-2">
                       <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center">
                         <Upload className="h-5 w-5" />
                       </div>
                       <p className="text-xs sm:text-sm font-medium text-foreground">
-                        Click to upload or drag & drop your resume
-                      </p>
-                      <p className="text-[11px] text-muted-foreground">
-                        Supports PDF, TXT, MD, or Resume Screenshot (PNG/JPG)
+                        Upload Your Resume
                       </p>
                     </div>
                   )}
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="resume-text"
-                    className="text-xs font-semibold leading-none"
-                  >
-                    Resume Content (auto-filled from PDF/TXT, or paste directly)
-                  </label>
-                  <textarea
-                    id="resume-text"
-                    value={resumeText}
-                    onChange={(e) => setResumeText(e.target.value)}
-                    placeholder="Your extracted resume text will appear here. You can also paste your skills, projects, and experience directly..."
-                    rows={8}
-                    className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-xs leading-relaxed placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                  />
                 </div>
               </div>
 

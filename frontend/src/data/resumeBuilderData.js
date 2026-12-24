@@ -4,17 +4,20 @@ export const RESUME_TEMPLATES = [
   {
     id: "classic",
     name: "Classic ATS",
-    description: "Clean single-column layout optimized for applicant tracking systems",
+    description:
+      "Clean single-column layout optimized for applicant tracking systems",
   },
   {
     id: "modern",
     name: "Modern Accent",
-    description: "Crisp header bar with accent highlights for tech & product roles",
+    description:
+      "Crisp header bar with accent highlights for tech & product roles",
   },
   {
     id: "minimal",
     name: "Minimalist",
-    description: "Compact typography-first layout that fits maximum detail on one page",
+    description:
+      "Compact typography-first layout that fits maximum detail on one page",
   },
 ];
 
@@ -28,8 +31,22 @@ export const ACCENT_COLORS = [
 
 export const SUGGESTED_SKILLS = {
   languages: ["C", "C++", "Java", "Python", "JavaScript", "TypeScript", "SQL"],
-  frameworks: ["React", "Node.js", "Express", "Tailwind CSS", "Next.js", "Spring Boot", "Git"],
-  core: ["Data Structures & Algorithms", "DBMS", "Operating Systems", "Computer Networks", "OOP"],
+  frameworks: [
+    "React",
+    "Node.js",
+    "Express",
+    "Tailwind CSS",
+    "Next.js",
+    "Spring Boot",
+    "Git",
+  ],
+  core: [
+    "Data Structures & Algorithms",
+    "DBMS",
+    "Operating Systems",
+    "Computer Networks",
+    "OOP",
+  ],
 };
 
 export const SUMMARY_STARTERS = [
@@ -99,14 +116,16 @@ export function calculateAtsScore(resume) {
       label: "Full Name & Contact (Email, Phone)",
       passed: Boolean(
         resume.personal?.fullName?.trim() &&
-          resume.personal?.email?.trim() &&
-          resume.personal?.phone?.trim()
+        resume.personal?.email?.trim() &&
+        resume.personal?.phone?.trim(),
       ),
       weight: 15,
     },
     {
       label: "LinkedIn or GitHub profile link",
-      passed: Boolean(resume.personal?.linkedin?.trim() || resume.personal?.github?.trim()),
+      passed: Boolean(
+        resume.personal?.linkedin?.trim() || resume.personal?.github?.trim(),
+      ),
       weight: 10,
     },
     {
@@ -117,7 +136,7 @@ export function calculateAtsScore(resume) {
     {
       label: "Education details added",
       passed: (resume.education || []).some(
-        (e) => e.institution?.trim() && e.degree?.trim()
+        (e) => e.institution?.trim() && e.degree?.trim(),
       ),
       weight: 15,
     },
@@ -126,7 +145,7 @@ export function calculateAtsScore(resume) {
       passed:
         Object.values(resume.skills || {}).reduce(
           (sum, list) => sum + (Array.isArray(list) ? list.length : 0),
-          0
+          0,
         ) >= 5,
       weight: 15,
     },
@@ -136,19 +155,23 @@ export function calculateAtsScore(resume) {
         (resume.projects || []).filter(
           (p) =>
             p.title?.trim() &&
-            (p.bullets || []).some((b) => b.trim().length > 10)
+            (p.bullets || []).some((b) => b.trim().length > 10),
         ).length >= 2,
       weight: 20,
     },
     {
       label: "Experience or Certifications added",
       passed:
-        (resume.experience || []).some((e) => e.role?.trim() && e.company?.trim()) ||
-        (resume.certifications || []).some((c) => c.title?.trim()),
+        (resume.experience || []).some(
+          (e) => e.role?.trim() && e.company?.trim(),
+        ) || (resume.certifications || []).some((c) => c.title?.trim()),
       weight: 10,
     },
   ];
 
-  const score = checks.reduce((sum, item) => sum + (item.passed ? item.weight : 0), 0);
+  const score = checks.reduce(
+    (sum, item) => sum + (item.passed ? item.weight : 0),
+    0,
+  );
   return { score, checks };
 }

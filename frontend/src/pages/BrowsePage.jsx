@@ -24,11 +24,30 @@ const BrowsePage = () => {
     }, [searchParams]);
     const [department, setDepartment] = useState("all");
     const [semester, setSemester] = useState("all");
+    const [subject, setSubject] = useState("all");
     const { data: notes = [], isLoading } = useQuery({
         queryKey: ["notes"],
         queryFn: ({ signal }) => fetchNotesWithProfiles({ status: "approved" }, { signal }),
     });
-    const hasActiveFilters = Boolean(search || department !== "all" || semester !== "all");
+    const subjects = useMemo(() => {
+        const subjectSet = new Set();
+        notes.forEach((n) => {
+            if (department !== "all" && n.department !== department)
+                return;
+            if (semester !== "all" && n.semester !== Number(semester))
+                return;
+            const trimmed = n.subject?.trim();
+            if (trimmed)
+                subjectSet.add(trimmed);
+        });
+        return Array.from(subjectSet).sort((a, b) => a.localeCompare(b));
+    }, [notes, department, semester]);
+    useEffect(() => {
+        if (!isLoading && subject !== "all" && !subjects.includes(subject)) {
+            setSubject("all");
+        }
+    }, [isLoading, subject, subjects]);
+    const hasActiveFilters = Boolean(search || department !== "all" || semester !== "all" || subject !== "all");
     const filtered = useMemo(() => {
         const q = debouncedSearch.trim().toLowerCase();
         return notes
@@ -50,8 +69,9 @@ const BrowsePage = () => {
             return false;
         })
             .filter((n) => department === "all" || n.department === department)
-            .filter((n) => semester === "all" || n.semester === Number(semester));
-    }, [notes, debouncedSearch, department, semester]);
+            .filter((n) => semester === "all" || n.semester === Number(semester))
+            .filter((n) => subject === "all" || n.subject?.trim() === subject);
+    }, [notes, debouncedSearch, department, semester, subject]);
     return (<div className="container py-8">
       <div className="mb-6">
         <h1 className="font-display text-3xl font-semibold mb-1">Browse Notes</h1>
@@ -73,7 +93,7 @@ const BrowsePage = () => {
         {(filtersOpen || !isMobile) && (
           <div className="overflow-hidden">
               <div className="flex flex-wrap items-center gap-3">
-                <FilterPanel department={department} semester={semester} onDepartmentChange={setDepartment} onSemesterChange={setSemester} showYear={false}/>
+                <FilterPanel department={department} semester={semester} subject={subject} subjects={subjects} onDepartmentChange={setDepartment} onSemesterChange={setSemester} onSubjectChange={setSubject} showSubject={true} showYear={false}/>
                 
               </div>
             </div>)}

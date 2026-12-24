@@ -26,7 +26,8 @@ const AppShell = ({ children }) => {
     isAuthRoute ||
     (!authLoading && !user) ||
     location.pathname.startsWith("/view/") ||
-    location.pathname.startsWith("/watch/");
+    location.pathname.startsWith("/watch/") ||
+    location.pathname.startsWith("/mock-interview/session");
   const { isAdmin, isLoading: adminLoading } = useIsAdmin();
   const [collapsed, setCollapsed] = useState(() => {
     try {

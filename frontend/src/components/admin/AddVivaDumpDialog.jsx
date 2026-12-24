@@ -1,18 +1,17 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { extractLinesFromPdf } from "@/lib/resumeParser";
 import { BRANCH_PILLS } from "@/data/academicConstants";
 import { Loader2, Upload, FileText, X, CheckCircle2, Eye } from "lucide-react";
 import { toast } from "sonner";
 
-function parseVivaText(raw, department, subject, difficulty) {
+function parseVivaText(raw, department, subject) {
   const text = String(raw || "").trim();
   if (!text) return [];
 
   const base = {
     subject: subject || "General Lab Viva",
     branch: department || "General / All Branches",
-    difficulty: difficulty || "Basic",
   };
 
   // 1. JSON array / object
@@ -24,7 +23,6 @@ function parseVivaText(raw, department, subject, difficulty) {
         .map((q) => ({
           branch: String(q?.branch || base.branch).trim(),
           subject: String(q?.subject || base.subject).trim(),
-          difficulty: String(q?.difficulty || base.difficulty).trim(),
           question: String(q?.question || "").trim(),
           answer: String(q?.answer || "").trim(),
           tip: String(q?.tip || "").trim(),
@@ -40,7 +38,7 @@ function parseVivaText(raw, department, subject, difficulty) {
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith("#"));
 
-  // 2. Pipe-delimited lines: Question | Answer | Subject | Branch | Difficulty | Tip
+  // 2. Pipe-delimited lines: Question | Answer | Subject | Branch | Tip
   const pipeItems = lines
     .filter((l) => l.includes("|"))
     .map((line) => {
@@ -50,7 +48,6 @@ function parseVivaText(raw, department, subject, difficulty) {
         answer = "",
         rowSubject = "",
         rowBranch = "",
-        rowDifficulty = "",
         tip = "",
       ] = parts;
       return {
@@ -58,7 +55,6 @@ function parseVivaText(raw, department, subject, difficulty) {
         answer,
         subject: rowSubject || base.subject,
         branch: rowBranch || base.branch,
-        difficulty: rowDifficulty || base.difficulty,
         tip,
       };
     })
@@ -150,12 +146,15 @@ export function AddVivaDumpDialog({
   open,
   onOpenChange,
   onSuccess,
-  currentCount = 0,
+  existingQuestions = [],
   maxCapacity = 50,
+  defaultSessionSize = 5,
 }) {
   const [department, setDepartment] = useState("General / All Branches");
   const [subject, setSubject] = useState("");
-  const [difficulty, setDifficulty] = useState("Basic");
+  const [questionsPerStudent, setQuestionsPerStudent] = useState(
+    String(defaultSessionSize),
+  );
   const [rawText, setRawText] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
   const [readingFile, setReadingFile] = useState(false);
@@ -164,15 +163,38 @@ export function AddVivaDumpDialog({
   const [submitting, setSubmitting] = useState(false);
   const fileInputRef = useRef(null);
 
+  useEffect(() => {
+    if (open) {
+      setQuestionsPerStudent(String(defaultSessionSize));
+    }
+  }, [open, defaultSessionSize]);
+
+  const labCount = useMemo(() => {
+    const targetBranch = String(department || "General / All Branches")
+      .trim()
+      .toLowerCase();
+    const targetSubject = String(subject.trim() || "General Lab Viva")
+      .trim()
+      .toLowerCase();
+    return existingQuestions.filter(
+      (q) =>
+        String(q?.branch || "General / All Branches")
+          .trim()
+          .toLowerCase() === targetBranch &&
+        String(q?.subject || "General Lab Viva")
+          .trim()
+          .toLowerCase() === targetSubject,
+    ).length;
+  }, [existingQuestions, department, subject]);
+
   const parsedQuestions = useMemo(
     () =>
       parseVivaText(
         rawText,
         department,
         subject.trim() || "General Lab Viva",
-        difficulty,
       ),
-    [rawText, department, subject, difficulty],
+    [rawText, department, subject],
   );
 
   const resetForm = () => {
@@ -213,7 +235,6 @@ export function AddVivaDumpDialog({
             text,
             department,
             subject.trim() || "General Lab Viva",
-            difficulty,
           );
           if (found.length === 0) {
             setShowPreview(true);
@@ -249,12 +270,27 @@ export function AddVivaDumpDialog({
       return;
     }
 
+    const perStudentNum = Math.floor(Number(questionsPerStudent));
+    if (
+      !Number.isFinite(perStudentNum) ||
+      perStudentNum < 1 ||
+      perStudentNum > maxCapacity
+    ) {
+      toast.error(
+        `Questions per student must be between 1 and ${maxCapacity}.`,
+      );
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const res = await api.viva.bulkDump({
-        questions: parsedQuestions.slice(0, maxCapacity),
-        replace: replaceExisting,
-      });
+      const [res] = await Promise.all([
+        api.viva.bulkDump({
+          questions: parsedQuestions.slice(0, maxCapacity),
+          replace: replaceExisting,
+        }),
+        api.viva.updateSettings({ questionsPerStudent: perStudentNum }),
+      ]);
       toast.success(
         res?.message || `Uploaded ${parsedQuestions.length} viva question(s)!`,
       );
@@ -285,8 +321,8 @@ export function AddVivaDumpDialog({
               Mock Lab Viva
             </h2>
             <p className="text-sm text-muted-foreground">
-              Select department, subject, and difficulty, then upload your
-              questions file. ({currentCount}/{maxCapacity} stored)
+              Select department and lab/subject, then upload up to {maxCapacity}{" "}
+              questions for this lab. ({labCount}/{maxCapacity} stored)
             </p>
           </div>
           <button
@@ -333,21 +369,25 @@ export function AddVivaDumpDialog({
             />
           </div>
 
-          {/* Difficulty & Parsed Count (matches student page 2-col row) */}
+          {/* Questions Per Student & Parsed Count */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-foreground">
-                Difficulty
-              </label>
-              <select
-                value={difficulty}
-                onChange={(e) => setDifficulty(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              <label
+                htmlFor="dialog-per-student"
+                className="text-xs font-medium text-foreground"
               >
-                <option value="Basic">Basic</option>
-                <option value="Intermediate">Intermediate</option>
-                <option value="Advanced">Advanced</option>
-              </select>
+                Questions Per Student
+              </label>
+              <input
+                id="dialog-per-student"
+                type="number"
+                min={1}
+                max={maxCapacity}
+                value={questionsPerStudent}
+                onChange={(e) => setQuestionsPerStudent(e.target.value)}
+                required
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -476,7 +516,7 @@ export function AddVivaDumpDialog({
               onChange={(e) => setReplaceExisting(e.target.checked)}
               className="rounded border-input"
             />
-            <span>Replace existing questions in the bank</span>
+            <span>Replace existing questions for this department &amp; lab only</span>
           </label>
 
           {/* Actions */}

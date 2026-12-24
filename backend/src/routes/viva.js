@@ -3,8 +3,12 @@ import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
 import {
   MAX_VIVA_BANK_SIZE,
   DEFAULT_SESSION_COUNT,
+  getLabKey,
+  getVivaLabSummaries,
+  getVivaSettings,
+  updateVivaSettings,
   filterVivaQuestions,
-  pickRandomQuestions,
+  pickNonRepeatingQuestions,
   getVivaQuestionsFromDB,
   addVivaQuestionToDB,
   bulkDumpVivaQuestionsToDB,
@@ -21,21 +25,22 @@ const router = Router();
 // GET /api/viva - List viva questions (optionally filtered)
 router.get("/", async (req, res) => {
   try {
-    const { branch, subject, difficulty, search } = req.query || {};
+    const { branch, subject, search } = req.query || {};
     const all = await getVivaQuestionsFromDB();
     const filtered = filterVivaQuestions(all, {
       branch,
       subject,
-      difficulty,
       search,
     });
 
+    const settings = getVivaSettings();
     res.json({
       success: true,
       count: filtered.length,
       totalInBank: all.length,
       maxCapacity: MAX_VIVA_BANK_SIZE,
-      sessionSize: DEFAULT_SESSION_COUNT,
+      sessionSize: settings.questionsPerStudent,
+      labs: getVivaLabSummaries(all),
       data: filtered,
     });
   } catch (error) {
@@ -48,22 +53,45 @@ router.get("/", async (req, res) => {
   }
 });
 
-// GET /api/viva/session - Pick 5 random questions matching user filters for 1 session
+// GET /api/viva/settings - Read admin viva settings
+router.get("/settings", (_req, res) => {
+  res.json({
+    success: true,
+    data: getVivaSettings(),
+  });
+});
+
+// PUT /api/viva/settings - Update per-student question count (Admin only)
+router.put("/settings", requireAuth, requireAdmin, (req, res) => {
+  const raw = req.body?.questionsPerStudent;
+  const num = Math.floor(Number(raw));
+  if (!Number.isFinite(num) || num < 1 || num > MAX_VIVA_BANK_SIZE) {
+    return res.status(400).json({
+      success: false,
+      error: `Questions per student must be between 1 and ${MAX_VIVA_BANK_SIZE}.`,
+    });
+  }
+  const updated = updateVivaSettings({ questionsPerStudent: num });
+  res.json({
+    success: true,
+    message: `Set ${updated.questionsPerStudent} question${updated.questionsPerStudent === 1 ? "" : "s"} per student.`,
+    data: updated,
+  });
+});
+
+// GET /api/viva/session - Pick admin-configured questions matching user filters (non-repeating + jumbled)
 router.get("/session", async (req, res) => {
   try {
-    const { branch, subject, difficulty, search, count } = req.query || {};
+    const { branch, subject, search } = req.query || {};
     const all = await getVivaQuestionsFromDB();
     const filtered = filterVivaQuestions(all, {
       branch,
       subject,
-      difficulty,
       search,
     });
-    const requestedCount = Math.max(
-      1,
-      Math.min(Number(count) || DEFAULT_SESSION_COUNT, 10),
-    );
-    const picked = pickRandomQuestions(filtered, requestedCount);
+    const settings = getVivaSettings();
+    const requestedCount = settings.questionsPerStudent || DEFAULT_SESSION_COUNT;
+    const picked = pickNonRepeatingQuestions(filtered, requestedCount);
 
     res.json({
       success: true,
@@ -71,6 +99,7 @@ router.get("/session", async (req, res) => {
       matchingPoolSize: filtered.length,
       totalInBank: all.length,
       requestedCount,
+      rotationMode: "non-repeating",
       data: picked,
     });
   } catch (error) {
@@ -86,8 +115,7 @@ router.get("/session", async (req, res) => {
 // POST /api/viva - Add a single viva question (Admin only)
 router.post("/", requireAuth, requireAdmin, async (req, res) => {
   try {
-    const { branch, subject, difficulty, question, answer, tip } =
-      req.body || {};
+    const { branch, subject, question, answer, tip } = req.body || {};
 
     if (!question?.trim() || !answer?.trim()) {
       logPrivateError(
@@ -105,17 +133,20 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
     }
 
     const existing = await getVivaQuestionsFromDB();
-    if (existing.length >= MAX_VIVA_BANK_SIZE) {
+    const labKey = getLabKey(branch, subject);
+    const labCount = existing.filter(
+      (q) => getLabKey(q.branch, q.subject) === labKey,
+    ).length;
+    if (labCount >= MAX_VIVA_BANK_SIZE) {
       return res.status(400).json({
         success: false,
-        error: `Question bank already has ${MAX_VIVA_BANK_SIZE} questions. Delete some or use Bulk Dump with replace enabled.`,
+        error: `This department & lab already has ${MAX_VIVA_BANK_SIZE} questions. Delete some or use Bulk Dump with replace enabled.`,
       });
     }
 
     const created = await addVivaQuestionToDB({
       branch,
       subject,
-      difficulty,
       question,
       answer,
       tip,
@@ -163,12 +194,19 @@ router.post("/bulk", requireAuth, requireAdmin, async (req, res) => {
       replace: Boolean(replace),
     });
 
+    const skippedNote =
+      result.skippedByCap > 0
+        ? ` (${result.skippedByCap} skipped — ${MAX_VIVA_BANK_SIZE}/lab limit reached)`
+        : "";
+
     res.status(201).json({
       success: true,
-      message: `Saved ${result.inserted.length} viva question${result.inserted.length === 1 ? "" : "s"} (${result.total}/${MAX_VIVA_BANK_SIZE} in bank).`,
+      message: `Saved ${result.inserted.length} viva question${result.inserted.length === 1 ? "" : "s"}${skippedNote}.`,
       insertedCount: result.inserted.length,
+      skippedByCap: result.skippedByCap || 0,
       totalInBank: result.total,
       maxCapacity: MAX_VIVA_BANK_SIZE,
+      labs: result.labs || [],
       data: result.inserted,
     });
   } catch (error) {

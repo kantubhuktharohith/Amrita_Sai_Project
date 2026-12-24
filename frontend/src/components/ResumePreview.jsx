@@ -51,9 +51,13 @@ const ResumePreview = ({ resume }) => {
     certifications = [],
   } = resume;
 
-  const hasEducation = education.some((e) => e.institution?.trim() || e.degree?.trim());
+  const hasEducation = education.some(
+    (e) => e.institution?.trim() || e.degree?.trim(),
+  );
   const hasProjects = projects.some((p) => p.title?.trim());
-  const hasExperience = experience.some((e) => e.role?.trim() || e.company?.trim());
+  const hasExperience = experience.some(
+    (e) => e.role?.trim() || e.company?.trim(),
+  );
   const hasCertifications = certifications.some((c) => c.title?.trim());
 
   const skillGroups = [
@@ -159,7 +163,9 @@ const ResumePreview = ({ resume }) => {
               template={template}
               accentColor={accentColor}
             />
-            <p className="text-slate-700 whitespace-pre-line">{summary.trim()}</p>
+            <p className="text-slate-700 whitespace-pre-line">
+              {summary.trim()}
+            </p>
           </section>
         )}
 
@@ -217,8 +223,12 @@ const ResumePreview = ({ resume }) => {
             <div className="space-y-1">
               {skillGroups.map((group) => (
                 <div key={group.label} className="text-[11px]">
-                  <span className="font-bold text-slate-900">{group.label}: </span>
-                  <span className="text-slate-700">{group.items.join(", ")}</span>
+                  <span className="font-bold text-slate-900">
+                    {group.label}:{" "}
+                  </span>
+                  <span className="text-slate-700">
+                    {group.items.join(", ")}
+                  </span>
                 </div>
               ))}
             </div>
@@ -244,7 +254,10 @@ const ResumePreview = ({ resume }) => {
                           {exp.role || "Role"}
                         </span>
                         {exp.company && (
-                          <span className="text-slate-700"> — {exp.company}</span>
+                          <span className="text-slate-700">
+                            {" "}
+                            — {exp.company}
+                          </span>
                         )}
                       </div>
                       <span className="shrink-0 text-[10.5px] font-medium text-slate-600">
@@ -286,7 +299,9 @@ const ResumePreview = ({ resume }) => {
                   <div key={proj.id}>
                     <div className="flex items-baseline justify-between gap-2">
                       <div className="flex flex-wrap items-baseline gap-x-1.5">
-                        <span className="font-bold text-slate-900">{proj.title}</span>
+                        <span className="font-bold text-slate-900">
+                          {proj.title}
+                        </span>
                         {proj.techStack && (
                           <span className="text-[10.5px] text-slate-600">
                             | <span className="italic">{proj.techStack}</span>

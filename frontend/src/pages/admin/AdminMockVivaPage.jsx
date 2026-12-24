@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { api, getGenericErrorMessage } from "@/lib/api";
@@ -6,11 +6,47 @@ import { AddVivaDumpDialog } from "@/components/admin/AddVivaDumpDialog";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+function labKeyOf(branch, subject) {
+  return `${String(branch || "General / All Branches").trim().toLowerCase()}::${String(subject || "General Lab Viva").trim().toLowerCase()}`;
+}
+
 const AdminMockVivaPage = () => {
-  const { vivaQuestionsList, vivaMaxCapacity, setDeleteConfirm } =
-    useOutletContext();
+  const {
+    vivaQuestionsList,
+    vivaMaxCapacity,
+    vivaSessionSize = 5,
+    setDeleteConfirm,
+  } = useOutletContext();
   const [isAddVivaOpen, setIsAddVivaOpen] = useState(false);
+  const [selectedLabKey, setSelectedLabKey] = useState("all");
   const queryClient = useQueryClient();
+
+  const labSummaries = useMemo(() => {
+    const map = new Map();
+    for (const q of vivaQuestionsList) {
+      const key = labKeyOf(q.branch, q.subject);
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          branch: q.branch,
+          subject: q.subject,
+          count: 0,
+        });
+      }
+      map.get(key).count += 1;
+    }
+    return [...map.values()].sort(
+      (a, b) =>
+        a.branch.localeCompare(b.branch) || a.subject.localeCompare(b.subject),
+    );
+  }, [vivaQuestionsList]);
+
+  const filteredQuestions = useMemo(() => {
+    if (selectedLabKey === "all") return vivaQuestionsList;
+    return vivaQuestionsList.filter(
+      (q) => labKeyOf(q.branch, q.subject) === selectedLabKey,
+    );
+  }, [vivaQuestionsList, selectedLabKey]);
 
   const handleDeleteVivaQuestion = async (id) => {
     try {
@@ -27,7 +63,8 @@ const AdminMockVivaPage = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold flex items-center gap-2">
-            AI Tools — Mock Viva ({vivaQuestionsList.length}/{vivaMaxCapacity})
+            AI Tools — Mock Viva ({vivaQuestionsList.length} total •{" "}
+            {vivaMaxCapacity} per lab)
           </h2>
         </div>
         <div className="flex items-center gap-2">
@@ -40,6 +77,42 @@ const AdminMockVivaPage = () => {
           </button>
         </div>
       </div>
+
+      {labSummaries.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSelectedLabKey("all")}
+            className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+              selectedLabKey === "all"
+                ? "bg-primary text-primary-foreground border-primary"
+                : "bg-card text-muted-foreground hover:bg-accent"
+            }`}
+          >
+            All Labs ({vivaQuestionsList.length})
+          </button>
+          {labSummaries.map((lab) => (
+            <button
+              key={lab.key}
+              type="button"
+              onClick={() => setSelectedLabKey(lab.key)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                selectedLabKey === lab.key
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-card text-foreground hover:bg-accent"
+              }`}
+            >
+              <span className="max-w-[200px] truncate">
+                {lab.branch} • {lab.subject}
+              </span>
+              <span className="opacity-75">
+                {lab.count}/{vivaMaxCapacity}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="rounded-xl border bg-card overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -56,25 +129,22 @@ const AdminMockVivaPage = () => {
               <th className="h-11 px-4 text-left align-middle font-medium text-muted-foreground">
                 Branch
               </th>
-              <th className="h-11 px-4 text-left align-middle font-medium text-muted-foreground">
-                Difficulty
-              </th>
               <th className="h-11 px-4 align-middle font-medium text-muted-foreground text-right">
                 Action
               </th>
             </tr>
           </thead>
           <tbody>
-            {vivaQuestionsList.length === 0 ? (
+            {filteredQuestions.length === 0 ? (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-muted-foreground text-sm">
+                <td colSpan={5} className="p-8 text-center text-muted-foreground text-sm">
                   No admin viva questions dumped yet. Click{" "}
                   <strong>Dump / Add Questions</strong> to upload up to{" "}
-                  {vivaMaxCapacity} questions.
+                  {vivaMaxCapacity} questions per department &amp; lab.
                 </td>
               </tr>
             ) : (
-              vivaQuestionsList.map((item, idx) => (
+              filteredQuestions.map((item, idx) => (
                 <tr key={item.id} className="border-b transition-colors hover:bg-muted/50">
                   <td className="p-4 align-middle font-mono text-xs text-muted-foreground">
                     {idx + 1}
@@ -89,11 +159,6 @@ const AdminMockVivaPage = () => {
                   </td>
                   <td className="p-4 align-middle text-xs text-muted-foreground whitespace-nowrap">
                     {item.branch}
-                  </td>
-                  <td className="p-4 align-middle">
-                    <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold">
-                      {item.difficulty}
-                    </span>
                   </td>
                   <td className="p-4 align-middle text-right">
                     <button
@@ -121,8 +186,9 @@ const AdminMockVivaPage = () => {
       <AddVivaDumpDialog
         open={isAddVivaOpen}
         onOpenChange={setIsAddVivaOpen}
-        currentCount={vivaQuestionsList.length}
+        existingQuestions={vivaQuestionsList}
         maxCapacity={vivaMaxCapacity}
+        defaultSessionSize={vivaSessionSize}
         onSuccess={() => {
           queryClient.invalidateQueries({
             queryKey: ["viva-questions-bank"],

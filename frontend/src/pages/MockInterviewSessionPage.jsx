@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { saveInterviewSession, formatInterviewDuration } from "@/lib/mockInterviewHistory";
 import { loadActiveInterviewSession, saveActiveInterviewSession, clearActiveInterviewSession } from "@/lib/mockInterviewSessionStore";
 import { recordDailyActivity } from "@/lib/dailyStreak";
-import { Bot, ArrowLeft, RotateCcw, Lightbulb, Mic, MicOff, Volume2, VolumeX, Award, Loader2, Send, SkipForward, Clock, Video, VideoOff, User, Code2, PhoneOff, MessageSquare, Radio } from "lucide-react";
+import { Bot, ArrowLeft, RotateCcw, Lightbulb, Mic, MicOff, Volume2, VolumeX, Award, Loader2, Send, SkipForward, Clock, Video, VideoOff, User, Code2, PhoneOff, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 
 const CODE_LANGUAGES = [
@@ -16,6 +16,21 @@ const CODE_LANGUAGES = [
   { value: "go", label: "Go" },
   { value: "sql", label: "SQL" },
 ];
+
+const NORMAL_QUESTION_LIMIT_SECONDS = 3 * 60; // 3 minutes
+const TECHNICAL_QUESTION_LIMIT_SECONDS = 5 * 60; // 5 minutes
+
+function isTechnicalQuestion(category = "") {
+  return /(technical|coding|dsa|system design|architecture|algorithm|code)/i.test(
+    String(category || ""),
+  );
+}
+
+function getQuestionTimeLimit(category = "") {
+  return isTechnicalQuestion(category)
+    ? TECHNICAL_QUESTION_LIMIT_SECONDS
+    : NORMAL_QUESTION_LIMIT_SECONDS;
+}
 
 const MockInterviewSessionPage = () => {
   const { user, loading: authLoading } = useAuth();
@@ -61,10 +76,9 @@ const MockInterviewSessionPage = () => {
   const [autoSpeak, setAutoSpeak] = useState(
     () => typeof window !== "undefined" && "speechSynthesis" in window,
   );
-  const [showLiveCoach, setShowLiveCoach] = useState(true);
   const [expandedHints, setExpandedHints] = useState({});
   const [expandedFeedback, setExpandedFeedback] = useState({});
-  const chatEndRef = useRef(null);
+  const chatScrollRef = useRef(null);
 
   // Timers
   const [sessionSeconds, setSessionSeconds] = useState(
@@ -81,12 +95,10 @@ const MockInterviewSessionPage = () => {
   // Voice STT & Hands-Free Real-Time Call Mode
   const [isListening, setIsListening] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState("");
-  const [liveCallMode, setLiveCallMode] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      Boolean(window.SpeechRecognition || window.webkitSpeechRecognition) &&
-      "speechSynthesis" in window,
-  );
+  const liveCallMode =
+    typeof window !== "undefined" &&
+    Boolean(window.SpeechRecognition || window.webkitSpeechRecognition) &&
+    "speechSynthesis" in window;
   const recognitionRef = useRef(null);
   const silenceTimerRef = useRef(null);
   const answerRef = useRef("");
@@ -95,13 +107,11 @@ const MockInterviewSessionPage = () => {
   const isBotTypingRef = useRef(isBotTyping);
   const interviewEndedRef = useRef(interviewEnded);
   const handleSendRef = useRef(null);
+  const timedOutMsgIdRef = useRef(null);
 
   useEffect(() => {
     answerRef.current = answer;
   }, [answer]);
-  useEffect(() => {
-    liveCallModeRef.current = liveCallMode;
-  }, [liveCallMode]);
   useEffect(() => {
     roomTabRef.current = roomTab;
   }, [roomTab]);
@@ -293,7 +303,20 @@ const MockInterviewSessionPage = () => {
     providerUsed,
   ]);
 
-  // Session timer
+  const latestBotMsg = [...chatMessages]
+    .reverse()
+    .find((m) => m.role === "interviewer");
+  const isLatestTechnical = isTechnicalQuestion(latestBotMsg?.category);
+  const currentQuestionLimit = getQuestionTimeLimit(latestBotMsg?.category);
+  const remainingQuestionSeconds = Math.max(
+    0,
+    currentQuestionLimit - questionSeconds,
+  );
+  const isQuestionTimeLow =
+    !interviewEnded && remainingQuestionSeconds <= 30 && remainingQuestionSeconds > 0;
+  const isQuestionTimeUp = !interviewEnded && remainingQuestionSeconds === 0;
+
+  // Session & per-question countdown timer
   useEffect(() => {
     if (!session || stage !== "interview") {
       stopCamera();
@@ -301,10 +324,51 @@ const MockInterviewSessionPage = () => {
     }
     const timer = setInterval(() => {
       setSessionSeconds((prev) => prev + 1);
-      setQuestionSeconds((prev) => prev + 1);
+      if (!isBotTypingRef.current && !interviewEndedRef.current) {
+        setQuestionSeconds((prev) => prev + 1);
+      }
     }, 1000);
     return () => clearInterval(timer);
   }, [session, stage, stopCamera]);
+
+  // Auto-submit or skip when per-question timer reaches 0
+  useEffect(() => {
+    if (
+      stage !== "interview" ||
+      !latestBotMsg?.id ||
+      interviewEnded ||
+      isBotTyping ||
+      isGeneratingSummary
+    ) {
+      return;
+    }
+    if (questionSeconds < currentQuestionLimit) return;
+    if (timedOutMsgIdRef.current === latestBotMsg.id) return;
+
+    timedOutMsgIdRef.current = latestBotMsg.id;
+    const hasAnswer = Boolean(answerRef.current.trim());
+    const hasCustomCode =
+      codeContent.trim() &&
+      codeContent.trim() !==
+        "// Write your solution or system design notes here...";
+
+    if (hasAnswer || hasCustomCode) {
+      toast.warning("Time's up! Submitting your answer.");
+      handleSendRef.current?.({ skip: false, includeCode: hasCustomCode });
+    } else {
+      toast.warning("Time's up! Moving to the next question.");
+      handleSendRef.current?.({ skip: true });
+    }
+  }, [
+    stage,
+    latestBotMsg?.id,
+    interviewEnded,
+    isBotTyping,
+    isGeneratingSummary,
+    questionSeconds,
+    currentQuestionLimit,
+    codeContent,
+  ]);
 
   // Cleanup media & speech on unmount
   useEffect(() => {
@@ -317,10 +381,13 @@ const MockInterviewSessionPage = () => {
     };
   }, [ttsSupported, stopCamera, stopVoiceInput]);
 
-  // Auto-scroll transcript
+  // Auto-scroll only the transcript box (keeps the page window fixed)
   useEffect(() => {
-    if (stage === "interview") {
-      chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (stage === "interview" && chatScrollRef.current) {
+      chatScrollRef.current.scrollTo({
+        top: chatScrollRef.current.scrollHeight,
+        behavior: "smooth",
+      });
     }
   }, [chatMessages, isBotTyping, stage]);
 
@@ -578,59 +645,58 @@ const MockInterviewSessionPage = () => {
     );
   }
 
-  const progressPct = interviewEnded
-    ? 100
-    : Math.min(
-        100,
-        Math.round(
-          (Math.min(questionsCovered, totalTargetTopics) / totalTargetTopics) *
-            100,
-        ),
-      );
-
-  const latestBotMsg = [...chatMessages]
-    .reverse()
-    .find((m) => m.role === "interviewer");
   const isLatestHintOpen = latestBotMsg
     ? Boolean(expandedHints[latestBotMsg.id])
     : false;
 
   return (
-    <div className="min-h-screen pb-16">
-      <div className="container mt-6 max-w-6xl mx-auto px-4 space-y-5">
+    <div
+      className={
+        stage === "interview"
+          ? "min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-background"
+          : "min-h-screen pb-16 bg-background"
+      }
+    >
+      <div
+        className={
+          stage === "interview"
+            ? "container flex-1 min-h-0 flex flex-col max-w-6xl mx-auto px-4 py-3 gap-3"
+            : "container mt-6 max-w-6xl mx-auto px-4 space-y-5"
+        }
+      >
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3 shrink-0">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border bg-primary/10 px-3 py-1 text-xs font-semibold text-primary mb-1.5">
-              <Bot className="h-3.5 w-3.5" /> Live AI Interview Room
-            </div>
+            
             <h1 className="font-display text-xl md:text-2xl font-semibold text-foreground">
               {effectiveRole} • {interviewType}
             </h1>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-center">
-            <button
-              type="button"
-              onClick={handleBackToSetup}
-              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3"
-            >
-              <RotateCcw className="h-3.5 w-3.5" /> New Session
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("/")}
-              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-foreground h-9 px-3 text-muted-foreground"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Home
-            </button>
-          </div>
+          {stage === "summary" && (
+            <div className="flex items-center gap-2 self-start sm:self-center">
+              <button
+                type="button"
+                onClick={handleBackToSetup}
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> New Session
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/")}
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-foreground h-9 px-3 text-muted-foreground"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to Home
+              </button>
+            </div>
+          )}
         </div>
 
         {/* LIVE INTERVIEW ROOM */}
         {stage === "interview" && (
-          <div className="rounded-xl border bg-card text-foreground shadow-card overflow-hidden">
+          <div className="flex-1 min-h-0 flex flex-col rounded-xl border bg-card text-foreground shadow-card overflow-hidden">
             {/* Top Room Header Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b bg-muted/30">
               <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -656,10 +722,19 @@ const MockInterviewSessionPage = () => {
 
               <div className="flex items-center gap-2">
                 <span
-                  className="inline-flex items-center rounded-full border text-xs font-semibold transition-colors font-mono gap-1 py-1 px-2 text-muted-foreground"
-                  title="Time on current question"
+                  className={`inline-flex items-center rounded-full border text-xs font-semibold transition-colors font-mono gap-1 py-1 px-2 ${
+                    isQuestionTimeUp
+                      ? "bg-destructive/15 text-destructive border-destructive/40"
+                      : isQuestionTimeLow
+                        ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40 animate-pulse"
+                        : "text-muted-foreground"
+                  }`}
+                  title={`${isLatestTechnical ? "Technical" : "Normal"} question timer (${isLatestTechnical ? "5" : "3"} min limit)`}
                 >
-                  Q: {formatInterviewDuration(questionSeconds)}
+                  Q: {formatInterviewDuration(remainingQuestionSeconds)}
+                  <span className="text-[10px] font-sans font-medium opacity-75">
+                    ({isLatestTechnical ? "5m" : "3m"})
+                  </span>
                 </span>
                 <span
                   className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground text-xs font-semibold transition-colors font-mono gap-1.5 py-1 px-2.5"
@@ -689,30 +764,12 @@ const MockInterviewSessionPage = () => {
               </div>
             </div>
 
-            {/* Progress Bar */}
-            <div className="h-1.5 w-full bg-muted overflow-hidden">
-              <div
-                className="h-full bg-hero-gradient transition-all duration-300"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-
             {/* Main Split Stage */}
-            <div className="grid lg:grid-cols-12 min-h-[540px]">
+            <div className="flex-1 min-h-0 grid lg:grid-cols-12">
               {/* Left: Live Video Call Tiles */}
-              <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r p-4 flex flex-col gap-3 bg-muted/15">
+              <div className="lg:col-span-5 min-h-0 border-b lg:border-b-0 lg:border-r p-3.5 flex flex-col gap-3 bg-muted/15">
                 {/* AI Interviewer Tile */}
-                <div className="relative flex-1 min-h-[240px] rounded-xl border bg-card shadow-sm overflow-hidden flex flex-col items-center justify-center p-4">
-                  <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 text-[10px] font-semibold transition-colors">
-                      Senior Technical Interviewer
-                    </span>
-                    {latestBotMsg?.topic && (
-                      <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors bg-primary/10 text-primary border-primary/20 text-[10px]">
-                        {latestBotMsg.topic}
-                      </span>
-                    )}
-                  </div>
+                <div className="relative flex-1 min-h-[180px] rounded-xl border bg-card shadow-sm overflow-hidden flex flex-col items-center justify-center p-4">
 
                   <div className="absolute top-3 right-3 flex items-center gap-1">
                     {ttsSupported && latestBotMsg && (
@@ -725,20 +782,7 @@ const MockInterviewSessionPage = () => {
                         <Volume2 className="h-3 w-3" /> Speak
                       </button>
                     )}
-                    {latestBotMsg?.hint && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setExpandedHints((prev) => ({
-                            ...prev,
-                            [latestBotMsg.id]: !prev[latestBotMsg.id],
-                          }))
-                        }
-                        className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border bg-background h-6 px-2 text-[10px] border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"
-                      >
-                        <Lightbulb className="h-3 w-3" /> Hint
-                      </button>
-                    )}
+                    
                   </div>
 
                   {/* Animated Interviewer Avatar */}
@@ -764,16 +808,6 @@ const MockInterviewSessionPage = () => {
                         : "Listening to you"}
                   </div>
 
-                  {/* Live Captions Overlay */}
-                  {latestBotMsg && (
-                    <div className="w-full mt-auto rounded-lg bg-muted/40 border px-3 py-2 text-xs text-foreground max-h-24 overflow-y-auto leading-relaxed">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-primary mr-1.5">
-                        Live Caption:
-                      </span>
-                      {latestBotMsg.content}
-                    </div>
-                  )}
-
                   {isLatestHintOpen && latestBotMsg?.hint && (
                     <div className="w-full mt-2 rounded-lg bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 text-[11px] text-amber-700 dark:text-amber-300">
                       <strong>Hint:</strong> {latestBotMsg.hint}
@@ -782,7 +816,7 @@ const MockInterviewSessionPage = () => {
                 </div>
 
                 {/* Candidate Self-View Tile */}
-                <div className="relative h-44 rounded-xl border bg-card overflow-hidden flex items-center justify-center">
+                <div className="relative h-40 shrink-0 rounded-xl border bg-card overflow-hidden flex items-center justify-center">
                   {cameraEnabled ? (
                     <video
                       ref={videoRef}
@@ -823,7 +857,7 @@ const MockInterviewSessionPage = () => {
               </div>
 
               {/* Right: Tabbed Workspace */}
-              <div className="lg:col-span-7 flex flex-col bg-card">
+              <div className="lg:col-span-7 flex flex-col bg-card min-h-0 lg:overflow-hidden">
                 <div className="flex items-center justify-between px-4 py-2.5 border-b bg-muted/20">
                   <div className="flex items-center gap-1.5">
                     <button
@@ -866,7 +900,10 @@ const MockInterviewSessionPage = () => {
                 </div>
 
                 {roomTab === "transcript" ? (
-                  <div className="flex-1 h-[380px] overflow-y-auto p-4 space-y-3.5 bg-muted/10">
+                  <div
+                    ref={chatScrollRef}
+                    className="flex-1 min-h-0 max-h-[380px] lg:max-h-none overflow-y-auto p-4 space-y-3.5 bg-muted/10"
+                  >
                     {chatMessages.map((msg) => {
                       const isBot = msg.role === "interviewer";
                       const isFeedbackOpen = Boolean(expandedFeedback[msg.id]);
@@ -908,7 +945,6 @@ const MockInterviewSessionPage = () => {
                             </div>
 
                             {!isBot &&
-                              showLiveCoach &&
                               msg.evaluation &&
                               !msg.skipped && (
                                 <div className="space-y-1.5 w-full">
@@ -955,7 +991,6 @@ const MockInterviewSessionPage = () => {
                         Interviewer is thinking...
                       </div>
                     )}
-                    <div ref={chatEndRef} />
                   </div>
                 ) : (
                   <div className="flex-1 flex flex-col p-4 gap-3 bg-muted/10">
@@ -1055,28 +1090,6 @@ const MockInterviewSessionPage = () => {
 
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          {speechSupported && ttsSupported && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const next = !liveCallMode;
-                                setLiveCallMode(next);
-                                if (!next && isListening) stopVoiceInput();
-                              }}
-                              className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-8 rounded-full ${
-                                liveCallMode
-                                  ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                                  : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
-                              }`}
-                              title="Hands-free real-time voice-to-voice interview loop"
-                            >
-                              <Radio
-                                className={`h-3.5 w-3.5 ${liveCallMode ? "animate-pulse" : ""}`}
-                              />
-                              {liveCallMode ? "Live Call: ON" : "Live Call: OFF"}
-                            </button>
-                          )}
-
                           {speechSupported && (
                             <button
                               type="button"
@@ -1147,18 +1160,6 @@ const MockInterviewSessionPage = () => {
                               )}
                             </button>
                           )}
-
-                          <button
-                            type="button"
-                            onClick={() => setShowLiveCoach((prev) => !prev)}
-                            className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 px-3 h-8 rounded-full ${
-                              showLiveCoach
-                                ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                                : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
-                            }`}
-                          >
-                            Coach
-                          </button>
                         </div>
 
                         <button

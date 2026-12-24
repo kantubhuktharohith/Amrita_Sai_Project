@@ -8,7 +8,7 @@ import ExamPaperCard from "@/components/ExamPaperCard";
 const BrowseExamPapersPage = lazy(() => import("@/pages/BrowseExamPapersPage"));
 
 const TABS = [
-  { id: "exam-papers", label: "Exam Papers", icon: GraduationCap },
+  { id: "exam-papers", label: "Previous Years Exam Papers", icon: GraduationCap },
   { id: "question-bank", label: "Question Bank", icon: FileSpreadsheet },
 ];
 

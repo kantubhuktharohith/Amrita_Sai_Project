@@ -15,18 +15,6 @@ import { api } from "@/lib/api";
 import { BRANCH_PILLS } from "@/data/academicConstants";
 import { VIVA_SUBJECTS_BY_BRANCH } from "@/data/vivaData";
 
-const DIFFICULTIES = ["All", "Basic", "Intermediate", "Advanced"];
-const QUESTION_COUNTS = [5, 10, 15, 20];
-
-const DIFFICULTY_STYLES = {
-  Basic:
-    "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
-  Intermediate:
-    "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
-  Advanced:
-    "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20",
-};
-
 function flattenStaticVivaBank() {
   const flat = [];
   Object.entries(VIVA_SUBJECTS_BY_BRANCH).forEach(([branch, subjects]) => {
@@ -62,8 +50,7 @@ const MockVivaPage = () => {
   // Setup selectors
   const [selectedBranch, setSelectedBranch] = useState("All");
   const [selectedSubject, setSelectedSubject] = useState("All");
-  const [selectedDifficulty, setSelectedDifficulty] = useState("All");
-  const [questionCount, setQuestionCount] = useState(5);
+  const [questionsPerStudent, setQuestionsPerStudent] = useState(5);
 
   // Session state
   const [sessionActive, setSessionActive] = useState(false);
@@ -78,6 +65,9 @@ const MockVivaPage = () => {
     try {
       const res = await api.viva.list();
       const items = Array.isArray(res?.data) ? res.data : [];
+      if (Number(res?.sessionSize) > 0) {
+        setQuestionsPerStudent(Number(res.sessionSize));
+      }
       if (items.length > 0) {
         setBankQuestions(items);
         setIsAdminBank(true);
@@ -132,15 +122,9 @@ const MockVivaPage = () => {
       if (selectedSubject !== "All" && item.subject !== selectedSubject) {
         return false;
       }
-      if (
-        selectedDifficulty !== "All" &&
-        item.difficulty !== selectedDifficulty
-      ) {
-        return false;
-      }
       return true;
     });
-  }, [branchFiltered, selectedSubject, selectedDifficulty]);
+  }, [branchFiltered, selectedSubject]);
 
   const handleBranchChange = (branchValue) => {
     setSelectedBranch(branchValue);
@@ -153,10 +137,10 @@ const MockVivaPage = () => {
       return;
     }
 
-    const desiredCount =
-      questionCount === "all"
-        ? matchingQuestions.length
-        : Math.min(Number(questionCount) || 5, matchingQuestions.length);
+    const desiredCount = Math.min(
+      Number(questionsPerStudent) || 5,
+      matchingQuestions.length,
+    );
 
     setSessionLoading(true);
     try {
@@ -165,8 +149,6 @@ const MockVivaPage = () => {
         const res = await api.viva.getSession({
           branch: selectedBranch,
           subject: selectedSubject,
-          difficulty: selectedDifficulty,
-          count: desiredCount,
         });
         picked = Array.isArray(res?.data) ? res.data : [];
       }
@@ -251,15 +233,6 @@ const MockVivaPage = () => {
                 <span className="text-xs font-mono font-bold text-muted-foreground">
                   Q{idx + 1}
                 </span>
-                {item.difficulty && (
-                  <span
-                    className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
-                      DIFFICULTY_STYLES[item.difficulty] || ""
-                    }`}
-                  >
-                    {item.difficulty}
-                  </span>
-                )}
                 {item.subject && (
                   <span className="text-xs text-muted-foreground">
                     {item.subject}
@@ -365,22 +338,13 @@ const MockVivaPage = () => {
 
         {/* Single Question Card (Answers hidden until viva completes) */}
         <div className="rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs space-y-5">
-          <div className="flex flex-wrap items-center gap-2">
-            {currentQuestion.difficulty && (
-              <span
-                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
-                  DIFFICULTY_STYLES[currentQuestion.difficulty] || ""
-                }`}
-              >
-                {currentQuestion.difficulty}
-              </span>
-            )}
-            {currentQuestion.subject && (
+          {currentQuestion.subject && (
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-medium text-muted-foreground">
                 {currentQuestion.subject}
               </span>
-            )}
-          </div>
+            </div>
+          )}
 
           <h2 className="text-lg sm:text-xl font-semibold text-foreground leading-snug">
             {currentQuestion.question}
@@ -497,56 +461,19 @@ const MockVivaPage = () => {
               </select>
             </div>
 
-            {/* Difficulty & Number of Questions */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground">
-                  Difficulty
-                </label>
-                <select
-                  value={selectedDifficulty}
-                  onChange={(e) => setSelectedDifficulty(e.target.value)}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {DIFFICULTIES.map((d) => (
-                    <option key={d} value={d}>
-                      {d === "All" ? "All Difficulties" : d}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground">
-                  Questions
-                </label>
-                <select
-                  value={questionCount}
-                  onChange={(e) =>
-                    setQuestionCount(
-                      e.target.value === "all" ? "all" : Number(e.target.value),
-                    )
-                  }
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {QUESTION_COUNTS.map((n) => (
-                    <option key={n} value={n}>
-                      {n} Questions
-                    </option>
-                  ))}
-                  <option value="all">
-                    All ({matchingQuestions.length})
-                  </option>
-                </select>
-              </div>
-            </div>
-
             <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span className="text-xs text-muted-foreground">
                 <strong className="text-foreground">
-                  {matchingQuestions.length}
+                  {Math.min(questionsPerStudent, matchingQuestions.length)}
                 </strong>{" "}
-                question{matchingQuestions.length === 1 ? "" : "s"} available
+                question
+                {Math.min(questionsPerStudent, matchingQuestions.length) === 1
+                  ? ""
+                  : "s"}{" "}
+                per viva
+                {matchingQuestions.length > 0
+                  ? ` (${matchingQuestions.length} in pool)`
+                  : ""}
               </span>
 
               <button

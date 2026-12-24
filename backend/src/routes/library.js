@@ -104,6 +104,7 @@ router.get("/college-books", async (req, res) => {
       context: "CollegeBooksSearchError",
       status: 500,
       req,
+      message: "Failed to load college library books. Please try again.",
     });
   }
 });
@@ -222,6 +223,7 @@ router.post(
         context: "CollegeBooksImportError",
         status: 500,
         req,
+        message: "Failed to import college books. Please verify the file format and try again.",
       });
     }
   },
@@ -242,6 +244,7 @@ router.delete("/college-books/:id", requireAuth, requireAdmin, async (req, res) 
       context: "CollegeBooksDeleteError",
       status: 500,
       req,
+      message: "Failed to delete book from catalog. Please try again.",
     });
   }
 });
@@ -339,7 +342,12 @@ router.get("/", async (req, res) => {
       data: items,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "LibraryListError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "LibraryListError",
+      status: 500,
+      req,
+      message: "Failed to load library resources. Please try again.",
+    });
   }
 });
 
@@ -363,7 +371,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       logPrivateError("LibraryCreateValidation", { hasTitle: Boolean(title), hasUrl: Boolean(url) }, req);
       return res
         .status(400)
-        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        .json({ success: false, error: "Title and URL are required." });
     }
 
     const created = await addLibraryItemToDB({
@@ -384,7 +392,12 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       data: created,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "LibraryCreateError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "LibraryCreateError",
+      status: 500,
+      req,
+      message: "Failed to add library resource. Please try again.",
+    });
   }
 });
 
@@ -399,7 +412,12 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
       id,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "LibraryDeleteError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "LibraryDeleteError",
+      status: 500,
+      req,
+      message: "Failed to delete library resource. Please try again.",
+    });
   }
 });
 

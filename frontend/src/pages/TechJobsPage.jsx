@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { getGenericErrorMessage, getStoredToken, RATE_LIMIT_ERROR, GENERIC_USER_ERROR } from "@/lib/api";
+import { getErrorMessage, getStoredToken, RATE_LIMIT_ERROR } from "@/lib/api";
 import {
   Briefcase,
   Upload,
@@ -162,7 +162,11 @@ const TechJobsPage = () => {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json?.success) {
-        throw new Error(res.status === 429 ? RATE_LIMIT_ERROR : GENERIC_USER_ERROR);
+        const message =
+          (typeof json?.error === "string" && json.error.trim()) ||
+          (typeof json?.message === "string" && json.message.trim()) ||
+          (res.status === 429 ? RATE_LIMIT_ERROR : "Failed to match jobs to your resume. Please try again.");
+        throw new Error(message);
       }
 
       setMatchResult(json.data);
@@ -170,7 +174,7 @@ const TechJobsPage = () => {
       setSelectedRoleQuery(topRole);
       toast.success("Matched tech roles to your resume!");
     } catch (err) {
-      toast.error(getGenericErrorMessage(err));
+      toast.error(getErrorMessage(err, "Failed to match jobs to your resume. Please try again."));
     } finally {
       setIsMatching(false);
     }

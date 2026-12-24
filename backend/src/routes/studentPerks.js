@@ -23,7 +23,12 @@ router.get("/", async (req, res) => {
       data: items,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "StudentPerksListError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "StudentPerksListError",
+      status: 500,
+      req,
+      message: "Failed to load student perks. Please try again.",
+    });
   }
 });
 
@@ -36,7 +41,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       logPrivateError("StudentPerksCreateValidation", { hasName: Boolean(name?.trim()), hasUrl: Boolean(url?.trim()) }, req);
       return res
         .status(400)
-        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        .json({ success: false, error: "Tool name and official URL are required." });
     }
 
     const created = await addStudentPerkToDB({
@@ -55,7 +60,12 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       data: created,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "StudentPerksCreateError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "StudentPerksCreateError",
+      status: 500,
+      req,
+      message: "Failed to add student perk. Please try again.",
+    });
   }
 });
 
@@ -70,7 +80,12 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
       id,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "StudentPerksDeleteError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "StudentPerksDeleteError",
+      status: 500,
+      req,
+      message: "Failed to delete student perk. Please try again.",
+    });
   }
 });
 

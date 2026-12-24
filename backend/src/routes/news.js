@@ -546,7 +546,12 @@ router.get('/', async (req, res) => {
         });
     }
     catch (error) {
-        return sendGenericError(res, error, { context: 'NewsListError', status: 500, req });
+        return sendGenericError(res, error, {
+            context: 'NewsListError',
+            status: 500,
+            req,
+            message: 'Failed to load live news feed. Please try again.',
+        });
     }
 });
 // GET /api/news/trending
@@ -561,7 +566,12 @@ router.get('/trending', async (req, res) => {
         });
     }
     catch (error) {
-        return sendGenericError(res, error, { context: 'NewsTrendingError', status: 500, req });
+        return sendGenericError(res, error, {
+            context: 'NewsTrendingError',
+            status: 500,
+            req,
+            message: 'Failed to load trending news.',
+        });
     }
 });
 // POST /api/news/refresh (force refresh)
@@ -576,7 +586,12 @@ router.post('/refresh', requireAuth, async (req, res) => {
         });
     }
     catch (error) {
-        return sendGenericError(res, error, { context: 'NewsRefreshError', status: 500, req });
+        return sendGenericError(res, error, {
+            context: 'NewsRefreshError',
+            status: 500,
+            req,
+            message: 'Failed to refresh news feed. Please try again.',
+        });
     }
 });
 export default router;

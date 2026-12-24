@@ -38,7 +38,12 @@ router.get('/', async (req, res) => {
         });
     }
     catch (error) {
-        return sendGenericError(res, error, { context: 'StatsGetError', status: 500, req });
+        return sendGenericError(res, error, {
+            context: 'StatsGetError',
+            status: 500,
+            req,
+            message: 'Failed to load portal statistics.',
+        });
     }
 });
 export default router;

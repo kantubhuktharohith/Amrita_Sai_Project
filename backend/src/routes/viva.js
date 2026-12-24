@@ -43,6 +43,7 @@ router.get("/", async (req, res) => {
       context: "VivaQuestionsListError",
       status: 500,
       req,
+      message: "Failed to load viva questions. Please try again.",
     });
   }
 });
@@ -77,6 +78,7 @@ router.get("/session", async (req, res) => {
       context: "VivaSessionError",
       status: 500,
       req,
+      message: "Failed to start viva session. Please try again.",
     });
   }
 });
@@ -129,6 +131,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       context: "VivaQuestionCreateError",
       status: 500,
       req,
+      message: "Failed to add viva question. Please try again.",
     });
   }
 });
@@ -173,6 +176,7 @@ router.post("/bulk", requireAuth, requireAdmin, async (req, res) => {
       context: "VivaQuestionsBulkError",
       status: 500,
       req,
+      message: "Failed to import viva questions. Please try again.",
     });
   }
 });
@@ -184,7 +188,7 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
     if (!id?.trim()) {
       return res.status(400).json({
         success: false,
-        error: GENERIC_ERROR_MESSAGE,
+        error: "Question ID is required.",
       });
     }
     await deleteVivaQuestionFromDB(id);
@@ -198,6 +202,7 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
       context: "VivaQuestionDeleteError",
       status: 500,
       req,
+      message: "Failed to delete viva question. Please try again.",
     });
   }
 });

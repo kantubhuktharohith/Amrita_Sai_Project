@@ -20,7 +20,12 @@ router.get('/', requireAuth, requireAdmin, async (req, res) => {
         if (error) throw error;
         res.json({ success: true, data: data || [] });
     } catch (error) {
-        return sendGenericError(res, error, { context: 'ProfilesListError', status: 500, req });
+        return sendGenericError(res, error, {
+            context: 'ProfilesListError',
+            status: 500,
+            req,
+            message: 'Failed to load user profiles. Please try again.',
+        });
     }
 });
 
@@ -37,7 +42,7 @@ router.get('/:userId', requireAuth, async (req, res) => {
             throw error;
         if (!profile) {
             logPrivateError('ProfileNotFound', { userId }, req);
-            return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+            return res.status(404).json({ success: false, error: 'Profile not found.' });
         }
         const isOwner = req.user?.id === userId;
         const isAdmin = isOwner ? false : await isUserAdmin(req.user.id, req.headers.authorization, req.user.email);
@@ -47,7 +52,12 @@ router.get('/:userId', requireAuth, async (req, res) => {
         res.json({ success: true, data: profile });
     }
     catch (error) {
-        return sendGenericError(res, error, { context: 'ProfileGetError', status: 500, req });
+        return sendGenericError(res, error, {
+            context: 'ProfileGetError',
+            status: 500,
+            req,
+            message: 'Failed to load profile. Please try again.',
+        });
     }
 });
 // PUT /api/profiles/:userId - Update user profile (owner only)
@@ -56,7 +66,7 @@ router.put('/:userId', requireAuth, async (req, res) => {
         const { userId } = req.params;
         if (req.user?.id !== userId) {
             logPrivateError('ProfileUpdateForbidden', { targetUserId: userId, userId: req.user?.id }, req);
-            return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+            return res.status(403).json({ success: false, error: 'You can only update your own profile.' });
         }
         const { full_name, department, year, avatar_url, bio, github_url, linkedin_url, twitter_url, website_url, skills, } = req.body;
         const updatePayload = {
@@ -110,7 +120,12 @@ router.put('/:userId', requireAuth, async (req, res) => {
         res.json({ success: true, data: result });
     }
     catch (error) {
-        return sendGenericError(res, error, { context: 'ProfileUpdateError', status: 500, req });
+        return sendGenericError(res, error, {
+            context: 'ProfileUpdateError',
+            status: 500,
+            req,
+            message: 'Failed to save profile changes. Please try again.',
+        });
     }
 });
 
@@ -123,13 +138,18 @@ router.get('/:userId/activity', requireAuth, async (req, res) => {
             const isAdmin = await isUserAdmin(req.user.id, req.headers.authorization, req.user.email);
             if (!isAdmin) {
                 logPrivateError('ProfileActivityViewForbidden', { targetUserId: userId, userId: req.user?.id }, req);
-                return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+                return res.status(403).json({ success: false, error: 'You do not have permission to view this student activity.' });
             }
         }
         const activity = await getUserActivity(userId, req.headers.authorization);
         res.json({ success: true, data: activity });
     } catch (error) {
-        return sendGenericError(res, error, { context: 'ProfileActivityGetError', status: 500, req });
+        return sendGenericError(res, error, {
+            context: 'ProfileActivityGetError',
+            status: 500,
+            req,
+            message: 'Failed to load activity data.',
+        });
     }
 });
 
@@ -139,12 +159,17 @@ router.put('/:userId/activity', requireAuth, async (req, res) => {
         const { userId } = req.params;
         if (req.user?.id !== userId) {
             logPrivateError('ProfileActivityUpdateForbidden', { targetUserId: userId, userId: req.user?.id }, req);
-            return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+            return res.status(403).json({ success: false, error: 'You can only update your own activity.' });
         }
         const saved = await saveUserActivity(userId, req.body || {}, req.headers.authorization);
         res.json({ success: true, data: saved });
     } catch (error) {
-        return sendGenericError(res, error, { context: 'ProfileActivityUpdateError', status: 500, req });
+        return sendGenericError(res, error, {
+            context: 'ProfileActivityUpdateError',
+            status: 500,
+            req,
+            message: 'Failed to sync activity data.',
+        });
     }
 });
 

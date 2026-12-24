@@ -86,7 +86,7 @@ router.get("/", async (req, res) => {
         );
         return res
           .status(403)
-          .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+          .json({ success: false, error: "You do not have permission to view unapproved notes." });
       }
     }
 
@@ -166,7 +166,12 @@ router.get("/", async (req, res) => {
       data: result.data,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "NotesListError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "NotesListError",
+      status: 500,
+      req,
+      message: "Failed to load notes. Please try again.",
+    });
   }
 });
 
@@ -190,7 +195,7 @@ router.get("/:id", async (req, res) => {
 
     if (!note) {
       logPrivateError("NotesGetNotFound", { id }, req);
-      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(404).json({ success: false, error: "Note not found." });
     }
 
     if (note.status !== "approved") {
@@ -201,7 +206,7 @@ router.get("/:id", async (req, res) => {
         : false;
       if (!isOwner && !isAdmin) {
         logPrivateError("NotesGetForbidden", { id, callerId: caller?.id || null }, req);
-        return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        return res.status(404).json({ success: false, error: "Note not found." });
       }
     } else {
       res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
@@ -212,7 +217,12 @@ router.get("/:id", async (req, res) => {
       data: note,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "NotesGetError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "NotesGetError",
+      status: 500,
+      req,
+      message: "Failed to load note details.",
+    });
   }
 });
 
@@ -234,7 +244,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       logPrivateError("NotesCreateValidation", { hasTitle: Boolean(title), hasSubject: Boolean(subject), hasFileUrl: Boolean(file_url) }, req);
       return res.status(400).json({
         success: false,
-        error: GENERIC_ERROR_MESSAGE,
+        error: "Title, subject, and uploaded file are required.",
       });
     }
 
@@ -276,7 +286,12 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
     await invalidateNotesCaches();
     res.json({ success: true, data });
   } catch (error) {
-    return sendGenericError(res, error, { context: "NotesCreateError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "NotesCreateError",
+      status: 500,
+      req,
+      message: "Failed to save note. Please try again.",
+    });
   }
 });
 
@@ -296,7 +311,7 @@ router.put("/:id", requireAuth, async (req, res) => {
 
     if (!note) {
       logPrivateError("NotesUpdateNotFound", { id }, req);
-      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(404).json({ success: false, error: "Note not found." });
     }
 
     let isAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === "admin");
@@ -311,7 +326,7 @@ router.put("/:id", requireAuth, async (req, res) => {
         logPrivateError("NotesUpdateUnauthorized", { id, userId: req.user.id }, req);
         return res
           .status(403)
-          .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+          .json({ success: false, error: "You do not have permission to update this note." });
       }
     }
 
@@ -336,7 +351,12 @@ router.put("/:id", requireAuth, async (req, res) => {
     await invalidateNotesCaches();
     res.json({ success: true, data });
   } catch (error) {
-    return sendGenericError(res, error, { context: "NotesUpdateError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "NotesUpdateError",
+      status: 500,
+      req,
+      message: "Failed to update note. Please try again.",
+    });
   }
 });
 
@@ -353,7 +373,7 @@ router.delete("/:id", requireAuth, async (req, res) => {
 
     if (!note) {
       logPrivateError("NotesDeleteNotFound", { id }, req);
-      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(404).json({ success: false, error: "Note not found." });
     }
 
     const isDbAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === "admin");
@@ -368,7 +388,7 @@ router.delete("/:id", requireAuth, async (req, res) => {
         logPrivateError("NotesDeleteUnauthorized", { id, userId: req.user.id }, req);
         return res
           .status(403)
-          .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+          .json({ success: false, error: "You do not have permission to delete this note." });
       }
     }
 
@@ -379,7 +399,12 @@ router.delete("/:id", requireAuth, async (req, res) => {
     await invalidateNotesCaches();
     res.json({ success: true, message: "Note deleted successfully" });
   } catch (error) {
-    return sendGenericError(res, error, { context: "NotesDeleteError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "NotesDeleteError",
+      status: 500,
+      req,
+      message: "Failed to delete note. Please try again.",
+    });
   }
 });
 
@@ -395,7 +420,7 @@ router.post("/:id/download", async (req, res) => {
 
     if (fetchErr || !note || note.status !== "approved") {
       logPrivateError("NotesDownloadNotFound", { id, fetchErr }, req);
-      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(404).json({ success: false, error: "Note not found." });
     }
 
     const newCount = (note.downloads || 0) + 1;
@@ -409,7 +434,12 @@ router.post("/:id/download", async (req, res) => {
     await invalidateNotesCaches();
     res.json({ success: true, downloads: newCount });
   } catch (error) {
-    return sendGenericError(res, error, { context: "NotesDownloadError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "NotesDownloadError",
+      status: 500,
+      req,
+      message: "Failed to record note download.",
+    });
   }
 });
 

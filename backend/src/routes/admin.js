@@ -132,7 +132,12 @@ router.get("/all-uploads", requireAuth, requireAdmin, async (req, res) => {
       },
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "AdminPendingError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "AdminPendingError",
+      status: 500,
+      req,
+      message: "Failed to load pending uploads. Please try again.",
+    });
   }
 });
 
@@ -145,7 +150,7 @@ router.put("/notes/:id/status", requireAuth, requireAdmin, async (req, res) => {
       logPrivateError("AdminNoteStatusValidation", { id, status }, req);
       return res
         .status(400)
-        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        .json({ success: false, error: "Invalid note status. Must be approved, rejected, or pending." });
     }
 
     const { data, error } = await supabase
@@ -159,7 +164,12 @@ router.put("/notes/:id/status", requireAuth, requireAdmin, async (req, res) => {
 
     res.json({ success: true, data });
   } catch (error) {
-    return sendGenericError(res, error, { context: "AdminNoteStatusError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "AdminNoteStatusError",
+      status: 500,
+      req,
+      message: "Failed to update note status. Please try again.",
+    });
   }
 });
 
@@ -176,7 +186,7 @@ router.put(
         logPrivateError("AdminExamPaperStatusValidation", { id, status }, req);
         return res
           .status(400)
-          .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+          .json({ success: false, error: "Invalid exam paper status. Must be approved, rejected, or pending." });
       }
 
       const { data, error } = await supabase
@@ -190,7 +200,12 @@ router.put(
 
       res.json({ success: true, data });
     } catch (error) {
-      return sendGenericError(res, error, { context: "AdminExamPaperStatusError", status: 500, req });
+      return sendGenericError(res, error, {
+        context: "AdminExamPaperStatusError",
+        status: 500,
+        req,
+        message: "Failed to update exam paper status. Please try again.",
+      });
     }
   },
 );
@@ -201,7 +216,12 @@ router.get("/students", requireAuth, requireAdmin, async (req, res) => {
     const students = await getStudentsFromDB();
     res.json({ success: true, data: students });
   } catch (error) {
-    return sendGenericError(res, error, { context: "AdminStudentsListError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "AdminStudentsListError",
+      status: 500,
+      req,
+      message: "Failed to load student records. Please try again.",
+    });
   }
 });
 
@@ -222,13 +242,13 @@ router.post("/students", requireAuth, requireAdmin, async (req, res) => {
       logPrivateError("AdminStudentCreateValidation", { reason: "Roll number required" }, req);
       return res
         .status(400)
-        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        .json({ success: false, error: "Roll number is required." });
     }
     if (!fullName || !fullName.trim()) {
       logPrivateError("AdminStudentCreateValidation", { reason: "Student name required" }, req);
       return res
         .status(400)
-        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        .json({ success: false, error: "Student full name is required." });
     }
 
     const coursesList = Array.isArray(enrolledCourses)
@@ -256,8 +276,16 @@ router.post("/students", requireAuth, requireAdmin, async (req, res) => {
       message: "Student added successfully!",
     });
   } catch (error) {
-    const status = error.message?.includes("already exists") ? 400 : 500;
-    return sendGenericError(res, error, { context: "AdminStudentCreateError", status, req });
+    const isDuplicate = Boolean(error.message?.includes("already exists"));
+    const status = isDuplicate ? 409 : 500;
+    return sendGenericError(res, error, {
+      context: "AdminStudentCreateError",
+      status,
+      req,
+      message: isDuplicate
+        ? "A student with this roll number or email already exists."
+        : "Failed to add student record. Please try again.",
+    });
   }
 });
 
@@ -273,7 +301,7 @@ router.post(
         logPrivateError("AdminStudentImportValidation", { reason: "No file uploaded" }, req);
         return res.status(400).json({
           success: false,
-          error: GENERIC_ERROR_MESSAGE,
+          error: "Please select an Excel or CSV file to import.",
         });
       }
 
@@ -283,7 +311,7 @@ router.post(
         logPrivateError("AdminStudentImportValidation", { reason: "No sheets in workbook" }, req);
         return res.status(400).json({
           success: false,
-          error: GENERIC_ERROR_MESSAGE,
+          error: "The uploaded spreadsheet contains no sheets.",
         });
       }
 
@@ -294,7 +322,7 @@ router.post(
         logPrivateError("AdminStudentImportValidation", { reason: "Empty spreadsheet" }, req);
         return res
           .status(400)
-          .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+          .json({ success: false, error: "The uploaded spreadsheet is empty." });
       }
 
       const normalizedRows = rawRows.map(normalizeStudentRow);
@@ -374,7 +402,12 @@ router.post(
         }.`,
       });
     } catch (error) {
-      return sendGenericError(res, error, { context: "AdminStudentImportError", status: 500, req });
+      return sendGenericError(res, error, {
+        context: "AdminStudentImportError",
+        status: 500,
+        req,
+        message: "Failed to import students. Please verify the spreadsheet format and try again.",
+      });
     }
   },
 );
@@ -386,7 +419,12 @@ router.delete("/students/:id", requireAuth, requireAdmin, async (req, res) => {
     await deleteStudentFromDB(id);
     res.json({ success: true, message: "Student deleted successfully", id });
   } catch (error) {
-    return sendGenericError(res, error, { context: "AdminStudentDeleteError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "AdminStudentDeleteError",
+      status: 500,
+      req,
+      message: "Failed to delete student record. Please try again.",
+    });
   }
 });
 
@@ -817,7 +855,12 @@ router.get(
         data: [...trackedProfiles, ...directoryOnly],
       });
     } catch (error) {
-      return sendGenericError(res, error, { context: "AdminStudentTrackingError", status: 500, req });
+      return sendGenericError(res, error, {
+        context: "AdminStudentTrackingError",
+        status: 500,
+        req,
+        message: "Failed to load student tracking data. Please try again.",
+      });
     }
   },
 );
@@ -994,7 +1037,7 @@ router.post("/create-user", requireAuth, requireAdmin, async (req, res) => {
       logPrivateError("AdminCreateUserValidation", { reason: "Email and password required" }, req);
       return res.status(400).json({
         success: false,
-        error: GENERIC_ERROR_MESSAGE,
+        error: "Student email ID and password are required.",
       });
     }
 
@@ -1003,7 +1046,7 @@ router.post("/create-user", requireAuth, requireAdmin, async (req, res) => {
       logPrivateError("AdminCreateUserValidation", { reason: "Disallowed email domain" }, req);
       return res.status(403).json({
         success: false,
-        error: GENERIC_ERROR_MESSAGE,
+        error: "Only official college email addresses are allowed.",
       });
     }
 
@@ -1011,7 +1054,7 @@ router.post("/create-user", requireAuth, requireAdmin, async (req, res) => {
       logPrivateError("AdminCreateUserValidation", { reason: "Password too short" }, req);
       return res.status(400).json({
         success: false,
-        error: GENERIC_ERROR_MESSAGE,
+        error: "Password must be at least 6 characters long.",
       });
     }
 
@@ -1036,7 +1079,12 @@ router.post("/create-user", requireAuth, requireAdmin, async (req, res) => {
           : "Student account created in Supabase successfully!",
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "AdminCreateUserError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "AdminCreateUserError",
+      status: 500,
+      req,
+      message: "Failed to create or update student account. Please try again.",
+    });
   }
 });
 

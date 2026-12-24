@@ -23,7 +23,12 @@ router.get("/", async (req, res) => {
       data: items,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "VisualRepresentListError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "VisualRepresentListError",
+      status: 500,
+      req,
+      message: "Failed to load visual representations. Please try again.",
+    });
   }
 });
 
@@ -36,7 +41,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       logPrivateError("VisualRepresentCreateValidation", { hasTitle: Boolean(title?.trim()), hasUrl: Boolean(url?.trim()) }, req);
       return res.status(400).json({
         success: false,
-        error: GENERIC_ERROR_MESSAGE,
+        error: "Title and resource URL are required.",
       });
     }
 
@@ -51,7 +56,12 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       data: created,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "VisualRepresentCreateError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "VisualRepresentCreateError",
+      status: 500,
+      req,
+      message: "Failed to add visual representation. Please try again.",
+    });
   }
 });
 
@@ -66,7 +76,12 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
       id,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "VisualRepresentDeleteError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "VisualRepresentDeleteError",
+      status: 500,
+      req,
+      message: "Failed to delete visual representation. Please try again.",
+    });
   }
 });
 

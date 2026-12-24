@@ -1,5 +1,5 @@
-export const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again later.";
-export const GENERIC_RATE_LIMIT_MESSAGE = "Too many requests. Please try again later.";
+export const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again.";
+export const GENERIC_RATE_LIMIT_MESSAGE = "Too many requests. Please wait a moment and try again.";
 
 /**
  * Logs error details privately on the server (never sent to clients).
@@ -38,18 +38,23 @@ export function logPrivateError(context, error, req = null) {
 }
 
 /**
- * Logs the full error privately and sends a generic, non-leaking error response.
+ * Logs the full error privately and sends a safe, user-friendly error response.
+ * Pass `message` to give the client a clear, actionable message without leaking internals.
  */
 export function sendGenericError(
   res,
   error,
-  { context = "UnhandledError", status = 500, req = null } = {},
+  { context = "UnhandledError", status = 500, req = null, message = null } = {},
 ) {
   logPrivateError(context, error, req);
   const safeStatus =
     Number.isInteger(status) && status >= 400 && status <= 599 ? status : 500;
+  const safeMessage =
+    typeof message === "string" && message.trim()
+      ? message.trim()
+      : GENERIC_ERROR_MESSAGE;
   return res.status(safeStatus).json({
     success: false,
-    error: GENERIC_ERROR_MESSAGE,
+    error: safeMessage,
   });
 }

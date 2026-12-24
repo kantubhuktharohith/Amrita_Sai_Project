@@ -91,7 +91,12 @@ router.get('/', async (req, res) => {
     res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
     res.json({ success: true, count: result.count, data: result.data });
   } catch (error) {
-    return sendGenericError(res, error, { context: 'QuestionBanksListError', status: 500, req });
+    return sendGenericError(res, error, {
+      context: 'QuestionBanksListError',
+      status: 500,
+      req,
+      message: 'Failed to load question banks. Please try again.',
+    });
   }
 });
 
@@ -115,13 +120,18 @@ router.get('/:id', async (req, res) => {
 
     if (!item || item.status !== 'approved') {
       logPrivateError('QuestionBanksGetNotFound', { id }, req);
-      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(404).json({ success: false, error: 'Question bank not found.' });
     }
 
     res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
     res.json({ success: true, data: item });
   } catch (error) {
-    return sendGenericError(res, error, { context: 'QuestionBanksGetError', status: 500, req });
+    return sendGenericError(res, error, {
+      context: 'QuestionBanksGetError',
+      status: 500,
+      req,
+      message: 'Failed to load question bank details.',
+    });
   }
 });
 
@@ -146,7 +156,7 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
         { hasTitle: Boolean(title), hasSubject: Boolean(subject), hasFileUrl: Boolean(file_url) },
         req
       );
-      return res.status(400).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(400).json({ success: false, error: 'Title, subject, and uploaded file are required.' });
     }
 
     const rawType = String(file_type || 'pdf').toLowerCase();
@@ -185,7 +195,12 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
     await invalidateQuestionBankCaches();
     res.status(201).json({ success: true, data });
   } catch (error) {
-    return sendGenericError(res, error, { context: 'QuestionBanksCreateError', status: 500, req });
+    return sendGenericError(res, error, {
+      context: 'QuestionBanksCreateError',
+      status: 500,
+      req,
+      message: 'Failed to save question bank. Please try again.',
+    });
   }
 });
 
@@ -201,7 +216,7 @@ router.delete('/:id', requireAuth, async (req, res) => {
 
     if (!item) {
       logPrivateError('QuestionBanksDeleteNotFound', { id }, req);
-      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(404).json({ success: false, error: 'Question bank not found.' });
     }
 
     const isDbAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === 'admin');
@@ -209,7 +224,7 @@ router.delete('/:id', requireAuth, async (req, res) => {
       const isAdmin = await isUserAdmin(req.user.id, req.headers.authorization, req.user.email);
       if (!isAdmin) {
         logPrivateError('QuestionBanksDeleteUnauthorized', { id, userId: req.user.id }, req);
-        return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        return res.status(403).json({ success: false, error: 'You do not have permission to delete this question bank.' });
       }
     }
 
@@ -220,7 +235,12 @@ router.delete('/:id', requireAuth, async (req, res) => {
     await invalidateQuestionBankCaches();
     res.json({ success: true, message: 'Question bank deleted successfully' });
   } catch (error) {
-    return sendGenericError(res, error, { context: 'QuestionBanksDeleteError', status: 500, req });
+    return sendGenericError(res, error, {
+      context: 'QuestionBanksDeleteError',
+      status: 500,
+      req,
+      message: 'Failed to delete question bank. Please try again.',
+    });
   }
 });
 
@@ -236,7 +256,7 @@ router.post('/:id/download', async (req, res) => {
 
     if (fetchErr || !item || item.status !== 'approved') {
       logPrivateError('QuestionBanksDownloadNotFound', { id, fetchErr }, req);
-      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(404).json({ success: false, error: 'Question bank not found.' });
     }
 
     const newCount = (item.downloads || 0) + 1;
@@ -249,7 +269,12 @@ router.post('/:id/download', async (req, res) => {
     await invalidateQuestionBankCaches();
     res.json({ success: true, downloads: newCount });
   } catch (error) {
-    return sendGenericError(res, error, { context: 'QuestionBanksDownloadError', status: 500, req });
+    return sendGenericError(res, error, {
+      context: 'QuestionBanksDownloadError',
+      status: 500,
+      req,
+      message: 'Failed to record question bank download.',
+    });
   }
 });
 

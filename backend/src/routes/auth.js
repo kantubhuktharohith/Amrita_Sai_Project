@@ -19,12 +19,30 @@ import {
 
 const router = Router();
 
+function isNetworkOrServiceError(error) {
+  if (!error) return false;
+  if (error.name === 'AuthRetryableFetchError') return true;
+  if (typeof error.status === 'number' && (error.status === 0 || error.status >= 500)) {
+    return true;
+  }
+  const msg = String(error.message || '');
+  if (
+    /fetch failed|failed to fetch|networkerror|network request failed|econnrefused|econnreset|enotfound|etimedout|eai_again|socket hang up|timeout|service unavailable|bad gateway/i.test(
+      msg
+    )
+  ) {
+    return true;
+  }
+  const code = String(error.code || error.cause?.code || '').toUpperCase();
+  return ['ECONNREFUSED', 'ECONNRESET', 'ENOTFOUND', 'ETIMEDOUT', 'EAI_AGAIN'].includes(code);
+}
+
 // POST /api/auth/signup - Disabled (admin creates student accounts)
 router.post('/signup', (req, res) => {
   logPrivateError('AuthSignupDisabled', { reason: 'Public signup attempted' }, req);
   return res.status(403).json({
     success: false,
-    error: GENERIC_ERROR_MESSAGE,
+    error: 'Public signup is disabled. Please contact your college administrator to create an account.',
   });
 });
 
@@ -35,7 +53,7 @@ router.post('/login', async (req, res) => {
 
     if (!email || !password) {
       logPrivateError('AuthLoginMissingFields', { hasEmail: Boolean(email), hasPassword: Boolean(password) }, req);
-      return res.status(400).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(400).json({ success: false, error: 'Please enter both your email address and password.' });
     }
 
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -45,7 +63,13 @@ router.post('/login', async (req, res) => {
 
     if (error) {
       logPrivateError('AuthLoginFailed', error, req);
-      return res.status(400).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      if (isNetworkOrServiceError(error)) {
+        return res.status(503).json({
+          success: false,
+          error: 'Unable to reach the authentication server. Please check your internet connection and try again.',
+        });
+      }
+      return res.status(401).json({ success: false, error: 'Invalid email or password. Please check your credentials and try again.' });
     }
 
     const allowed = await isAllowedEmailOrAdmin(data.user);
@@ -53,7 +77,7 @@ router.post('/login', async (req, res) => {
       logPrivateError('AuthLoginDisallowedEmail', { email: data.user?.email }, req);
       return res.status(403).json({
         success: false,
-        error: GENERIC_ERROR_MESSAGE,
+        error: 'Please sign in using your official college email address.',
       });
     }
 
@@ -68,7 +92,7 @@ router.post('/login', async (req, res) => {
         logPrivateError('AuthLoginRemovedStudent', { email: data.user?.email }, req);
         return res.status(403).json({
           success: false,
-          error: GENERIC_ERROR_MESSAGE,
+          error: 'Your student account is inactive or not registered. Please contact an administrator.',
         });
       }
     }
@@ -79,7 +103,12 @@ router.post('/login', async (req, res) => {
       session: data.session,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: 'AuthLoginException', status: 500, req });
+    return sendGenericError(res, error, {
+      context: 'AuthLoginException',
+      status: 500,
+      req,
+      message: 'Unable to sign in right now. Please try again in a moment.',
+    });
   }
 });
 
@@ -92,13 +121,13 @@ router.post('/admin-login', async (req, res) => {
 
     if (!identifier || !password) {
       logPrivateError('AdminLoginMissingFields', { hasIdentifier: Boolean(identifier), hasPassword: Boolean(password) }, req);
-      return res.status(400).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(400).json({ success: false, error: 'Please enter both your admin ID/email and password.' });
     }
 
     const adminClient = getSupabaseAdminClient();
     if (!adminClient) {
       logPrivateError('AdminLoginNoServiceClient', { reason: 'SUPABASE_SERVICE_ROLE_KEY not configured' }, req);
-      return res.status(500).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(500).json({ success: false, error: 'Admin login is currently unavailable. Please contact support.' });
     }
 
     const { data, error } = await adminClient.rpc('verify_admin_login', {
@@ -108,7 +137,7 @@ router.post('/admin-login', async (req, res) => {
 
     if (error) {
       logPrivateError('AdminLoginRpcError', error, req);
-      return res.status(500).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(500).json({ success: false, error: 'Unable to verify admin credentials right now. Please try again.' });
     }
 
     const adminRow = Array.isArray(data) ? data[0] : data;
@@ -135,7 +164,12 @@ router.post('/admin-login', async (req, res) => {
       },
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: 'AdminLoginException', status: 500, req });
+    return sendGenericError(res, error, {
+      context: 'AdminLoginException',
+      status: 500,
+      req,
+      message: 'Unable to complete admin sign in. Please try again.',
+    });
   }
 });
 
@@ -144,7 +178,7 @@ router.get('/google', (req, res) => {
   logPrivateError('AuthGoogleDisabled', { reason: 'Google OAuth disabled' }, req);
   return res.status(403).json({
     success: false,
-    error: GENERIC_ERROR_MESSAGE,
+    error: 'Google sign-in is disabled. Please sign in with your college email and password.',
   });
 });
 
@@ -153,7 +187,7 @@ router.post('/callback', (req, res) => {
   logPrivateError('AuthCallbackDisabled', { reason: 'Google OAuth callback disabled' }, req);
   return res.status(403).json({
     success: false,
-    error: GENERIC_ERROR_MESSAGE,
+    error: 'OAuth callback is disabled. Please sign in with your college email and password.',
   });
 });
 
@@ -293,7 +327,7 @@ router.post('/reset-password', async (req, res) => {
     const { email, redirectTo } = req.body;
     if (!email || typeof email !== 'string' || !email.trim()) {
       logPrivateError('AuthResetPasswordMissingEmail', { reason: 'Email missing' }, req);
-      return res.status(400).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(400).json({ success: false, error: 'Please enter your email address.' });
     }
 
     const safeRedirectTo = getSafeRedirectUrl(redirectTo);

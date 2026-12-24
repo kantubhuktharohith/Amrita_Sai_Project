@@ -178,16 +178,41 @@ app.use((req, res) => {
   logPrivateError("RouteNotFound", { method: req.method, path: req.originalUrl }, req);
   res.status(404).json({
     success: false,
-    error: GENERIC_ERROR_MESSAGE,
+    error: `The requested endpoint (${req.method} ${req.originalUrl}) was not found.`,
   });
 });
 
 // Global error handler
 app.use((err, req, res, _next) => {
+  if (err?.code === "LIMIT_FILE_SIZE") {
+    return sendGenericError(res, err, {
+      context: "UploadFileTooLarge",
+      status: 413,
+      req,
+      message: "The uploaded file is too large. Please choose a smaller file.",
+    });
+  }
+  if (err?.type === "entity.parse.failed") {
+    return sendGenericError(res, err, {
+      context: "InvalidJsonBody",
+      status: 400,
+      req,
+      message: "Invalid request data format. Please try again.",
+    });
+  }
+  if (err?.message && /CORS/i.test(err.message)) {
+    return sendGenericError(res, err, {
+      context: "CorsRejected",
+      status: 403,
+      req,
+      message: "Request blocked by security policy (origin not allowed).",
+    });
+  }
   sendGenericError(res, err, {
     context: "UnhandledServerError",
     status: err.status || 500,
     req,
+    message: "An unexpected server error occurred. Please try again.",
   });
 });
 

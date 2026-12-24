@@ -128,7 +128,7 @@ router.post("/signed-url", requireAuth, async (req, res) => {
       );
       return res
         .status(400)
-        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        .json({ success: false, error: `This file type is not supported for ${bucket} uploads.` });
     }
     const objectKey = buildSafeObjectKey(req.user.id, ext);
 
@@ -144,7 +144,7 @@ router.post("/signed-url", requireAuth, async (req, res) => {
         );
         return res
           .status(403)
-          .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+          .json({ success: false, error: "Only administrators can upload files to this section." });
       }
     }
     const result = await createSignedUploadUrl({
@@ -170,7 +170,12 @@ router.post("/signed-url", requireAuth, async (req, res) => {
             : "doc",
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "UploadSignedUrlError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "UploadSignedUrlError",
+      status: 500,
+      req,
+      message: "Could not prepare the file upload. Please try again.",
+    });
   }
 });
 
@@ -181,7 +186,7 @@ router.post("/", requireAuth, upload.single("file"), async (req, res) => {
       logPrivateError("UploadMissingFile", { reason: "No file provided" }, req);
       return res
         .status(400)
-        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        .json({ success: false, error: "Please select a file to upload." });
     }
 
     const bucket = req.body.bucket || "notes";
@@ -196,7 +201,7 @@ router.post("/", requireAuth, upload.single("file"), async (req, res) => {
       );
       return res
         .status(400)
-        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        .json({ success: false, error: `This file format is not supported for ${bucket} uploads.` });
     }
     if (!hasValidMagicBytes(req.file.buffer, ext)) {
       logPrivateError(
@@ -206,7 +211,7 @@ router.post("/", requireAuth, upload.single("file"), async (req, res) => {
       );
       return res
         .status(400)
-        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        .json({ success: false, error: "The selected file appears to be corrupted or does not match its extension." });
     }
     const fileName = buildSafeObjectKey(req.user.id, ext);
 
@@ -222,7 +227,7 @@ router.post("/", requireAuth, upload.single("file"), async (req, res) => {
         );
         return res
           .status(403)
-          .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+          .json({ success: false, error: "Only administrators can upload files to this section." });
       }
     }
     const uploaded = await uploadToSupabaseStorage({
@@ -249,7 +254,12 @@ router.post("/", requireAuth, upload.single("file"), async (req, res) => {
             : "doc",
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "UploadFileError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "UploadFileError",
+      status: 500,
+      req,
+      message: "Failed to upload the file. Please check your connection and try again.",
+    });
   }
 });
 
@@ -261,7 +271,7 @@ router.delete("/", requireAuth, async (req, res) => {
       logPrivateError("UploadDeleteMissingPath", { reason: "File path required" }, req);
       return res
         .status(400)
-        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        .json({ success: false, error: "File path is required to delete a file." });
     }
 
     const normalizedPath = path.trim().replace(/^\/+/, "");
@@ -274,7 +284,7 @@ router.delete("/", requireAuth, async (req, res) => {
       logPrivateError("UploadDeleteInvalidPath", { path, userId: req.user?.id }, req);
       return res
         .status(400)
-        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        .json({ success: false, error: "Invalid file path." });
     }
 
     const isDbAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === "admin");
@@ -290,7 +300,7 @@ router.delete("/", requireAuth, async (req, res) => {
         );
         return res
           .status(403)
-          .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+          .json({ success: false, error: "You do not have permission to delete this file." });
       }
     }
 
@@ -303,7 +313,12 @@ router.delete("/", requireAuth, async (req, res) => {
 
     res.json({ success: true, message: "File deleted from storage" });
   } catch (error) {
-    return sendGenericError(res, error, { context: "UploadDeleteError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "UploadDeleteError",
+      status: 500,
+      req,
+      message: "Failed to delete the file from storage. Please try again.",
+    });
   }
 });
 

@@ -74,7 +74,7 @@ router.get('/', async (req, res) => {
           { requestedStatus, userId, callerId: caller?.id || null },
           req
         );
-        return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        return res.status(403).json({ success: false, error: 'You do not have permission to view unapproved exam papers.' });
       }
     }
 
@@ -155,7 +155,12 @@ router.get('/', async (req, res) => {
       data: result.data,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: 'ExamPapersListError', status: 500, req });
+    return sendGenericError(res, error, {
+      context: 'ExamPapersListError',
+      status: 500,
+      req,
+      message: 'Failed to load exam papers. Please try again.',
+    });
   }
 });
 
@@ -179,7 +184,7 @@ router.get('/:id', async (req, res) => {
 
     if (!paper) {
       logPrivateError('ExamPapersGetNotFound', { id }, req);
-      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(404).json({ success: false, error: 'Exam paper not found.' });
     }
 
     if (paper.status !== 'approved') {
@@ -190,7 +195,7 @@ router.get('/:id', async (req, res) => {
         : false;
       if (!isOwner && !isAdmin) {
         logPrivateError('ExamPapersGetForbidden', { id, callerId: caller?.id || null }, req);
-        return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        return res.status(404).json({ success: false, error: 'Exam paper not found.' });
       }
     } else {
       res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
@@ -201,7 +206,12 @@ router.get('/:id', async (req, res) => {
       data: paper,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: 'ExamPapersGetError', status: 500, req });
+    return sendGenericError(res, error, {
+      context: 'ExamPapersGetError',
+      status: 500,
+      req,
+      message: 'Failed to load exam paper details.',
+    });
   }
 });
 
@@ -212,7 +222,7 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
 
     if (!title || !subject || !file_url) {
       logPrivateError('ExamPapersCreateValidation', { hasTitle: Boolean(title), hasSubject: Boolean(subject), hasFileUrl: Boolean(file_url) }, req);
-      return res.status(400).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(400).json({ success: false, error: 'Title, subject, and uploaded file are required.' });
     }
 
     const rawType = String(file_type || 'pdf').toLowerCase();
@@ -251,7 +261,12 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
     await invalidateExamPaperCaches();
     res.json({ success: true, data });
   } catch (error) {
-    return sendGenericError(res, error, { context: 'ExamPapersCreateError', status: 500, req });
+    return sendGenericError(res, error, {
+      context: 'ExamPapersCreateError',
+      status: 500,
+      req,
+      message: 'Failed to save exam paper. Please try again.',
+    });
   }
 });
 
@@ -269,7 +284,7 @@ router.put('/:id', requireAuth, async (req, res) => {
 
     if (!paper) {
       logPrivateError('ExamPapersUpdateNotFound', { id }, req);
-      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(404).json({ success: false, error: 'Exam paper not found.' });
     }
 
     let isAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === 'admin');
@@ -282,7 +297,7 @@ router.put('/:id', requireAuth, async (req, res) => {
 
       if (!isAdmin) {
         logPrivateError('ExamPapersUpdateUnauthorized', { id, userId: req.user.id }, req);
-        return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        return res.status(403).json({ success: false, error: 'You do not have permission to update this exam paper.' });
       }
     }
 
@@ -308,7 +323,12 @@ router.put('/:id', requireAuth, async (req, res) => {
     await invalidateExamPaperCaches();
     res.json({ success: true, data });
   } catch (error) {
-    return sendGenericError(res, error, { context: 'ExamPapersUpdateError', status: 500, req });
+    return sendGenericError(res, error, {
+      context: 'ExamPapersUpdateError',
+      status: 500,
+      req,
+      message: 'Failed to update exam paper. Please try again.',
+    });
   }
 });
 
@@ -325,7 +345,7 @@ router.delete('/:id', requireAuth, async (req, res) => {
 
     if (!paper) {
       logPrivateError('ExamPapersDeleteNotFound', { id }, req);
-      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(404).json({ success: false, error: 'Exam paper not found.' });
     }
 
     const isDbAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === 'admin');
@@ -338,7 +358,7 @@ router.delete('/:id', requireAuth, async (req, res) => {
 
       if (!isAdmin) {
         logPrivateError('ExamPapersDeleteUnauthorized', { id, userId: req.user.id }, req);
-        return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        return res.status(403).json({ success: false, error: 'You do not have permission to delete this exam paper.' });
       }
     }
 
@@ -349,7 +369,12 @@ router.delete('/:id', requireAuth, async (req, res) => {
     await invalidateExamPaperCaches();
     res.json({ success: true, message: 'Exam paper deleted successfully' });
   } catch (error) {
-    return sendGenericError(res, error, { context: 'ExamPapersDeleteError', status: 500, req });
+    return sendGenericError(res, error, {
+      context: 'ExamPapersDeleteError',
+      status: 500,
+      req,
+      message: 'Failed to delete exam paper. Please try again.',
+    });
   }
 });
 
@@ -365,7 +390,7 @@ router.post('/:id/download', async (req, res) => {
 
     if (fetchErr || !paper || paper.status !== 'approved') {
       logPrivateError('ExamPapersDownloadNotFound', { id, fetchErr }, req);
-      return res.status(404).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+      return res.status(404).json({ success: false, error: 'Exam paper not found.' });
     }
 
     const newCount = (paper.downloads || 0) + 1;
@@ -379,7 +404,12 @@ router.post('/:id/download', async (req, res) => {
     await invalidateExamPaperCaches();
     res.json({ success: true, downloads: newCount });
   } catch (error) {
-    return sendGenericError(res, error, { context: 'ExamPapersDownloadError', status: 500, req });
+    return sendGenericError(res, error, {
+      context: 'ExamPapersDownloadError',
+      status: 500,
+      req,
+      message: 'Failed to record exam paper download.',
+    });
   }
 });
 

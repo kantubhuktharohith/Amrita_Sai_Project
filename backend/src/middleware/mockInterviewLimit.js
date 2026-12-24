@@ -73,7 +73,7 @@ export const limitMockInterviewStart = (req, res, next) => {
     logPrivateError("MockInterviewSessionLimit", { key, sessionsLimit }, req);
     return res.status(429).json({
       success: false,
-      error: GENERIC_RATE_LIMIT_MESSAGE,
+      error: `Daily mock interview limit reached (${sessionsLimit}/day). Please try again tomorrow.`,
     });
   }
 
@@ -96,7 +96,7 @@ export const limitMockInterviewAiCall = (req, res, next) => {
     logPrivateError("MockInterviewCallLimit", { key, callsLimit }, req);
     return res.status(429).json({
       success: false,
-      error: GENERIC_RATE_LIMIT_MESSAGE,
+      error: `Daily AI interview interaction limit reached (${callsLimit}/day). Please try again tomorrow.`,
     });
   }
 

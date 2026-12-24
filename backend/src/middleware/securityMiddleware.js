@@ -24,7 +24,7 @@ export const securityHeaders = (req, res, next) => {
     logPrivateError('MethodNotAllowed', { method: req.method }, req);
     return res.status(405).json({
       success: false,
-      error: GENERIC_ERROR_MESSAGE,
+      error: `HTTP method ${req.method} is not allowed for this endpoint.`,
     });
   }
 

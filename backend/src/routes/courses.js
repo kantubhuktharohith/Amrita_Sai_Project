@@ -25,7 +25,14 @@ router.post("/generate-modules", requireAuth, async (req, res) => {
       data: generated,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "CoursesGenerateModulesError", status: 400, req });
+    return sendGenericError(res, error, {
+      context: "CoursesGenerateModulesError",
+      status: 400,
+      req,
+      message: error?.message && !String(error.message).includes("\n")
+        ? error.message
+        : "Could not generate course modules. Please check the URL or title and try again.",
+    });
   }
 });
 
@@ -40,7 +47,12 @@ router.get("/", async (req, res) => {
       data: courses,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "CoursesListError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "CoursesListError",
+      status: 500,
+      req,
+      message: "Failed to load courses. Please try again.",
+    });
   }
 });
 
@@ -52,7 +64,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       logPrivateError("CoursesCreateValidation", { reason: "Course title is required" }, req);
       return res
         .status(400)
-        .json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        .json({ success: false, error: "Course title is required." });
     }
 
     const created = await addCourseToDB({
@@ -70,7 +82,12 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       data: created,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "CoursesCreateError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "CoursesCreateError",
+      status: 500,
+      req,
+      message: "Failed to create course. Please try again.",
+    });
   }
 });
 
@@ -85,7 +102,12 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
       id,
     });
   } catch (error) {
-    return sendGenericError(res, error, { context: "CoursesDeleteError", status: 500, req });
+    return sendGenericError(res, error, {
+      context: "CoursesDeleteError",
+      status: 500,
+      req,
+      message: "Failed to delete course. Please try again.",
+    });
   }
 });
 

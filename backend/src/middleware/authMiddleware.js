@@ -50,7 +50,7 @@ export const requireAuth = async (req, res, next) => {
     if (!token) {
         req.resume();
         logPrivateError('AuthMissingToken', { reason: 'No bearer token' }, req);
-        return res.status(401).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        return res.status(401).json({ success: false, error: 'Please sign in to continue.' });
     }
     try {
         const adminPayload = verifyAdminToken(token);
@@ -63,7 +63,7 @@ export const requireAuth = async (req, res, next) => {
         if (ttlMs <= 0) {
             req.resume();
             logPrivateError('AuthExpiredToken', { reason: 'Token expired' }, req);
-            return res.status(401).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+            return res.status(401).json({ success: false, error: 'Your session has expired. Please sign in again.' });
         }
 
         const tokenHash = crypto.createHash('sha256').update(token).digest('hex').slice(0, 24);
@@ -96,9 +96,15 @@ export const requireAuth = async (req, res, next) => {
             authCache.delete(`auth:${tokenHash}`);
             req.resume();
             logPrivateError('AuthVerificationFailed', { status: verifiedUser.status, reason: verifiedUser.reason }, req);
+            const authErrorMessage =
+                verifiedUser.reason === 'Email domain not allowed'
+                    ? 'Please sign in using your official college email address.'
+                    : verifiedUser.reason === 'Student account is no longer active'
+                      ? 'Your student account is inactive. Please contact an administrator.'
+                      : 'Your session is invalid or has expired. Please sign in again.';
             return res.status(verifiedUser.status).json({
                 success: false,
-                error: GENERIC_ERROR_MESSAGE,
+                error: authErrorMessage,
             });
         }
 
@@ -107,7 +113,7 @@ export const requireAuth = async (req, res, next) => {
     }
     catch (err) {
         logPrivateError('AuthMiddlewareError', err, req);
-        return res.status(401).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        return res.status(401).json({ success: false, error: 'Authentication failed. Please sign in again.' });
     }
 };
 /**
@@ -117,7 +123,7 @@ export const requireAuth = async (req, res, next) => {
 export const requireAdmin = async (req, res, next) => {
     if (!req.user) {
         logPrivateError('AdminMissingUser', { reason: 'req.user not set' }, req);
-        return res.status(401).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        return res.status(401).json({ success: false, error: 'Please sign in to continue.' });
     }
     try {
         if (req.user?.isDbAdmin && req.user?.role === 'admin') {
@@ -131,13 +137,13 @@ export const requireAdmin = async (req, res, next) => {
         );
         if (!allowed) {
             logPrivateError('AdminAccessDenied', { userId: req.user.id }, req);
-            return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+            return res.status(403).json({ success: false, error: 'Administrator access is required for this action.' });
         }
         req.user.role = 'admin';
         next();
     }
     catch (err) {
         logPrivateError('AdminCheckError', err, req);
-        return res.status(403).json({ success: false, error: GENERIC_ERROR_MESSAGE });
+        return res.status(403).json({ success: false, error: 'Unable to verify administrator permissions.' });
     }
 };

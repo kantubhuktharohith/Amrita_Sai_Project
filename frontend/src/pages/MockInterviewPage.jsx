@@ -1,66 +1,20 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import * as pdfjsLib from "pdfjs-dist";
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
-import { getInterviewHistory, deleteInterviewSession, formatInterviewDuration } from "@/lib/mockInterviewHistory";
+import { getInterviewHistory, deleteInterviewSession } from "@/lib/mockInterviewHistory";
 import { saveActiveInterviewSession } from "@/lib/mockInterviewSessionStore";
-import { Upload, ArrowLeft, RotateCcw, Loader2, X, History, Trash2, Eye, CheckCircle2 } from "lucide-react";
+import { Upload, ArrowLeft, Loader2, X, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
-
-if (typeof window !== "undefined") {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version || "6.3.289"}/build/pdf.worker.min.mjs`;
-}
-
-const TARGET_ROLES = [
-  "Software Engineer",
-  "Full Stack Developer",
-  "Frontend Developer",
-  "Backend Developer",
-  "AI / ML Engineer",
-  "Data Analyst",
-  "Cloud / DevOps Engineer",
-  "Embedded / Core Engineer",
-];
-
-const INTERVIEW_TYPES = [
-  "Full Loop (Coding + Design + Behavioral)",
-  "Coding & DSA",
-  "System Design",
-  "Behavioral & Leadership",
-  "Mixed (Resume + Technical + HR)",
-  "Resume Deep Dive",
-];
-
-const DIFFICULTIES = ["Beginner / Fresher", "Intermediate", "Advanced"];
-
-async function extractTextFromPdf(file) {
-  const arrayBuffer = await file.arrayBuffer();
-  const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
-  const pdf = await loadingTask.promise;
-  const pagesText = [];
-  const maxPages = Math.min(pdf.numPages, 8);
-  for (let i = 1; i <= maxPages; i += 1) {
-    const page = await pdf.getPage(i);
-    const content = await page.getTextContent();
-    const strings = content.items.map((item) => item.str || "").filter(Boolean);
-    pagesText.push(strings.join(" "));
-  }
-  return pagesText.join("\n\n").trim();
-}
-
-function readFileAsBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = String(reader.result || "");
-      const base64 = result.includes(",") ? result.split(",")[1] : result;
-      resolve(base64);
-    };
-    reader.onerror = () => reject(new Error("Failed to read file"));
-    reader.readAsDataURL(file);
-  });
-}
+import {
+  TARGET_ROLES,
+  INTERVIEW_TYPES,
+  DIFFICULTIES,
+  extractTextFromPdf,
+  readFileAsBase64,
+} from "@/components/mock-interview/mockInterviewUtils";
+import { InterviewHistoryCard } from "@/components/mock-interview/InterviewHistoryCard";
+import { InterviewSummaryReport } from "@/components/mock-interview/InterviewSummaryReport";
 
 const MockInterviewPage = () => {
   const { user, loading: authLoading } = useAuth();
@@ -630,234 +584,25 @@ const MockInterviewPage = () => {
             </form>
 
             {/* Saved Interview History */}
-            {history.length > 0 && (
-              <div className="rounded-xl border bg-card p-5 shadow-card space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="font-display font-semibold text-base text-foreground flex items-center gap-2">
-                    <History className="h-4 w-4 text-primary" /> Past Mock
-                    Interviews
-                  </h2>
-                  <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 text-xs font-semibold transition-colors">
-                    {history.length} saved
-                  </span>
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {history.slice(0, 6).map((item) => (
-                    <div
-                      key={item.id}
-                      className="rounded-lg border p-3.5 flex items-center justify-between gap-3 hover:border-primary/40 transition-colors"
-                    >
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-xs sm:text-sm text-foreground truncate">
-                            {item.targetRole}
-                          </span>
-                          <span className="inline-flex items-center rounded-full border text-foreground px-2.5 py-0.5 text-[10px] font-semibold transition-colors">
-                            {item.overallScore}/100
-                          </span>
-                        </div>
-                        <div className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-2">
-                          <span>
-                            {new Date(item.createdAt).toLocaleDateString()}
-                          </span>
-                          <span>•</span>
-                          <span>
-                            {formatInterviewDuration(item.durationSeconds)}
-                          </span>
-                          <span>•</span>
-                          <span>{item.readinessLevel}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleViewHistoryReport(item)}
-                          className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-8 px-2"
-                          title="View Report"
-                        >
-                          <Eye className="h-3.5 w-3.5" /> View
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteHistory(item.id)}
-                          className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
-                          title="Delete"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+            <InterviewHistoryCard
+              history={history}
+              onViewReport={handleViewHistoryReport}
+              onDelete={handleDeleteHistory}
+            />
           </div>
         )}
 
         {/* STAGE 3: FINAL SUMMARY REPORT */}
         {stage === "summary" && finalReport && (
-          <div className="space-y-6">
-            <div className="rounded-xl border bg-card p-6 shadow-card space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2 mb-2">
-                    <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors bg-primary/15 text-primary border-primary/20">
-                      {finalReport.readinessLevel}
-                    </span>
-                    {finalReport.hireSignal && (
-                      <span
-                        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors ${
-                          finalReport.hireSignal.includes("Strong") ||
-                          finalReport.hireSignal === "Hire"
-                            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
-                            : "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
-                        }`}
-                      >
-                        Hiring Signal: {finalReport.hireSignal}
-                      </span>
-                    )}
-                  </div>
-                  <h2 className="font-display text-xl sm:text-2xl font-semibold text-foreground">
-                    Mock Interview Performance Report
-                  </h2>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Role: {viewingHistorySession?.targetRole || effectiveRole} •{" "}
-                    {viewingHistorySession?.interviewType || interviewType} •
-                    Duration:{" "}
-                    {formatInterviewDuration(
-                      viewingHistorySession?.durationSeconds ?? 0,
-                    )}
-                  </p>
-                </div>
-
-                <div className="text-left sm:text-right">
-                  <div className="text-3xl font-extrabold font-display text-primary">
-                    {finalReport.overallScore}/100
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    Overall Score
-                  </div>
-                </div>
-              </div>
-
-              {finalReport.rubricScores && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {[
-                    {
-                      label: "Problem Solving",
-                      val: finalReport.rubricScores.problemSolving,
-                    },
-                    {
-                      label: "Coding & Technical",
-                      val: finalReport.rubricScores.codingAndTechnical,
-                    },
-                    {
-                      label: "Communication",
-                      val: finalReport.rubricScores.communication,
-                    },
-                    {
-                      label: "Leadership & Ownership",
-                      val: finalReport.rubricScores.leadershipAndOwnership,
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.label}
-                      className="rounded-lg border bg-muted/25 p-3 text-center space-y-1"
-                    >
-                      <div className="text-[11px] font-medium text-muted-foreground">
-                        {item.label}
-                      </div>
-                      <div className="text-lg font-bold text-foreground font-display">
-                        {item.val ?? "-"}/10
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <p className="text-xs sm:text-sm text-foreground leading-relaxed bg-muted/40 rounded-lg p-4">
-                {finalReport.summary}
-              </p>
-
-              <div className="grid gap-4 md:grid-cols-3">
-                <div className="rounded-lg border p-4 space-y-2">
-                  <h3 className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                    Top Strengths
-                  </h3>
-                  <ul className="text-xs text-muted-foreground space-y-1.5">
-                    {finalReport.topStrengths?.map((item, idx) => (
-                      <li key={idx}>• {item}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-lg border p-4 space-y-2">
-                  <h3 className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
-                    Focus Areas
-                  </h3>
-                  <ul className="text-xs text-muted-foreground space-y-1.5">
-                    {finalReport.focusAreas?.map((item, idx) => (
-                      <li key={idx}>• {item}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-lg border p-4 space-y-2">
-                  <h3 className="text-xs font-semibold text-primary uppercase tracking-wider">
-                    Next Steps
-                  </h3>
-                  <ul className="text-xs text-muted-foreground space-y-1.5">
-                    {finalReport.recommendedNextSteps?.map((item, idx) => (
-                      <li key={idx}>• {item}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-
-            {/* Question Breakdown */}
-            <div className="space-y-3">
-              <h3 className="font-display font-semibold text-base text-foreground">
-                Question-by-Question Review
-              </h3>
-              {qaHistory.map((item, idx) => (
-                <div
-                  key={item.id || idx}
-                  className="rounded-xl border bg-card p-4 shadow-card space-y-2"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-primary">
-                      Q{idx + 1} • {item.topic}
-                    </span>
-                    <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 text-xs font-semibold transition-colors">
-                      {item.score}/10
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm font-semibold text-foreground">
-                    {item.question}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    <strong>Your Answer:</strong> {item.answer}
-                  </p>
-                  <p className="text-xs text-muted-foreground bg-muted/30 rounded p-2">
-                    <strong>Feedback:</strong> {item.feedback}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={resetToSetup}
-                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs sm:text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 h-10 px-4 py-2 bg-hero-gradient text-white"
-              >
-                <RotateCcw className="h-4 w-4" /> Start Another Mock Interview
-              </button>
-            </div>
-          </div>
+          <InterviewSummaryReport
+            finalReport={finalReport}
+            roleLabel={viewingHistorySession?.targetRole || effectiveRole}
+            interviewTypeLabel={viewingHistorySession?.interviewType || interviewType}
+            durationSeconds={viewingHistorySession?.durationSeconds ?? 0}
+            qaHistory={qaHistory}
+            onStartAnother={resetToSetup}
+            variant="history"
+          />
         )}
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { getBookmarkedNewsIds ,getLikedNewsIds ,fetchRealtimeNewsFeed } from "@/data/techNewsData";
-import { TechNewsCard ,TechNewsDetailModal ,BreakingNewsTicker } from "@/components/NewsComponents";
+import { TechNewsCard, BreakingNewsTicker } from "@/components/NewsComponents";
 import { Search, Newspaper, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -9,7 +9,6 @@ export const TechNewsPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [bookmarkedIds, setBookmarkedIds] = useState([]);
   const [likedIds, setLikedIds] = useState([]);
-  const [selectedNewsItem, setSelectedNewsItem] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [showSavedOnly, setShowSavedOnly] = useState(false);
 
@@ -114,10 +113,7 @@ export const TechNewsPage = () => {
 
         {/* Breaking News Ticker */}
         {newsList.length > 0 && (
-          <BreakingNewsTicker
-            news={newsList}
-            onSelectNews={(item) => setSelectedNewsItem(item)}
-          />
+          <BreakingNewsTicker news={newsList} />
         )}
 
         {/* Search & Saved Filter Bar */}
@@ -174,7 +170,6 @@ export const TechNewsPage = () => {
                 onBookmarkToggle={handleBookmarkToggle}
                 isLiked={likedIds.includes(news.id)}
                 onLikeToggle={handleLikeToggle}
-                onSelect={(item) => setSelectedNewsItem(item)}
               />
             ))}
           </div>
@@ -208,21 +203,6 @@ export const TechNewsPage = () => {
           </div>
         )}
       </div>
-
-      {/* Full Information Reader Modal */}
-      <TechNewsDetailModal
-        news={selectedNewsItem}
-        isOpen={!!selectedNewsItem}
-        onClose={() => setSelectedNewsItem(null)}
-        isBookmarked={
-          selectedNewsItem ? bookmarkedIds.includes(selectedNewsItem.id) : false
-        }
-        onBookmarkToggle={handleBookmarkToggle}
-        isLiked={
-          selectedNewsItem ? likedIds.includes(selectedNewsItem.id) : false
-        }
-        onLikeToggle={handleLikeToggle}
-      />
     </div>
   );
 };

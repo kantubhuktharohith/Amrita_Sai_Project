@@ -72,8 +72,22 @@ const __dirname = path.dirname(__filename);
 const BACKEND_ENV_PATH = path.resolve(__dirname, '../../.env');
 
 function refreshEnvIfNeeded() {
-  if (!process.env.GEMINI_API_KEY) {
+  if (!process.env.GEMINI_API_KEY && !process.env.GROQ_API_KEY) {
     dotenv.config({ path: BACKEND_ENV_PATH, override: true });
+  }
+}
+
+function parseJsonFromModelText(rawText, providerLabel) {
+  const cleaned = stripMarkdownFences(rawText);
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const firstBrace = cleaned.indexOf('{');
+    const lastBrace = cleaned.lastIndexOf('}');
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+    }
+    throw new Error(`${providerLabel} returned invalid JSON`);
   }
 }
 
@@ -382,10 +396,11 @@ Include 5 to 7 ordered roadmapSteps from fundamentals to production & interview 
 export function getAiStatus() {
   refreshEnvIfNeeded();
   const hasGemini = Boolean(process.env.GEMINI_API_KEY);
+  const hasGroq = Boolean(process.env.GROQ_API_KEY);
   return {
-    providers: { gemini: hasGemini },
-    hasAnyKey: hasGemini,
-    activeProvider: hasGemini ? 'gemini' : null,
+    providers: { gemini: hasGemini, groq: hasGroq },
+    hasAnyKey: hasGemini || hasGroq,
+    activeProvider: hasGemini ? 'gemini' : hasGroq ? 'groq' : null,
   };
 }
 
@@ -445,16 +460,10 @@ async function callGeminiModel({ apiKey, prompt, base64, mimeType }) {
           break;
         }
 
-        const cleaned = stripMarkdownFences(rawText);
         try {
-          return JSON.parse(cleaned);
-        } catch {
-          const firstBrace = cleaned.indexOf('{');
-          const lastBrace = cleaned.lastIndexOf('}');
-          if (firstBrace !== -1 && lastBrace > firstBrace) {
-            return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
-          }
-          lastError = new Error('Gemini returned invalid JSON');
+          return parseJsonFromModelText(rawText, 'Gemini');
+        } catch (err) {
+          lastError = err;
           break;
         }
       }
@@ -474,28 +483,167 @@ async function callGeminiModel({ apiKey, prompt, base64, mimeType }) {
   throw lastError || new Error('Gemini request failed');
 }
 
-export async function invokeAiProvider({ apiKey, prompt, base64, mimeType }) {
+async function callGroqModel({ apiKey, prompt, base64, mimeType }) {
+  const isVision = Boolean(base64);
+  const candidateModels = isVision
+    ? Array.from(
+        new Set([
+          process.env.GROQ_VISION_MODEL || 'meta-llama/llama-4-scout-17b-16e-instruct',
+          'meta-llama/llama-4-maverick-17b-128e-instruct',
+        ])
+      )
+    : Array.from(
+        new Set([
+          process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+          'llama-3.1-8b-instant',
+        ])
+      );
+
+  const userContent = isVision
+    ? [
+        { type: 'text', text: prompt },
+        {
+          type: 'image_url',
+          image_url: {
+            url: `data:${mimeType || 'image/png'};base64,${base64}`,
+          },
+        },
+      ]
+    : prompt;
+
+  const endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+  let lastError = null;
+
+  for (const model of candidateModels) {
+    const buildBody = (useJsonMode) =>
+      JSON.stringify({
+        model,
+        temperature: 0.25,
+        messages: [
+          {
+            role: 'system',
+            content: 'You are a helpful AI assistant. Return ONLY valid JSON with no markdown fences or extra text.',
+          },
+          {
+            role: 'user',
+            content: userContent,
+          },
+        ],
+        ...(useJsonMode ? { response_format: { type: 'json_object' } } : {}),
+      });
+
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      let res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: buildBody(true),
+      });
+
+      // Retry once without response_format if the model rejects json_object mode
+      if (!res.ok && res.status === 400) {
+        res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: buildBody(false),
+        });
+      }
+
+      if (res.ok) {
+        const data = await res.json();
+        const rawText = data?.choices?.[0]?.message?.content;
+        if (!rawText) {
+          lastError = new Error('Groq returned an empty response');
+          break;
+        }
+        try {
+          return parseJsonFromModelText(rawText, 'Groq');
+        } catch (err) {
+          lastError = err;
+          break;
+        }
+      }
+
+      const errText = await res.text().catch(() => res.statusText);
+      lastError = new Error(`Groq error (${res.status}): ${errText}`);
+
+      if ((res.status === 503 || res.status === 429 || res.status >= 500) && attempt === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        continue;
+      }
+      break;
+    }
+  }
+
+  throw lastError || new Error('Groq request failed');
+}
+
+export async function invokeAiProvider({ apiKey, groqApiKey, prompt, base64, mimeType }) {
   refreshEnvIfNeeded();
-  const key = (apiKey ? String(apiKey).trim() : '') || process.env.GEMINI_API_KEY;
-  if (!key) {
+
+  const geminiKeys = Array.from(
+    new Set(
+      [
+        apiKey ? String(apiKey).trim() : '',
+        process.env.GEMINI_API_KEY ? String(process.env.GEMINI_API_KEY).trim() : '',
+      ].filter(Boolean)
+    )
+  );
+
+  const groqKeys = Array.from(
+    new Set(
+      [
+        groqApiKey ? String(groqApiKey).trim() : '',
+        process.env.GROQ_API_KEY ? String(process.env.GROQ_API_KEY).trim() : '',
+      ].filter(Boolean)
+    )
+  );
+
+  if (geminiKeys.length === 0 && groqKeys.length === 0) {
     return {
       parsed: null,
       providerUsed: null,
-      errors: ['GEMINI_API_KEY is not configured.'],
+      errors: ['No AI API key configured (set GEMINI_API_KEY and/or GROQ_API_KEY).'],
     };
   }
 
-  try {
-    const parsed = await callGeminiModel({ apiKey: key, prompt, base64, mimeType });
-    if (parsed) {
-      return { parsed, providerUsed: 'gemini' };
+  const errors = [];
+
+  for (let i = 0; i < geminiKeys.length; i += 1) {
+    try {
+      const parsed = await callGeminiModel({ apiKey: geminiKeys[i], prompt, base64, mimeType });
+      if (parsed) {
+        return { parsed, providerUsed: 'gemini' };
+      }
+      errors.push(`gemini[${i}]: empty response`);
+    } catch (err) {
+      console.warn(`[roadmapAnalyzer] gemini${i > 0 ? ' (fallback)' : ''} failed:`, err.message);
+      errors.push(`gemini: ${err.message}`);
     }
-  } catch (err) {
-    console.warn('[roadmapAnalyzer] gemini failed:', err.message);
-    return { parsed: null, providerUsed: null, errors: [`gemini: ${err.message}`] };
   }
 
-  return { parsed: null, providerUsed: null, errors: ['Gemini returned an empty response.'] };
+  for (let i = 0; i < groqKeys.length; i += 1) {
+    try {
+      if (geminiKeys.length > 0 && i === 0) {
+        console.warn('[roadmapAnalyzer] falling back to Groq backup API...');
+      }
+      const parsed = await callGroqModel({ apiKey: groqKeys[i], prompt, base64, mimeType });
+      if (parsed) {
+        return { parsed, providerUsed: 'groq' };
+      }
+      errors.push(`groq[${i}]: empty response`);
+    } catch (err) {
+      console.warn(`[roadmapAnalyzer] groq${i > 0 ? ' (fallback)' : ''} failed:`, err.message);
+      errors.push(`groq: ${err.message}`);
+    }
+  }
+
+  return { parsed: null, providerUsed: null, errors };
 }
 
 export async function analyzeRoadmapImage({

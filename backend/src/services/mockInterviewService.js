@@ -1,5 +1,12 @@
 import { invokeAiProvider } from './roadmapAnalyzer.js';
 
+function getInterviewAiKeys() {
+  return {
+    apiKey: process.env.INTERVIEW_GEMINI_API_KEY?.trim() || undefined,
+    groqApiKey: process.env.INTERVIEW_GROQ_API_KEY?.trim() || undefined,
+  };
+}
+
 function cleanList(items, limit = 6) {
   if (!Array.isArray(items)) return [];
   return items
@@ -80,11 +87,11 @@ Rules:
 - Order strictly by relevance to the resume, with the strongest match first.
 - Do not include explanations or extra fields.`;
 
-  const interviewApiKey = process.env.INTERVIEW_GEMINI_API_KEY?.trim() || undefined;
+  const { apiKey: interviewApiKey, groqApiKey: interviewGroqApiKey } = getInterviewAiKeys();
   try {
     const { parsed } = await invokeAiProvider({
-      provider: interviewApiKey ? 'gemini' : undefined,
       apiKey: interviewApiKey,
+      groqApiKey: interviewGroqApiKey,
       prompt,
       base64: hasImage ? imageBase64 : undefined,
       mimeType: hasImage ? mimeType : undefined,
@@ -165,10 +172,10 @@ Rules:
 - Match the requested difficulty (${difficulty}) and interview type (${interviewType}).
 - Keep questions conversational, realistic, and concise.`;
 
-  const interviewApiKey = process.env.INTERVIEW_GEMINI_API_KEY?.trim() || undefined;
+  const { apiKey: interviewApiKey, groqApiKey: interviewGroqApiKey } = getInterviewAiKeys();
   const { parsed, providerUsed, errors } = await invokeAiProvider({
-    provider: interviewApiKey ? 'gemini' : undefined,
     apiKey: interviewApiKey,
+    groqApiKey: interviewGroqApiKey,
     prompt,
     base64: hasImage ? imageBase64 : undefined,
     mimeType: hasImage ? mimeType : undefined,
@@ -253,10 +260,10 @@ Rules:
       : '\n- If the answer is brief or mentions a specific technology/decision, ask a sharp follow-up question.'
   }`;
 
-  const interviewApiKey = process.env.INTERVIEW_GEMINI_API_KEY?.trim() || undefined;
+  const { apiKey: interviewApiKey, groqApiKey: interviewGroqApiKey } = getInterviewAiKeys();
   const { parsed, providerUsed, errors } = await invokeAiProvider({
-    provider: interviewApiKey ? 'gemini' : undefined,
     apiKey: interviewApiKey,
+    groqApiKey: interviewGroqApiKey,
     prompt,
   });
 
@@ -334,10 +341,10 @@ Return ONLY valid JSON with this exact schema:
 Rules:
 - Each rubricScore must be an integer from 1 to 10.`;
 
-  const interviewApiKey = process.env.INTERVIEW_GEMINI_API_KEY?.trim() || undefined;
+  const { apiKey: interviewApiKey, groqApiKey: interviewGroqApiKey } = getInterviewAiKeys();
   const { parsed, providerUsed, errors } = await invokeAiProvider({
-    provider: interviewApiKey ? 'gemini' : undefined,
     apiKey: interviewApiKey,
+    groqApiKey: interviewGroqApiKey,
     prompt,
   });
 
@@ -488,14 +495,14 @@ Rules:
 - If ${skipRequested ? 'true' : 'false'}, set "evaluation.score" to 0, "turnType" to "${isNearEnd ? 'closing' : 'next_question'}", and move on politely.
 - Set "shouldEnd" to true ONLY when "turnType" is "closing".`;
 
-  const interviewApiKey = process.env.INTERVIEW_GEMINI_API_KEY?.trim() || undefined;
+  const { apiKey: interviewApiKey, groqApiKey: interviewGroqApiKey } = getInterviewAiKeys();
   let parsed = null;
   let providerUsed = null;
   let errors = [];
   try {
     const aiRes = await invokeAiProvider({
-      provider: interviewApiKey ? 'gemini' : undefined,
       apiKey: interviewApiKey,
+      groqApiKey: interviewGroqApiKey,
       prompt,
     });
     parsed = aiRes.parsed;

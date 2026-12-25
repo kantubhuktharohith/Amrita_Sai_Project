@@ -42,7 +42,7 @@ const CATEGORY_STYLES = {
   },
 };
 
-export const BreakingNewsTicker = ({ news, onSelectNews }) => {
+export const BreakingNewsTicker = ({ news }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const breakingItems = news.slice(0, 8);
@@ -90,8 +90,10 @@ export const BreakingNewsTicker = ({ news, onSelectNews }) => {
         </div>
 
         {/* Center Rotating Headline */}
-        <div
-          onClick={() => onSelectNews(currentItem)}
+        <a
+          href={currentItem.url}
+          target="_blank"
+          rel="noopener noreferrer"
           className="min-w-0 flex-1 cursor-pointer transition-opacity duration-300"
         >
           <div className="flex items-center gap-2 text-xs sm:text-sm">
@@ -103,7 +105,7 @@ export const BreakingNewsTicker = ({ news, onSelectNews }) => {
             </span>
             <ExternalLink className="h-3 w-3 text-muted-foreground opacity-50 shrink-0 hidden sm:inline-block" />
           </div>
-        </div>
+        </a>
 
         {/* Right Navigation Controls */}
         <div className="flex items-center gap-1 shrink-0 text-muted-foreground">
@@ -138,7 +140,6 @@ export const TechNewsCard = ({
   onBookmarkToggle,
   isLiked: initialLiked = false,
   onLikeToggle,
-  onSelect,
 }) => {
   const [bookmarked, setBookmarked] = useState(initialBookmarked);
   const [liked, setLiked] = useState(initialLiked);
@@ -146,12 +147,6 @@ export const TechNewsCard = ({
   const [imgError, setImgError] = useState(false);
 
   const catStyle = CATEGORY_STYLES[news.category] || CATEGORY_STYLES.software;
-
-  const handleCardClick = () => {
-    if (onSelect) {
-      onSelect(news);
-    }
-  };
 
   const handleBookmark = (e) => {
     e.stopPropagation();
@@ -200,10 +195,14 @@ export const TechNewsCard = ({
 
   return (
     <article
-      onClick={handleCardClick}
       className="group relative rounded-2xl border bg-card p-0 transition-all duration-300 hover:border-primary/60 hover:shadow-xl hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between overflow-hidden"
     >
-      <div>
+      <a
+        href={news.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
         {/* Full-Bleed Visual Topic Image */}
         {news.imageUrl && !imgError ? (
           <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted">
@@ -271,7 +270,7 @@ export const TechNewsCard = ({
             </div>
           </div>
         </div>
-      </div>
+      </a>
 
       {/* Publisher Row & Action Icons */}
       <div className="px-3.5 sm:px-4 py-2.5 border-t flex items-center justify-between gap-2 mt-1 bg-card/60">

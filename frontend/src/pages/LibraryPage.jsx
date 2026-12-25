@@ -13,6 +13,7 @@ import {
   Library,
   GraduationCap,
   PlayCircle,
+  CheckCircle2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
@@ -143,10 +144,17 @@ const COLLEGE_RESOURCES = {
   ieee: {
     title: "IEEE Xplore",
     scope: "E-Books, E-Journals, Conference Papers & Technical Standards",
-    primaryUrl: import.meta.env.VITE_IEEE_URL || "https://ieeexplore.ieee.org",
+    primaryUrl: import.meta.env.VITE_IEEE_URL || "https://ieeexplore.ieee.org/browse/books/title",
     primaryLabel: "Access IEEE",
     secondaryUrl: "https://www.ieee.org/membership",
     secondaryLabel: "Open IEEE Membership",
+    benefits: [
+      "Find peer-reviewed base papers and reference architectures for mini and final-year projects.",
+      "Read IEEE e-books and journals covering AI, IoT, Cybersecurity, ECE, EEE, and core engineering.",
+      "Learn IEEE paper formatting and publish research in recognized conferences and journals.",
+      "Explore real-world technical standards (like Wi-Fi/802.11, networking, and power systems).",
+      "Strengthen resumes for placements, technical interviews, and MS/M.Tech applications.",
+    ],
   },
   delnet: {
     title: "DELNET",
@@ -155,12 +163,24 @@ const COLLEGE_RESOURCES = {
     primaryLabel: "Open DELNET Portal",
     secondaryUrl: "http://164.100.247.30",
     secondaryLabel: "Open Discovery Portal (164.100.247.30)",
+    benefits: [
+      "Search a nationwide union catalog of books, journals, and theses across partner college libraries.",
+      "Borrow hard-to-find reference books through Inter-Library Loan (ILL) when not available on campus.",
+      "Download full-text e-journals, articles, and academic papers for seminars and assignments.",
+      "Support literature surveys for project documentation and postgraduate entrance prep.",
+    ],
   },
   magzter: {
     title: "MAGZTER",
     scope: "10,000+ Magazines, Newspapers and Curated Premium Stories",
     primaryUrl: "https://www.magzter.com",
     primaryLabel: "Open Magzter",
+    benefits: [
+      "Read daily newspapers and current affairs magazines to prepare for Group Discussions and HR interviews.",
+      "Follow technology, business, startup, and science magazines to stay updated on industry trends.",
+      "Build reading comprehension and vocabulary useful for GATE, GRE, CAT, and placement aptitude tests.",
+      "Access curated premium stories anytime on mobile or desktop without buying print subscriptions.",
+    ],
   },
   ndl: {
     title: "National Digital Library (NDL)",
@@ -169,12 +189,24 @@ const COLLEGE_RESOURCES = {
     primaryLabel: "Open NDL Registration",
     secondaryUrl: "https://ndl.iitkgp.ac.in/",
     secondaryLabel: "Open NDL Portal",
+    benefits: [
+      "Free Ministry of Education repository with textbooks, video lectures, question papers, and solutions.",
+      "Filter study material by engineering branch, subject, academic level, and preferred language.",
+      "Prepare effectively for semester exams, GATE, and competitive exams using verified Indian academic content.",
+      "Explore theses, dissertations, and reference documents for final-year research and seminars.",
+    ],
   },
   inflibnet: {
     title: "INFLIBNET (SHODH SINDHU)",
     scope: "Research Made Easy",
     primaryUrl: "https://www.inflibnet.ac.in",
     primaryLabel: "Open INFLIBNET",
+    benefits: [
+      "Access high-impact scholarly e-journals and research databases through the e-ShodhSindhu consortium.",
+      "Discover Indian theses and dissertations via Shodhganga to avoid duplicating project ideas.",
+      "Get reliable citations and academic literature for technical seminars, labs, and paper writing.",
+      "Especially valuable for honors students, final-year teams, and those planning higher studies.",
+    ],
   },
   nptel: {
     title: "SWAYAM NPTEL",
@@ -183,6 +215,12 @@ const COLLEGE_RESOURCES = {
     primaryLabel: "Open SWAYAM NPTEL",
     internalLink: "/courses?track=nptel",
     internalLabel: "Browse In-App NPTEL Courses",
+    benefits: [
+      "Learn core and emerging engineering subjects directly from IIT and IISc professors for free.",
+      "Use video lectures, PDF transcripts, and weekly assignments to clarify tough semester topics.",
+      "Earn nationally recognized proctored certificates to add weight to your resume and academic credits.",
+      "Build strong fundamentals for GATE, technical interviews, and specialized career tracks.",
+    ],
   },
 };
 
@@ -539,6 +577,32 @@ export const LibraryPage = () => {
                 )}
               </div>
             </div>
+
+            {Array.isArray(res.benefits) && res.benefits.length > 0 && (
+              <div className="rounded-xl border border-border/60 bg-muted/30 p-4 sm:p-5 space-y-3">
+                <h3 className="text-sm font-semibold text-foreground">
+                  How this helps students
+                </h3>
+                <ul className="space-y-2.5">
+                  {res.benefits.map((benefit) => (
+                    <li
+                      key={benefit}
+                      className="flex items-start gap-2.5 text-sm text-muted-foreground leading-relaxed"
+                    >
+                      <CheckCircle2
+                        className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <span>{benefit}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <p className="rounded-lg border border-amber-200/80 bg-amber-50/80 px-4 py-2.5 text-sm font-medium text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200">
+              For membership, please visit the college library to get ID and password.
+            </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               {res.primaryUrl && (

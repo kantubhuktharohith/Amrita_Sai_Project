@@ -5,7 +5,7 @@ export const LibraryResourceDetail = ({ resource, overviewItem }) => {
   const Illustration = overviewItem?.Illustration;
 
   return (
-    <div className="max-w-3xl rounded-2xl border border-border/70 bg-card p-6 sm:p-8 shadow-xs space-y-6">
+    <div className="max-w-4xl rounded-2xl border border-border/70 bg-card p-6 sm:p-8 shadow-xs space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center gap-4">
         {Illustration && (
           <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border bg-background p-2 shadow-xs">
@@ -32,18 +32,18 @@ export const LibraryResourceDetail = ({ resource, overviewItem }) => {
       </div>
 
       {Array.isArray(resource.benefits) && resource.benefits.length > 0 && (
-        <div className="rounded-xl border border-border/60 bg-muted/30 p-4 sm:p-5 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
-            How this helps students
+        <div className="rounded-2xl border border-border/70 bg-muted/30 p-4 sm:p-5">
+          <h3 className="text-sm font-semibold text-foreground mb-3">
+            Key Points
           </h3>
-          <ul className="space-y-2.5">
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
             {resource.benefits.map((benefit) => (
               <li
                 key={benefit}
                 className="flex items-start gap-2.5 text-sm text-muted-foreground leading-relaxed"
               >
                 <CheckCircle2
-                  className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5"
+                  className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400 mt-0.5"
                   aria-hidden="true"
                 />
                 <span>{benefit}</span>

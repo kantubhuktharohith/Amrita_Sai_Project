@@ -71,9 +71,8 @@ const BrowseExamPapersPage = () => {
       {isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true" aria-label="Loading exam papers">
           {SKELETON_IDS.map((sid) => (
-            <div key={sid} className="rounded-lg border bg-card p-4 shadow-card h-[168px] animate-pulse flex flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <div className="h-10 w-10 rounded-md bg-muted" />
+            <div key={sid} className="rounded-lg border bg-card p-4 shadow-card h-[148px] animate-pulse flex flex-col justify-between">
+              <div className="flex items-center justify-start">
                 <div className="h-5 w-14 rounded-full bg-muted" />
               </div>
               <div className="space-y-2">

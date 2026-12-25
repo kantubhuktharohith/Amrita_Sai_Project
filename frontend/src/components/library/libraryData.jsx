@@ -65,7 +65,7 @@ export const NptelIllustration = () => (
 export const RealBooksIllustration = () => (
   <img
     src={collegeLogo}
-    alt="Amrita Sai Library Search"
+    alt="Amrita Sai Library"
     className="h-16 w-16 object-contain"
   />
 );
@@ -121,7 +121,7 @@ export const LIBRARY_OVERVIEW_ITEMS = [
   },
   {
     id: "openlibrary",
-    title: "Amrita Sai Library Search",
+    title: "Amrita Sai Library",
     desc: "Search thousands of reference textbooks and save books directly to your personal shelf.",
     Illustration: RealBooksIllustration,
     tileClass:

@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import StudentShowcaseCarousel from "@/components/StudentShowcaseCarousel";
 import collegeLogo from "@/assets/college-logo.webp";
 import academicsImg from "@/assets/home-cards/academics.jpg";
-import technicalBodiesImg from "@/assets/home-cards/technical-bodies.jpg";
+import libraryImg from "@/assets/home-cards/technical-bodies.jpg";
 import studentServicesImg from "@/assets/home-cards/student-services.jpg";
 import aiMockInterviewsImg from "@/assets/home-cards/ai-mock-interviews.jpg";
 
@@ -19,12 +19,12 @@ const cards = [
   },
   {
     
-    title: "Technical Bodies",
+    title: "Library",
     desc: "A world of knowledge, always open.",
-    action: "Explore technical bodies",
-    to: "/technical-bodies",
+    action: "Explore Library",
+    to: "/library",
     alt: "Modern digital library and research hub with study tables and laptops",
-    fallbackSrc: technicalBodiesImg,
+    fallbackSrc: libraryImg,
   },
   {
     
@@ -76,7 +76,7 @@ const HomePage = () => {
         <div className="flex items-center gap-4 sm:gap-5 flex-1 min-w-0">
           <img
             src={collegeLogo}
-            alt="Amrita Sai Institute of Science and Technology Logo"
+            alt="Amrita Sai Unified learning portal Logo"
             width={80}
             height={80}
             decoding="async"
@@ -87,7 +87,7 @@ const HomePage = () => {
               AMRITA SAI
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground font-medium mt-1">
-              Institute of Science and Technology
+              Unified Learning Portal
             </p>
           </div>
         </div>

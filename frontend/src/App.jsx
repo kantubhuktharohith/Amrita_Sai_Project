@@ -114,11 +114,11 @@ const AppRoutes = () => (
       <Route path="/guided-labs" element={<GuidedLabsPage />} />
       <Route path="/virtual-labs" element={<VirtualLabsPage />} />
       <Route path="/visual-represent" element={<VisualRepresentPage />} />
-      <Route path="/technical-bodies" element={<LibraryPage />} />
+      <Route path="/library" element={<LibraryPage />} />
       <Route path="/swayam-portal" element={<SwayamPortalPage />} />
       <Route
-        path="/library"
-        element={<Navigate to="/technical-bodies" replace />}
+        path="/technical-bodies"
+        element={<Navigate to="/library" replace />}
       />
       <Route path="/exam-papers" element={<BrowseExamPapersPage />} />
       <Route path="/courses" element={<CoursesPage />} />

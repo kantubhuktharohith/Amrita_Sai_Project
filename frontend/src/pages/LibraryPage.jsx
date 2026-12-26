@@ -170,7 +170,7 @@ export const LibraryPage = () => {
               className="mb-2 inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:bg-accent hover:text-accent-foreground h-9 px-3 text-muted-foreground -ml-3"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Back to Technical Bodies
+              Back to Library
             </button>
 
             <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground mb-4">
@@ -245,7 +245,7 @@ export const LibraryPage = () => {
       {activeTab === "overview" ? (
         <div className="mb-7">
           <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
-            Technical Bodies
+            Library
           </h1>
           <div className="mt-1.5 h-1 w-10 rounded-full bg-indigo-600 dark:bg-indigo-400" />
         </div>
@@ -253,7 +253,7 @@ export const LibraryPage = () => {
         <>
           <div>
             <h1 className="font-display text-2xl font-semibold">
-              Technical Bodies
+              Library
             </h1>
           </div>
           <div>
@@ -263,7 +263,7 @@ export const LibraryPage = () => {
               className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 px-3 text-muted-foreground -ml-2"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Back to Technical Bodies
+              Back to Library
             </button>
           </div>
         </>

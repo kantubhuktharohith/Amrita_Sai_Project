@@ -57,9 +57,9 @@ export const ROUTE_META = [
     desc: "Explore interactive visual diagrams, algorithm animations, and concept explainers.",
   },
   {
-    path: "/technical-bodies",
-    title: "Technical Bodies | Amrita Sai Interactive",
-    desc: "Discover technical bodies, reference repositories, and campus resources.",
+    path: "/library",
+    title: "Library | Amrita Sai Interactive",
+    desc: "Discover library resources, reference repositories, and campus collections.",
   },
   {
     path: "/swayam-portal",

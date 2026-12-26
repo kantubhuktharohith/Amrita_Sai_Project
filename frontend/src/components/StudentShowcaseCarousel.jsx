@@ -35,7 +35,7 @@ const STUDENT_HIGHLIGHTS = [
 const QUICK_TIPS = [
   "Start with previous year papers before mid and semester exams.",
   "Keep your resume updated with mini projects and technical skills.",
-  "Use Technical Bodies & Amrita Sai Library for verified reference books.",
+  "Use the Library & Amrita Sai Library for verified reference books.",
   "Practice AI Mock Interviews regularly to build confidence for placements.",
 ];
 

@@ -21,7 +21,6 @@ import { startMockInterview, evaluateMockAnswer, generateInterviewSummary, sugge
 import { matchJobsFromResume, fetchLiveTechJobs } from "../services/jobMatcherService.js";
 import { analyzeResumeWithGemini } from "../services/resumeAnalyzerService.js";
 import {
-  GENERIC_ERROR_MESSAGE,
   logPrivateError,
   sendGenericError,
 } from "../utils/errorHandler.js";

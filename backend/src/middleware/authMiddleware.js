@@ -11,7 +11,6 @@ import {
 } from '../utils/collegeEmail.js';
 import { isStudentAllowedToLogin } from '../services/dbStore.js';
 import {
-    GENERIC_ERROR_MESSAGE,
     logPrivateError,
 } from '../utils/errorHandler.js';
 

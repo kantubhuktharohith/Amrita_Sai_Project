@@ -1,6 +1,5 @@
 import crypto from 'node:crypto';
 import {
-  GENERIC_ERROR_MESSAGE,
   GENERIC_RATE_LIMIT_MESSAGE,
   logPrivateError,
 } from '../utils/errorHandler.js';

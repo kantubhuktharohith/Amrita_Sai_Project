@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useState, useCallback } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, GraduationCap, FileSpreadsheet, Loader2, SlidersHorizontal, X } from "lucide-react";
+import { GraduationCap, FileSpreadsheet, Loader2, SlidersHorizontal, X } from "lucide-react";
 import { api } from "@/lib/api";
 import ExamPaperCard from "@/components/ExamPaperCard";
 import SearchBar from "@/components/SearchBar";
@@ -17,7 +17,6 @@ const TABS = [
 ];
 
 const ResourcesPage = () => {
-  const navigate = useNavigate();
   const isMobile = useIsMobile();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get("tab") || "exam-papers";

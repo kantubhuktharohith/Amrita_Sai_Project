@@ -4,7 +4,6 @@ import { requireAuth, requireAdmin } from '../middleware/authMiddleware.js';
 import { isUserAdmin } from '../utils/collegeEmail.js';
 import { getUserActivity, saveUserActivity } from '../services/activityStore.js';
 import {
-  GENERIC_ERROR_MESSAGE,
   logPrivateError,
   sendGenericError,
 } from '../utils/errorHandler.js';

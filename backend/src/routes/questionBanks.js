@@ -9,7 +9,6 @@ import { isUserAdmin } from '../utils/collegeEmail.js';
 import { resolveAuthUserIdForInsert } from '../utils/adminAuth.js';
 import { appCache } from '../utils/cache.js';
 import {
-  GENERIC_ERROR_MESSAGE,
   logPrivateError,
   sendGenericError,
 } from '../utils/errorHandler.js';

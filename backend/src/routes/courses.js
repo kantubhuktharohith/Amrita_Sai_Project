@@ -3,7 +3,6 @@ import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
 import { getCoursesFromDB, addCourseToDB, deleteCourseFromDB } from "../services/dbStore.js";
 import { generateCourseModulesFromVideo } from "../services/courseModuleGenerator.js";
 import {
-  GENERIC_ERROR_MESSAGE,
   logPrivateError,
   sendGenericError,
 } from "../utils/errorHandler.js";

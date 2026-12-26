@@ -1,18 +1,11 @@
 import { useState, useRef } from "react";
-import { Link } from "react-router-dom";
 import { getErrorMessage, getStoredToken, RATE_LIMIT_ERROR } from "@/lib/api";
 import {
-  Briefcase,
   Upload,
   Search,
-  MapPin,
   CheckCircle2,
   AlertCircle,
   Loader2,
-  FileText,
-  Globe,
-  Building2,
-  ArrowRight,
   X,
 } from "lucide-react";
 import { toast } from "sonner";

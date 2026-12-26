@@ -6,7 +6,6 @@ import {
   deleteStudentPerkFromDB,
 } from "../services/dbStore.js";
 import {
-  GENERIC_ERROR_MESSAGE,
   logPrivateError,
   sendGenericError,
 } from "../utils/errorHandler.js";

@@ -9,7 +9,6 @@ import {
 import { requireAuth } from "../middleware/authMiddleware.js";
 import { isUserAdmin } from "../utils/collegeEmail.js";
 import {
-  GENERIC_ERROR_MESSAGE,
   logPrivateError,
   sendGenericError,
 } from "../utils/errorHandler.js";

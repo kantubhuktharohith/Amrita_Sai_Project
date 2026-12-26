@@ -14,7 +14,7 @@ import {
   mergeDailyActivityMaps,
 } from "@/lib/dailyStreak";
 import { toast } from "sonner";
-import { Clock, BookOpen, GraduationCap, Play, Bot, ArrowRight, CheckCircle2, Circle, TrendingUp, BarChart3,FileText } from "lucide-react";
+import { Clock, BookOpen, GraduationCap, Play, Bot, ArrowRight, CheckCircle2, Circle, TrendingUp, BarChart3 } from "lucide-react";
 
 const AnalysisPage = () => {
   const { user } = useAuth();

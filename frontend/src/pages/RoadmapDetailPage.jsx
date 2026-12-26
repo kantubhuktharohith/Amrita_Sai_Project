@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import RoadmapShFlowchart, { resolveRoadmapSteps } from "@/components/RoadmapShFlowchart";
-import { ArrowLeft, Briefcase, Building2, TrendingUp, BookOpen, Share2, Compass, Loader2, ChevronRight, Image as ImageIcon, CheckCircle2, Wrench, Download } from "lucide-react";
+import { ArrowLeft, Briefcase, Building2, TrendingUp, Share2, Compass, Loader2, Image as ImageIcon, Download } from "lucide-react";
 import { toast } from "sonner";
 
 const RoadmapDetailPage = () => {

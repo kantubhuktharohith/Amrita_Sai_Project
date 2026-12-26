@@ -8,7 +8,6 @@ import {
   getTokenOrIpKey,
 } from "./middleware/securityMiddleware.js";
 import {
-  GENERIC_ERROR_MESSAGE,
   logPrivateError,
   sendGenericError,
 } from "./utils/errorHandler.js";

@@ -62,6 +62,11 @@ export const ROUTE_META = [
     desc: "Discover technical bodies, reference repositories, and campus resources.",
   },
   {
+    path: "/swayam-portal",
+    title: "SWAYAM Portal | Amrita Sai Interactive",
+    desc: "Apply for SWAYAM courses and access the portal instructions.",
+  },
+  {
     path: "/student-perks",
     title: "Student Email Perks & Free AI Tools | Amrita Sai Interactive",
     desc: "Explore free AI tools, cloud credits, developer packs, and software perks unlocked with your student email.",
@@ -144,6 +149,7 @@ export const KNOWN_ROUTES = [
   "/virtual-labs",
   "/visual-represent",
   "/technical-bodies",
+  "/swayam-portal",
   "/library",
   "/exam-papers",
   "/courses",

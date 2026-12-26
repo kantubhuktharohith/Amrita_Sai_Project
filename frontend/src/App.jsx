@@ -68,6 +68,7 @@ const AcademicsPage = lazy(() => import("@/pages/AcademicsPage"));
 const ResourcesPage = lazy(() => import("@/pages/ResourcesPage"));
 const AiToolsPage = lazy(() => import("@/pages/AiToolsPage"));
 const LibraryPage = lazy(() => import("@/pages/LibraryPage"));
+const SwayamPortalPage = lazy(() => import("@/pages/SwayamPortalPage"));
 const StudentPerksPage = lazy(() => import("@/pages/StudentPerksPage"));
 const TechJobsPage = lazy(() => import("@/pages/TechJobsPage"));
 const AnalysisPage = lazy(() => import("@/pages/AnalysisPage"));
@@ -114,6 +115,7 @@ const AppRoutes = () => (
       <Route path="/virtual-labs" element={<VirtualLabsPage />} />
       <Route path="/visual-represent" element={<VisualRepresentPage />} />
       <Route path="/technical-bodies" element={<LibraryPage />} />
+      <Route path="/swayam-portal" element={<SwayamPortalPage />} />
       <Route
         path="/library"
         element={<Navigate to="/technical-bodies" replace />}

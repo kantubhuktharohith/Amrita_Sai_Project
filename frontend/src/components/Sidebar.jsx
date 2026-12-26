@@ -23,6 +23,7 @@ import {
   Award,
   Briefcase,
   GraduationCap,
+  Globe,
 } from "lucide-react";
 import collegeLogo from "@/assets/college-logo.webp";
 import { useAuth } from "@/contexts/AuthContext";
@@ -95,6 +96,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
     { to: "/virtual-labs", label: "Virtual Labs", icon: MonitorPlay },
     { to: "/visual-represent", label: "Visual Represent", icon: Presentation },
     { to: "/technical-bodies", label: "Technical Bodies", icon: Library },
+    { to: "/swayam-portal", label: "SWAYAM Portal", icon: Globe },
     { to: "/student-perks", label: "Student Perks", icon: Award },
     { to: "/tech-jobs", label: "Tech Jobs", icon: Briefcase },
     { to: "/roadmaps", label: "Open Source & Software Repository", icon: Compass },

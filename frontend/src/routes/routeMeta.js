@@ -138,6 +138,7 @@ export const KNOWN_ROUTES = [
   { path: "/admin/student-perks", caseSensitive: true },
   { path: "/admin/visual-represent", caseSensitive: true },
   { path: "/admin/mock-viva", caseSensitive: true },
+  { path: "/admin/live-updates", caseSensitive: true },
   { path: "/admin/student-search", caseSensitive: true },
   { path: "/admin/students/:studentId", caseSensitive: true },
   "/academics",

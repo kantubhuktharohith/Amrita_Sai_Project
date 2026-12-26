@@ -26,6 +26,7 @@ const ADMIN_TABS = new Set([
   "student-perks",
   "visual-represent",
   "mock-viva",
+  "live-updates",
   "student-search",
 ]);
 
@@ -372,6 +373,10 @@ const AdminPanelPage = () => {
             {
               value: "mock-viva",
               label: `Mock Viva (${vivaQuestionsList.length})`,
+            },
+            {
+              value: "live-updates",
+              label: "Live Updates",
             },
             {
               value: "student-search",

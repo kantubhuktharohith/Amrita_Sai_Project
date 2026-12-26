@@ -52,6 +52,9 @@ const AdminVisualRepresentPage = lazy(
   () => import("@/pages/admin/AdminVisualRepresentPage"),
 );
 const AdminMockVivaPage = lazy(() => import("@/pages/admin/AdminMockVivaPage"));
+const AdminCampusUpdatesPage = lazy(
+  () => import("@/pages/admin/AdminCampusUpdatesPage"),
+);
 const AdminStudentSearchPage = lazy(
   () => import("@/pages/admin/AdminStudentSearchPage"),
 );
@@ -101,6 +104,7 @@ const AppRoutes = () => (
       <Route path="student-perks" element={<AdminStudentPerksPage />} />
       <Route path="visual-represent" element={<AdminVisualRepresentPage />} />
       <Route path="mock-viva" element={<AdminMockVivaPage />} />
+      <Route path="live-updates" element={<AdminCampusUpdatesPage />} />
       <Route path="student-search" element={<AdminStudentSearchPage />} />
     </Route>
 

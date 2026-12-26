@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import StudentShowcaseCarousel from "@/components/StudentShowcaseCarousel";
+import LiveUpdatesTicker from "@/components/LiveUpdatesTicker";
 import collegeLogo from "@/assets/college-logo.webp";
 import academicsImg from "@/assets/home-cards/academics.jpg";
 import libraryImg from "@/assets/home-cards/technical-bodies.jpg";
@@ -69,9 +69,9 @@ const campusBoardUpdates = [
 
 const HomePage = () => {
   return (
-    <div className="min-h-full py-6 px-4 md:px-8 max-w-7xl mx-auto space-y-6">
+    <div className="min-h-full py-4 px-4 md:px-8 max-w-7xl mx-auto space-y-3">
       {/* ================= TOP HEADER BANNER ================= */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-border/60">
         {/* Left/Center: Big College Logo & Name */}
         <div className="flex items-center gap-4 sm:gap-5 flex-1 min-w-0">
           <img
@@ -98,11 +98,11 @@ const HomePage = () => {
         </div>
       </div>
 
-      {/* ================= STUDENT QUICK HUB ================= */}
-      <StudentShowcaseCarousel />
+      {/* ================= LIVE UPDATES: EXAM SCHEDULES & UPCOMING EVENTS ================= */}
+      <LiveUpdatesTicker />
 
       {/* ================= SECOND ROW: YOUR CAMPUS. ONE PLACE ================= */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-8 sm:pt-10">
         <div>
           <h2 className="font-display text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">
             Our campus. One place.

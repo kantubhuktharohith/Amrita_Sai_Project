@@ -654,6 +654,29 @@ export const api = {
     delete: (id) => request(`/student-perks/${id}`, { method: "DELETE" }),
   },
 
+  // Campus Live Updates API (Exam Schedules & Upcoming Events)
+  campusUpdates: {
+    list: (params = {}) => {
+      const query = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== "") query.append(k, v);
+      });
+      const q = query.toString();
+      return request(`/campus-updates${q ? `?${q}` : ""}`);
+    },
+    create: (data) =>
+      request("/campus-updates", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    update: (id, data) =>
+      request(`/campus-updates/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
+    delete: (id) => request(`/campus-updates/${id}`, { method: "DELETE" }),
+  },
+
   // News API
   news: {
     getFeed: () => request("/news"),

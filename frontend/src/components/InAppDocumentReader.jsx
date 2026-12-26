@@ -141,9 +141,66 @@ function PdfPageCanvas({
   );
 }
 
+function DocxPageFrame({
+  pageNode,
+  pageWidth,
+  pageHeight,
+  offsetY = 0,
+  scale,
+  maxWidth,
+  maxHeight,
+}) {
+  const hostRef = useRef(null);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host || !pageNode) return;
+    const cloned = pageNode.cloneNode(true);
+    cloned.style.margin = "0";
+    cloned.style.boxShadow = "none";
+    host.replaceChildren(cloned);
+    return () => {
+      host.replaceChildren();
+    };
+  }, [pageNode]);
+
+  const safeW = pageWidth || 794;
+  const safeH = pageHeight || 1123;
+  const fitScale = Math.min(maxWidth / safeW, maxHeight / safeH) * scale;
+  const outerW = Math.max(1, Math.floor(safeW * fitScale));
+  const outerH = Math.max(1, Math.floor(safeH * fitScale));
+
+  return (
+    <div
+      className="bg-white overflow-hidden shrink-0"
+      style={{ width: outerW, height: outerH }}
+    >
+      <div
+        className="overflow-hidden"
+        style={{
+          width: safeW,
+          height: safeH,
+          transform: `scale(${fitScale})`,
+          transformOrigin: "top left",
+        }}
+      >
+        <div
+          ref={hostRef}
+          className="docx-book-frame text-black"
+          style={{
+            width: safeW,
+            transform: offsetY ? `translateY(-${offsetY}px)` : undefined,
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function InAppDocumentReader({
   url,
   title,
+  fileName,
   fileType,
   onDownload,
   isFullscreen,
@@ -152,6 +209,8 @@ export function InAppDocumentReader({
 }) {
   const stageRef = useRef(null);
   const [pdfDoc, setPdfDoc] = useState(null);
+  const [docxPages, setDocxPages] = useState([]);
+  const [docxStyles, setDocxStyles] = useState("");
   const [numPages, setNumPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [zoom, setZoom] = useState(1);
@@ -161,7 +220,9 @@ export function InAppDocumentReader({
   const [loading, setLoading] = useState(true);
   const [loadProgress, setLoadProgress] = useState(null);
   const [pdfFailed, setPdfFailed] = useState(false);
+  const [docxFailed, setDocxFailed] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const [officeViewer, setOfficeViewer] = useState("office"); // "office" | "google"
   const [showGrid, setShowGrid] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const [stageSize, setStageSize] = useState(() => ({
@@ -208,21 +269,198 @@ export function InAppDocumentReader({
     }
   };
 
+  const getFileNameExtension = (rawName) => {
+    if (!rawName) return "";
+    const clean = String(rawName).trim();
+    const dotIdx = clean.lastIndexOf(".");
+    return dotIdx !== -1 ? clean.slice(dotIdx + 1).toLowerCase() : "";
+  };
+
   const normalizedFileType = (fileType || "").toLowerCase();
   const urlExt = getUrlExtension(url);
-  const isPdf = normalizedFileType === "pdf" || urlExt === "pdf";
+  const fileNameExt = getFileNameExtension(fileName);
+  const effectiveExt = urlExt || fileNameExt;
+  const isPdf =
+    normalizedFileType === "pdf" || urlExt === "pdf" || fileNameExt === "pdf";
   const isImage =
     !isPdf &&
     (normalizedFileType === "image" ||
-      ["png", "jpg", "jpeg", "webp", "gif"].includes(urlExt));
+      ["png", "jpg", "jpeg", "webp", "gif"].includes(urlExt) ||
+      ["png", "jpg", "jpeg", "webp", "gif"].includes(fileNameExt));
+  const isDocx =
+    !isPdf &&
+    !isImage &&
+    (normalizedFileType === "docx" ||
+      normalizedFileType ===
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+      urlExt === "docx" ||
+      fileNameExt === "docx");
   const isOfficeDoc =
     !isPdf &&
     !isImage &&
-    ["doc", "docx", "ppt", "pptx", "xls", "xlsx"].includes(urlExt);
+    !isDocx &&
+    (["doc", "ppt", "pptx", "xls", "xlsx"].includes(effectiveExt) ||
+      ["doc", "ppt", "pptx", "xls", "xlsx"].includes(normalizedFileType));
 
   useEffect(() => {
-    if (!url || isImage || isOfficeDoc) {
-      setLoading(false);
+    if (!url || !isDocx) return;
+
+    let cancelled = false;
+    const controller = new AbortController();
+    const measureHost = document.createElement("div");
+    measureHost.style.position = "fixed";
+    measureHost.style.left = "-99999px";
+    measureHost.style.top = "0";
+    measureHost.style.visibility = "hidden";
+    measureHost.style.pointerEvents = "none";
+    document.body.appendChild(measureHost);
+
+    setLoading(true);
+    setLoadProgress(null);
+    setDocxFailed(false);
+    setLoadError(false);
+    setDocxPages([]);
+    setDocxStyles("");
+    setPdfDoc(null);
+    setNumPages(0);
+    setCurrentPage(1);
+    setZoom(1);
+
+    const loadDocx = async () => {
+      try {
+        const [{ renderAsync }, res] = await Promise.all([
+          import("docx-preview"),
+          fetch(url, { signal: controller.signal }),
+        ]);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const contentLength = Number(res.headers.get("content-length") || 0);
+        let buffer;
+        if (contentLength > 0 && res.body?.getReader) {
+          const reader = res.body.getReader();
+          const chunks = [];
+          let received = 0;
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            received += value.length;
+            if (!cancelled) {
+              setLoadProgress(
+                Math.min(99, Math.round((received / contentLength) * 100)),
+              );
+            }
+          }
+          const combined = new Uint8Array(received);
+          let offset = 0;
+          for (const chunk of chunks) {
+            combined.set(chunk, offset);
+            offset += chunk.length;
+          }
+          buffer = combined.buffer;
+        } else {
+          buffer = await res.arrayBuffer();
+        }
+
+        if (cancelled) return;
+
+        const styleContainer = document.createElement("div");
+        const bodyContainer = document.createElement("div");
+        measureHost.appendChild(styleContainer);
+        measureHost.appendChild(bodyContainer);
+
+        await renderAsync(buffer, bodyContainer, styleContainer, {
+          className: "docx-book-page",
+          inWrapper: false,
+          breakPages: true,
+          ignoreLastRenderedPageBreak: false,
+          ignoreWidth: false,
+          ignoreHeight: false,
+          renderHeaders: true,
+          renderFooters: true,
+          renderFootnotes: true,
+          renderEndnotes: true,
+          useBase64URL: true,
+        });
+
+        if (cancelled) return;
+
+        const cssText = Array.from(styleContainer.querySelectorAll("style"))
+          .map((s) => s.textContent || "")
+          .join("\n");
+
+        const rawSections = Array.from(
+          bodyContainer.querySelectorAll("section.docx-book-page"),
+        );
+        const pageEls =
+          rawSections.length > 0 ? rawSections : [bodyContainer];
+
+        const pages = [];
+        for (const el of pageEls) {
+          const rect = el.getBoundingClientRect();
+          const computed = window.getComputedStyle(el);
+          const rawWidth = Math.round(el.offsetWidth || rect.width || 794);
+          const rawHeight = Math.round(
+            el.scrollHeight || el.offsetHeight || rect.height || 1123,
+          );
+          const pageWidth = Math.max(rawWidth, 300);
+
+          // Determine natural single-page height from Word's min-height if valid, else A4 ratio
+          const parsedMinHeight = parseFloat(computed.minHeight || "0");
+          const expectedPageHeight =
+            parsedMinHeight >= pageWidth * 1.1 &&
+            parsedMinHeight <= pageWidth * 1.6
+              ? Math.round(parsedMinHeight)
+              : Math.round(pageWidth * 1.414);
+
+          const clonedEl = el.cloneNode(true);
+
+          if (rawHeight > expectedPageHeight * 1.15) {
+            const sliceCount = Math.ceil(rawHeight / expectedPageHeight);
+            for (let i = 0; i < sliceCount; i++) {
+              pages.push({
+                node: clonedEl,
+                width: pageWidth,
+                height: expectedPageHeight,
+                offsetY: i * expectedPageHeight,
+              });
+            }
+          } else {
+            pages.push({
+              node: clonedEl,
+              width: pageWidth,
+              height: Math.max(rawHeight, 200),
+              offsetY: 0,
+            });
+          }
+        }
+
+        setDocxStyles(cssText);
+        setDocxPages(pages);
+        setNumPages(pages.length);
+        setLoading(false);
+      } catch (err) {
+        if (cancelled || err?.name === "AbortError") return;
+        console.warn("DOCX book reader load failed:", err);
+        toast.info("Book preview unavailable for this file. Opening viewer fallback.");
+        setDocxFailed(true);
+        setLoading(false);
+      } finally {
+        measureHost.remove();
+      }
+    };
+
+    loadDocx();
+    return () => {
+      cancelled = true;
+      controller.abort();
+      measureHost.remove();
+    };
+  }, [url, isDocx]);
+
+  useEffect(() => {
+    if (!url || isImage || isDocx || isOfficeDoc) {
+      if (!isDocx) setLoading(false);
       return;
     }
 
@@ -232,8 +470,10 @@ export function InAppDocumentReader({
     setLoading(true);
     setLoadProgress(null);
     setPdfFailed(false);
+    setDocxFailed(false);
     setLoadError(false);
     setPdfDoc(null);
+    setDocxPages([]);
     setCurrentPage(1);
     setZoom(1);
 
@@ -299,7 +539,7 @@ export function InAppDocumentReader({
         // ignore synchronous destroy errors during unmount
       }
     };
-  }, [url, isImage, isOfficeDoc]);
+  }, [url, isImage, isDocx, isOfficeDoc]);
 
   const isSpread = bookMode && !isMobile && numPages > 1;
   const step = isSpread ? 2 : 1;
@@ -362,33 +602,159 @@ export function InAppDocumentReader({
     );
   }
 
-  // Use Google Docs Viewer for Office docs (DOCX, PPTX, etc.)
-  if (isOfficeDoc) {
-    const gviewUrl = `https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true`;
+  // Upgraded viewer for legacy/non-DOCX Office docs (DOC, PPT, PPTX, XLS, XLSX) or if DOCX book rendering fails
+  if (isOfficeDoc || (isDocx && docxFailed)) {
+    const officeEmbedUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`;
+    const googleEmbedUrl = `https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true`;
+    const activeEmbedUrl =
+      officeViewer === "office" ? officeEmbedUrl : googleEmbedUrl;
+    const altViewerLabel =
+      officeViewer === "office"
+        ? "Switch to Google Viewer"
+        : "Switch to Office Viewer";
+    const downloadLabel = isDocx
+      ? "Download DOCX"
+      : effectiveExt === "doc" || normalizedFileType === "doc"
+        ? "Download DOC"
+        : "Download Document";
+
     return (
-      <div className="flex-1 min-h-0 w-full bg-white dark:bg-neutral-900 relative">
+      <div
+        className={`flex-1 min-h-0 w-full bg-[#f4f5f7] dark:bg-neutral-900 relative overflow-hidden ${
+          fullHeight ? "" : "min-h-[78vh] rounded-2xl border border-border/80"
+        }`}
+      >
         {loadError ? (
-          <div className="h-full flex flex-col items-center justify-center p-6 text-center gap-3">
-            <AlertCircle className="h-8 w-8 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">
-              Unable to preview this document inline.
-            </p>
-            <button
-              type="button"
-              onClick={() => onDownload?.()}
-              className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
-            >
-              Download Document
-            </button>
+          <div className="h-full flex flex-col items-center justify-center p-6 text-center gap-4">
+            <AlertCircle className="h-10 w-10 text-muted-foreground" />
+            <div className="space-y-1 max-w-sm">
+              <p className="text-sm font-medium text-foreground">
+                Unable to preview this document inline
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Try switching viewers, opening it in a new tab, or downloading
+                it directly.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setLoadError(false);
+                  setOfficeViewer((v) =>
+                    v === "office" ? "google" : "office",
+                  );
+                }}
+                className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition"
+              >
+                {altViewerLabel}
+              </button>
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 rounded-lg border border-border bg-background text-foreground text-xs font-semibold hover:bg-muted transition"
+              >
+                Open in New Tab
+              </a>
+              <button
+                type="button"
+                onClick={() => onDownload?.()}
+                className="px-4 py-2 rounded-lg border border-border bg-background text-foreground text-xs font-semibold hover:bg-muted transition"
+              >
+                {downloadLabel}
+              </button>
+            </div>
           </div>
         ) : (
           <iframe
-            src={gviewUrl}
+            key={officeViewer}
+            src={activeEmbedUrl}
             title={title}
             onError={() => setLoadError(true)}
-            className="w-full h-full border-0"
+            className="w-full h-full border-0 bg-white"
           />
         )}
+
+        {/* Floating Bottom Control Bar */}
+        <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 rounded-lg border border-neutral-200 dark:border-neutral-700 shadow-lg px-1 sm:px-1.5 py-1 gap-0.5 max-w-[95vw]">
+          <span className="px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium bg-neutral-100 dark:bg-neutral-700/70 rounded-md whitespace-nowrap uppercase">
+            {effectiveExt || normalizedFileType || "DOC"}
+          </span>
+
+          <button
+            type="button"
+            onClick={onToggleFullscreen}
+            className="p-1.5 sm:p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
+            title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+            aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+          >
+            {isFullscreen ? (
+              <Minimize2 className="h-4 w-4" />
+            ) : (
+              <Maximize2 className="h-4 w-4" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleShare}
+            className="p-1.5 sm:p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
+            title="Share"
+            aria-label="Share"
+          >
+            <Share2 className="h-4 w-4" />
+          </button>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowMore((v) => !v)}
+              className="p-1.5 sm:p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
+              title="More options"
+              aria-label="More options"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+
+            {showMore && (
+              <div className="absolute bottom-11 right-0 w-52 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 shadow-xl p-1.5 text-xs space-y-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoadError(false);
+                    setOfficeViewer((v) =>
+                      v === "office" ? "google" : "office",
+                    );
+                    setShowMore(false);
+                  }}
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 text-left"
+                >
+                  <FileText className="h-3.5 w-3.5" /> {altViewerLabel}
+                </button>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setShowMore(false)}
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 text-left"
+                >
+                  <BookOpen className="h-3.5 w-3.5" /> Open in New Tab
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMore(false);
+                    onDownload?.();
+                  }}
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 text-left"
+                >
+                  <Download className="h-3.5 w-3.5" /> {downloadLabel}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     );
   }
@@ -429,9 +795,12 @@ export function InAppDocumentReader({
     );
   }
 
+  const hasDocument = isDocx ? docxPages.length > 0 : Boolean(pdfDoc);
   const leftPage = currentPage;
   const rightPage =
     isSpread && currentPage + 1 <= numPages ? currentPage + 1 : null;
+  const leftDocxPage = isDocx ? docxPages[leftPage - 1] : null;
+  const rightDocxPage = isDocx && rightPage ? docxPages[rightPage - 1] : null;
 
   return (
     <div
@@ -440,6 +809,10 @@ export function InAppDocumentReader({
         fullHeight ? "" : "min-h-[78vh] rounded-2xl border border-border/80"
       }`}
     >
+      {isDocx && docxStyles && (
+        <style>{`${docxStyles}\n.docx-book-frame > section.docx-book-page { margin: 0 !important; box-shadow: none !important; }`}</style>
+      )}
+
       {/* Loading State */}
       {loading && (
         <div className="flex flex-col items-center gap-2 text-muted-foreground">
@@ -453,26 +826,58 @@ export function InAppDocumentReader({
       )}
 
       {/* Book Spread Canvas Area */}
-      {!loading && pdfDoc && (
+      {!loading && hasDocument && (
         <div className="relative w-full h-full flex items-center justify-center overflow-hidden px-3 sm:px-14 pt-3 pb-20">
           <div className="inline-flex items-stretch shadow-[0_12px_40px_rgba(0,0,0,0.14)] rounded-sm overflow-hidden border border-neutral-200 dark:border-neutral-700 bg-white">
-            <PdfPageCanvas
-              pdfDoc={pdfDoc}
-              pageNumber={leftPage}
-              scale={zoom}
-              maxWidth={perPageMaxWidth}
-              maxHeight={perPageMaxHeight}
-            />
-            {rightPage && (
+            {isDocx ? (
               <>
-                <div className="w-[2px] bg-gradient-to-r from-neutral-300 via-neutral-200 to-neutral-300 shrink-0" />
+                {leftDocxPage && (
+                  <DocxPageFrame
+                    pageNode={leftDocxPage.node}
+                    pageWidth={leftDocxPage.width}
+                    pageHeight={leftDocxPage.height}
+                    offsetY={leftDocxPage.offsetY}
+                    scale={zoom}
+                    maxWidth={perPageMaxWidth}
+                    maxHeight={perPageMaxHeight}
+                  />
+                )}
+                {rightDocxPage && (
+                  <>
+                    <div className="w-[2px] bg-gradient-to-r from-neutral-300 via-neutral-200 to-neutral-300 shrink-0" />
+                    <DocxPageFrame
+                      pageNode={rightDocxPage.node}
+                      pageWidth={rightDocxPage.width}
+                      pageHeight={rightDocxPage.height}
+                      offsetY={rightDocxPage.offsetY}
+                      scale={zoom}
+                      maxWidth={perPageMaxWidth}
+                      maxHeight={perPageMaxHeight}
+                    />
+                  </>
+                )}
+              </>
+            ) : (
+              <>
                 <PdfPageCanvas
                   pdfDoc={pdfDoc}
-                  pageNumber={rightPage}
+                  pageNumber={leftPage}
                   scale={zoom}
                   maxWidth={perPageMaxWidth}
                   maxHeight={perPageMaxHeight}
                 />
+                {rightPage && (
+                  <>
+                    <div className="w-[2px] bg-gradient-to-r from-neutral-300 via-neutral-200 to-neutral-300 shrink-0" />
+                    <PdfPageCanvas
+                      pdfDoc={pdfDoc}
+                      pageNumber={rightPage}
+                      scale={zoom}
+                      maxWidth={perPageMaxWidth}
+                      maxHeight={perPageMaxHeight}
+                    />
+                  </>
+                )}
               </>
             )}
           </div>
@@ -480,7 +885,7 @@ export function InAppDocumentReader({
       )}
 
       {/* Left Flip Arrow */}
-      {!loading && pdfDoc && (
+      {!loading && hasDocument && (
         <button
           type="button"
           onClick={goPrev}
@@ -493,7 +898,7 @@ export function InAppDocumentReader({
       )}
 
       {/* Right Flip Arrow */}
-      {!loading && pdfDoc && (
+      {!loading && hasDocument && (
         <button
           type="button"
           onClick={goNext}
@@ -509,7 +914,7 @@ export function InAppDocumentReader({
       )}
 
       {/* Floating Bottom Control Bar */}
-      {!loading && pdfDoc && (
+      {!loading && hasDocument && (
         <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 rounded-lg border border-neutral-200 dark:border-neutral-700 shadow-lg px-1 sm:px-1.5 py-1 gap-0.5 max-w-[95vw]">
           <button
             type="button"
@@ -619,7 +1024,7 @@ export function InAppDocumentReader({
                   }}
                   className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700 text-left"
                 >
-                  <Download className="h-3.5 w-3.5" /> Download PDF
+                  <Download className="h-3.5 w-3.5" /> {isDocx ? "Download DOCX" : "Download PDF"}
                 </button>
               </div>
             )}
@@ -628,7 +1033,7 @@ export function InAppDocumentReader({
       )}
 
       {/* Page Grid Overlay */}
-      {showGrid && pdfDoc && (
+      {showGrid && hasDocument && (
         <div className="absolute inset-0 z-30 bg-black/60 backdrop-blur flex items-center justify-center p-4">
           <div className="w-full max-w-3xl max-h-[82vh] bg-white dark:bg-neutral-900 text-foreground rounded-2xl border shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b">

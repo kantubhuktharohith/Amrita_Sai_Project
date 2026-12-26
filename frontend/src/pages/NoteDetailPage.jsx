@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Download, Loader2, Calendar, Flag } from "lucide-react";
+import { ArrowLeft, Download, Loader2, Calendar, Flag } from "lucide-react";
 import { api } from "@/lib/api";
 import { fetchNoteById } from "@/lib/noteQueries";
 import { InAppDocumentReader } from "@/components/InAppDocumentReader";
@@ -87,6 +87,18 @@ const NoteDetailPage = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
+      {/* Top Back Bar */}
+      <div className="border-b border-border bg-card/50 px-4 py-2">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:bg-accent hover:text-accent-foreground h-9 px-3 text-muted-foreground -ml-2"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Back
+        </button>
+      </div>
+
       {/* Book PDF Reader Section */}
       <div
         ref={readerRef}
@@ -95,6 +107,7 @@ const NoteDetailPage = () => {
         <InAppDocumentReader
           url={note.file_url}
           title={note.title}
+          fileName={note.file_name}
           fileType={note.file_type}
           onDownload={handleDownload}
           isFullscreen={isFullscreen}

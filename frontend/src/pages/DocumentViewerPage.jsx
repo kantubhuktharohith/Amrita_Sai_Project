@@ -192,6 +192,7 @@ const DocumentViewerPage = () => {
       <InAppDocumentReader
         url={item.file_url}
         title={item.title}
+        fileName={item.file_name}
         fileType={item.file_type}
         onDownload={handleDownload}
         isFullscreen={isFullscreen}

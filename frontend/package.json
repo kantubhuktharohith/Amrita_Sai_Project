@@ -16,6 +16,7 @@
     "@tanstack/react-query": "^5.83.0",
     "@vercel/speed-insights": "^2.1.1",
     "date-fns": "^3.6.0",
+    "docx-preview": "^0.4.1",
     "lucide-react": "^0.462.0",
     "pdfjs-dist": "^6.3.289",
     "react": "^18.3.1",

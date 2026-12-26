@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { BookOpen, Video } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft, BookOpen, Video } from "lucide-react";
 
 const BrowsePage = lazy(() => import("@/pages/BrowsePage"));
 const TeachmintClassPage = lazy(() => import("@/pages/TeachmintClassPage"));
@@ -11,6 +11,7 @@ const TABS = [
 ];
 
 const AcademicsPage = () => {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get("tab") || "class-notes";
   const [activeTab, setActiveTab] = useState(

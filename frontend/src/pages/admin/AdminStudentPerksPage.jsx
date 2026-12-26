@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getGenericErrorMessage } from "@/lib/api";
 import { studentPerksStore } from "@/lib/studentPerksStore";
 import { AddStudentPerkDialog } from "@/components/admin/AddStudentPerkDialog";
-import { ExternalLink, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 const AdminStudentPerksPage = () => {
@@ -96,7 +96,6 @@ const AdminStudentPerksPage = () => {
                       className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
                     >
                       <span>Open</span>
-                      <ExternalLink className="h-3 w-3" />
                     </a>
                   </td>
                   <td className="p-4 align-middle text-right">

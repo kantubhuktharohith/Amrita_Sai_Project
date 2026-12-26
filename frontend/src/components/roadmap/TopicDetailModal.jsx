@@ -3,7 +3,6 @@ import {
   ArrowUpRight,
   BookOpen,
   Check,
-  ExternalLink,
   Layers,
   X,
 } from "lucide-react";
@@ -95,7 +94,6 @@ export function TopicDetailModal({
           >
             <BookOpen className="h-3.5 w-3.5" />
             Find Free Courses for "{selectedTopic.name}"
-            <ExternalLink className="h-3 w-3" />
           </Link>
 
           {!selectedTopic.isStage && selectedTopic.topicKey && (

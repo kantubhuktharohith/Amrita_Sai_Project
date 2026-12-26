@@ -1,7 +1,7 @@
 import { useState, useRef, useMemo, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ExternalLink, Loader2, Maximize2, Minimize2, Youtube, CheckCircle2, Circle, Check, ListChecks } from "lucide-react";
+import { ArrowLeft, Loader2, Maximize2, Minimize2, Youtube, CheckCircle2, Circle, Check, ListChecks } from "lucide-react";
 import { coursesStore } from "@/lib/coursesStore";
 import { getYouTubeInfo } from "@/data/youtubeCourses";
 import { useAuth } from "@/contexts/AuthContext";
@@ -346,7 +346,6 @@ const CourseViewerPage = () => {
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 text-neutral-200 hover:bg-neutral-800 hover:text-white border border-neutral-700 h-8 w-8"
                 title="Open on YouTube"
               >
-                <ExternalLink className="h-3.5 w-3.5" />
               </button>
             </a>
           )}
@@ -390,7 +389,6 @@ const CourseViewerPage = () => {
                     className="text-primary hover:underline font-medium inline-flex items-center gap-1 shrink-0"
                   >
                     <span>Watch on YouTube</span>
-                    <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
               )}

@@ -16,7 +16,6 @@ import {
   Circle,
   Clock,
   Download,
-  ExternalLink,
   Github,
   Globe,
   GraduationCap,
@@ -194,7 +193,6 @@ export const StudentProfileTrackingCard = ({ student }) => {
               >
                 <User className="h-3.5 w-3.5" />
                 Open Public Profile
-                <ExternalLink className="h-3 w-3 opacity-60" />
               </Link>
             )}
           </div>
@@ -274,7 +272,6 @@ export const StudentProfileTrackingCard = ({ student }) => {
                       <Icon className="h-3.5 w-3.5 shrink-0" />
                       {label}
                     </span>
-                    <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
                   </a>
                 ) : (
                   <div

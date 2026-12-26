@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import RoadmapShFlowchart, { resolveRoadmapSteps } from "@/components/RoadmapShFlowchart";
-import { ArrowLeft, Briefcase, Building2, TrendingUp, BookOpen, Share2, Compass, Loader2, ChevronRight, Image as ImageIcon, CheckCircle2, Wrench, ExternalLink, Download } from "lucide-react";
+import { ArrowLeft, Briefcase, Building2, TrendingUp, BookOpen, Share2, Compass, Loader2, ChevronRight, Image as ImageIcon, CheckCircle2, Wrench, Download } from "lucide-react";
 import { toast } from "sonner";
 
 const RoadmapDetailPage = () => {
@@ -241,7 +241,7 @@ const RoadmapDetailPage = () => {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
                   >
-                    Open Full Image <ExternalLink className="h-3.5 w-3.5" />
+                    Open Full Image
                   </a>
                 </div>
               </div>

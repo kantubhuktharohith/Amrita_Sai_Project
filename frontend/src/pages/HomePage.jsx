@@ -98,7 +98,7 @@ const HomePage = () => {
         </div>
       </div>
 
-      {/* ================= STUDENT SHOWCASE (NON-STOP SCROLL) ================= */}
+      {/* ================= STUDENT QUICK HUB ================= */}
       <StudentShowcaseCarousel />
 
       {/* ================= SECOND ROW: YOUR CAMPUS. ONE PLACE ================= */}

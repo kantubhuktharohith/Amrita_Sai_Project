@@ -1,6 +1,5 @@
 import {
   ArrowRight,
-  ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -273,11 +272,7 @@ const GuidedLabsPage = () => {
                 </div>
 
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-card/90 text-slate-700 dark:text-foreground shadow-xs transition-transform duration-200 group-hover:translate-x-1">
-                  {labUrl ? (
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  )}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </div>
               </>
             );

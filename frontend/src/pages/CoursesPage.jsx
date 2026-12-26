@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, BookOpen, Search, Loader2, Play, ExternalLink, Youtube, Clock, Check } from "lucide-react";
+import { ArrowLeft, BookOpen, Search, Loader2, Play, Youtube, Clock, Check } from "lucide-react";
 import { coursesStore } from "@/lib/coursesStore";
 import { getYouTubeInfo } from "@/data/youtubeCourses";
 import { useAuth } from "@/contexts/AuthContext";
@@ -229,7 +229,6 @@ const CoursesPage = () => {
                   {c.youtube_url && (
                     <a href={c.youtube_url} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
                       <span>YouTube</span>
-                      <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                 </div>

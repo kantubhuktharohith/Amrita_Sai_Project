@@ -3,7 +3,7 @@ import { useOutletContext } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { AddVisualRepresentDialog } from "@/components/admin/AddVisualRepresentDialog";
-import { ExternalLink, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 const AdminVisualRepresentPage = () => {
@@ -77,7 +77,6 @@ const AdminVisualRepresentPage = () => {
                       className="inline-flex items-center gap-1 text-xs text-primary hover:underline max-w-xs truncate"
                     >
                       <span className="truncate">{item.url}</span>
-                      <ExternalLink className="h-3 w-3 shrink-0" />
                     </a>
                   </td>
                   <td className="p-4 align-middle text-right">

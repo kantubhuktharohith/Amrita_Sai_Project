@@ -4,7 +4,6 @@ import { getErrorMessage, getStoredToken, RATE_LIMIT_ERROR } from "@/lib/api";
 import {
   Briefcase,
   Upload,
-  ExternalLink,
   Search,
   MapPin,
   CheckCircle2,
@@ -381,7 +380,6 @@ const TechJobsPage = () => {
                             className={`inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-foreground transition ${portal.color}`}
                           >
                             {portal.name}
-                            <ExternalLink className="h-2.5 w-2.5 opacity-70" />
                           </a>
                         ))}
                       </div>

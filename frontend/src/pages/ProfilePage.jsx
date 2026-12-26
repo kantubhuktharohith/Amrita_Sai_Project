@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { getUserProfile, saveUserProfile } from "@/lib/profileService";
-import { Loader2, User, Mail, Building, GraduationCap, Save, Camera, LogOut, Github, Linkedin, Twitter, Globe, ExternalLink, ArrowLeft, Settings, ShieldCheck, Share2 } from "lucide-react";
+import { Loader2, User, Mail, Building, GraduationCap, Save, Camera, LogOut, Github, Linkedin, Twitter, Globe, ArrowLeft, Settings, ShieldCheck, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { DEPARTMENTS } from "@/data/academicConstants";
 const ProfilePage = () => {
@@ -201,16 +201,16 @@ const ProfilePage = () => {
             <div className="pt-3 border-t flex flex-wrap items-center gap-2.5">
               <span className="text-xs font-semibold text-muted-foreground mr-1">Connect:</span>
               {data.github_url && (<a href={formatUrl(data.github_url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-card text-xs font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors shadow-2xs">
-                  <Github className="h-4 w-4"/> GitHub <ExternalLink className="h-3 w-3 opacity-60"/>
+                  <Github className="h-4 w-4"/> GitHub
                 </a>)}
               {data.linkedin_url && (<a href={formatUrl(data.linkedin_url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-card text-xs font-medium text-[#0A66C2] hover:border-[#0A66C2]/40 transition-colors shadow-2xs">
-                  <Linkedin className="h-4 w-4"/> LinkedIn <ExternalLink className="h-3 w-3 opacity-60"/>
+                  <Linkedin className="h-4 w-4"/> LinkedIn
                 </a>)}
               {data.twitter_url && (<a href={formatUrl(data.twitter_url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-card text-xs font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors shadow-2xs">
-                  <Twitter className="h-4 w-4"/> Twitter/X <ExternalLink className="h-3 w-3 opacity-60"/>
+                  <Twitter className="h-4 w-4"/> Twitter/X
                 </a>)}
               {data.website_url && (<a href={formatUrl(data.website_url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-card text-xs font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors shadow-2xs">
-                  <Globe className="h-4 w-4"/> Portfolio <ExternalLink className="h-3 w-3 opacity-60"/>
+                  <Globe className="h-4 w-4"/> Portfolio
                 </a>)}
 
               {!data.github_url && !data.linkedin_url && !data.twitter_url && !data.website_url && (<span className="text-xs text-muted-foreground italic">No social profile links provided yet.</span>)}

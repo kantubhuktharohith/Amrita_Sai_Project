@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Zap ,ChevronRight ,ChevronLeft ,ExternalLink ,Bookmark ,Share2 ,Flame ,Clock ,Heart ,Lightbulb ,CheckCircle2 ,HelpCircle ,User ,Newspaper } from "lucide-react";
+import { Zap ,ChevronRight ,ChevronLeft  ,Bookmark ,Share2 ,Flame ,Clock ,Heart ,Lightbulb ,CheckCircle2 ,HelpCircle ,User ,Newspaper } from "lucide-react";
 import { toast } from "sonner";
 import { toggleBookmarkNews, toggleLikeNews } from "@/data/techNewsData";
 
@@ -103,7 +103,6 @@ export const BreakingNewsTicker = ({ news }) => {
             <span className="hidden md:inline-flex items-center gap-1 rounded-full bg-muted/80 px-2 py-0.5 text-[10px] text-muted-foreground shrink-0">
               {currentItem.source} • {currentItem.publishedAt}
             </span>
-            <ExternalLink className="h-3 w-3 text-muted-foreground opacity-50 shrink-0 hidden sm:inline-block" />
           </div>
         </a>
 
@@ -661,7 +660,6 @@ export const TechNewsDetailModal = ({
                 className="flex-1 sm:flex-none inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 px-3 w-full gap-1.5 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
               >
                 <span>Visit Official Source</span>
-                <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
           </div>

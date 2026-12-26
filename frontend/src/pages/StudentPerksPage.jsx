@@ -4,7 +4,6 @@ import { studentPerksStore } from "@/lib/studentPerksStore";
 import {
   Award,
   Bookmark,
-  ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -139,7 +138,6 @@ const StudentPerksPage = () => {
                     className="inline-flex items-center gap-1.5 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground px-3.5 py-2 text-xs font-semibold transition-colors"
                   >
                     <span>Open Official Offer</span>
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
               </div>

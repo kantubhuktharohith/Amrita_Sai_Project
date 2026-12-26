@@ -1,4 +1,4 @@
-import { ExternalLink, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 export const DigitalLibraryTab = ({
   items,
@@ -137,7 +137,6 @@ export const DigitalLibraryTab = ({
                       className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
                     >
                       <span>Open</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   ) : (
                     <span className="text-xs text-muted-foreground">—</span>

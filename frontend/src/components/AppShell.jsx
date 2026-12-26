@@ -15,7 +15,10 @@ const AppShell = ({ children }) => {
     matchPath(route, location.pathname),
   );
   const isAdminRoute =
-    location.pathname === "/admin" || location.pathname.startsWith("/admin/");
+    location.pathname === "/admin" ||
+    location.pathname.startsWith("/admin/") ||
+    location.pathname === "/library-admin" ||
+    location.pathname.startsWith("/library-admin/");
   const isAuthRoute =
     location.pathname === "/login" ||
     location.pathname === "/signup" ||

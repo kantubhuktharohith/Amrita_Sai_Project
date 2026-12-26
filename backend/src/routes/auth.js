@@ -3,8 +3,11 @@ import { getSupabaseAdminClient, supabase } from '../services/supabase.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 import {
   buildAdminUserObject,
+  buildLibraryAdminUserObject,
   signAdminToken,
+  signLibraryAdminToken,
   verifyAdminToken,
+  verifyLibraryAdminToken,
 } from '../utils/adminAuth.js';
 import {
   isAllowedEmailOrAdmin,
@@ -172,6 +175,67 @@ router.post('/admin-login', async (req, res) => {
   }
 });
 
+// POST /api/auth/library-admin-login - Dedicated Library Admin login
+router.post('/library-admin-login', async (req, res) => {
+  try {
+    const rawIdentifier = req.body?.identifier ?? req.body?.email ?? '';
+    const identifier = String(rawIdentifier).trim().toLowerCase();
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+
+    if (!identifier || !password) {
+      logPrivateError('LibraryAdminLoginMissingFields', { hasIdentifier: Boolean(identifier), hasPassword: Boolean(password) }, req);
+      return res.status(400).json({ success: false, error: 'Please enter both your library admin ID/email and password.' });
+    }
+
+    const adminClient = getSupabaseAdminClient();
+    if (!adminClient) {
+      logPrivateError('LibraryAdminLoginNoServiceClient', { reason: 'SUPABASE_SERVICE_ROLE_KEY not configured' }, req);
+      return res.status(500).json({ success: false, error: 'Library admin login is currently unavailable. Please contact support.' });
+    }
+
+    const { data, error } = await adminClient.rpc('verify_library_admin_login', {
+      p_identifier: identifier,
+      p_password: password,
+    });
+
+    if (error) {
+      logPrivateError('LibraryAdminLoginRpcError', error, req);
+      return res.status(500).json({ success: false, error: 'Unable to verify library admin credentials right now. Please try again.' });
+    }
+
+    const adminRow = Array.isArray(data) ? data[0] : data;
+    if (!adminRow?.id) {
+      logPrivateError('LibraryAdminLoginInvalidCredentials', { identifier }, req);
+      return res.status(401).json({ success: false, error: 'Invalid library admin credentials.' });
+    }
+
+    const token = signLibraryAdminToken(adminRow);
+    const libAdminUser = buildLibraryAdminUserObject({
+      sub: adminRow.id,
+      email: adminRow.email,
+      admin_id: adminRow.admin_id,
+      full_name: adminRow.full_name,
+    });
+
+    return res.json({
+      success: true,
+      user: libAdminUser,
+      admin: libAdminUser,
+      session: {
+        access_token: token,
+        user: libAdminUser,
+      },
+    });
+  } catch (error) {
+    return sendGenericError(res, error, {
+      context: 'LibraryAdminLoginException',
+      status: 500,
+      req,
+      message: 'Unable to complete library admin sign in. Please try again.',
+    });
+  }
+});
+
 // GET /api/auth/google - Disabled
 router.get('/google', (req, res) => {
   logPrivateError('AuthGoogleDisabled', { reason: 'Google OAuth disabled' }, req);
@@ -219,6 +283,19 @@ router.get('/session', async (req, res) => {
           session: {
             access_token: token,
             user: adminUser,
+          },
+        });
+      }
+
+      const libAdminPayload = verifyLibraryAdminToken(token);
+      if (libAdminPayload) {
+        const libAdminUser = buildLibraryAdminUserObject(libAdminPayload);
+        return res.json({
+          success: true,
+          user: libAdminUser,
+          session: {
+            access_token: token,
+            user: libAdminUser,
           },
         });
       }
@@ -280,6 +357,9 @@ router.get('/is-admin', requireAuth, async (req, res) => {
     if (req.user?.isDbAdmin && req.user?.role === 'admin') {
       return res.json({ success: true, isAdmin: true });
     }
+    if (req.user?.isLibraryAdmin) {
+      return res.json({ success: true, isAdmin: false });
+    }
     const isAdmin = await isUserAdmin(
       req.user.id,
       req.headers.authorization,
@@ -288,6 +368,18 @@ router.get('/is-admin', requireAuth, async (req, res) => {
     res.json({ success: true, isAdmin });
   } catch (error) {
     return sendGenericError(res, error, { context: 'AuthIsAdminError', status: 500, req });
+  }
+});
+
+// GET /api/auth/is-library-admin - Check if current user is a dedicated library admin
+router.get('/is-library-admin', requireAuth, async (req, res) => {
+  try {
+    const isLibraryAdmin = Boolean(
+      req.user?.isLibraryAdmin && req.user?.role === 'library_admin'
+    );
+    res.json({ success: true, isLibraryAdmin });
+  } catch (error) {
+    return sendGenericError(res, error, { context: 'AuthIsLibraryAdminError', status: 500, req });
   }
 });
 

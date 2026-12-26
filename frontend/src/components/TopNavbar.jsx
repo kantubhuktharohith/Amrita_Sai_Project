@@ -39,7 +39,7 @@ const TopNavbar = ({ onToggleSidebar }) => {
               CampusOrbit
             </span>
             <span className="text-[10px] text-muted-foreground font-medium mt-0.5 hidden sm:inline">
-              Amrita Sai Institute
+              Amrita Sai Unified Learning Portal
             </span>
           </div>
         </Link>

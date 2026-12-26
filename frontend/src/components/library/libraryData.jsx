@@ -120,9 +120,10 @@ export const LIBRARY_OVERVIEW_ITEMS = [
       "bg-rose-50/90 border-rose-100/90 hover:border-rose-200 dark:bg-rose-950/30 dark:border-rose-800/40 dark:hover:border-rose-700/60",
   },
   {
-    id: "openlibrary",
+    id: "amrita-sai-library",
     title: "Amrita Sai Library",
-    desc: "Search thousands of reference textbooks and save books directly to your personal shelf.",
+    desc: "Search college library books, request from home, and collect your reserved book the next day.",
+    href: "/amrita-sai-library",
     Illustration: RealBooksIllustration,
     tileClass:
       "bg-violet-50/90 border-violet-100/90 hover:border-violet-200 dark:bg-violet-950/30 dark:border-violet-800/40 dark:hover:border-violet-700/60",

@@ -1,4 +1,4 @@
-import { BookOpen, Search, X } from "lucide-react";
+import { BookOpen, Search, X, BookmarkPlus, Check } from "lucide-react";
 
 export const LibraryCatalogTab = ({
   searchQuery,
@@ -13,6 +13,8 @@ export const LibraryCatalogTab = ({
   books,
   isBooksLoading,
   onSearchSubmit,
+  onRequestBook,
+  activeRequestedBookIds = new Set(),
 }) => (
   <div className="space-y-4">
     {/* Search & Department Filter */}
@@ -107,36 +109,81 @@ export const LibraryCatalogTab = ({
               <th className="h-11 px-4 text-left font-semibold text-muted-foreground">
                 Author
               </th>
-              <th className="h-11 px-4 text-left font-semibold text-muted-foreground w-[130px]">
+              <th className="h-11 px-4 text-left font-semibold text-muted-foreground w-[120px]">
                 Department
+              </th>
+              <th className="h-11 px-4 text-left font-semibold text-muted-foreground w-[115px]">
+                Status
+              </th>
+              <th className="h-11 px-4 text-right font-semibold text-muted-foreground w-[120px]">
+                Action
               </th>
             </tr>
           </thead>
           <tbody>
-            {books.map((book) => (
-              <tr
-                key={book.id}
-                className="border-b last:border-b-0 hover:bg-muted/40 transition-colors"
-              >
-                <td className="px-4 py-3 text-muted-foreground">
-                  {book.s_no ?? "—"}
-                </td>
-                <td className="px-4 py-3 font-mono text-xs text-foreground">
-                  {book.accession_number}
-                </td>
-                <td className="px-4 py-3 font-medium text-foreground">
-                  {book.title}
-                </td>
-                <td className="px-4 py-3 text-muted-foreground">
-                  {book.author || "—"}
-                </td>
-                <td className="px-4 py-3">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded bg-muted text-xs font-medium text-foreground">
-                    {book.department || "—"}
-                  </span>
-                </td>
-              </tr>
-            ))}
+            {books.map((book) => {
+              const avail =
+                book.available_copies !== undefined &&
+                book.available_copies !== null
+                  ? Number(book.available_copies)
+                  : 1;
+              const isAvailable = avail > 0;
+              const alreadyRequested = activeRequestedBookIds.has(book.id);
+
+              return (
+                <tr
+                  key={book.id}
+                  className="border-b last:border-b-0 hover:bg-muted/40 transition-colors"
+                >
+                  <td className="px-4 py-3 text-muted-foreground">
+                    {book.s_no ?? "—"}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-xs text-foreground">
+                    {book.accession_number}
+                  </td>
+                  <td className="px-4 py-3 font-medium text-foreground">
+                    {book.title}
+                  </td>
+                  <td className="px-4 py-3 text-muted-foreground">
+                    {book.author || "—"}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded bg-muted text-xs font-medium text-foreground">
+                      {book.department || "—"}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    {isAvailable ? (
+                      <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                        Available ({avail})
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                        Reserved
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    {alreadyRequested ? (
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary">
+                        <Check className="h-3.5 w-3.5" />
+                        Requested
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={!isAvailable}
+                        onClick={() => onRequestBook?.(book)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                      >
+                        <BookmarkPlus className="h-3.5 w-3.5" />
+                        Request
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

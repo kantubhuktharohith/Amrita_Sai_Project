@@ -193,6 +193,19 @@ export const api = {
       return res;
     },
 
+    async libraryAdminLogin({ identifier, password }) {
+      const res = await request("/auth/library-admin-login", {
+        method: "POST",
+        body: JSON.stringify({ identifier, password }),
+      });
+      if (res.session) setStoredSession(res.session);
+      return res;
+    },
+
+    isLibraryAdmin() {
+      return request("/auth/is-library-admin");
+    },
+
     async getGoogleOAuthUrl(redirectTo) {
       const targetRedirect =
         redirectTo ||
@@ -639,8 +652,40 @@ export const api = {
         body: formData,
       });
     },
+    addCollegeBook: (data) =>
+      request("/library/college-books", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    updateCollegeBook: (id, data) =>
+      request(`/library/college-books/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }),
     deleteCollegeBook: (id) =>
       request(`/library/college-books/${id}`, { method: "DELETE" }),
+    requestBook: (data) =>
+      request("/library/requests", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    getMyRequests: () => request("/library/requests/mine"),
+    cancelRequest: (id) =>
+      request(`/library/requests/${id}/cancel`, { method: "POST" }),
+    getAdminStats: () => request("/library/admin/stats"),
+    getAdminRequests: (params = {}) => {
+      const query = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== "") query.append(k, v);
+      });
+      const q = query.toString();
+      return request(`/library/admin/requests${q ? `?${q}` : ""}`);
+    },
+    updateAdminRequest: (id, data) =>
+      request(`/library/admin/requests/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }),
     create: (data) =>
       request("/library", { method: "POST", body: JSON.stringify(data) }),
     delete: (id) => request(`/library/${id}`, { method: "DELETE" }),

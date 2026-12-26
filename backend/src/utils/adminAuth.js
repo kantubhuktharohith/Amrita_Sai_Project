@@ -106,6 +106,83 @@ export function buildAdminUserObject(payload) {
   };
 }
 
+export function signLibraryAdminToken(admin) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = base64UrlEncode(
+    JSON.stringify({
+      sub: admin.id,
+      email: admin.email,
+      admin_id: admin.admin_id || null,
+      full_name: admin.full_name || 'Library Admin',
+      role: 'library_admin',
+      typ: 'library_admin_db',
+      iat: now,
+      exp: now + ADMIN_TOKEN_TTL_SECONDS,
+    })
+  );
+
+  const signingInput = `${header}.${payload}`;
+  const signature = crypto
+    .createHmac('sha256', getAdminSigningKey())
+    .update(signingInput)
+    .digest('base64url');
+
+  return `${signingInput}.${signature}`;
+}
+
+export function verifyLibraryAdminToken(token) {
+  if (!token || typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+
+  try {
+    const [headerB64, payloadB64, sigB64] = parts;
+    const expectedSig = crypto
+      .createHmac('sha256', getAdminSigningKey())
+      .update(`${headerB64}.${payloadB64}`)
+      .digest();
+    const providedSig = Buffer.from(sigB64, 'base64url');
+
+    if (
+      expectedSig.length !== providedSig.length ||
+      !crypto.timingSafeEqual(expectedSig, providedSig)
+    ) {
+      return null;
+    }
+
+    const payload = base64UrlDecodeJson(payloadB64);
+    if (payload?.typ !== 'library_admin_db' || payload?.role !== 'library_admin') {
+      return null;
+    }
+
+    const now = Math.floor(Date.now() / 1000);
+    if (typeof payload.exp !== 'number' || payload.exp <= now) {
+      return null;
+    }
+
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+export function buildLibraryAdminUserObject(payload) {
+  return {
+    id: payload.sub,
+    email: payload.email,
+    admin_id: payload.admin_id || null,
+    full_name: payload.full_name || 'Library Admin',
+    role: 'library_admin',
+    isLibraryAdmin: true,
+    user_metadata: {
+      full_name: payload.full_name || 'Library Admin',
+      admin_id: payload.admin_id || null,
+      role: 'library_admin',
+    },
+  };
+}
+
 /**
  * Resolves a valid auth.users UUID when a DB admin inserts into tables
  * whose user_id column references auth.users(id) (e.g., notes, exam_papers).

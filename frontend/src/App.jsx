@@ -71,6 +71,10 @@ const AcademicsPage = lazy(() => import("@/pages/AcademicsPage"));
 const ResourcesPage = lazy(() => import("@/pages/ResourcesPage"));
 const AiToolsPage = lazy(() => import("@/pages/AiToolsPage"));
 const LibraryPage = lazy(() => import("@/pages/LibraryPage"));
+const AmritaSaiLibraryPage = lazy(
+  () => import("@/pages/AmritaSaiLibraryPage"),
+);
+const LibraryAdminPage = lazy(() => import("@/pages/LibraryAdminPage"));
 const SwayamPortalPage = lazy(() => import("@/pages/SwayamPortalPage"));
 const StudentPerksPage = lazy(() => import("@/pages/StudentPerksPage"));
 const TechJobsPage = lazy(() => import("@/pages/TechJobsPage"));
@@ -93,6 +97,11 @@ const AppRoutes = () => (
     <Route path="/login" element={<LoginPage />} />
     <Route path="/signup" element={<Navigate to="/login" replace />} />
     <Route path="/auth/callback" element={<Navigate to="/login" replace />} />
+    <Route
+      path="/library-admin"
+      caseSensitive
+      element={<LibraryAdminPage />}
+    />
     <Route path="/admin" caseSensitive element={<AdminPanelPage />}>
       <Route index element={<AdminNotesPage />} />
       <Route path="notes" element={<AdminNotesPage />} />
@@ -119,6 +128,7 @@ const AppRoutes = () => (
       <Route path="/virtual-labs" element={<VirtualLabsPage />} />
       <Route path="/visual-represent" element={<VisualRepresentPage />} />
       <Route path="/library" element={<LibraryPage />} />
+      <Route path="/amrita-sai-library" element={<AmritaSaiLibraryPage />} />
       <Route path="/swayam-portal" element={<SwayamPortalPage />} />
       <Route
         path="/technical-bodies"

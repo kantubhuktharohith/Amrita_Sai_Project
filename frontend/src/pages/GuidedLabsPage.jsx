@@ -152,8 +152,8 @@ const GUIDED_LABS = [
     id: "programming",
     tag: "CODE & CLOUD",
     title: "Programming",
-    desc: "Practice full-stack development, C/C++, Java, Python",
-    labUrl: "",
+    desc: "Practice C, C++, Java, Python",
+    labUrl: "https://guided-labs-asist.vercel.app",
     Illustration: ProgrammingIllustration,
     tileClass:
       "bg-emerald-50/90 border-emerald-100/90 hover:border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800/40 dark:hover:border-emerald-700/60",

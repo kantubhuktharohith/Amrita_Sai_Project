@@ -62,6 +62,16 @@ export const ROUTE_META = [
     desc: "Discover library resources, reference repositories, and campus collections.",
   },
   {
+    path: "/amrita-sai-library",
+    title: "Amrita Sai Library | Amrita Sai Interactive",
+    desc: "Search college library books, request from home, and collect at the library counter the next day.",
+  },
+  {
+    path: "/library-admin",
+    title: "Library Admin | Amrita Sai Interactive",
+    desc: "Manage Amrita Sai Library book requests, pickup counter, and catalog.",
+  },
+  {
     path: "/swayam-portal",
     title: "SWAYAM Portal | Amrita Sai Interactive",
     desc: "Apply for SWAYAM courses and access the portal instructions.",
@@ -141,6 +151,7 @@ export const KNOWN_ROUTES = [
   { path: "/admin/live-updates", caseSensitive: true },
   { path: "/admin/student-search", caseSensitive: true },
   { path: "/admin/students/:studentId", caseSensitive: true },
+  { path: "/library-admin", caseSensitive: true },
   "/academics",
   "/resources",
   "/ai-tools",
@@ -152,6 +163,7 @@ export const KNOWN_ROUTES = [
   "/technical-bodies",
   "/swayam-portal",
   "/library",
+  "/amrita-sai-library",
   "/exam-papers",
   "/courses",
   "/watch/:id",

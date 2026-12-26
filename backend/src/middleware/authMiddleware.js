@@ -3,7 +3,9 @@ import { supabase } from '../services/supabase.js';
 import { TTLCache } from '../utils/cache.js';
 import {
     buildAdminUserObject,
+    buildLibraryAdminUserObject,
     verifyAdminToken,
+    verifyLibraryAdminToken,
 } from '../utils/adminAuth.js';
 import {
     isAllowedEmailOrAdmin,
@@ -55,6 +57,12 @@ export const requireAuth = async (req, res, next) => {
         const adminPayload = verifyAdminToken(token);
         if (adminPayload) {
             req.user = buildAdminUserObject(adminPayload);
+            return next();
+        }
+
+        const libAdminPayload = verifyLibraryAdminToken(token);
+        if (libAdminPayload) {
+            req.user = buildLibraryAdminUserObject(libAdminPayload);
             return next();
         }
 
@@ -144,5 +152,41 @@ export const requireAdmin = async (req, res, next) => {
     catch (err) {
         logPrivateError('AdminCheckError', err, req);
         return res.status(403).json({ success: false, error: 'Unable to verify administrator permissions.' });
+    }
+};
+
+/**
+ * Middleware that allows dedicated Library Admins (library_admin)
+ * and main Admins (admin) to manage library catalog & book requests.
+ * Library Admins CANNOT pass requireAdmin for main /admin routes.
+ */
+export const requireLibraryAdmin = async (req, res, next) => {
+    if (!req.user) {
+        logPrivateError('LibraryAdminMissingUser', { reason: 'req.user not set' }, req);
+        return res.status(401).json({ success: false, error: 'Please sign in to continue.' });
+    }
+    try {
+        if (req.user?.isLibraryAdmin && req.user?.role === 'library_admin') {
+            return next();
+        }
+        if (req.user?.isDbAdmin && req.user?.role === 'admin') {
+            return next();
+        }
+
+        const allowed = await isUserAdmin(
+            req.user.id,
+            req.headers.authorization,
+            req.user.email
+        );
+        if (!allowed) {
+            logPrivateError('LibraryAdminAccessDenied', { userId: req.user.id }, req);
+            return res.status(403).json({ success: false, error: 'Library administrator access is required for this action.' });
+        }
+        req.user.role = 'admin';
+        next();
+    }
+    catch (err) {
+        logPrivateError('LibraryAdminCheckError', err, req);
+        return res.status(403).json({ success: false, error: 'Unable to verify library administrator permissions.' });
     }
 };

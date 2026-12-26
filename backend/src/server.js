@@ -7,10 +7,7 @@ import {
   createRateLimiter,
   getTokenOrIpKey,
 } from "./middleware/securityMiddleware.js";
-import {
-  logPrivateError,
-  sendGenericError,
-} from "./utils/errorHandler.js";
+import { logPrivateError, sendGenericError } from "./utils/errorHandler.js";
 import healthRouter from "./routes/health.js";
 import statsRouter from "./routes/stats.js";
 import authRouter from "./routes/auth.js";
@@ -50,10 +47,7 @@ const allowedOrigins = isProduction
       "http://localhost:5173",
     ];
 
-// Security headers & method allowlist
 app.use(securityHeaders);
-
-// CORS configuration
 app.use(
   cors({
     origin: allowedOrigins,
@@ -63,12 +57,11 @@ app.use(
   }),
 );
 
-// Body parsers (must run before rate limiters that inspect req.body.email)
+// Parse body before auth rate limiters read req.body.email
 app.use(compression());
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
-// Rate limiters (active across all environments for sign-up, login, and every API route)
 const getClientIp = (req) => req.ip || req.socket?.remoteAddress || "unknown";
 const getAuthEmailOrIpKey = (prefix) => (req) => {
   const ip = getClientIp(req);
@@ -76,8 +69,7 @@ const getAuthEmailOrIpKey = (prefix) => (req) => {
     typeof req.body?.email === "string"
       ? req.body.email.trim().toLowerCase()
       : "";
-  if (email) return `${prefix}:${ip}:${email}`;
-  return `${prefix}:ip:${ip}`;
+  return email ? `${prefix}:${ip}:${email}` : `${prefix}:ip:${ip}`;
 };
 
 const apiLimiter = createRateLimiter({
@@ -106,7 +98,6 @@ app.use("/api/auth/signup", signupLimiter);
 app.use("/api/auth/login", loginLimiter);
 app.use("/api/auth", authLimiter);
 
-// Cache-Control for public read-mostly GET endpoints
 const PUBLIC_CACHE_PREFIXES = ["/api/career/categories", "/api/news"];
 app.use((req, res, next) => {
   if (
@@ -118,16 +109,13 @@ app.use((req, res, next) => {
   next();
 });
 
-// Request logger middleware (dev only to avoid sync stdout overhead in production)
-if (process.env.NODE_ENV !== "production") {
+if (!isProduction) {
   app.use((req, _res, next) => {
-    const timestamp = new Date().toLocaleTimeString();
-    console.log(`[${timestamp}] ${req.method} ${req.originalUrl}`);
+    console.log(`[${new Date().toLocaleTimeString()}] ${req.method} ${req.originalUrl}`);
     next();
   });
 }
 
-// API Routes
 app.use("/api/health", healthRouter);
 app.use("/api/stats", statsRouter);
 app.use("/api/auth", authRouter);
@@ -147,10 +135,9 @@ app.use("/api/campus-updates", campusUpdatesRouter);
 app.use("/api/profiles", profilesRouter);
 app.use("/api/news", newsRouter);
 
-// Root route
 app.get("/", (_req, res) => {
   res.json({
-    message: "Welcome to Amrita Sai Study Hub Backend API",
+    message: "Amrita Sai Study Hub API",
     endpoints: {
       health: "/api/health",
       stats: "/api/stats",
@@ -175,7 +162,6 @@ app.get("/", (_req, res) => {
   });
 });
 
-// 404 handler for unknown routes
 app.use((req, res) => {
   logPrivateError("RouteNotFound", { method: req.method, path: req.originalUrl }, req);
   res.status(404).json({
@@ -184,7 +170,6 @@ app.use((req, res) => {
   });
 });
 
-// Global error handler
 app.use((err, req, res, _next) => {
   if (err?.code === "LIMIT_FILE_SIZE") {
     return sendGenericError(res, err, {
@@ -219,17 +204,15 @@ app.use((err, req, res, _next) => {
 });
 
 const server = app.listen(PORT, () => {
-  console.log(`Amrita Sai Study Hub Backend Server running`);
-  console.log(`Port: ${PORT}`);
-  console.log(`Health: http://localhost:${PORT}/api/health`);
+  console.log(`Server listening on http://localhost:${PORT}`);
   if (isProduction && !process.env.ALLOWED_ADMIN_EMAILS?.trim()) {
     console.warn(
-      "[SECURITY] ALLOWED_ADMIN_EMAILS is not explicitly set in production; using default fallback."
+      "[security] ALLOWED_ADMIN_EMAILS is not set in production; using default fallback.",
     );
   }
 });
 
-const shutdown = async () => {
+const shutdown = () => {
   server.close(() => process.exit(0));
 };
 

@@ -138,7 +138,7 @@ export async function saveUserActivity(userId, updates = {}, authHeader) {
         error.code === '42703';
       if (isMissingColumn) {
         console.warn(
-          '[activityStore] Missing daily_activity/resume_draft column in Supabase. Run backend/supabase/supabase_student_activity_resume_streak.sql'
+          '[activityStore] Missing daily_activity/resume_draft column in Supabase. Run backend/supabase/full_schema.sql'
         );
         const { data: fallbackData, error: fallbackError } = await client
           .from('student_activity')

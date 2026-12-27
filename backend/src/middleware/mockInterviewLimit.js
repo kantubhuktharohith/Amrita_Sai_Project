@@ -73,7 +73,7 @@ async function readEntry(key) {
           if (!warnedMissingTable) {
             warnedMissingTable = true;
             console.warn(
-              "[mockInterviewLimit] Table public.ai_feature_usage not found. Run backend/supabase/supabase_production_runtime.sql to persist quotas across restarts."
+              "[mockInterviewLimit] Table public.ai_feature_usage not found. Run backend/supabase/full_schema.sql to persist quotas across restarts."
             );
           }
         } else {

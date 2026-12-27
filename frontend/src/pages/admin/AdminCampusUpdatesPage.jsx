@@ -156,7 +156,7 @@ const AdminCampusUpdatesPage = () => {
         </div>
         {dataSource === "memory" && (
           <span className="inline-flex items-center rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-300">
-            Using sample data — run supabase_campus_updates.sql in Supabase to
+            Using sample data — run backend/supabase/full_schema.sql in Supabase to
             persist.
           </span>
         )}

@@ -30,7 +30,7 @@ function warnMissingVivaTablesOnce() {
   if (warnedMissingVivaRuntimeTables) return;
   warnedMissingVivaRuntimeTables = true;
   console.warn(
-    "[vivaQuestionsStore] Tables public.viva_settings / public.viva_rotation not found. Run backend/supabase/supabase_production_runtime.sql to persist viva settings and rotation across restarts."
+    "[vivaQuestionsStore] Tables public.viva_settings / public.viva_rotation not found. Run backend/supabase/full_schema.sql to persist viva settings and rotation across restarts."
   );
 }
 

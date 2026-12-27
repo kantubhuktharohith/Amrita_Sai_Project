@@ -99,7 +99,7 @@ const warnOnce = () => {
   if (!warnedMissingTable) {
     warnedMissingTable = true;
     console.warn(
-      "[campusUpdates] Table 'public.campus_updates' not found in Supabase. Using in-memory sample data until backend/supabase/supabase_campus_updates.sql is run."
+      "[campusUpdates] Table 'public.campus_updates' not found in Supabase. Using in-memory sample data until backend/supabase/full_schema.sql is run."
     );
   }
 };

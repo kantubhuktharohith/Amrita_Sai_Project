@@ -1,27 +1,13 @@
-import { api } from "@/lib/api";
+import { createSyncedStore } from "@/lib/storage";
 
-const getStorageKey = (userId) =>
-  `campusorbit_course_progress_${userId || "guest"}`;
+const store = createSyncedStore({
+  prefix: "campusorbit_course_progress",
+  syncKey: "courseProgress",
+  getDefault: () => ({}),
+});
 
-function readMap(userId) {
-  try {
-    const raw = localStorage.getItem(getStorageKey(userId));
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-}
-
-function writeMap(userId, map) {
-  try {
-    localStorage.setItem(getStorageKey(userId), JSON.stringify(map));
-  } catch {
-    // Ignore storage errors
-  }
-  if (userId && userId !== "guest") {
-    api.profiles.syncActivity(userId, { courseProgress: map }).catch(() => {});
-  }
-}
+const readMap = (userId) => store.read(userId);
+const writeMap = (userId, map) => store.write(userId, map);
 
 export function getAllCourseProgress(userId) {
   return readMap(userId);

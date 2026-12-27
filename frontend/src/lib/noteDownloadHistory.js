@@ -1,4 +1,5 @@
-import { api, getStoredToken } from "@/lib/api";
+import { getStoredToken } from "@/lib/api";
+import { createSyncedStore } from "@/lib/storage";
 import { recordDailyActivity } from "./dailyStreak";
 
 const STORAGE_KEY = "campusorbit_user_note_downloads_v1";
@@ -14,23 +15,22 @@ function getUserIdFromToken() {
   }
 }
 
-function getStorageKey(userId) {
-  const uid = userId || getUserIdFromToken();
-  return uid ? `${STORAGE_KEY}_${uid}` : STORAGE_KEY;
-}
+const store = createSyncedStore({
+  syncKey: "noteDownloads",
+  getDefault: () => ({ totalDownloads: 0, noteIds: [] }),
+  parse: (parsed) => ({
+    totalDownloads: Number(parsed?.totalDownloads) || 0,
+    noteIds: Array.isArray(parsed?.noteIds) ? parsed.noteIds : [],
+  }),
+  getKey: (userId) => {
+    const uid = userId || getUserIdFromToken();
+    return uid ? `${STORAGE_KEY}_${uid}` : STORAGE_KEY;
+  },
+  shouldSync: (userId) => Boolean(userId),
+});
 
 export function getUserNoteDownloads(userId) {
-  try {
-    const raw = localStorage.getItem(getStorageKey(userId));
-    if (!raw) return { totalDownloads: 0, noteIds: [] };
-    const parsed = JSON.parse(raw);
-    return {
-      totalDownloads: Number(parsed?.totalDownloads) || 0,
-      noteIds: Array.isArray(parsed?.noteIds) ? parsed.noteIds : [],
-    };
-  } catch {
-    return { totalDownloads: 0, noteIds: [] };
-  }
+  return store.read(userId);
 }
 
 export function recordNoteDownload(noteId, userId) {
@@ -44,14 +44,7 @@ export function recordNoteDownload(noteId, userId) {
     totalDownloads: current.totalDownloads + 1,
     noteIds: nextIds,
   };
-  try {
-    localStorage.setItem(getStorageKey(uid), JSON.stringify(next));
-  } catch {
-    // Ignore storage errors
-  }
+  store.write(uid, next);
   recordDailyActivity(uid, 1);
-  if (uid) {
-    api.profiles.syncActivity(uid, { noteDownloads: next }).catch(() => {});
-  }
   return next;
 }

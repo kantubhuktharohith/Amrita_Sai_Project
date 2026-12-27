@@ -19,6 +19,20 @@ import { InterviewSummaryReport } from "@/components/mock-interview/InterviewSum
 const SELECT_CLS =
   "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 const EMPTY_RESUME = { fileName: "", text: "", imageBase64: "", mimeType: "" };
+const INITIAL_CONFIG = {
+  targetRole: "Software Engineer",
+  customRole: "",
+  suggestedRoles: [],
+  isSuggestingRoles: false,
+  interviewType: INTERVIEW_TYPES[0],
+  difficulty: "Intermediate",
+  questionCount: "5",
+};
+const EMPTY_REPORT_VIEW = {
+  qaHistory: [],
+  finalReport: null,
+  viewingHistorySession: null,
+};
 
 const MockInterviewPage = () => {
   const { user, loading: authLoading } = useAuth();
@@ -30,20 +44,16 @@ const MockInterviewPage = () => {
   const [resume, setResume] = useState(EMPTY_RESUME);
   const [isParsingFile, setIsParsingFile] = useState(false);
 
-  const [targetRole, setTargetRole] = useState("Software Engineer");
-  const [customRole, setCustomRole] = useState("");
-  const [suggestedRoles, setSuggestedRoles] = useState([]);
-  const [isSuggestingRoles, setIsSuggestingRoles] = useState(false);
-  const [interviewType, setInterviewType] = useState(INTERVIEW_TYPES[0]);
-  const [difficulty, setDifficulty] = useState("Intermediate");
-  const [questionCount, setQuestionCount] = useState("5");
+  const [config, setConfig] = useState(INITIAL_CONFIG);
+  const updateConfig = (patch) => setConfig((prev) => ({ ...prev, ...patch }));
+  const { targetRole, customRole, suggestedRoles, isSuggestingRoles, interviewType, difficulty, questionCount } = config;
+
   const [isStarting, setIsStarting] = useState(false);
   const [usage, setUsage] = useState(null);
 
-  const [qaHistory, setQaHistory] = useState([]);
-  const [finalReport, setFinalReport] = useState(null);
+  const [reportView, setReportView] = useState(EMPTY_REPORT_VIEW);
+  const { qaHistory, finalReport, viewingHistorySession } = reportView;
   const [history, setHistory] = useState(() => getInterviewHistory(user?.id));
-  const [viewingHistorySession, setViewingHistorySession] = useState(null);
 
   useEffect(() => {
     setHistory(getInterviewHistory(user?.id));
@@ -56,14 +66,13 @@ const MockInterviewPage = () => {
   const clearResume = (e) => {
     e?.stopPropagation();
     setResume(EMPTY_RESUME);
-    setSuggestedRoles([]);
-    setTargetRole("Software Engineer");
+    updateConfig({ suggestedRoles: [], targetRole: "Software Engineer" });
   };
 
   const detectRolesFromResume = async ({ text = "", imageBase64 = "", mimeType = "", silent = false } = {}) => {
     const cleanText = String(text || "").trim();
     if (!cleanText && !imageBase64) return;
-    setIsSuggestingRoles(true);
+    updateConfig({ isSuggestingRoles: true });
     try {
       const res = await api.career.mockInterview.suggestRoles({
         resumeText: cleanText,
@@ -72,14 +81,13 @@ const MockInterviewPage = () => {
       });
       const roles = res?.data?.recommendedRoles || [];
       if (roles.length > 0) {
-        setSuggestedRoles(roles);
-        setTargetRole(roles[0]);
+        updateConfig({ suggestedRoles: roles, targetRole: roles[0] });
         if (!silent) toast.success(`Selected "${roles[0]}" based on your resume`);
       }
     } catch (err) {
       if (!silent) toast.error(getGenericErrorMessage(err));
     } finally {
-      setIsSuggestingRoles(false);
+      updateConfig({ isSuggestingRoles: false });
     }
   };
 
@@ -193,9 +201,11 @@ const MockInterviewPage = () => {
   };
 
   const handleViewHistoryReport = (session) => {
-    setViewingHistorySession(session);
-    setFinalReport(session);
-    setQaHistory(session.qaHistory || []);
+    setReportView({
+      viewingHistorySession: session,
+      finalReport: session,
+      qaHistory: session.qaHistory || [],
+    });
     setStage("summary");
   };
 
@@ -206,9 +216,7 @@ const MockInterviewPage = () => {
 
   const resetToSetup = () => {
     setStage("setup");
-    setFinalReport(null);
-    setViewingHistorySession(null);
-    setQaHistory([]);
+    setReportView(EMPTY_REPORT_VIEW);
   };
 
   if (authLoading) {
@@ -343,7 +351,7 @@ const MockInterviewPage = () => {
                         </button>
                       )}
                     </div>
-                    <select value={targetRole} onChange={(e) => setTargetRole(e.target.value)} className={SELECT_CLS}>
+                    <select value={targetRole} onChange={(e) => updateConfig({ targetRole: e.target.value })} className={SELECT_CLS}>
                       {suggestedRoles.length > 0 && (
                         <optgroup label="Recommended from Resume">
                           {suggestedRoles.map((role) => <option key={`rec-${role}`} value={role}>{role}</option>)}
@@ -367,7 +375,7 @@ const MockInterviewPage = () => {
                           <button
                             key={`chip-${role}`}
                             type="button"
-                            onClick={() => setTargetRole(role)}
+                            onClick={() => updateConfig({ targetRole: role })}
                             className={`rounded-full px-2 py-0.5 text-[10px] font-medium border transition-colors ${
                               targetRole === role
                                 ? "bg-primary text-primary-foreground border-primary"
@@ -382,7 +390,7 @@ const MockInterviewPage = () => {
                     {targetRole === "__custom__" && (
                       <input
                         value={customRole}
-                        onChange={(e) => setCustomRole(e.target.value)}
+                        onChange={(e) => updateConfig({ customRole: e.target.value })}
                         placeholder="e.g. React Native Developer"
                         className={`${SELECT_CLS} mt-1.5 placeholder:text-muted-foreground`}
                       />
@@ -391,7 +399,7 @@ const MockInterviewPage = () => {
 
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold leading-none">Interview Focus</label>
-                    <select value={interviewType} onChange={(e) => setInterviewType(e.target.value)} className={SELECT_CLS}>
+                    <select value={interviewType} onChange={(e) => updateConfig({ interviewType: e.target.value })} className={SELECT_CLS}>
                       {INTERVIEW_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
                     </select>
                   </div>
@@ -399,13 +407,13 @@ const MockInterviewPage = () => {
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <label className="text-xs font-semibold leading-none">Difficulty</label>
-                      <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)} className={SELECT_CLS}>
+                      <select value={difficulty} onChange={(e) => updateConfig({ difficulty: e.target.value })} className={SELECT_CLS}>
                         {DIFFICULTIES.map((lvl) => <option key={lvl} value={lvl}>{lvl}</option>)}
                       </select>
                     </div>
                     <div className="space-y-1.5">
                       <label className="text-xs font-semibold leading-none">Questions</label>
-                      <select value={questionCount} onChange={(e) => setQuestionCount(e.target.value)} className={SELECT_CLS}>
+                      <select value={questionCount} onChange={(e) => updateConfig({ questionCount: e.target.value })} className={SELECT_CLS}>
                         {["3", "5", "8"].map((n) => <option key={n} value={n}>{n} Questions</option>)}
                       </select>
                     </div>

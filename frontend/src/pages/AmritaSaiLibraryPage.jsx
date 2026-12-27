@@ -24,26 +24,35 @@ export const AmritaSaiLibraryPage = () => {
   const refresh = () => setRefreshKey((n) => n + 1);
 
   // Catalog state
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedDept, setSelectedDept] = useState("all");
-  const [departments, setDepartments] = useState([]);
-  const [books, setBooks] = useState([]);
-  const [totalBooks, setTotalBooks] = useState(0);
-  const [page, setPage] = useState(0);
-  const [isBooksLoading, setIsBooksLoading] = useState(false);
+  const [catalog, setCatalog] = useState({
+    searchQuery: "",
+    selectedDept: "all",
+    departments: [],
+    books: [],
+    totalBooks: 0,
+    page: 0,
+    isLoading: false,
+  });
+  const updateCatalog = (patch) => setCatalog((prev) => ({ ...prev, ...patch }));
 
   // Digital library state
-  const [digitalItems, setDigitalItems] = useState([]);
-  const [isDigitalLoading, setIsDigitalLoading] = useState(false);
-  const [digitalSearch, setDigitalSearch] = useState("");
-  const [digitalDept, setDigitalDept] = useState("all");
+  const [digital, setDigital] = useState({
+    items: [],
+    isLoading: false,
+    searchQuery: "",
+    selectedDept: "all",
+  });
+  const updateDigital = (patch) => setDigital((prev) => ({ ...prev, ...patch }));
 
   // Book requests state
-  const [myRequests, setMyRequests] = useState([]);
-  const [isRequestsLoading, setIsRequestsLoading] = useState(false);
-  const [requestingBook, setRequestingBook] = useState(null);
-  const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
-  const [cancellingId, setCancellingId] = useState(null);
+  const [requests, setRequests] = useState({
+    items: [],
+    isLoading: false,
+    requestingBook: null,
+    isSubmitting: false,
+    cancellingId: null,
+  });
+  const updateRequests = (patch) => setRequests((prev) => ({ ...prev, ...patch }));
 
   // 1. Fetch catalog books (debounced, cancels stale requests)
   useEffect(() => {
@@ -51,31 +60,32 @@ export const AmritaSaiLibraryPage = () => {
     const controller = new AbortController();
 
     const timer = setTimeout(async () => {
-      setIsBooksLoading(true);
+      updateCatalog({ isLoading: true });
       try {
         const res = await api.library.getCollegeBooks(
           {
-            q: searchQuery.trim(),
-            department: selectedDept !== "all" ? selectedDept : "",
+            q: catalog.searchQuery.trim(),
+            department: catalog.selectedDept !== "all" ? catalog.selectedDept : "",
             limit: PAGE_SIZE,
-            offset: page * PAGE_SIZE,
+            offset: catalog.page * PAGE_SIZE,
           },
           { signal: controller.signal },
         );
         if (res?.success && Array.isArray(res.data)) {
-          setBooks(res.data);
-          setTotalBooks(res.total ?? res.data.length);
-          if (Array.isArray(res.departments)) setDepartments(res.departments);
+          updateCatalog({
+            books: res.data,
+            totalBooks: res.total ?? res.data.length,
+            ...(Array.isArray(res.departments) ? { departments: res.departments } : {}),
+          });
         } else {
-          setBooks([]);
-          setTotalBooks(0);
+          updateCatalog({ books: [], totalBooks: 0 });
         }
       } catch (err) {
         if (err?.name !== "AbortError") {
           toast.error("Could not load college library books.");
         }
       } finally {
-        if (!controller.signal.aborted) setIsBooksLoading(false);
+        if (!controller.signal.aborted) updateCatalog({ isLoading: false });
       }
     }, 200);
 
@@ -83,23 +93,23 @@ export const AmritaSaiLibraryPage = () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [librarySubTab, searchQuery, selectedDept, page, refreshKey]);
+  }, [librarySubTab, catalog.searchQuery, catalog.selectedDept, catalog.page, refreshKey]);
 
   // 2. Fetch student's book requests
   useEffect(() => {
     if (librarySubTab !== "my-requests" && librarySubTab !== "catalog") return;
     let active = true;
 
-    setIsRequestsLoading(true);
+    updateRequests({ isLoading: true });
     api.library
       .getMyRequests()
       .then((res) => {
         if (active && res?.success && Array.isArray(res.data)) {
-          setMyRequests(res.data);
+          updateRequests({ items: res.data });
         }
       })
       .catch((err) => console.warn("Error fetching book requests:", err))
-      .finally(() => active && setIsRequestsLoading(false));
+      .finally(() => active && updateRequests({ isLoading: false }));
 
     return () => {
       active = false;
@@ -111,12 +121,12 @@ export const AmritaSaiLibraryPage = () => {
     if (librarySubTab !== "digital-library") return;
     const controller = new AbortController();
 
-    setIsDigitalLoading(true);
+    updateDigital({ isLoading: true });
     api.library
       .list({}, { signal: controller.signal })
       .then((res) => {
         if (!controller.signal.aborted) {
-          setDigitalItems(res?.success && Array.isArray(res.data) ? res.data : []);
+          updateDigital({ items: res?.success && Array.isArray(res.data) ? res.data : [] });
         }
       })
       .catch((err) => {
@@ -125,7 +135,7 @@ export const AmritaSaiLibraryPage = () => {
         }
       })
       .finally(() => {
-        if (!controller.signal.aborted) setIsDigitalLoading(false);
+        if (!controller.signal.aborted) updateDigital({ isLoading: false });
       });
 
     return () => controller.abort();
@@ -135,55 +145,55 @@ export const AmritaSaiLibraryPage = () => {
   const activeRequestedBookIds = useMemo(
     () =>
       new Set(
-        myRequests
+        requests.items
           .filter((r) => ACTIVE_STATUSES.includes(r.status))
           .map((r) => r.book_id),
       ),
-    [myRequests],
+    [requests.items],
   );
 
   const digitalDepartments = useMemo(() => {
-    const depts = digitalItems.map((i) => i.department?.trim()).filter(Boolean);
+    const depts = digital.items.map((i) => i.department?.trim()).filter(Boolean);
     return [...new Set(depts)].sort((a, b) => a.localeCompare(b));
-  }, [digitalItems]);
+  }, [digital.items]);
 
   const filteredDigitalItems = useMemo(() => {
-    const q = digitalSearch.trim().toLowerCase();
-    return digitalItems.filter((item) => {
+    const q = digital.searchQuery.trim().toLowerCase();
+    return digital.items.filter((item) => {
       const deptMatch =
-        digitalDept === "all" ||
-        item.department === digitalDept ||
+        digital.selectedDept === "all" ||
+        item.department === digital.selectedDept ||
         item.department === "All Departments";
       const text = `${item.title || ""} ${item.author || ""} ${item.description || ""} ${item.category || ""}`.toLowerCase();
       return deptMatch && (!q || text.includes(q));
     });
-  }, [digitalItems, digitalSearch, digitalDept]);
+  }, [digital.items, digital.searchQuery, digital.selectedDept]);
 
   // User actions
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    setPage(0);
+    updateCatalog({ page: 0 });
     refresh();
   };
 
   const handleSubmitBookRequest = async (payload) => {
-    setIsSubmittingRequest(true);
+    updateRequests({ isSubmitting: true });
     try {
       const res = await api.library.requestBook(payload);
       if (res?.success) {
         toast.success(res.message || "Book requested! Check My Requests for your pickup code.");
-        setRequestingBook(null);
+        updateRequests({ requestingBook: null });
         refresh();
       }
     } catch (err) {
       toast.error(getGenericErrorMessage(err));
     } finally {
-      setIsSubmittingRequest(false);
+      updateRequests({ isSubmitting: false });
     }
   };
 
   const handleCancelRequest = async (requestId) => {
-    setCancellingId(requestId);
+    updateRequests({ cancellingId: requestId });
     try {
       const res = await api.library.cancelRequest(requestId);
       if (res?.success) {
@@ -193,7 +203,7 @@ export const AmritaSaiLibraryPage = () => {
     } catch (err) {
       toast.error(getGenericErrorMessage(err));
     } finally {
-      setCancellingId(null);
+      updateRequests({ cancellingId: null });
     }
   };
 
@@ -242,47 +252,52 @@ export const AmritaSaiLibraryPage = () => {
       <div className="container mx-auto max-w-7xl px-4 py-6 space-y-4">
         {librarySubTab === "catalog" ? (
           <LibraryCatalogTab
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            selectedDept={selectedDept}
-            setSelectedDept={setSelectedDept}
-            departments={departments}
-            totalBooks={totalBooks}
-            page={page}
-            setPage={setPage}
+            searchQuery={catalog.searchQuery}
+            setSearchQuery={(v) => updateCatalog({ searchQuery: v })}
+            selectedDept={catalog.selectedDept}
+            setSelectedDept={(v) => updateCatalog({ selectedDept: v })}
+            departments={catalog.departments}
+            totalBooks={catalog.totalBooks}
+            page={catalog.page}
+            setPage={(p) =>
+              setCatalog((prev) => ({
+                ...prev,
+                page: typeof p === "function" ? p(prev.page) : p,
+              }))
+            }
             pageSize={PAGE_SIZE}
-            books={books}
-            isBooksLoading={isBooksLoading}
+            books={catalog.books}
+            isBooksLoading={catalog.isLoading}
             onSearchSubmit={handleSearchSubmit}
-            onRequestBook={(book) => setRequestingBook(book)}
+            onRequestBook={(book) => updateRequests({ requestingBook: book })}
             activeRequestedBookIds={activeRequestedBookIds}
           />
         ) : librarySubTab === "my-requests" ? (
           <MyBookRequestsTab
-            requests={myRequests}
-            isLoading={isRequestsLoading}
+            requests={requests.items}
+            isLoading={requests.isLoading}
             onCancel={handleCancelRequest}
-            cancellingId={cancellingId}
+            cancellingId={requests.cancellingId}
             onBrowseBooks={() => setLibrarySubTab("catalog")}
           />
         ) : (
           <DigitalLibraryTab
             items={filteredDigitalItems}
-            isLoading={isDigitalLoading}
-            searchQuery={digitalSearch}
-            setSearchQuery={setDigitalSearch}
-            selectedDept={digitalDept}
-            setSelectedDept={setDigitalDept}
+            isLoading={digital.isLoading}
+            searchQuery={digital.searchQuery}
+            setSearchQuery={(v) => updateDigital({ searchQuery: v })}
+            selectedDept={digital.selectedDept}
+            setSelectedDept={(v) => updateDigital({ selectedDept: v })}
             departments={digitalDepartments}
           />
         )}
       </div>
 
       <BookRequestModal
-        book={requestingBook}
-        onClose={() => !isSubmittingRequest && setRequestingBook(null)}
+        book={requests.requestingBook}
+        onClose={() => !requests.isSubmitting && updateRequests({ requestingBook: null })}
         onSubmit={handleSubmitBookRequest}
-        isSubmitting={isSubmittingRequest}
+        isSubmitting={requests.isSubmitting}
       />
     </div>
   );

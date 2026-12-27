@@ -1,10 +1,11 @@
-import { api } from "@/lib/api";
+import { createSyncedStore } from "@/lib/storage";
 
-const STORAGE_PREFIX = "campusorbit_daily_activity_v1";
-
-function getStorageKey(userId) {
-  return `${STORAGE_PREFIX}_${userId || "guest"}`;
-}
+const store = createSyncedStore({
+  prefix: "campusorbit_daily_activity_v1",
+  syncKey: "dailyActivity",
+  getDefault: () => ({}),
+  parse: (parsed) => (parsed && typeof parsed === "object" ? parsed : {}),
+});
 
 export function toLocalDateKey(date = new Date()) {
   const y = date.getFullYear();
@@ -14,23 +15,11 @@ export function toLocalDateKey(date = new Date()) {
 }
 
 export function getDailyActivityMap(userId) {
-  try {
-    const raw = localStorage.getItem(getStorageKey(userId));
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
-  }
+  return store.read(userId);
 }
 
 export function setDailyActivityMap(userId, map = {}) {
-  try {
-    localStorage.setItem(getStorageKey(userId), JSON.stringify(map || {}));
-  } catch {
-    // Ignore storage errors
-  }
-  return map || {};
+  return store.write(userId, map || {}, { sync: false });
 }
 
 export function mergeDailyActivityMaps(localMap = {}, remoteMap = {}) {
@@ -48,11 +37,7 @@ export function recordDailyActivity(userId, amount = 1) {
   const map = getDailyActivityMap(userId);
   const key = toLocalDateKey(new Date());
   map[key] = (Number(map[key]) || 0) + amount;
-  setDailyActivityMap(userId, map);
-  if (userId && userId !== "guest") {
-    api.profiles.syncActivity(userId, { dailyActivity: map }).catch(() => {});
-  }
-  return map;
+  return store.write(userId, map);
 }
 
 function getIntensityLevel(count) {

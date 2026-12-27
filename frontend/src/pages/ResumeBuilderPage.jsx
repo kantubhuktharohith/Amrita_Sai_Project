@@ -1,16 +1,9 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useRef } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { api, getGenericErrorMessage } from "@/lib/api";
+import { useResumeDraft } from "@/hooks/useResumeDraft";
 import ResumePreview from "@/components/ResumePreview";
-import { parseResumeFile } from "@/lib/resumeParser";
-import {
-  RESUME_STORAGE_KEY,
-  RESUME_TEMPLATES,
-  ACCENT_COLORS,
-  createEmptyResume,
-  calculateAtsScore,
-} from "@/data/resumeBuilderData";
+import { RESUME_TEMPLATES, ACCENT_COLORS } from "@/data/resumeBuilderData";
 import {
   Printer,
   Eye,
@@ -25,7 +18,6 @@ import {
   Upload,
   Loader2,
 } from "lucide-react";
-import { toast } from "sonner";
 import { ResumePersonalSection } from "@/components/resume-builder/ResumePersonalSection";
 import { ResumeEducationSection } from "@/components/resume-builder/ResumeEducationSection";
 import { ResumeSkillsSection } from "@/components/resume-builder/ResumeSkillsSection";
@@ -46,279 +38,31 @@ const SECTION_TABS = [
 const ResumeBuilderPage = () => {
   const { user, loading: authLoading } = useAuth();
   const fileInputRef = useRef(null);
-  const [isImporting, setIsImporting] = useState(false);
   const [mobileView, setMobileView] = useState("edit");
   const [activeSection, setActiveSection] = useState("personal");
-  const [skillInputs, setSkillInputs] = useState({
-    languages: "",
-    frameworks: "",
-    core: "",
-    tools: "",
-  });
 
-  const resumeCacheKey = user?.id
-    ? `${RESUME_STORAGE_KEY}_${user.id}`
-    : RESUME_STORAGE_KEY;
-  const hasHydratedRemoteRef = useRef(false);
-  const skipNextRemoteSaveRef = useRef(false);
-
-  const [resume, setResume] = useState(() => {
-    try {
-      const saved = localStorage.getItem(RESUME_STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
-    } catch {
-      // Ignore storage errors
-    }
-    return createEmptyResume();
-  });
-
-  // Load saved resume draft from Supabase (with per-user localStorage cache fallback)
-  useEffect(() => {
-    if (!user?.id) {
-      hasHydratedRemoteRef.current = false;
-      return;
-    }
-
-    let cancelled = false;
-    hasHydratedRemoteRef.current = false;
-
-    const readLocalDraft = () => {
-      try {
-        const userRaw = localStorage.getItem(resumeCacheKey);
-        if (userRaw) return JSON.parse(userRaw);
-        const legacyRaw = localStorage.getItem(RESUME_STORAGE_KEY);
-        if (legacyRaw) return JSON.parse(legacyRaw);
-      } catch {
-        // Ignore storage errors
-      }
-      return null;
-    };
-
-    const hasMeaningfulContent = (draft) => {
-      if (!draft || typeof draft !== "object") return false;
-      const p = draft.personal || {};
-      return Boolean(
-        p.fullName ||
-          p.email ||
-          p.phone ||
-          draft.summary ||
-          (draft.education || []).length ||
-          (draft.projects || []).length ||
-          (draft.experience || []).length ||
-          (draft.certifications || []).length,
-      );
-    };
-
-    api.profiles
-      .getActivity(user.id)
-      .then((res) => {
-        if (cancelled) return;
-        const remoteDraft = res?.data?.resumeDraft;
-        const localDraft = readLocalDraft();
-
-        if (remoteDraft && typeof remoteDraft === "object") {
-          skipNextRemoteSaveRef.current = true;
-          setResume(remoteDraft);
-          try {
-            localStorage.setItem(resumeCacheKey, JSON.stringify(remoteDraft));
-          } catch {
-            // Ignore storage errors
-          }
-        } else if (hasMeaningfulContent(localDraft)) {
-          skipNextRemoteSaveRef.current = true;
-          setResume(localDraft);
-          api.profiles
-            .syncActivity(user.id, { resumeDraft: localDraft })
-            .catch(() => {});
-        } else {
-          setResume((prev) => {
-            if (prev.personal?.fullName || prev.personal?.email) return prev;
-            return {
-              ...prev,
-              personal: {
-                ...prev.personal,
-                fullName: user.user_metadata?.full_name || user.fullName || "",
-                email: user.email || "",
-              },
-            };
-          });
-        }
-        hasHydratedRemoteRef.current = true;
-      })
-      .catch(() => {
-        if (cancelled) return;
-        const localDraft = readLocalDraft();
-        if (localDraft) {
-          setResume(localDraft);
-        } else {
-          setResume((prev) => {
-            if (prev.personal?.fullName || prev.personal?.email) return prev;
-            return {
-              ...prev,
-              personal: {
-                ...prev.personal,
-                fullName: user.user_metadata?.full_name || user.fullName || "",
-                email: user.email || "",
-              },
-            };
-          });
-        }
-        hasHydratedRemoteRef.current = true;
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [user, resumeCacheKey]);
-
-  // Auto-save to localStorage immediately and sync to Supabase (debounced)
-  useEffect(() => {
-    try {
-      localStorage.setItem(resumeCacheKey, JSON.stringify(resume));
-    } catch {
-      // Ignore storage write errors
-    }
-
-    if (!user?.id || !hasHydratedRemoteRef.current) return;
-    if (skipNextRemoteSaveRef.current) {
-      skipNextRemoteSaveRef.current = false;
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      api.profiles
-        .syncActivity(user.id, { resumeDraft: resume })
-        .catch(() => {});
-    }, 800);
-
-    return () => clearTimeout(timer);
-  }, [resume, user?.id, resumeCacheKey]);
-
-  const { score: atsScore, checks: atsChecks } = useMemo(
-    () => calculateAtsScore(resume),
-    [resume],
-  );
-
-  const updatePersonal = (field, value) => {
-    setResume((prev) => ({
-      ...prev,
-      personal: { ...prev.personal, [field]: value },
-    }));
-  };
-
-  // Generic array-section helpers
-  const addItem = (sectionKey, factory) => {
-    setResume((prev) => ({
-      ...prev,
-      [sectionKey]: [...(prev[sectionKey] || []), factory()],
-    }));
-  };
-
-  const updateItem = (sectionKey, id, field, value) => {
-    setResume((prev) => ({
-      ...prev,
-      [sectionKey]: (prev[sectionKey] || []).map((item) =>
-        item.id === id ? { ...item, [field]: value } : item,
-      ),
-    }));
-  };
-
-  const removeItem = (sectionKey, id) => {
-    setResume((prev) => ({
-      ...prev,
-      [sectionKey]: (prev[sectionKey] || []).filter((item) => item.id !== id),
-    }));
-  };
-
-  // Bullet helpers for projects & experience
-  const updateBullet = (sectionKey, itemId, bulletIdx, value) => {
-    setResume((prev) => ({
-      ...prev,
-      [sectionKey]: (prev[sectionKey] || []).map((item) => {
-        if (item.id !== itemId) return item;
-        const nextBullets = [...(item.bullets || [])];
-        nextBullets[bulletIdx] = value;
-        return { ...item, bullets: nextBullets };
-      }),
-    }));
-  };
-
-  const addBullet = (sectionKey, itemId) => {
-    setResume((prev) => ({
-      ...prev,
-      [sectionKey]: (prev[sectionKey] || []).map((item) =>
-        item.id === itemId
-          ? { ...item, bullets: [...(item.bullets || []), ""] }
-          : item,
-      ),
-    }));
-  };
-
-  const removeBullet = (sectionKey, itemId, bulletIdx) => {
-    setResume((prev) => ({
-      ...prev,
-      [sectionKey]: (prev[sectionKey] || []).map((item) => {
-        if (item.id !== itemId) return item;
-        const nextBullets = (item.bullets || []).filter(
-          (_, i) => i !== bulletIdx,
-        );
-        return { ...item, bullets: nextBullets.length ? nextBullets : [""] };
-      }),
-    }));
-  };
-
-  // Skill helpers
-  const addSkill = (category, rawSkill) => {
-    const clean = rawSkill.trim();
-    if (!clean) return;
-    setResume((prev) => {
-      const existing = prev.skills?.[category] || [];
-      if (existing.some((s) => s.toLowerCase() === clean.toLowerCase())) {
-        return prev;
-      }
-      return {
-        ...prev,
-        skills: { ...prev.skills, [category]: [...existing, clean] },
-      };
-    });
-    setSkillInputs((prev) => ({ ...prev, [category]: "" }));
-  };
-
-  const removeSkill = (category, skillToRemove) => {
-    setResume((prev) => ({
-      ...prev,
-      skills: {
-        ...prev.skills,
-        [category]: (prev.skills?.[category] || []).filter(
-          (s) => s !== skillToRemove,
-        ),
-      },
-    }));
-  };
+  const {
+    resume,
+    setResume,
+    atsScore,
+    atsChecks,
+    skillInputs,
+    setSkillInputs,
+    isImporting,
+    updatePersonal,
+    addItem,
+    updateItem,
+    removeItem,
+    updateBullet,
+    addBullet,
+    removeBullet,
+    addSkill,
+    removeSkill,
+    importResumeFile,
+  } = useResumeDraft(user);
 
   const handlePrintPdf = () => {
     window.print();
-  };
-
-  const importResumeFile = async (file) => {
-    if (!file) return;
-
-    setIsImporting(true);
-    try {
-      const parsed = await parseResumeFile(
-        file,
-        resume.template,
-        resume.accentColor,
-      );
-      setResume(parsed);
-      toast.success(
-        `Imported "${file.name}"! Review each tab to fine-tune the parsed details.`,
-      );
-    } catch (err) {
-      toast.error(getGenericErrorMessage(err));
-    } finally {
-      setIsImporting(false);
-    }
   };
 
   const handleResumeFileChange = async (e) => {

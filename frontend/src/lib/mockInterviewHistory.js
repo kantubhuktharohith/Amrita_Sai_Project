@@ -1,20 +1,14 @@
-import { api } from "@/lib/api";
+import { createSyncedStore } from "@/lib/storage";
 
-const STORAGE_PREFIX = "campusorbit_mock_interview_history_v1";
-
-function getStorageKey(userId) {
-  return `${STORAGE_PREFIX}_${userId || "guest"}`;
-}
+const store = createSyncedStore({
+  prefix: "campusorbit_mock_interview_history_v1",
+  syncKey: "interviewHistory",
+  getDefault: () => [],
+  parse: (parsed) => (Array.isArray(parsed) ? parsed : []),
+});
 
 export function getInterviewHistory(userId) {
-  try {
-    const raw = localStorage.getItem(getStorageKey(userId));
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+  return store.read(userId);
 }
 
 export function saveInterviewSession(userId, session) {
@@ -40,29 +34,13 @@ export function saveInterviewSession(userId, session) {
   };
 
   const next = [entry, ...existing.filter((item) => item.id !== entry.id)].slice(0, 25);
-  try {
-    localStorage.setItem(getStorageKey(userId), JSON.stringify(next));
-  } catch {
-    // Ignore localStorage quota errors
-  }
-  if (userId && userId !== "guest") {
-    api.profiles.syncActivity(userId, { interviewHistory: next }).catch(() => {});
-  }
-  return next;
+  return store.write(userId, next);
 }
 
 export function deleteInterviewSession(userId, sessionId) {
   const existing = getInterviewHistory(userId);
   const next = existing.filter((item) => item.id !== sessionId);
-  try {
-    localStorage.setItem(getStorageKey(userId), JSON.stringify(next));
-  } catch {
-    // Ignore localStorage quota errors
-  }
-  if (userId && userId !== "guest") {
-    api.profiles.syncActivity(userId, { interviewHistory: next }).catch(() => {});
-  }
-  return next;
+  return store.write(userId, next);
 }
 
 export function formatInterviewDuration(totalSeconds) {

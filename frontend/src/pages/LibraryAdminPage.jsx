@@ -25,7 +25,13 @@ import { LibraryAdminLoginGate } from "@/components/library/LibraryAdminLoginGat
 import { ImportBooksDialog } from "@/components/admin/ImportBooksDialog";
 
 const AUTH_KEY = "campusorbit_library_admin_auth";
-const EMPTY_BOOK = { accession_number: "", title: "", author: "", department: "", total_copies: "1" };
+const EMPTY_BOOK = {
+  accession_number: "",
+  title: "",
+  author: "",
+  department: "",
+  total_copies: "1",
+};
 
 const STATUS_FILTERS = [
   { id: "all", label: "All" },
@@ -50,23 +56,71 @@ const STATUS_BADGE = {
 };
 
 const STAT_CARDS = [
-  { key: "totalBooks", label: "Total Books", icon: BookOpen, color: "text-primary", hover: "hover:border-primary/50", tab: "books" },
-  { key: "pending", label: "Pending", icon: Clock, color: "text-amber-500", hover: "hover:border-amber-500/50", tab: "requests", filter: "pending" },
-  { key: "ready", label: "Ready", icon: CheckCircle2, color: "text-emerald-500", hover: "hover:border-emerald-500/50", tab: "requests", filter: "ready" },
-  { key: "collected", label: "Issued", icon: BookCheck, color: "text-blue-500", hover: "hover:border-blue-500/50", tab: "requests", filter: "collected" },
-  { key: "overdue", label: "Overdue", icon: AlertTriangle, color: "text-destructive", hover: "hover:border-destructive/50", tab: "requests", filter: "overdue" },
+  {
+    key: "totalBooks",
+    label: "Total Books",
+    icon: BookOpen,
+    color: "text-primary",
+    hover: "hover:border-primary/50",
+    tab: "books",
+  },
+  {
+    key: "pending",
+    label: "Pending",
+    icon: Clock,
+    color: "text-amber-500",
+    hover: "hover:border-amber-500/50",
+    tab: "requests",
+    filter: "pending",
+  },
+  {
+    key: "ready",
+    label: "Ready",
+    icon: CheckCircle2,
+    color: "text-emerald-500",
+    hover: "hover:border-emerald-500/50",
+    tab: "requests",
+    filter: "ready",
+  },
+  {
+    key: "collected",
+    label: "Issued",
+    icon: BookCheck,
+    color: "text-blue-500",
+    hover: "hover:border-blue-500/50",
+    tab: "requests",
+    filter: "collected",
+  },
+  {
+    key: "overdue",
+    label: "Overdue",
+    icon: AlertTriangle,
+    color: "text-destructive",
+    hover: "hover:border-destructive/50",
+    tab: "requests",
+    filter: "overdue",
+  },
 ];
 
 const BOOK_FIELDS = [
   { key: "accession_number", label: "Accession No. *", placeholder: "e.g. A1024", required: true },
-  { key: "title", label: "Book Title *", placeholder: "e.g. Introduction to Algorithms", required: true },
+  {
+    key: "title",
+    label: "Book Title *",
+    placeholder: "e.g. Introduction to Algorithms",
+    required: true,
+  },
   { key: "author", label: "Author", placeholder: "e.g. Thomas H. Cormen" },
 ];
 
 const formatDate = (d) => {
   if (!d) return "—";
   try {
-    return new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    return new Date(d).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
   } catch {
     return d;
   }
@@ -81,7 +135,14 @@ const LibraryAdminPage = () => {
   const [refreshKey, setRefreshKey] = useState(0);
   const refresh = () => setRefreshKey((n) => n + 1);
 
-  const [stats, setStats] = useState({ totalBooks: 0, pending: 0, ready: 0, collected: 0, returned: 0, overdue: 0 });
+  const [stats, setStats] = useState({
+    totalBooks: 0,
+    pending: 0,
+    ready: 0,
+    collected: 0,
+    returned: 0,
+    overdue: 0,
+  });
   const [requests, setRequests] = useState([]);
   const [isRequestsLoading, setIsRequestsLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState("pending");
@@ -102,7 +163,10 @@ const LibraryAdminPage = () => {
   // Fetch stats
   useEffect(() => {
     if (!isAuthenticated) return;
-    api.library.getAdminStats().then((res) => res?.success && res.data && setStats(res.data)).catch(() => {});
+    api.library
+      .getAdminStats()
+      .then((res) => res?.success && res.data && setStats(res.data))
+      .catch(() => {});
   }, [isAuthenticated, refreshKey]);
 
   // Fetch requests (debounced)
@@ -111,7 +175,10 @@ const LibraryAdminPage = () => {
     const t = setTimeout(async () => {
       setIsRequestsLoading(true);
       try {
-        const res = await api.library.getAdminRequests({ status: statusFilter, q: requestSearch.trim() });
+        const res = await api.library.getAdminRequests({
+          status: statusFilter,
+          q: requestSearch.trim(),
+        });
         if (res?.success && Array.isArray(res.data)) setRequests(res.data);
       } catch (err) {
         if (err?.status === 401 || err?.status === 403) {
@@ -188,7 +255,10 @@ const LibraryAdminPage = () => {
   };
 
   const handleDeleteBook = async (book) => {
-    if (!window.confirm(`Delete "${book.title}" (${book.accession_number}) from the library catalog?`)) return;
+    if (
+      !window.confirm(`Delete "${book.title}" (${book.accession_number}) from the library catalog?`)
+    )
+      return;
     try {
       await api.library.deleteCollegeBook(book.id);
       toast.success("Book deleted.");
@@ -221,11 +291,19 @@ const LibraryAdminPage = () => {
               <Library className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="font-display text-lg font-semibold leading-tight text-foreground">Amrita Sai Library Admin</h1>
-              <p className="text-[11px] text-muted-foreground">Book Requests, Pickup Counter & Catalog Management</p>
+              <h1 className="font-display text-lg font-semibold leading-tight text-foreground">
+                Amrita Sai Library Admin
+              </h1>
+              <p className="text-[11px] text-muted-foreground">
+                Book Requests, Pickup Counter & Catalog Management
+              </p>
             </div>
           </div>
-          <button type="button" onClick={handleLogout} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-input bg-background px-3 text-xs font-medium hover:bg-accent">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-input bg-background px-3 text-xs font-medium hover:bg-accent"
+          >
             <LogOut className="h-3.5 w-3.5" /> Logout
           </button>
         </div>
@@ -243,7 +321,9 @@ const LibraryAdminPage = () => {
                 if (filter) setStatusFilter(filter);
               }}
               className={`rounded-xl border bg-card p-4 text-left ${hover} transition-colors ${
-                key === "totalBooks" && activeTab === "books" ? "border-primary ring-1 ring-primary/30" : ""
+                key === "totalBooks" && activeTab === "books"
+                  ? "border-primary ring-1 ring-primary/30"
+                  : ""
               }`}
             >
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -265,7 +345,9 @@ const LibraryAdminPage = () => {
               type="button"
               onClick={() => setActiveTab(id)}
               className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
-                activeTab === id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
+                activeTab === id
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               <Icon className="h-4 w-4" /> {label}
@@ -284,7 +366,9 @@ const LibraryAdminPage = () => {
                     type="button"
                     onClick={() => setStatusFilter(f.id)}
                     className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                      statusFilter === f.id ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"
+                      statusFilter === f.id
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {f.label}
@@ -304,13 +388,17 @@ const LibraryAdminPage = () => {
 
             {isRequestsLoading ? (
               <div className="space-y-3">
-                {["a", "b", "c"].map((k) => <div key={k} className="h-24 w-full animate-pulse rounded-xl bg-muted" />)}
+                {["a", "b", "c"].map((k) => (
+                  <div key={k} className="h-24 w-full animate-pulse rounded-xl bg-muted" />
+                ))}
               </div>
             ) : requests.length === 0 ? (
               <div className="rounded-2xl border bg-card/40 py-14 text-center">
                 <ClipboardList className="mx-auto h-10 w-10 text-muted-foreground/40 mb-2" />
                 <p className="text-sm font-medium text-foreground">No requests found</p>
-                <p className="text-xs text-muted-foreground mt-1">Try switching status filters or clearing your search.</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Try switching status filters or clearing your search.
+                </p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -318,10 +406,15 @@ const LibraryAdminPage = () => {
                   const isOverdue = r.status === "collected" && r.due_date && r.due_date < todayIso;
                   const busy = updatingId === r.id;
                   return (
-                    <div key={r.id} className="rounded-2xl border bg-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div
+                      key={r.id}
+                      className="rounded-2xl border bg-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                    >
                       <div className="space-y-1.5 min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${STATUS_BADGE[r.status] || STATUS_BADGE.pending}`}>
+                          <span
+                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${STATUS_BADGE[r.status] || STATUS_BADGE.pending}`}
+                          >
                             {STATUS_LABELS[r.status] || r.status}
                           </span>
                           {isOverdue && (
@@ -335,48 +428,98 @@ const LibraryAdminPage = () => {
                         </div>
                         <h3 className="text-sm font-semibold text-foreground">{r.book_title}</h3>
                         <p className="text-xs text-muted-foreground">
-                          Acc: <span className="font-mono text-foreground">{r.accession_number}</span>
+                          Acc:{" "}
+                          <span className="font-mono text-foreground">{r.accession_number}</span>
                           {r.book_author && ` • ${r.book_author}`}
                           {r.book_department && ` • ${r.book_department}`}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          Student: <strong className="text-foreground">{r.student_name || "Student"}</strong>
+                          Student:{" "}
+                          <strong className="text-foreground">{r.student_name || "Student"}</strong>
                           {r.roll_number && ` (${r.roll_number})`}
                           {r.student_email && ` • ${r.student_email}`}
                           {r.student_department && ` • ${r.student_department}`}
                         </p>
                         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
-                          <span>Pickup: <strong className="text-foreground">{formatDate(r.pickup_date)}</strong></span>
-                          {r.due_date && <span>Due: <strong className={isOverdue ? "text-destructive" : "text-foreground"}>{formatDate(r.due_date)}</strong></span>}
+                          <span>
+                            Pickup:{" "}
+                            <strong className="text-foreground">{formatDate(r.pickup_date)}</strong>
+                          </span>
+                          {r.due_date && (
+                            <span>
+                              Due:{" "}
+                              <strong
+                                className={isOverdue ? "text-destructive" : "text-foreground"}
+                              >
+                                {formatDate(r.due_date)}
+                              </strong>
+                            </span>
+                          )}
                           <span>Requested: {formatDate(r.requested_at)}</span>
                         </div>
-                        {r.student_note && <p className="text-xs bg-muted/60 rounded-lg px-2.5 py-1 text-muted-foreground inline-block">Student note: {r.student_note}</p>}
-                        {r.admin_note && <p className="text-xs bg-primary/5 border border-primary/20 rounded-lg px-2.5 py-1 text-muted-foreground inline-block ml-1">Librarian note: {r.admin_note}</p>}
+                        {r.student_note && (
+                          <p className="text-xs bg-muted/60 rounded-lg px-2.5 py-1 text-muted-foreground inline-block">
+                            Student note: {r.student_note}
+                          </p>
+                        )}
+                        {r.admin_note && (
+                          <p className="text-xs bg-primary/5 border border-primary/20 rounded-lg px-2.5 py-1 text-muted-foreground inline-block ml-1">
+                            Librarian note: {r.admin_note}
+                          </p>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
                         {r.status === "pending" && (
                           <>
-                            <button type="button" disabled={busy} onClick={() => handleStatusAction(r.id, "ready")} className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleStatusAction(r.id, "ready")}
+                              className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                            >
                               <CheckCircle2 className="h-3.5 w-3.5" /> Ready for Pickup
                             </button>
-                            <button type="button" disabled={busy} onClick={() => { setRejectTarget(r); setRejectNote(""); }} className="inline-flex h-8 items-center gap-1 rounded-lg border border-destructive/30 px-3 text-xs font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-50">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => {
+                                setRejectTarget(r);
+                                setRejectNote("");
+                              }}
+                              className="inline-flex h-8 items-center gap-1 rounded-lg border border-destructive/30 px-3 text-xs font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-50"
+                            >
                               <XCircle className="h-3.5 w-3.5" /> Reject
                             </button>
                           </>
                         )}
                         {r.status === "ready" && (
                           <>
-                            <button type="button" disabled={busy} onClick={() => handleStatusAction(r.id, "collected")} className="inline-flex h-8 items-center gap-1 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleStatusAction(r.id, "collected")}
+                              className="inline-flex h-8 items-center gap-1 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                            >
                               <BookCheck className="h-3.5 w-3.5" /> Mark Collected
                             </button>
-                            <button type="button" disabled={busy} onClick={() => handleStatusAction(r.id, "cancelled")} className="inline-flex h-8 items-center gap-1 rounded-lg border border-input px-3 text-xs font-medium hover:bg-accent disabled:opacity-50">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleStatusAction(r.id, "cancelled")}
+                              className="inline-flex h-8 items-center gap-1 rounded-lg border border-input px-3 text-xs font-medium hover:bg-accent disabled:opacity-50"
+                            >
                               Cancel
                             </button>
                           </>
                         )}
                         {r.status === "collected" && (
-                          <button type="button" disabled={busy} onClick={() => handleStatusAction(r.id, "returned")} className="inline-flex h-8 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => handleStatusAction(r.id, "returned")}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                          >
                             <RotateCcw className="h-3.5 w-3.5" /> Mark Returned
                           </button>
                         )}
@@ -403,10 +546,18 @@ const LibraryAdminPage = () => {
                 />
               </div>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => setIsAddBookOpen(true)} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90">
+                <button
+                  type="button"
+                  onClick={() => setIsAddBookOpen(true)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+                >
                   <Plus className="h-3.5 w-3.5" /> Add Book
                 </button>
-                <button type="button" onClick={() => setIsImportOpen(true)} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-input bg-card px-3 text-xs font-semibold hover:bg-accent">
+                <button
+                  type="button"
+                  onClick={() => setIsImportOpen(true)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-input bg-card px-3 text-xs font-semibold hover:bg-accent"
+                >
                   <Upload className="h-3.5 w-3.5" /> Import Excel
                 </button>
               </div>
@@ -417,26 +568,52 @@ const LibraryAdminPage = () => {
                 <thead>
                   <tr className="border-b bg-muted/40">
                     {["Accession No.", "Title", "Author", "Department", "Copies"].map((h) => (
-                      <th key={h} className="h-10 px-4 text-left text-xs font-semibold text-muted-foreground">{h}</th>
+                      <th
+                        key={h}
+                        className="h-10 px-4 text-left text-xs font-semibold text-muted-foreground"
+                      >
+                        {h}
+                      </th>
                     ))}
-                    <th className="h-10 px-4 text-right text-xs font-semibold text-muted-foreground">Action</th>
+                    <th className="h-10 px-4 text-right text-xs font-semibold text-muted-foreground">
+                      Action
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {isBooksLoading ? (
-                    <tr><td colSpan={6} className="p-8 text-center text-xs text-muted-foreground">Loading books...</td></tr>
+                    <tr>
+                      <td colSpan={6} className="p-8 text-center text-xs text-muted-foreground">
+                        Loading books...
+                      </td>
+                    </tr>
                   ) : books.length === 0 ? (
-                    <tr><td colSpan={6} className="p-8 text-center text-xs text-muted-foreground">No books found.</td></tr>
+                    <tr>
+                      <td colSpan={6} className="p-8 text-center text-xs text-muted-foreground">
+                        No books found.
+                      </td>
+                    </tr>
                   ) : (
                     books.map((b) => (
                       <tr key={b.id} className="border-b last:border-b-0 hover:bg-muted/30">
                         <td className="px-4 py-2.5 font-mono text-xs">{b.accession_number}</td>
                         <td className="px-4 py-2.5 font-medium">{b.title}</td>
                         <td className="px-4 py-2.5 text-muted-foreground">{b.author || "—"}</td>
-                        <td className="px-4 py-2.5"><span className="rounded bg-muted px-2 py-0.5 text-xs font-medium">{b.department || "—"}</span></td>
-                        <td className="px-4 py-2.5 text-xs font-medium">{b.available_copies ?? 1} / {b.total_copies ?? 1}</td>
+                        <td className="px-4 py-2.5">
+                          <span className="rounded bg-muted px-2 py-0.5 text-xs font-medium">
+                            {b.department || "—"}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2.5 text-xs font-medium">
+                          {b.available_copies ?? 1} / {b.total_copies ?? 1}
+                        </td>
                         <td className="px-4 py-2.5 text-right">
-                          <button type="button" onClick={() => handleDeleteBook(b)} aria-label={`Delete ${b.title}`} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-destructive hover:bg-destructive/10">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteBook(b)}
+                            aria-label={`Delete ${b.title}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-destructive hover:bg-destructive/10"
+                          >
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </td>
@@ -447,7 +624,9 @@ const LibraryAdminPage = () => {
               </table>
             </div>
             {booksTotal > books.length && (
-              <p className="text-right text-xs text-muted-foreground">Showing first {books.length} of {booksTotal} books. Use search to narrow down.</p>
+              <p className="text-right text-xs text-muted-foreground">
+                Showing first {books.length} of {booksTotal} books. Use search to narrow down.
+              </p>
             )}
           </div>
         )}
@@ -455,14 +634,25 @@ const LibraryAdminPage = () => {
 
       {/* Reject Note Modal */}
       {rejectTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
           <div className="w-full max-w-sm rounded-2xl border bg-card p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold">Reject Request</h2>
-              <button type="button" onClick={() => setRejectTarget(null)} className="rounded-lg p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
+              <button
+                type="button"
+                onClick={() => setRejectTarget(null)}
+                className="rounded-lg p-1 hover:bg-muted"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Rejecting <strong>{rejectTarget.book_title}</strong> ({rejectTarget.pickup_code}) for <strong>{rejectTarget.student_name}</strong>.
+              Rejecting <strong>{rejectTarget.book_title}</strong> ({rejectTarget.pickup_code}) for{" "}
+              <strong>{rejectTarget.student_name}</strong>.
             </p>
             <textarea
               rows={3}
@@ -472,12 +662,20 @@ const LibraryAdminPage = () => {
               className="flex w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setRejectTarget(null)} className="h-9 rounded-lg border px-3 text-xs font-medium hover:bg-accent">Cancel</button>
+              <button
+                type="button"
+                onClick={() => setRejectTarget(null)}
+                className="h-9 rounded-lg border px-3 text-xs font-medium hover:bg-accent"
+              >
+                Cancel
+              </button>
               <button
                 type="button"
                 disabled={updatingId === rejectTarget.id}
                 onClick={async () => {
-                  await handleStatusAction(rejectTarget.id, "rejected", { admin_note: rejectNote.trim() });
+                  await handleStatusAction(rejectTarget.id, "rejected", {
+                    admin_note: rejectNote.trim(),
+                  });
                   setRejectTarget(null);
                 }}
                 className="h-9 rounded-lg bg-destructive px-3 text-xs font-semibold text-destructive-foreground hover:bg-destructive/90"
@@ -491,32 +689,70 @@ const LibraryAdminPage = () => {
 
       {/* Add Book Modal */}
       {isAddBookOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
           <div className="w-full max-w-md rounded-2xl border bg-card p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold">Add New Book</h2>
-              <button type="button" onClick={() => setIsAddBookOpen(false)} className="rounded-lg p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
+              <button
+                type="button"
+                onClick={() => setIsAddBookOpen(false)}
+                className="rounded-lg p-1 hover:bg-muted"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
             <form onSubmit={handleAddBook} className="space-y-3">
               {BOOK_FIELDS.map(({ key, label, placeholder, required }) => (
                 <div key={key}>
                   <label className="text-xs font-semibold">{label}</label>
-                  <input required={required} value={newBook[key]} onChange={(e) => setNewBook({ ...newBook, [key]: e.target.value })} placeholder={placeholder} className={inputCls} />
+                  <input
+                    required={required}
+                    value={newBook[key]}
+                    onChange={(e) => setNewBook({ ...newBook, [key]: e.target.value })}
+                    placeholder={placeholder}
+                    className={inputCls}
+                  />
                 </div>
               ))}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold">Department</label>
-                  <input value={newBook.department} onChange={(e) => setNewBook({ ...newBook, department: e.target.value })} placeholder="e.g. CSE" className={inputCls} />
+                  <input
+                    value={newBook.department}
+                    onChange={(e) => setNewBook({ ...newBook, department: e.target.value })}
+                    placeholder="e.g. CSE"
+                    className={inputCls}
+                  />
                 </div>
                 <div>
                   <label className="text-xs font-semibold">Total Copies</label>
-                  <input type="number" min={1} max={500} value={newBook.total_copies} onChange={(e) => setNewBook({ ...newBook, total_copies: e.target.value })} className={inputCls} />
+                  <input
+                    type="number"
+                    min={1}
+                    max={500}
+                    value={newBook.total_copies}
+                    onChange={(e) => setNewBook({ ...newBook, total_copies: e.target.value })}
+                    className={inputCls}
+                  />
                 </div>
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setIsAddBookOpen(false)} className="h-9 rounded-lg border px-3 text-xs font-medium hover:bg-accent">Cancel</button>
-                <button type="submit" disabled={isSavingBook} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
+                <button
+                  type="button"
+                  onClick={() => setIsAddBookOpen(false)}
+                  className="h-9 rounded-lg border px-3 text-xs font-medium hover:bg-accent"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingBook}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                >
                   {isSavingBook && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Save Book
                 </button>
               </div>

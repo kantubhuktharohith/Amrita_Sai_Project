@@ -7,6 +7,7 @@ import {
 import { requireAuth, requireAdmin } from '../middleware/authMiddleware.js';
 import { isUserAdmin } from '../utils/collegeEmail.js';
 import { resolveAuthUserIdForInsert } from '../utils/adminAuth.js';
+import { deleteStorageFileByUrl } from '../services/supabaseStorage.js';
 import { appCache } from '../utils/cache.js';
 import {
   logPrivateError,
@@ -210,9 +211,10 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
 router.delete('/:id', requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
-    const { data: item } = await supabase
+    const client = getWriteClient(req);
+    const { data: item } = await client
       .from('question_banks')
-      .select('user_id')
+      .select('user_id, file_url')
       .eq('id', id)
       .maybeSingle();
 
@@ -222,17 +224,26 @@ router.delete('/:id', requireAuth, async (req, res) => {
     }
 
     const isDbAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === 'admin');
+    let isAdmin = isDbAdmin;
     if (item.user_id !== req.user.id && !isDbAdmin) {
-      const isAdmin = await isUserAdmin(req.user.id, req.headers.authorization, req.user.email);
+      isAdmin = await isUserAdmin(req.user.id, req.headers.authorization, req.user.email);
       if (!isAdmin) {
         logPrivateError('QuestionBanksDeleteUnauthorized', { id, userId: req.user.id }, req);
         return res.status(403).json({ success: false, error: 'You do not have permission to delete this question bank.' });
       }
     }
 
-    const client = getWriteClient(req);
     const { error } = await client.from('question_banks').delete().eq('id', id);
     if (error) throw error;
+
+    try {
+      await deleteStorageFileByUrl(item.file_url, {
+        authToken: isDbAdmin ? null : req.headers.authorization,
+        useAdminClient: isAdmin || isDbAdmin,
+      });
+    } catch (storageErr) {
+      logPrivateError('QuestionBanksStorageDeleteWarning', storageErr, req);
+    }
 
     await invalidateQuestionBankCaches();
     res.json({ success: true, message: 'Question bank deleted successfully' });

@@ -7,6 +7,7 @@ import {
 import { requireAuth, requireAdmin } from '../middleware/authMiddleware.js';
 import { isUserAdmin } from '../utils/collegeEmail.js';
 import { resolveAuthUserIdForInsert } from '../utils/adminAuth.js';
+import { deleteStorageFileByUrl } from '../services/supabaseStorage.js';
 import { appCache } from '../utils/cache.js';
 import {
   logPrivateError,
@@ -339,9 +340,10 @@ router.delete('/:id', requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
 
-    const { data: paper } = await supabase
+    const client = getWriteClient(req);
+    const { data: paper } = await client
       .from('resources_exam_papers')
-      .select('user_id')
+      .select('user_id, file_url')
       .eq('id', id)
       .maybeSingle();
 
@@ -351,8 +353,9 @@ router.delete('/:id', requireAuth, async (req, res) => {
     }
 
     const isDbAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === 'admin');
+    let isAdmin = isDbAdmin;
     if (paper.user_id !== req.user.id && !isDbAdmin) {
-      const isAdmin = await isUserAdmin(
+      isAdmin = await isUserAdmin(
         req.user.id,
         req.headers.authorization,
         req.user.email
@@ -364,9 +367,17 @@ router.delete('/:id', requireAuth, async (req, res) => {
       }
     }
 
-    const client = getWriteClient(req);
     const { error } = await client.from('resources_exam_papers').delete().eq('id', id);
     if (error) throw error;
+
+    try {
+      await deleteStorageFileByUrl(paper.file_url, {
+        authToken: isDbAdmin ? null : req.headers.authorization,
+        useAdminClient: isAdmin || isDbAdmin,
+      });
+    } catch (storageErr) {
+      logPrivateError('ExamPapersStorageDeleteWarning', storageErr, req);
+    }
 
     await invalidateExamPaperCaches();
     res.json({ success: true, message: 'Exam paper deleted successfully' });

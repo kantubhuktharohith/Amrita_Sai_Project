@@ -7,6 +7,7 @@ import {
 import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
 import { isUserAdmin } from "../utils/collegeEmail.js";
 import { resolveAuthUserIdForInsert } from "../utils/adminAuth.js";
+import { deleteStorageFileByUrl } from "../services/supabaseStorage.js";
 import { appCache } from "../utils/cache.js";
 import {
   logPrivateError,
@@ -374,7 +375,8 @@ router.delete("/:id", requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
 
-    const { data: note } = await supabase
+    const client = getWriteClient(req);
+    const { data: note } = await client
       .from("academics_notes")
       .select("user_id, file_url")
       .eq("id", id)
@@ -386,8 +388,9 @@ router.delete("/:id", requireAuth, async (req, res) => {
     }
 
     const isDbAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === "admin");
+    let isAdmin = isDbAdmin;
     if (note.user_id !== req.user.id && !isDbAdmin) {
-      const isAdmin = await isUserAdmin(
+      isAdmin = await isUserAdmin(
         req.user.id,
         req.headers.authorization,
         req.user.email,
@@ -401,9 +404,17 @@ router.delete("/:id", requireAuth, async (req, res) => {
       }
     }
 
-    const client = getWriteClient(req);
     const { error } = await client.from("academics_notes").delete().eq("id", id);
     if (error) throw error;
+
+    try {
+      await deleteStorageFileByUrl(note.file_url, {
+        authToken: isDbAdmin ? null : req.headers.authorization,
+        useAdminClient: isAdmin || isDbAdmin,
+      });
+    } catch (storageErr) {
+      logPrivateError("NotesStorageDeleteWarning", storageErr, req);
+    }
 
     await invalidateNotesCaches();
     res.json({ success: true, message: "Note deleted successfully" });

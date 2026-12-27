@@ -104,6 +104,23 @@ export async function deleteFromSupabaseStorage({
 }
 
 /**
+ * Best-effort deletion of a file given its Supabase public storage URL.
+ * Ignores non-Supabase URLs and returns true if deleted, false otherwise.
+ */
+export async function deleteStorageFileByUrl(
+  fileUrl,
+  { authToken, useAdminClient = false } = {},
+) {
+  if (!fileUrl || typeof fileUrl !== 'string') return false;
+  const match = fileUrl.match(/\/storage\/v1\/object\/public\/([^/]+)\/([^?#]+)/i);
+  if (!match) return false;
+  const bucket = decodeURIComponent(match[1]);
+  const key = decodeURIComponent(match[2]);
+  await deleteFromSupabaseStorage({ bucket, key, authToken, useAdminClient });
+  return true;
+}
+
+/**
  * Create a short-lived signed upload URL so clients upload directly to Supabase Storage
  * without buffering large files in Node.js memory.
  */

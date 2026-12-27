@@ -138,7 +138,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
     },
   ];
 
-  // ================= EXPANDED VIEW =================
+  // Expanded view
   const renderExpandedContent = () => (
     <div className="flex flex-col h-full justify-between overflow-hidden">
       <div className="flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-3 px-3 space-y-1">
@@ -237,7 +237,7 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
     </div>
   );
 
-  // ================= COLLAPSED VIEW (MINI ICON RAIL) =================
+  // Collapsed view (mini icon rail)
   const renderCollapsedContent = () => (
     <div className="flex flex-col h-full justify-between items-center py-2 overflow-hidden select-none">
       <div className="flex-1 w-full space-y-1.5 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-2 flex flex-col items-center">

@@ -177,7 +177,7 @@ const MockVivaPage = () => {
     setSessionFinished(false);
   };
 
-  // ===================== COMPLETED VIVA: SHOW ALL QUESTIONS & ANSWERS =====================
+  // Completed viva: show all questions & answers
   if (sessionActive && sessionFinished && sessionQuestions.length > 0) {
     const answeredCount = sessionQuestions.filter(
       (q) => (sessionAnswers[q.id] || "").trim().length > 0,
@@ -271,7 +271,7 @@ const MockVivaPage = () => {
     );
   }
 
-  // ===================== ACTIVE VIVA: ONE QUESTION AT A TIME (NO ANSWERS) =====================
+  // Active viva: one question at a time (no answers)
   if (sessionActive && sessionQuestions.length > 0) {
     const currentQuestion = sessionQuestions[currentIdx];
     const progressPct = ((currentIdx + 1) / sessionQuestions.length) * 100;
@@ -404,7 +404,7 @@ const MockVivaPage = () => {
     );
   }
 
-  // ===================== MAIN SETUP PAGE (NO QUESTION LISTING) =====================
+  // Main setup page (no question listing)
   return (
     <div className="min-h-full py-10 px-4 md:px-8 max-w-2xl mx-auto">
       <div className="rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs space-y-6">

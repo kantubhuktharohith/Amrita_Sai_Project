@@ -1,3 +1,9 @@
+/**
+ * Sticky top navigation bar rendered inside `AppShell` on student pages.
+ * Shows the sidebar toggle, CampusOrbit branding, and either the lazy-loaded
+ * user account menu (when signed in) or Sign In / Sign Up links.
+ */
+
 import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { Menu } from "lucide-react";
@@ -16,6 +22,7 @@ const TopNavbar = ({ onToggleSidebar }) => {
 
   return (
     <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur-md">
+      {/* Left: sidebar toggle and college logo */}
       <div className="flex items-center gap-3">
         <button
           type="button"

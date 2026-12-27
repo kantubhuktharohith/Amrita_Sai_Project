@@ -1,6 +1,10 @@
 /**
- * Unified Client API module for Amrita Sai Study Hub.
- * All requests route through the Express Backend (http://localhost:5000/api via Vite proxy /api).
+ * Unified Client API module for CampusOrbit (Amrita Sai Study Hub).
+ *
+ * Every HTTP call from React pages goes through this file so that:
+ * - Auth tokens (`Bearer <jwt>`) are attached automatically.
+ * - HTTP error codes are converted into safe, user-friendly `ApiError` messages.
+ * - Base URL `/api` is proxied to the Express backend (`http://localhost:5000`) by Vite.
  */
 
 import { recordNoteDownload } from "./noteDownloadHistory";
@@ -8,6 +12,8 @@ import { recordNoteDownload } from "./noteDownloadHistory";
 const API_BASE = "/api";
 const TOKEN_KEY = "amrita_auth_token";
 const SESSION_KEY = "amrita_auth_session";
+
+// Error Handling & Friendly Status Messages
 
 export const GENERIC_USER_ERROR = "Something went wrong. Please try again.";
 export const RATE_LIMIT_ERROR = "Too many requests. Please wait a moment and try again.";
@@ -78,6 +84,8 @@ export function getGenericErrorMessage(error, fallback = GENERIC_USER_ERROR) {
   return getErrorMessage(error, fallback);
 }
 
+// Local Session Storage Helpers
+
 export function getStoredToken() {
   return localStorage.getItem(TOKEN_KEY) || null;
 }
@@ -99,6 +107,24 @@ export function getStoredSession() {
   } catch {
     return null;
   }
+}
+
+// Core Request & Query Helpers
+
+/**
+ * Builds a URL query string from a plain object, skipping empty values.
+ * Pass `{ excludeAll: true }` to also skip the UI sentinel value `"All"`.
+ */
+function buildQueryString(params = {}, { excludeAll = false } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    const isEmpty = value === undefined || value === null || value === "";
+    if (!isEmpty && !(excludeAll && value === "All")) {
+      query.append(key, value);
+    }
+  });
+  const encoded = query.toString();
+  return encoded ? `?${encoded}` : "";
 }
 
 async function request(endpoint, options = {}) {
@@ -147,8 +173,10 @@ async function request(endpoint, options = {}) {
   return data;
 }
 
+// Public API Client (grouped by backend feature route)
+
 export const api = {
-  // Generic methods
+  // Generic HTTP shortcuts
   get: (endpoint) => request(endpoint, { method: "GET" }),
   post: (endpoint, body) =>
     request(endpoint, { method: "POST", body: JSON.stringify(body) }),
@@ -164,7 +192,7 @@ export const api = {
   checkHealth: () => request("/health"),
   getStats: () => request("/stats"),
 
-  // Auth API
+  // Auth API (Note: public signup & Google OAuth are disabled on the backend)
   auth: {
     async signup({ email, password, fullName, department, year }) {
       const res = await request("/auth/signup", {
@@ -317,13 +345,8 @@ export const api = {
 
   // Notes API
   notes: {
-    list: (params = {}, options = {}) => {
-      const query = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== "") query.append(k, v);
-      });
-      return request(`/notes?${query.toString()}`, options);
-    },
+    list: (params = {}, options = {}) =>
+      request(`/notes${buildQueryString(params)}`, options),
     get: (id, options = {}) => request(`/notes/${id}`, options),
     create: (data) =>
       request("/notes", { method: "POST", body: JSON.stringify(data) }),
@@ -338,13 +361,8 @@ export const api = {
 
   // Exam Papers API
   examPapers: {
-    list: (params = {}, options = {}) => {
-      const query = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== "") query.append(k, v);
-      });
-      return request(`/exam-papers?${query.toString()}`, options);
-    },
+    list: (params = {}, options = {}) =>
+      request(`/exam-papers${buildQueryString(params)}`, options),
     get: (id, options = {}) => request(`/exam-papers/${id}`, options),
     create: (data) =>
       request("/exam-papers", { method: "POST", body: JSON.stringify(data) }),
@@ -360,13 +378,8 @@ export const api = {
 
   // Question Banks API
   questionBanks: {
-    list: (params = {}, options = {}) => {
-      const query = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== "") query.append(k, v);
-      });
-      return request(`/question-banks?${query.toString()}`, options);
-    },
+    list: (params = {}, options = {}) =>
+      request(`/question-banks${buildQueryString(params)}`, options),
     get: (id, options = {}) => request(`/question-banks/${id}`, options),
     create: (data) =>
       request("/question-banks", {
@@ -446,26 +459,10 @@ export const api = {
 
   // Mock Lab Viva Question Bank API (50-question dump, 5-question random sessions)
   viva: {
-    list: (params = {}) => {
-      const query = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== "" && v !== "All") {
-          query.append(k, v);
-        }
-      });
-      const q = query.toString();
-      return request(`/viva${q ? `?${q}` : ""}`);
-    },
-    getSession: (params = {}) => {
-      const query = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== "" && v !== "All") {
-          query.append(k, v);
-        }
-      });
-      const q = query.toString();
-      return request(`/viva/session${q ? `?${q}` : ""}`);
-    },
+    list: (params = {}) =>
+      request(`/viva${buildQueryString(params, { excludeAll: true })}`),
+    getSession: (params = {}) =>
+      request(`/viva/session${buildQueryString(params, { excludeAll: true })}`),
     create: (data) =>
       request("/viva", {
         method: "POST",
@@ -489,14 +486,8 @@ export const api = {
   career: {
     getCategories: () => request("/career/categories"),
     getCategoryById: (id) => request(`/career/categories/${id}`),
-    getRoadmaps: (params = {}) => {
-      const query = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== "") query.append(k, v);
-      });
-      const q = query.toString();
-      return request(`/career/roadmaps${q ? `?${q}` : ""}`);
-    },
+    getRoadmaps: (params = {}) =>
+      request(`/career/roadmaps${buildQueryString(params)}`),
     createRoadmap: (data) =>
       request("/career/roadmaps", {
         method: "POST",
@@ -583,16 +574,10 @@ export const api = {
     },
   },
 
-  // Roadmaps shortcut
+  // Convenience alias mirroring the roadmap methods under `api.career`
   roadmaps: {
-    list: (params = {}) => {
-      const query = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== "") query.append(k, v);
-      });
-      const q = query.toString();
-      return request(`/career/roadmaps${q ? `?${q}` : ""}`);
-    },
+    list: (params = {}) =>
+      request(`/career/roadmaps${buildQueryString(params)}`),
     create: (data) =>
       request("/career/roadmaps", {
         method: "POST",
@@ -608,14 +593,7 @@ export const api = {
 
   // Courses API
   courses: {
-    list: (params = {}) => {
-      const query = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== "") query.append(k, v);
-      });
-      const q = query.toString();
-      return request(`/courses${q ? `?${q}` : ""}`);
-    },
+    list: (params = {}) => request(`/courses${buildQueryString(params)}`),
     create: (data) =>
       request("/courses", { method: "POST", body: JSON.stringify(data) }),
     generateModules: (data) =>
@@ -626,24 +604,12 @@ export const api = {
     delete: (id) => request(`/courses/${id}`, { method: "DELETE" }),
   },
 
-  // Library API
+  // Library API (digital resources, physical college books, and student requests)
   library: {
-    list: (params = {}, options = {}) => {
-      const query = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== "") query.append(k, v);
-      });
-      const q = query.toString();
-      return request(`/library${q ? `?${q}` : ""}`, options);
-    },
-    getCollegeBooks: (params = {}, options = {}) => {
-      const query = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== "") query.append(k, v);
-      });
-      const q = query.toString();
-      return request(`/library/college-books${q ? `?${q}` : ""}`, options);
-    },
+    list: (params = {}, options = {}) =>
+      request(`/library${buildQueryString(params)}`, options),
+    getCollegeBooks: (params = {}, options = {}) =>
+      request(`/library/college-books${buildQueryString(params)}`, options),
     importCollegeBooks: (file) => {
       const formData = new FormData();
       formData.append("file", file);
@@ -673,14 +639,8 @@ export const api = {
     cancelRequest: (id) =>
       request(`/library/requests/${id}/cancel`, { method: "POST" }),
     getAdminStats: () => request("/library/admin/stats"),
-    getAdminRequests: (params = {}) => {
-      const query = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== "") query.append(k, v);
-      });
-      const q = query.toString();
-      return request(`/library/admin/requests${q ? `?${q}` : ""}`);
-    },
+    getAdminRequests: (params = {}) =>
+      request(`/library/admin/requests${buildQueryString(params)}`),
     updateAdminRequest: (id, data) =>
       request(`/library/admin/requests/${id}`, {
         method: "PATCH",
@@ -701,14 +661,8 @@ export const api = {
 
   // Campus Live Updates API (Exam Schedules & Upcoming Events)
   campusUpdates: {
-    list: (params = {}) => {
-      const query = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== "") query.append(k, v);
-      });
-      const q = query.toString();
-      return request(`/campus-updates${q ? `?${q}` : ""}`);
-    },
+    list: (params = {}) =>
+      request(`/campus-updates${buildQueryString(params)}`),
     create: (data) =>
       request("/campus-updates", {
         method: "POST",

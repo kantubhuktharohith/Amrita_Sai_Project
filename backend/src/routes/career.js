@@ -39,9 +39,7 @@ router.get("/categories", (_req, res) => {
   res.json({ success: true, data: CAREER_CATEGORIES });
 });
 
-// =========================================================================
-// ROADMAPS SUB-ROUTER (mounted at /api/career/roadmaps AND /api/roadmaps)
-// =========================================================================
+// Roadmaps sub-router (mounted at /api/career/roadmaps AND /api/roadmaps)
 
 // GET / (list all roadmaps)
 roadmapsRouter.get("/", async (req, res) => {

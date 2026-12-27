@@ -1,3 +1,15 @@
+/**
+ * Application root: global providers, React Query cache defaults, and route table.
+ *
+ * Route groups:
+ * - Public routes: `/login` (signup & OAuth callback redirect back to `/login`)
+ * - Admin portals: `/admin/*` (main admin) and `/library-admin` (librarian only)
+ * - Student routes: wrapped in `<RequireAuth />` (redirects to `/login` when signed out)
+ *
+ * Note: When adding a new student page, also add its path to `KNOWN_ROUTES`
+ * in `src/routes/routeMeta.js` so `AppShell` renders the navbar and sidebar.
+ */
+
 import { lazy } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
@@ -9,9 +21,14 @@ import AppShell from "@/components/AppShell";
 import RequireAuth from "@/components/RequireAuth";
 import { Toaster } from "sonner";
 import { SpeedInsights } from "@vercel/speed-insights/react";
+
+// Eagerly loaded entry pages (keeps first paint fast)
 import HomePage from "@/pages/HomePage";
 import LoginPage from "@/pages/LoginPage";
 
+// Lazy-loaded Pages (code-split per route)
+
+// Notes, Papers & Uploads
 const BrowsePage = lazy(() => import("@/pages/BrowsePage"));
 const BrowseExamPapersPage = lazy(() => import("@/pages/BrowseExamPapersPage"));
 const UploadPage = lazy(() => import("@/pages/UploadPage"));
@@ -21,6 +38,8 @@ const ExamPaperDetailPage = lazy(() => import("@/pages/ExamPaperDetailPage"));
 const DocumentViewerPage = lazy(() => import("@/pages/DocumentViewerPage"));
 const MyUploadsPage = lazy(() => import("@/pages/MyUploadsPage"));
 const ProfilePage = lazy(() => import("@/pages/ProfilePage"));
+
+// Career, AI Tools & Preparation
 const CareerGuidancePage = lazy(() => import("@/pages/CareerGuidancePage"));
 const InterviewPrepPage = lazy(() => import("@/pages/InterviewPrepPage"));
 const MockInterviewPage = lazy(() => import("@/pages/MockInterviewPage"));
@@ -32,6 +51,10 @@ const ResumeBuilderPage = lazy(() => import("@/pages/ResumeBuilderPage"));
 const ResumeAnalyzerPage = lazy(() => import("@/pages/ResumeAnalyzerPage"));
 const RoadmapDetailPage = lazy(() => import("@/pages/RoadmapDetailPage"));
 const TechNewsPage = lazy(() => import("@/pages/TechNewsPage"));
+const StudentPerksPage = lazy(() => import("@/pages/StudentPerksPage"));
+const TechJobsPage = lazy(() => import("@/pages/TechJobsPage"));
+
+// Admin & Library Admin Panels
 const AdminPanelPage = lazy(() => import("@/pages/AdminPanelPage"));
 const AdminNotesPage = lazy(() => import("@/pages/admin/AdminNotesPage"));
 const AdminExamPapersPage = lazy(
@@ -61,6 +84,9 @@ const AdminStudentSearchPage = lazy(
 const AdminStudentDetailPage = lazy(
   () => import("@/pages/AdminStudentDetailPage"),
 );
+const LibraryAdminPage = lazy(() => import("@/pages/LibraryAdminPage"));
+
+// Academics, Labs, Courses & Library
 const CoursesPage = lazy(() => import("@/pages/CoursesPage"));
 const CourseViewerPage = lazy(() => import("@/pages/CourseViewerPage"));
 const GuidedLabsPage = lazy(() => import("@/pages/GuidedLabsPage"));
@@ -74,13 +100,11 @@ const LibraryPage = lazy(() => import("@/pages/LibraryPage"));
 const AmritaSaiLibraryPage = lazy(
   () => import("@/pages/AmritaSaiLibraryPage"),
 );
-const LibraryAdminPage = lazy(() => import("@/pages/LibraryAdminPage"));
 const SwayamPortalPage = lazy(() => import("@/pages/SwayamPortalPage"));
-const StudentPerksPage = lazy(() => import("@/pages/StudentPerksPage"));
-const TechJobsPage = lazy(() => import("@/pages/TechJobsPage"));
 const AnalysisPage = lazy(() => import("@/pages/AnalysisPage"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
+// React Query Global Cache Settings
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -94,14 +118,19 @@ const queryClient = new QueryClient({
 
 const AppRoutes = () => (
   <Routes>
+    {/* Public & legacy auth redirects */}
     <Route path="/login" element={<LoginPage />} />
     <Route path="/signup" element={<Navigate to="/login" replace />} />
     <Route path="/auth/callback" element={<Navigate to="/login" replace />} />
+
+    {/* Dedicated Library Admin portal (separate login & permissions) */}
     <Route
       path="/library-admin"
       caseSensitive
       element={<LibraryAdminPage />}
     />
+
+    {/* Main Admin portal */}
     <Route path="/admin" caseSensitive element={<AdminPanelPage />}>
       <Route index element={<AdminNotesPage />} />
       <Route path="notes" element={<AdminNotesPage />} />
@@ -117,6 +146,7 @@ const AppRoutes = () => (
       <Route path="student-search" element={<AdminStudentSearchPage />} />
     </Route>
 
+    {/* Authenticated student routes */}
     <Route element={<RequireAuth />}>
       <Route path="/" element={<HomePage />} />
       <Route path="/academics" element={<AcademicsPage />} />

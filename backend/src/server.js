@@ -1,3 +1,15 @@
+/**
+ * CampusOrbit (Amrita Sai Study Hub) — Express API Server
+ *
+ * Request pipeline order matters here:
+ * 1. Security headers & CORS
+ * 2. Compression & body parsing (must run before auth rate limiters read req.body.email)
+ * 3. Rate limiters (global /api limit + stricter /api/auth limits)
+ * 4. Optional HTTP caching headers for public read-only endpoints
+ * 5. Feature routers mounted under /api/*
+ * 6. 404 fallback & centralized safe error handler
+ */
+
 import express from "express";
 import cors from "cors";
 import compression from "compression";
@@ -28,6 +40,7 @@ import campusUpdatesRouter from "./routes/campusUpdates.js";
 
 dotenv.config();
 
+// App Configuration & CORS
 const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
@@ -57,11 +70,12 @@ app.use(
   }),
 );
 
-// Parse body before auth rate limiters read req.body.email
+// Parse request bodies before auth rate limiters inspect req.body.email
 app.use(compression());
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
+// Rate Limiting (15-minute sliding windows)
 const getClientIp = (req) => req.ip || req.socket?.remoteAddress || "unknown";
 const getAuthEmailOrIpKey = (prefix) => (req) => {
   const ip = getClientIp(req);
@@ -72,6 +86,7 @@ const getAuthEmailOrIpKey = (prefix) => (req) => {
   return email ? `${prefix}:${ip}:${email}` : `${prefix}:ip:${ip}`;
 };
 
+// Authenticated users get a higher quota (600) than anonymous IPs (300)
 const apiLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   keyGenerator: getTokenOrIpKey,
@@ -98,6 +113,7 @@ app.use("/api/auth/signup", signupLimiter);
 app.use("/api/auth/login", loginLimiter);
 app.use("/api/auth", authLimiter);
 
+// Public Cache Headers & Development Logging
 const PUBLIC_CACHE_PREFIXES = ["/api/career/categories", "/api/news"];
 app.use((req, res, next) => {
   if (
@@ -116,6 +132,7 @@ if (!isProduction) {
   });
 }
 
+// API Route Registration
 app.use("/api/health", healthRouter);
 app.use("/api/stats", statsRouter);
 app.use("/api/auth", authRouter);
@@ -125,6 +142,7 @@ app.use("/api/exam-papers", examPapersRouter);
 app.use("/api/question-banks", questionBanksRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/career", careerRouter);
+// Legacy alias: /api/roadmaps is kept for older clients and points to careerRouter
 app.use("/api/roadmaps", careerRouter);
 app.use("/api/courses", coursesRouter);
 app.use("/api/library", libraryRouter);
@@ -135,6 +153,7 @@ app.use("/api/campus-updates", campusUpdatesRouter);
 app.use("/api/profiles", profilesRouter);
 app.use("/api/news", newsRouter);
 
+// API root directory (quick overview when visiting http://localhost:5000/)
 app.get("/", (_req, res) => {
   res.json({
     message: "Amrita Sai Study Hub API",
@@ -162,6 +181,7 @@ app.get("/", (_req, res) => {
   });
 });
 
+// 404 Handler & Centralized Error Handler
 app.use((req, res) => {
   logPrivateError("RouteNotFound", { method: req.method, path: req.originalUrl }, req);
   res.status(404).json({
@@ -203,6 +223,7 @@ app.use((err, req, res, _next) => {
   });
 });
 
+// Server Startup & Graceful Shutdown
 const server = app.listen(PORT, () => {
   console.log(`Server listening on http://localhost:${PORT}`);
   if (isProduction && !process.env.ALLOWED_ADMIN_EMAILS?.trim()) {

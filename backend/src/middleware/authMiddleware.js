@@ -1,3 +1,13 @@
+/**
+ * Authentication & role-based authorization middleware.
+ *
+ * This app supports three separate roles:
+ * 1. `student`       — Signed in via Supabase Auth (JWT verified with Supabase).
+ * 2. `admin`         — Signed in via /api/auth/admin-login (custom HMAC JWT).
+ * 3. `library_admin` — Signed in via /api/auth/library-admin-login (custom HMAC JWT).
+ *                      Can manage library books/requests ONLY, not main /admin routes.
+ */
+
 import crypto from 'node:crypto';
 import { supabase } from '../services/supabase.js';
 import { TTLCache } from '../utils/cache.js';
@@ -16,12 +26,24 @@ import {
     logPrivateError,
 } from '../utils/errorHandler.js';
 
+// Cache verified Supabase user lookups briefly (max 60s) to avoid hitting Supabase
+// on every parallel API request from the dashboard.
 const AUTH_CACHE_MAX_TTL_MS = 60 * 1000;
 const authCache = new TTLCache({
     maxEntries: 6000,
     defaultTtlMs: AUTH_CACHE_MAX_TTL_MS,
 });
 
+function extractBearerToken(authHeader) {
+    return authHeader && authHeader.startsWith('Bearer ')
+        ? authHeader.split(' ')[1]
+        : null;
+}
+
+/**
+ * Returns how many milliseconds a JWT can be safely cached (capped at 60s,
+ * or 0 if the token is already expired).
+ */
 function getTokenCacheTtlMs(token) {
     try {
         const parts = token.split('.');
@@ -38,22 +60,20 @@ function getTokenCacheTtlMs(token) {
     return AUTH_CACHE_MAX_TTL_MS;
 }
 
+// Middleware: requireAuth (any authenticated user: student, admin, or library_admin)
 /**
- * Middleware that requires a valid Supabase JWT.
- * Returns 401 if token is missing or invalid.
+ * Middleware that requires a valid Supabase JWT or scoped admin token.
+ * Attaches `req.user` on success, or returns 401/403 on failure.
  */
 export const requireAuth = async (req, res, next) => {
-    const authHeader = req.headers.authorization;
-    const bearerToken = authHeader && authHeader.startsWith('Bearer ')
-        ? authHeader.split(' ')[1]
-        : null;
-    const token = bearerToken || null;
+    const token = extractBearerToken(req.headers.authorization);
     if (!token) {
         req.resume();
         logPrivateError('AuthMissingToken', { reason: 'No bearer token' }, req);
         return res.status(401).json({ success: false, error: 'Please sign in to continue.' });
     }
     try {
+        // Check custom admin tokens first (verified locally via HMAC, no DB call)
         const adminPayload = verifyAdminToken(token);
         if (adminPayload) {
             req.user = buildAdminUserObject(adminPayload);
@@ -73,6 +93,7 @@ export const requireAuth = async (req, res, next) => {
             return res.status(401).json({ success: false, error: 'Your session has expired. Please sign in again.' });
         }
 
+        // Hash the token before using it as a cache key so raw JWTs aren't stored in memory keys
         const tokenHash = crypto.createHash('sha256').update(token).digest('hex').slice(0, 24);
         const verifiedUser = await authCache.getOrSet(
             `auth:${tokenHash}`,
@@ -123,6 +144,8 @@ export const requireAuth = async (req, res, next) => {
         return res.status(401).json({ success: false, error: 'Authentication failed. Please sign in again.' });
     }
 };
+
+// Middleware: requireAdmin (main admins only; library_admin is denied)
 /**
  * Middleware that checks if the authenticated user has an admin role.
  * Must be used after requireAuth.
@@ -155,6 +178,7 @@ export const requireAdmin = async (req, res, next) => {
     }
 };
 
+// Middleware: requireLibraryAdmin (library_admin OR main admin)
 /**
  * Middleware that allows dedicated Library Admins (library_admin)
  * and main Admins (admin) to manage library catalog & book requests.

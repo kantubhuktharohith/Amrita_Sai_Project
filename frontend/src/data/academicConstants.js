@@ -9,6 +9,7 @@ export const DEPARTMENTS = [
     "Electrical & Electronics",
     "Mechanical Engineering",
     "Civil Engineering",
+    "S&H",
 ];
 export const SEMESTERS = [1, 2, 3, 4, 5, 6, 7, 8];
 export const YEARS = [1, 2, 3, 4];
@@ -33,4 +34,5 @@ export const BRANCH_PILLS = [
     { label: "EEE", value: "Electrical & Electronics" },
     { label: "Mechanical", value: "Mechanical Engineering" },
     { label: "Civil", value: "Civil Engineering" },
+    { label: "S&H", value: "S&H" },
 ];

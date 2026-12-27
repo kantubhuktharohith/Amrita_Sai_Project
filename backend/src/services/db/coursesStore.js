@@ -1,4 +1,4 @@
-import { supabase } from "../supabase.js";
+import { getSupabaseAdminClient, supabase } from "../supabase.js";
 import {
   memoryStore,
   saveLocalStore,
@@ -70,29 +70,29 @@ export async function addCourseToDB(courseData) {
     updated_at: new Date().toISOString(),
   };
 
-  // Write to Supabase if available
-  try {
-    const basePayload = {
-      id: newCourse.id,
-      title: newCourse.title,
-      dept: newCourse.dept,
-      level: newCourse.level,
-      topics: newCourse.topics,
-      description: newCourse.description,
-    };
-    const { error } = await supabase.from("free_courses").insert([
-      {
-        ...basePayload,
-        ...(newCourse.youtube_url
-          ? { youtube_url: newCourse.youtube_url }
-          : {}),
-      },
-    ]);
-    if (error && newCourse.youtube_url) {
-      await supabase.from("free_courses").insert([basePayload]);
-    }
-  } catch (err) {
-    console.warn("[dbStore] Supabase courses insert skipped:", err.message);
+  const writeClient = getSupabaseAdminClient() || supabase;
+  // Write to Supabase and surface real DB errors instead of swallowing them
+  const basePayload = {
+    id: newCourse.id,
+    title: newCourse.title,
+    dept: newCourse.dept,
+    level: newCourse.level,
+    topics: newCourse.topics,
+    description: newCourse.description,
+  };
+  let { error } = await writeClient.from("free_courses").insert([
+    {
+      ...basePayload,
+      ...(newCourse.youtube_url
+        ? { youtube_url: newCourse.youtube_url }
+        : {}),
+    },
+  ]);
+  if (error && newCourse.youtube_url) {
+    ({ error } = await writeClient.from("free_courses").insert([basePayload]));
+  }
+  if (error) {
+    throw new Error(error.message || "Failed to create course in database");
   }
 
   // Write to local store (deduplicate by id or title+dept)
@@ -109,7 +109,8 @@ export async function addCourseToDB(courseData) {
 }
 
 export async function deleteCourseFromDB(id) {
-  const { error } = await supabase.from("free_courses").delete().eq("id", id);
+  const writeClient = getSupabaseAdminClient() || supabase;
+  const { error } = await writeClient.from("free_courses").delete().eq("id", id);
   if (error) {
     throw new Error(error.message || "Failed to delete course from database");
   }

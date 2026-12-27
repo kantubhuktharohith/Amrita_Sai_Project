@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import {
   Lightbulb,
   Mic,
@@ -9,6 +9,9 @@ import {
   CheckCircle2,
   Loader2,
   Shuffle,
+  Volume2,
+  VolumeX,
+  Square,
 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
@@ -20,11 +23,7 @@ function flattenStaticVivaBank() {
   Object.entries(VIVA_SUBJECTS_BY_BRANCH).forEach(([branch, subjects]) => {
     (subjects || []).forEach((group) => {
       (group.questions || []).forEach((q) => {
-        flat.push({
-          ...q,
-          branch,
-          subject: group.subject,
-        });
+        flat.push({ ...q, branch, subject: group.subject });
       });
     });
   });
@@ -40,25 +39,130 @@ function pickRandomLocal(items, count) {
   return pool.slice(0, Math.min(count, pool.length));
 }
 
+function pickPreferredVoice() {
+  const voices = window.speechSynthesis.getVoices?.() || [];
+  return (
+    voices.find(
+      (v) =>
+        /en/i.test(v.lang) &&
+        /(natural|google|samantha|daniel|aria|jenny|ravi|heera|neerja)/i.test(v.name),
+    ) ||
+    voices.find((v) => /en-IN/i.test(v.lang)) ||
+    voices.find((v) => /^en/i.test(v.lang)) ||
+    null
+  );
+}
+
 const STATIC_FALLBACK_QUESTIONS = flattenStaticVivaBank();
+
+const SpeakButton = ({ active, onClick, label = "Speak", size = "md" }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={`shrink-0 inline-flex items-center rounded-md border font-medium transition-colors ${
+      size === "sm" ? "gap-1 text-[11px] h-7 px-2.5" : "gap-1.5 text-xs h-8 px-3"
+    } ${
+      active
+        ? "border-primary bg-primary text-primary-foreground"
+        : "border-input bg-background hover:bg-accent text-foreground"
+    }`}
+    title={active ? "Stop reading" : "Read aloud"}
+  >
+    {active ? (
+      <>
+        <Square className="h-3 w-3 fill-current" /> Stop
+      </>
+    ) : (
+      <>
+        <Volume2 className="h-3.5 w-3.5" /> {label}
+      </>
+    )}
+  </button>
+);
 
 const MockVivaPage = () => {
   const [bankQuestions, setBankQuestions] = useState([]);
   const [isAdminBank, setIsAdminBank] = useState(false);
   const [loadingBank, setLoadingBank] = useState(true);
 
-  // Setup selectors
   const [selectedBranch, setSelectedBranch] = useState("All");
   const [selectedSubject, setSelectedSubject] = useState("All");
   const [questionsPerStudent, setQuestionsPerStudent] = useState(5);
 
-  // Session state
   const [sessionActive, setSessionActive] = useState(false);
   const [sessionLoading, setSessionLoading] = useState(false);
   const [sessionQuestions, setSessionQuestions] = useState([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [sessionAnswers, setSessionAnswers] = useState({});
   const [sessionFinished, setSessionFinished] = useState(false);
+
+  const ttsSupported =
+    typeof window !== "undefined" && "speechSynthesis" in window;
+  const [autoSpeak, setAutoSpeak] = useState(true);
+  const [speakingKey, setSpeakingKey] = useState(null);
+  const utteranceRef = useRef(null);
+  const speakTimerRef = useRef(null);
+
+  const stopSpeaking = useCallback(() => {
+    if (speakTimerRef.current) {
+      clearTimeout(speakTimerRef.current);
+      speakTimerRef.current = null;
+    }
+    if (ttsSupported) window.speechSynthesis.cancel();
+    utteranceRef.current = null;
+    setSpeakingKey(null);
+  }, [ttsSupported]);
+
+  const speakText = useCallback(
+    (text, key) => {
+      if (!ttsSupported) {
+        toast.error("Text-to-speech is not supported in this browser.");
+        return;
+      }
+      const clean = String(text || "").trim();
+      if (!clean) return;
+
+      stopSpeaking();
+      window.speechSynthesis.resume();
+
+      // Short delay after cancel() prevents Chrome/Edge from dropping speak()
+      speakTimerRef.current = setTimeout(() => {
+        const utterance = new SpeechSynthesisUtterance(clean);
+        const voice = pickPreferredVoice();
+        if (voice) {
+          utterance.voice = voice;
+          utterance.lang = voice.lang;
+        } else {
+          utterance.lang = "en-US";
+        }
+        utterance.rate = 0.98;
+        utterance.onstart = () => setSpeakingKey(key);
+        utterance.onend = () => {
+          utteranceRef.current = null;
+          setSpeakingKey(null);
+        };
+        utterance.onerror = () => {
+          utteranceRef.current = null;
+          setSpeakingKey(null);
+        };
+        utteranceRef.current = utterance;
+        window.speechSynthesis.speak(utterance);
+      }, 80);
+    },
+    [ttsSupported, stopSpeaking],
+  );
+
+  // Auto-read active question when advancing
+  const currentQuestion =
+    sessionActive && !sessionFinished ? sessionQuestions[currentIdx] : null;
+
+  useEffect(() => {
+    if (!ttsSupported || !autoSpeak || !currentQuestion?.question) return;
+    speakText(currentQuestion.question, `q-${currentQuestion.id}`);
+  }, [ttsSupported, autoSpeak, currentQuestion?.id, currentQuestion?.question, speakText]);
+
+  // Stop speech when leaving the page
+  useEffect(() => stopSpeaking, [stopSpeaking]);
 
   const loadBank = useCallback(async () => {
     setLoadingBank(true);
@@ -68,13 +172,8 @@ const MockVivaPage = () => {
       if (Number(res?.sessionSize) > 0) {
         setQuestionsPerStudent(Number(res.sessionSize));
       }
-      if (items.length > 0) {
-        setBankQuestions(items);
-        setIsAdminBank(true);
-      } else {
-        setBankQuestions(STATIC_FALLBACK_QUESTIONS);
-        setIsAdminBank(false);
-      }
+      setBankQuestions(items.length > 0 ? items : STATIC_FALLBACK_QUESTIONS);
+      setIsAdminBank(items.length > 0);
     } catch {
       setBankQuestions(STATIC_FALLBACK_QUESTIONS);
       setIsAdminBank(false);
@@ -97,38 +196,44 @@ const MockVivaPage = () => {
     );
     return [
       { label: "All Departments", value: "All" },
-      ...(pills.length > 0 ? pills : []),
+      ...pills,
       ...extra.map((b) => ({ label: b, value: b })),
     ];
   }, [bankQuestions]);
 
-  const branchFiltered = useMemo(() => {
-    if (selectedBranch === "All") return bankQuestions;
-    return bankQuestions.filter(
-      (q) =>
-        q.branch === selectedBranch || q.branch === "General / All Branches",
-    );
-  }, [bankQuestions, selectedBranch]);
+  const branchFiltered = useMemo(
+    () =>
+      selectedBranch === "All"
+        ? bankQuestions
+        : bankQuestions.filter(
+            (q) =>
+              q.branch === selectedBranch || q.branch === "General / All Branches",
+          ),
+    [bankQuestions, selectedBranch],
+  );
 
-  const subjectNames = useMemo(() => {
-    const unique = [
+  const subjectNames = useMemo(
+    () => [
+      "All",
       ...new Set(branchFiltered.map((q) => q.subject).filter(Boolean)),
-    ];
-    return ["All", ...unique];
-  }, [branchFiltered]);
+    ],
+    [branchFiltered],
+  );
 
-  const matchingQuestions = useMemo(() => {
-    return branchFiltered.filter((item) => {
-      if (selectedSubject !== "All" && item.subject !== selectedSubject) {
-        return false;
-      }
-      return true;
-    });
-  }, [branchFiltered, selectedSubject]);
+  const matchingQuestions = useMemo(
+    () =>
+      selectedSubject === "All"
+        ? branchFiltered
+        : branchFiltered.filter((item) => item.subject === selectedSubject),
+    [branchFiltered, selectedSubject],
+  );
 
-  const handleBranchChange = (branchValue) => {
-    setSelectedBranch(branchValue);
-    setSelectedSubject("All");
+  const beginSession = (picked) => {
+    setSessionQuestions(picked);
+    setCurrentIdx(0);
+    setSessionAnswers({});
+    setSessionFinished(false);
+    setSessionActive(true);
   };
 
   const startSession = async () => {
@@ -152,27 +257,16 @@ const MockVivaPage = () => {
         });
         picked = Array.isArray(res?.data) ? res.data : [];
       }
-      if (picked.length === 0) {
-        picked = pickRandomLocal(matchingQuestions, desiredCount);
-      }
-      setSessionQuestions(picked);
-      setCurrentIdx(0);
-      setSessionAnswers({});
-      setSessionFinished(false);
-      setSessionActive(true);
+      beginSession(picked.length > 0 ? picked : pickRandomLocal(matchingQuestions, desiredCount));
     } catch {
-      const picked = pickRandomLocal(matchingQuestions, desiredCount);
-      setSessionQuestions(picked);
-      setCurrentIdx(0);
-      setSessionAnswers({});
-      setSessionFinished(false);
-      setSessionActive(true);
+      beginSession(pickRandomLocal(matchingQuestions, desiredCount));
     } finally {
       setSessionLoading(false);
     }
   };
 
   const exitSession = () => {
+    stopSpeaking();
     setSessionActive(false);
     setSessionFinished(false);
   };
@@ -219,7 +313,6 @@ const MockVivaPage = () => {
           </div>
         </div>
 
-        {/* All Questions & Answers Revealed After Viva */}
         <div className="space-y-3">
           <h2 className="font-display text-lg font-semibold">
             Questions &amp; Answers
@@ -252,9 +345,23 @@ const MockVivaPage = () => {
               )}
 
               <div className="pt-2 border-t border-border/60 space-y-2">
-                <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
-                  <strong>Answer:</strong> {item.answer}
-                </p>
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                    <strong>Answer:</strong> {item.answer}
+                  </p>
+                  {ttsSupported && item.answer && (
+                    <SpeakButton
+                      size="sm"
+                      label="Read"
+                      active={speakingKey === `a-${item.id}`}
+                      onClick={() =>
+                        speakingKey === `a-${item.id}`
+                          ? stopSpeaking()
+                          : speakText(item.answer, `a-${item.id}`)
+                      }
+                    />
+                  )}
+                </div>
                 {item.tip && (
                   <div className="flex items-start gap-2 rounded-lg bg-amber-500/10 border border-amber-500/20 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
                     <Lightbulb className="h-4 w-4 shrink-0 mt-0.5" />
@@ -271,14 +378,12 @@ const MockVivaPage = () => {
     );
   }
 
-  // Active viva: one question at a time (no answers)
-  if (sessionActive && sessionQuestions.length > 0) {
-    const currentQuestion = sessionQuestions[currentIdx];
+  // Active viva: one question at a time
+  if (sessionActive && currentQuestion) {
     const progressPct = ((currentIdx + 1) / sessionQuestions.length) * 100;
 
     return (
       <div className="min-h-full py-8 px-4 md:px-8 max-w-3xl mx-auto space-y-6">
-        {/* Session Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
             <Mic className="h-4 w-4" />
@@ -287,6 +392,31 @@ const MockVivaPage = () => {
             </span>
           </div>
           <div className="flex items-center gap-2">
+            {ttsSupported && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (autoSpeak) stopSpeaking();
+                  setAutoSpeak((prev) => !prev);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-md border text-xs font-medium h-8 px-3 transition-colors ${
+                  autoSpeak
+                    ? "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15"
+                    : "border-input bg-background text-muted-foreground hover:bg-accent"
+                }`}
+                title="Toggle auto-read questions aloud"
+              >
+                {autoSpeak ? (
+                  <>
+                    <Volume2 className="h-3.5 w-3.5" /> Auto-read On
+                  </>
+                ) : (
+                  <>
+                    <VolumeX className="h-3.5 w-3.5" /> Auto-read Off
+                  </>
+                )}
+              </button>
+            )}
             <button
               type="button"
               onClick={startSession}
@@ -304,7 +434,6 @@ const MockVivaPage = () => {
           </div>
         </div>
 
-        {/* Progress Bar */}
         <div className="space-y-2.5">
           <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
             <div
@@ -315,14 +444,13 @@ const MockVivaPage = () => {
           <div className="flex flex-wrap items-center gap-1.5">
             {sessionQuestions.map((q, idx) => {
               const hasAnswer = (sessionAnswers[q.id] || "").trim().length > 0;
-              const isCurrent = idx === currentIdx;
               return (
                 <button
                   key={q.id}
                   type="button"
                   onClick={() => setCurrentIdx(idx)}
                   className={`h-8 w-8 rounded-lg text-xs font-bold border transition-all ${
-                    isCurrent
+                    idx === currentIdx
                       ? "bg-primary text-primary-foreground border-primary shadow-sm"
                       : hasAnswer
                         ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
@@ -336,19 +464,28 @@ const MockVivaPage = () => {
           </div>
         </div>
 
-        {/* Single Question Card (Answers hidden until viva completes) */}
         <div className="rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs space-y-5">
           {currentQuestion.subject && (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-muted-foreground">
-                {currentQuestion.subject}
-              </span>
-            </div>
+            <span className="text-xs font-medium text-muted-foreground">
+              {currentQuestion.subject}
+            </span>
           )}
 
-          <h2 className="text-lg sm:text-xl font-semibold text-foreground leading-snug">
-            {currentQuestion.question}
-          </h2>
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="text-lg sm:text-xl font-semibold text-foreground leading-snug">
+              {currentQuestion.question}
+            </h2>
+            {ttsSupported && currentQuestion.question && (
+              <SpeakButton
+                active={speakingKey === `q-${currentQuestion.id}`}
+                onClick={() =>
+                  speakingKey === `q-${currentQuestion.id}`
+                    ? stopSpeaking()
+                    : speakText(currentQuestion.question, `q-${currentQuestion.id}`)
+                }
+              />
+            )}
+          </div>
 
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-muted-foreground">
@@ -369,7 +506,6 @@ const MockVivaPage = () => {
           </div>
         </div>
 
-        {/* Navigation */}
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
@@ -393,7 +529,10 @@ const MockVivaPage = () => {
           ) : (
             <button
               type="button"
-              onClick={() => setSessionFinished(true)}
+              onClick={() => {
+                stopSpeaking();
+                setSessionFinished(true);
+              }}
               className="inline-flex items-center gap-1.5 rounded-md bg-hero-gradient text-white hover:opacity-95 text-sm font-semibold h-10 px-5"
             >
               <CheckCircle2 className="h-4 w-4" /> Finish Viva &amp; View Answers
@@ -404,7 +543,9 @@ const MockVivaPage = () => {
     );
   }
 
-  // Main setup page (no question listing)
+  // Setup page
+  const displayCount = Math.min(questionsPerStudent, matchingQuestions.length);
+
   return (
     <div className="min-h-full py-10 px-4 md:px-8 max-w-2xl mx-auto">
       <div className="rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs space-y-6">
@@ -425,14 +566,16 @@ const MockVivaPage = () => {
           </div>
         ) : (
           <div className="space-y-4">
-            {/* Department */}
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-foreground">
                 Department
               </label>
               <select
                 value={selectedBranch}
-                onChange={(e) => handleBranchChange(e.target.value)}
+                onChange={(e) => {
+                  setSelectedBranch(e.target.value);
+                  setSelectedSubject("All");
+                }}
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {branchOptions.map((b) => (
@@ -443,7 +586,6 @@ const MockVivaPage = () => {
               </select>
             </div>
 
-            {/* Subject */}
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-foreground">
                 Subject
@@ -463,14 +605,8 @@ const MockVivaPage = () => {
 
             <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span className="text-xs text-muted-foreground">
-                <strong className="text-foreground">
-                  {Math.min(questionsPerStudent, matchingQuestions.length)}
-                </strong>{" "}
-                question
-                {Math.min(questionsPerStudent, matchingQuestions.length) === 1
-                  ? ""
-                  : "s"}{" "}
-                per viva
+                <strong className="text-foreground">{displayCount}</strong>{" "}
+                question{displayCount === 1 ? "" : "s"} per viva
                 {matchingQuestions.length > 0
                   ? ` (${matchingQuestions.length} in pool)`
                   : ""}

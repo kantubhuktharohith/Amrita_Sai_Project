@@ -1,4 +1,4 @@
-import { supabase } from "../supabase.js";
+import { getSupabaseAdminClient, supabase } from "../supabase.js";
 import {
   memoryStore,
   saveLocalStore,
@@ -112,23 +112,23 @@ export async function addLibraryItemToDB(itemData) {
     updated_at: new Date().toISOString(),
   };
 
-  try {
-    await supabase.from("technical_bodies").insert([
-      {
-        id: newItem.id,
-        title: newItem.title,
-        author: newItem.author,
-        category: newItem.category,
-        department: newItem.department,
-        resource_type: newItem.resource_type,
-        url: newItem.url,
-        cover_url: newItem.cover_url,
-        badge: newItem.badge,
-        description: newItem.description,
-      },
-    ]);
-  } catch (err) {
-    console.warn("[dbStore] Supabase library insert skipped:", err.message);
+  const writeClient = getSupabaseAdminClient() || supabase;
+  const { error } = await writeClient.from("technical_bodies").insert([
+    {
+      id: newItem.id,
+      title: newItem.title,
+      author: newItem.author,
+      category: newItem.category,
+      department: newItem.department,
+      resource_type: newItem.resource_type,
+      url: newItem.url,
+      cover_url: newItem.cover_url,
+      badge: newItem.badge,
+      description: newItem.description,
+    },
+  ]);
+  if (error) {
+    throw new Error(error.message || "Failed to add library item to database");
   }
 
   const newKey = libraryKey(newItem);
@@ -144,7 +144,8 @@ export async function addLibraryItemToDB(itemData) {
 }
 
 export async function deleteLibraryItemFromDB(id) {
-  const { error } = await supabase.from("technical_bodies").delete().eq("id", id);
+  const writeClient = getSupabaseAdminClient() || supabase;
+  const { error } = await writeClient.from("technical_bodies").delete().eq("id", id);
   if (error) {
     throw new Error(
       error.message || "Failed to delete library item from database",
@@ -220,24 +221,21 @@ export async function addStudentPerkToDB(perkData) {
     updated_at: new Date().toISOString(),
   };
 
-  try {
-    await supabase.from("student_perks").insert([
-      {
-        id: newPerk.id,
-        name: newPerk.name,
-        provider: newPerk.provider,
-        category: newPerk.category,
-        badge: newPerk.badge,
-        benefit: newPerk.benefit,
-        how_to_claim: newPerk.how_to_claim,
-        url: newPerk.url,
-      },
-    ]);
-  } catch (err) {
-    console.warn(
-      "[dbStore] Supabase student_perks insert skipped:",
-      err.message,
-    );
+  const writeClient = getSupabaseAdminClient() || supabase;
+  const { error } = await writeClient.from("student_perks").insert([
+    {
+      id: newPerk.id,
+      name: newPerk.name,
+      provider: newPerk.provider,
+      category: newPerk.category,
+      badge: newPerk.badge,
+      benefit: newPerk.benefit,
+      how_to_claim: newPerk.how_to_claim,
+      url: newPerk.url,
+    },
+  ]);
+  if (error) {
+    throw new Error(error.message || "Failed to add student perk to database");
   }
 
   const newKey = studentPerkKey(newPerk);
@@ -253,7 +251,8 @@ export async function addStudentPerkToDB(perkData) {
 }
 
 export async function deleteStudentPerkFromDB(id) {
-  const { error } = await supabase.from("student_perks").delete().eq("id", id);
+  const writeClient = getSupabaseAdminClient() || supabase;
+  const { error } = await writeClient.from("student_perks").delete().eq("id", id);
   if (error) {
     throw new Error(
       error.message || "Failed to delete student perk from database",

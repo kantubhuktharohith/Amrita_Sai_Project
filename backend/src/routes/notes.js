@@ -89,6 +89,9 @@ router.get("/", async (req, res) => {
       }
     }
 
+    const safeLimit = Math.max(1, Math.min(Number(limit) || 50, 100));
+    const safeOffset = Math.max(0, Number(offset) || 0);
+
     const fetchNotes = async () => {
       let query = supabase.from("academics_notes").select("*", { count: "exact" });
 
@@ -105,7 +108,14 @@ router.get("/", async (req, res) => {
         query = query.eq("semester", Number(semester));
       }
       if (subject && typeof subject === "string") {
-        query = query.ilike("subject", `%${subject}%`);
+        const sanitizedSubject = subject
+          .replace(/[,()"'\\*%_]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 100);
+        if (sanitizedSubject) {
+          query = query.ilike("subject", `%${sanitizedSubject}%`);
+        }
       }
       if (userId && typeof userId === "string") {
         query = query.eq("user_id", userId);
@@ -127,8 +137,8 @@ router.get("/", async (req, res) => {
       }
 
       const { data, error, count } = await query.range(
-        Number(offset),
-        Number(offset) + Number(limit) - 1,
+        safeOffset,
+        safeOffset + safeLimit - 1,
       );
 
       if (error) throw error;
@@ -146,8 +156,8 @@ router.get("/", async (req, res) => {
       search: search || "",
       userId: userId || "",
       status: effectiveStatus || "all",
-      limit: Number(limit),
-      offset: Number(offset),
+      limit: safeLimit,
+      offset: safeOffset,
       orderBy: orderBy || "",
     })}`;
 
@@ -407,30 +417,49 @@ router.delete("/:id", requireAuth, async (req, res) => {
   }
 });
 
-// POST /api/notes/:id/download - Increment download count
+// POST /api/notes/:id/download - Atomically increment download count
 router.post("/:id/download", async (req, res) => {
   try {
     const { id } = req.params;
-    const { data: note, error: fetchErr } = await supabase
-      .from("academics_notes")
-      .select("downloads, status")
-      .eq("id", id)
-      .single();
+    const client = getSupabaseAdminClient() || supabase;
 
-    if (fetchErr || !note || note.status !== "approved") {
-      logPrivateError("NotesDownloadNotFound", { id, fetchErr }, req);
+    // Prefer atomic SQL RPC (no lost updates or RLS failures)
+    const { data: rpcCount, error: rpcErr } = await client.rpc(
+      "increment_resource_downloads",
+      { p_table: "academics_notes", p_id: id },
+    );
+
+    let newCount = null;
+    if (!rpcErr && typeof rpcCount === "number") {
+      newCount = rpcCount;
+    } else if (!rpcErr && rpcCount === null) {
+      logPrivateError("NotesDownloadNotFound", { id }, req);
       return res.status(404).json({ success: false, error: "Note not found." });
+    } else {
+      // Fallback if RPC migration hasn't been applied yet
+      const { data: note, error: fetchErr } = await client
+        .from("academics_notes")
+        .select("downloads, status")
+        .eq("id", id)
+        .single();
+
+      if (fetchErr || !note || note.status !== "approved") {
+        logPrivateError("NotesDownloadNotFound", { id, fetchErr }, req);
+        return res.status(404).json({ success: false, error: "Note not found." });
+      }
+
+      newCount = (note.downloads || 0) + 1;
+      const { error: updateErr } = await client
+        .from("academics_notes")
+        .update({ downloads: newCount })
+        .eq("id", id);
+
+      if (updateErr) throw updateErr;
     }
 
-    const newCount = (note.downloads || 0) + 1;
-    const { error: updateErr } = await supabase
-      .from("academics_notes")
-      .update({ downloads: newCount })
-      .eq("id", id);
-
-    if (updateErr) throw updateErr;
-
-    await invalidateNotesCaches();
+    // Update only this note's cached entry instead of invalidating all list caches
+    appCache.delete(`notes:id:${id}`);
+    appCache.invalidatePrefix("stats:");
     res.json({ success: true, downloads: newCount });
   } catch (error) {
     return sendGenericError(res, error, {

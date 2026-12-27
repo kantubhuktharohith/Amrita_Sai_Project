@@ -1,8 +1,8 @@
-import { supabase, getSupabaseClient } from './supabase.js';
+import { supabase, getSupabaseClient, getSupabaseAdminClient } from './supabase.js';
 import { TTLCache } from '../utils/cache.js';
 
 const activityCache = new TTLCache({
-  maxEntries: 500,
+  maxEntries: 6000,
   defaultTtlMs: 2 * 60 * 1000,
 });
 
@@ -168,19 +168,54 @@ export async function saveUserActivity(userId, updates = {}, authHeader) {
   return next;
 }
 
-export async function getAllStudentActivities({ limit = 1000, offset = 0 } = {}) {
+export async function getAllStudentActivities({ limit = 1000, offset = 0, userIds = null } = {}) {
   const merged = {};
-  for (const [key, entry] of activityCache.store.entries()) {
-    if (Date.now() < entry.expiresAt) {
-      merged[key] = entry.value;
+  const client = getSupabaseAdminClient() || supabase;
+
+  if (Array.isArray(userIds)) {
+    const cleanIds = userIds.filter(Boolean);
+    if (cleanIds.length === 0) return merged;
+    const missingIds = [];
+    for (const uid of cleanIds) {
+      const cached = activityCache.get(uid);
+      if (cached) {
+        merged[uid] = cached;
+      } else {
+        missingIds.push(uid);
+      }
     }
+    if (missingIds.length === 0) return merged;
+
+    try {
+      const CHUNK = 200;
+      for (let i = 0; i < missingIds.length; i += CHUNK) {
+        const batch = missingIds.slice(i, i + CHUNK);
+        const { data, error } = await client
+          .from('student_activity')
+          .select('*')
+          .in('user_id', batch);
+        if (error) {
+          console.warn('[activityStore] Supabase getAllStudentActivities (by userIds) warning:', error.message);
+        } else if (Array.isArray(data)) {
+          for (const row of data) {
+            if (!row.user_id) continue;
+            const normalized = normalizeActivityRow(row.user_id, row);
+            activityCache.set(row.user_id, normalized);
+            merged[row.user_id] = normalized;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('[activityStore] Supabase getAllStudentActivities (by userIds) error:', err.message);
+    }
+    return merged;
   }
 
-  const safeLimit = Math.max(1, Math.min(Number(limit) || 1000, 2000));
+  const safeLimit = Math.max(1, Math.min(Number(limit) || 1000, 5000));
   const safeOffset = Math.max(0, Number(offset) || 0);
 
   try {
-    const { data, error } = await supabase
+    const { data, error } = await client
       .from('student_activity')
       .select('*')
       .order('updated_at', { ascending: false })

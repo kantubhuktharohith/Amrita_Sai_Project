@@ -3,6 +3,7 @@ import multer from "multer";
 import * as XLSX from "xlsx";
 import { requireAuth, requireLibraryAdmin } from "../../middleware/authMiddleware.js";
 import { sendGenericError } from "../../utils/errorHandler.js";
+import { appCache } from "../../utils/cache.js";
 import {
   cleanAccession,
   getBooksAdminClient,
@@ -17,6 +18,39 @@ const excelUpload = multer({
   limits: { fileSize: 20 * 1024 * 1024 },
 });
 
+const BOOKS_DEPTS_CACHE_KEY = "college_books:departments";
+const BOOKS_DEPTS_TTL_MS = 5 * 60 * 1000;
+const BOOKS_LIST_CACHE_PREFIX = "college_books:list:";
+const BOOKS_LIST_TTL_MS = 30 * 1000;
+
+function invalidateCollegeBooksCaches() {
+  appCache.invalidatePrefix("college_books:");
+}
+
+async function getCachedDepartments(client) {
+  return appCache.getOrSet(
+    BOOKS_DEPTS_CACHE_KEY,
+    async () => {
+      const { data: rpcDepts, error: rpcErr } = await client.rpc(
+        "get_distinct_college_book_departments",
+      );
+      if (!rpcErr && Array.isArray(rpcDepts)) {
+        return rpcDepts.map((r) => String(r.department || "").trim()).filter(Boolean);
+      }
+      const { data: deptRows } = await client
+        .from("college_books")
+        .select("department")
+        .not("department", "is", null)
+        .neq("department", "")
+        .limit(5000);
+      return Array.from(
+        new Set((deptRows || []).map((r) => String(r.department).trim()).filter(Boolean)),
+      ).sort((a, b) => a.localeCompare(b));
+    },
+    BOOKS_DEPTS_TTL_MS,
+  );
+}
+
 router.get("/college-books", async (req, res) => {
   try {
     const q = String(req.query.q || "").trim();
@@ -24,62 +58,74 @@ router.get("/college-books", async (req, res) => {
     const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 500);
     const offset = Math.max(Number(req.query.offset) || 0, 0);
 
-    const client = getBooksReadClient();
-    const buildQuery = (withCopies) => {
-      const cols = withCopies
-        ? "id, s_no, accession_number, title, author, department, total_copies, available_copies"
-        : "id, s_no, accession_number, title, author, department";
-      let query = client
-        .from("college_books")
-        .select(cols, { count: "exact" })
-        .order("s_no", { ascending: true, nullsFirst: false })
-        .order("accession_number", { ascending: true })
-        .range(offset, offset + limit - 1);
+    const cacheKey = `${BOOKS_LIST_CACHE_PREFIX}${JSON.stringify({
+      q: q.toLowerCase(),
+      department: department.toLowerCase(),
+      limit,
+      offset,
+    })}`;
 
-      if (department && department !== "all") {
-        query = query.ilike("department", department);
-      }
+    const result = await appCache.getOrSet(
+      cacheKey,
+      async () => {
+        const client = getBooksReadClient();
+        const buildQuery = (withCopies) => {
+          const cols = withCopies
+            ? "id, s_no, accession_number, title, author, department, total_copies, available_copies"
+            : "id, s_no, accession_number, title, author, department";
+          let query = client
+            .from("college_books")
+            .select(cols, { count: "exact" })
+            .order("s_no", { ascending: true, nullsFirst: false })
+            .order("accession_number", { ascending: true })
+            .range(offset, offset + limit - 1);
 
-      if (q) {
-        const safeQ = q.replace(/[%_,()]/g, " ").trim();
-        if (safeQ) {
-          query = query.or(
-            `title.ilike.%${safeQ}%,author.ilike.%${safeQ}%,accession_number.ilike.%${safeQ}%,department.ilike.%${safeQ}%`,
-          );
+          if (department && department !== "all") {
+            query = query.ilike("department", department);
+          }
+
+          if (q) {
+            const safeQ = q.replace(/[%_,()]/g, " ").trim();
+            if (safeQ) {
+              query = query.or(
+                `title.ilike.%${safeQ}%,author.ilike.%${safeQ}%,accession_number.ilike.%${safeQ}%,department.ilike.%${safeQ}%`,
+              );
+            }
+          }
+          return query;
+        };
+
+        let { data, error, count } = await buildQuery(true);
+        if (error && isMissingColumnError(error)) {
+          const fallback = await buildQuery(false);
+          data = (fallback.data || []).map((b) => ({
+            ...b,
+            total_copies: 1,
+            available_copies: 1,
+          }));
+          error = fallback.error;
+          count = fallback.count;
         }
-      }
-      return query;
-    };
+        if (error) throw error;
 
-    let { data, error, count } = await buildQuery(true);
-    if (error && isMissingColumnError(error)) {
-      const fallback = await buildQuery(false);
-      data = (fallback.data || []).map((b) => ({
-        ...b,
-        total_copies: 1,
-        available_copies: 1,
-      }));
-      error = fallback.error;
-      count = fallback.count;
-    }
-    if (error) throw error;
+        const departments = await getCachedDepartments(client);
+        return {
+          count: data?.length || 0,
+          total: count ?? data?.length ?? 0,
+          departments,
+          data: data || [],
+        };
+      },
+      BOOKS_LIST_TTL_MS,
+    );
 
-    const { data: deptRows } = await client
-      .from("college_books")
-      .select("department")
-      .not("department", "is", null)
-      .neq("department", "")
-      .limit(5000);
-    const departments = Array.from(
-      new Set((deptRows || []).map((r) => String(r.department).trim()).filter(Boolean)),
-    ).sort((a, b) => a.localeCompare(b));
-
+    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
     res.json({
       success: true,
-      count: data?.length || 0,
-      total: count ?? data?.length ?? 0,
-      departments,
-      data: data || [],
+      count: result.count,
+      total: result.total,
+      departments: result.departments,
+      data: result.data,
     });
   } catch (error) {
     return sendGenericError(res, error, {
@@ -134,6 +180,7 @@ router.post("/college-books", requireAuth, requireLibraryAdmin, async (req, res)
       throw error;
     }
 
+    invalidateCollegeBooksCaches();
     res.status(201).json({
       success: true,
       message: "Book added to catalog successfully.",
@@ -194,6 +241,7 @@ router.patch("/college-books/:id", requireAuth, requireLibraryAdmin, async (req,
       .single();
 
     if (error) throw error;
+    invalidateCollegeBooksCaches();
     res.json({
       success: true,
       message: "Book updated successfully.",
@@ -297,6 +345,7 @@ router.post(
         importedCount += chunk.length;
       }
 
+      invalidateCollegeBooksCaches();
       res.json({
         success: true,
         message: `Imported ${importedCount} book(s) successfully.`,
@@ -319,6 +368,7 @@ router.delete("/college-books/:id", requireAuth, requireLibraryAdmin, async (req
     const adminClient = getBooksAdminClient();
     const { error } = await adminClient.from("college_books").delete().eq("id", req.params.id);
     if (error) throw error;
+    invalidateCollegeBooksCaches();
     res.json({ success: true, message: "Book deleted successfully." });
   } catch (error) {
     return sendGenericError(res, error, {

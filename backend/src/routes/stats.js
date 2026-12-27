@@ -12,9 +12,21 @@ router.get('/', async (req, res) => {
         const data = await appCache.getOrSet(
             STATS_CACHE_KEY,
             async () => {
+                // Prefer SQL RPC to avoid PostgREST 1,000-row cap and JS summation
+                const { data: rpcStats, error: rpcErr } = await supabase.rpc('get_portal_stats');
+                if (!rpcErr && rpcStats && typeof rpcStats === 'object') {
+                    return {
+                        totalNotes: Number(rpcStats.totalNotes) || 0,
+                        totalExamPapers: Number(rpcStats.totalExamPapers) || 0,
+                        totalDownloads: Number(rpcStats.totalDownloads) || 0,
+                        serverStatus: 'online',
+                        lastUpdated: new Date().toISOString(),
+                    };
+                }
+
                 const [notesRes, papersRes] = await Promise.all([
-                    supabase.from('academics_notes').select('downloads', { count: 'exact' }),
-                    supabase.from('resources_exam_papers').select('downloads', { count: 'exact' }),
+                    supabase.from('academics_notes').select('downloads', { count: 'exact' }).eq('status', 'approved'),
+                    supabase.from('resources_exam_papers').select('downloads', { count: 'exact' }).eq('status', 'approved'),
                 ]);
                 const totalNotes = notesRes.count ?? (notesRes.data?.length || 0);
                 const totalExamPapers = papersRes.count ?? (papersRes.data?.length || 0);

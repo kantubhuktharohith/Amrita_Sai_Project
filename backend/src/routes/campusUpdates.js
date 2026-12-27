@@ -7,6 +7,8 @@ import {
   getSupabaseAdminClient,
 } from "../services/supabase.js";
 import { logPrivateError, sendGenericError } from "../utils/errorHandler.js";
+import { isUserAdmin } from "../utils/collegeEmail.js";
+import { verifyAdminToken } from "../utils/adminAuth.js";
 
 const router = Router();
 const VALID_CATEGORIES = new Set(["exam_schedule", "upcoming_event"]);
@@ -117,7 +119,30 @@ const normalizeLink = (val) => {
 router.get("/", async (req, res) => {
   try {
     const { category, all } = req.query;
-    const includeInactive = all === "true";
+    let includeInactive = false;
+    if (all === "true") {
+      const authHeader = req.headers.authorization;
+      const token =
+        authHeader && authHeader.startsWith("Bearer ")
+          ? authHeader.slice(7).trim()
+          : null;
+      if (token && verifyAdminToken(token)) {
+        includeInactive = true;
+      } else if (token) {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser(token);
+        if (user) {
+          includeInactive = await isUserAdmin(user.id, authHeader, user.email);
+        }
+      }
+      if (!includeInactive) {
+        return res.status(403).json({
+          success: false,
+          error: "Administrator access is required to view inactive updates.",
+        });
+      }
+    }
 
     const db = getDbClient(req);
     let query = db

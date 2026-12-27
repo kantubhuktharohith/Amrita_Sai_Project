@@ -8,7 +8,7 @@ import { getStudentsFromDB, addStudentToDB, deleteStudentFromDB, bulkAddStudents
 import { getAllStudentActivities } from "../services/activityStore.js";
 import { appCache } from "../utils/cache.js";
 import { logPrivateError, sendGenericError } from "../utils/errorHandler.js";
-import { computeStudentTracking, getAuthEmailsByUserId } from "../services/adminTrackingService.js";
+import { computeStudentTracking } from "../services/adminTrackingService.js";
 import { normalizeStudentRow, createOrUpdateStudentAccount } from "../services/adminStudentService.js";
 
 const ALLOWED_SPREADSHEET_EXTS = new Set(["xlsx", "xls", "csv"]);
@@ -109,7 +109,28 @@ router.put(
 // GET /api/admin/students
 router.get("/students", requireAuth, requireAdmin, async (req, res) => {
   try {
-    res.json({ success: true, data: await getStudentsFromDB() });
+    const all = await getStudentsFromDB();
+    const hasPagination = req.query.limit !== undefined || req.query.offset !== undefined;
+    if (!hasPagination) {
+      return res.json({
+        success: true,
+        data: all,
+        pagination: { total: all.length, limit: all.length, offset: 0, hasMore: false },
+      });
+    }
+    const limit = Math.max(1, Math.min(Number(req.query.limit) || 100, 500));
+    const offset = Math.max(0, Number(req.query.offset) || 0);
+    const paged = all.slice(offset, offset + limit);
+    res.json({
+      success: true,
+      data: paged,
+      pagination: {
+        total: all.length,
+        limit,
+        offset,
+        hasMore: offset + paged.length < all.length,
+      },
+    });
   } catch (error) {
     return sendGenericError(res, error, { context: "AdminStudentsListError", status: 500, req, message: "Failed to load student records. Please try again." });
   }
@@ -185,41 +206,50 @@ router.post("/students/import", requireAuth, requireAdmin, uploadSpreadsheet.sin
     if (hasAuthImportRows) {
       const imported = [];
       const skippedReasons = [];
+      const IMPORT_CONCURRENCY = 5;
+      const tasks = normalizedRows.map((row, i) => ({ row, rowNum: i + 2 }));
+      let cursor = 0;
 
-      for (let i = 0; i < normalizedRows.length; i += 1) {
-        const row = normalizedRows[i];
-        const rowNum = i + 2;
-        const cleanEmail = norm(row.email);
-        const cleanPassword = String(row.password || "");
+      const worker = async () => {
+        while (cursor < tasks.length) {
+          const { row, rowNum } = tasks[cursor];
+          cursor += 1;
+          const cleanEmail = norm(row.email);
+          const cleanPassword = String(row.password || "");
 
-        if (!cleanEmail || !cleanPassword) {
-          skippedReasons.push(`Row ${rowNum}: Missing Student Email ID or Password`);
-          continue;
-        }
-        if (!isCollegeEmail(cleanEmail)) {
-          skippedReasons.push(`Row ${rowNum}: "${cleanEmail}" is not a valid college email`);
-          continue;
-        }
-        if (cleanPassword.length < 6) {
-          skippedReasons.push(`Row ${rowNum}: Password must be at least 6 characters`);
-          continue;
-        }
+          if (!cleanEmail || !cleanPassword) {
+            skippedReasons.push(`Row ${rowNum}: Missing Student Email ID or Password`);
+            continue;
+          }
+          if (!isCollegeEmail(cleanEmail)) {
+            skippedReasons.push(`Row ${rowNum}: "${cleanEmail}" is not a valid college email`);
+            continue;
+          }
+          if (cleanPassword.length < 6) {
+            skippedReasons.push(`Row ${rowNum}: Password must be at least 6 characters`);
+            continue;
+          }
 
-        try {
-          const created = await createOrUpdateStudentAccount({
-            email: cleanEmail,
-            password: cleanPassword,
-            fullName: row.full_name,
-            department: row.department,
-            year: row.year,
-            authHeader: req.headers.authorization,
-          });
-          imported.push(created.user);
-        } catch (rowErr) {
-          logPrivateError("AdminStudentImportRowError", { rowNum, email: cleanEmail, error: rowErr?.message }, req);
-          skippedReasons.push(`Row ${rowNum} (${cleanEmail}): Could not import row`);
+          try {
+            const created = await createOrUpdateStudentAccount({
+              email: cleanEmail,
+              password: cleanPassword,
+              fullName: row.full_name,
+              department: row.department,
+              year: row.year,
+              authHeader: req.headers.authorization,
+            });
+            imported.push(created.user);
+          } catch (rowErr) {
+            logPrivateError("AdminStudentImportRowError", { rowNum, email: cleanEmail, error: rowErr?.message }, req);
+            skippedReasons.push(`Row ${rowNum} (${cleanEmail}): Could not import row`);
+          }
         }
-      }
+      };
+
+      await Promise.all(
+        Array.from({ length: Math.min(IMPORT_CONCURRENCY, tasks.length) }, () => worker()),
+      );
 
       result = { imported, importedCount: imported.length, skippedCount: skippedReasons.length, skippedReasons };
     } else {
@@ -255,101 +285,109 @@ router.delete("/students/:id", requireAuth, requireAdmin, async (req, res) => {
   }
 });
 
-// GET /api/admin/student-tracking
+// GET /api/admin/student-tracking (server-side pagination + scoped activity/upload loading)
 router.get("/student-tracking", requireAuth, requireAdmin, async (req, res) => {
   try {
     const client = getClient();
-    const [profilesRes, notesRes, papersRes, directoryStudents, activitiesByUser, authEmailsByUserId] = await Promise.all([
-      client.from("profiles").select("*").order("updated_at", { ascending: false }),
-      client.from("academics_notes").select("id, user_id, title, subject, status, downloads, created_at"),
-      client.from("resources_exam_papers").select("id, user_id, title, subject, status, downloads, created_at"),
-      getStudentsFromDB(),
-      getAllStudentActivities(),
-      getAuthEmailsByUserId(),
-    ]);
-    if (profilesRes.error) throw profilesRes.error;
+    const limit = Math.max(1, Math.min(Number(req.query.limit) || 100, 500));
+    const offset = Math.max(0, Number(req.query.offset) || 0);
+    const search = String(req.query.search || "")
+      .replace(/[,()"'\\*%_]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 100);
+    const department = String(req.query.department || "").trim();
+    const year = req.query.year !== undefined && req.query.year !== "" && req.query.year !== "all"
+      ? Number(req.query.year)
+      : null;
+
+    let profilesQuery = client
+      .from("profiles")
+      .select("*", { count: "exact" })
+      .order("updated_at", { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (department && department !== "all") {
+      profilesQuery = profilesQuery.eq("department", department);
+    }
+    if (Number.isFinite(year)) {
+      profilesQuery = profilesQuery.eq("year", year);
+    }
+    if (search) {
+      profilesQuery = profilesQuery.or(
+        `full_name.ilike.%${search}%,email.ilike.%${search}%,department.ilike.%${search}%`,
+      );
+    }
+
+    const { data: profileRows, error: profilesErr, count: totalProfiles } = await profilesQuery;
+    if (profilesErr) throw profilesErr;
+
+    const profiles = profileRows || [];
+    const userIds = profiles.map((p) => p.user_id).filter(Boolean);
+
+    const [notesRes, papersRes, activitiesByUser] =
+      userIds.length > 0
+        ? await Promise.all([
+            client
+              .from("academics_notes")
+              .select("id, user_id, title, subject, status, downloads, created_at")
+              .in("user_id", userIds),
+            client
+              .from("resources_exam_papers")
+              .select("id, user_id, title, subject, status, downloads, created_at")
+              .in("user_id", userIds),
+            getAllStudentActivities({ userIds }),
+          ])
+        : [{ data: [], error: null }, { data: [], error: null }, {}];
+
     if (notesRes.error) throw notesRes.error;
     if (papersRes.error) throw papersRes.error;
 
     const notesByUser = groupByUser(notesRes.data || []);
     const papersByUser = groupByUser(papersRes.data || []);
-    const matchedDirectoryIds = new Set();
-    const matchedEmails = new Set();
-    const directoryByName = new Map();
-    const directoryByEmail = new Map();
 
-    for (const s of directoryStudents) {
-      const nameKey = norm(s.full_name);
-      const emailKey = norm(s.email_id || s.email);
-      if (nameKey && !directoryByName.has(nameKey)) directoryByName.set(nameKey, s);
-      if (emailKey && !directoryByEmail.has(emailKey)) directoryByEmail.set(emailKey, s);
-    }
+    const trackedProfiles = profiles.map((p) => ({
+      id: p.user_id || p.id,
+      profile_id: p.id,
+      user_id: p.user_id,
+      student_id: p.email || null,
+      source: "profile",
+      roll_number: "",
+      full_name: p.full_name || "Student Member",
+      email: p.email || "",
+      phone_number: "",
+      department: p.department || "",
+      year: p.year || null,
+      avatar_url: p.avatar_url || null,
+      bio: p.bio || "",
+      skills: Array.isArray(p.skills) ? p.skills : [],
+      github_url: p.github_url || "",
+      linkedin_url: p.linkedin_url || "",
+      twitter_url: p.twitter_url || "",
+      website_url: p.website_url || "",
+      enrolled_courses: [],
+      created_at: p.created_at,
+      updated_at: p.updated_at,
+      tracking: computeStudentTracking(
+        p,
+        null,
+        notesByUser.get(p.user_id) || [],
+        papersByUser.get(p.user_id) || [],
+        p.user_id ? activitiesByUser[p.user_id] || null : null,
+      ),
+    }));
 
-    const trackedProfiles = (profilesRes.data || []).map((p) => {
-      const authEmail = p.user_id ? authEmailsByUserId.get(p.user_id) || "" : "";
-      const effectiveEmail = norm(authEmail || p.email);
-      if (effectiveEmail) matchedEmails.add(effectiveEmail);
-      const matchedDir = (effectiveEmail && directoryByEmail.get(effectiveEmail)) || directoryByName.get(norm(p.full_name)) || null;
-      if (matchedDir) matchedDirectoryIds.add(matchedDir.id || matchedDir.email_id);
-
-      return {
-        id: p.user_id || p.id,
-        profile_id: p.id,
-        user_id: p.user_id,
-        student_id: matchedDir?.id || null,
-        source: matchedDir ? "profile+directory" : "profile",
-        roll_number: matchedDir?.roll_number || "",
-        full_name: p.full_name || matchedDir?.full_name || "Student Member",
-        email: authEmail || p.email || matchedDir?.email || "",
-        phone_number: matchedDir?.phone_number || "",
-        department: p.department || matchedDir?.department || "",
-        year: p.year || matchedDir?.year || null,
-        avatar_url: p.avatar_url || null,
-        bio: p.bio || "",
-        skills: Array.isArray(p.skills) ? p.skills : [],
-        github_url: p.github_url || "",
-        linkedin_url: p.linkedin_url || "",
-        twitter_url: p.twitter_url || "",
-        website_url: p.website_url || "",
-        enrolled_courses: Array.isArray(matchedDir?.enrolled_courses) ? matchedDir.enrolled_courses : [],
-        created_at: p.created_at,
-        updated_at: p.updated_at,
-        tracking: computeStudentTracking(p, matchedDir, notesByUser.get(p.user_id) || [], papersByUser.get(p.user_id) || [], p.user_id ? activitiesByUser[p.user_id] || null : null),
-      };
+    const total = totalProfiles ?? trackedProfiles.length;
+    res.json({
+      success: true,
+      data: trackedProfiles,
+      pagination: {
+        total,
+        limit,
+        offset,
+        hasMore: offset + trackedProfiles.length < total,
+      },
     });
-
-    const directoryOnly = directoryStudents
-      .filter((s) => !matchedDirectoryIds.has(s.id || s.email_id) && !matchedEmails.has(norm(s.email_id || s.email)))
-      .map((s) => {
-        const emailVal = s.email_id || s.email || "";
-        const studentId = s.id || emailVal;
-        return {
-          id: `dir_${studentId}`,
-          profile_id: null,
-          user_id: null,
-          student_id: studentId,
-          source: "directory",
-          roll_number: s.roll_number || "",
-          full_name: s.full_name || (emailVal ? emailVal.split("@")[0] : "Student"),
-          email: emailVal,
-          phone_number: s.phone_number || "",
-          department: s.department || "",
-          year: s.year || null,
-          avatar_url: null,
-          bio: "",
-          skills: [],
-          github_url: "",
-          linkedin_url: "",
-          twitter_url: "",
-          website_url: "",
-          enrolled_courses: Array.isArray(s.enrolled_courses) ? s.enrolled_courses : [],
-          created_at: s.created_at || null,
-          updated_at: s.updated_at || null,
-          tracking: computeStudentTracking(null, s, [], [], null),
-        };
-      });
-
-    res.json({ success: true, data: [...trackedProfiles, ...directoryOnly] });
   } catch (error) {
     return sendGenericError(res, error, { context: "AdminStudentTrackingError", status: 500, req, message: "Failed to load student tracking data. Please try again." });
   }

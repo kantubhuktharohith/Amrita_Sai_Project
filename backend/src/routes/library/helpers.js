@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { getSupabaseAdminClient, supabase } from "../../services/supabase.js";
+import { appCache } from "../../utils/cache.js";
 
 export function normalizeHeader(key) {
   return String(key || "")
@@ -49,6 +50,15 @@ export function isMissingColumnError(err) {
 }
 
 export async function restoreBookCopy(adminClient, bookId) {
+  // Prefer atomic SQL RPC to avoid lost updates under concurrency
+  const { error: rpcErr } = await adminClient.rpc("restore_book_copy_atomic", {
+    p_book_id: bookId,
+  });
+  if (!rpcErr) {
+    appCache.invalidatePrefix("college_books:list:");
+    return;
+  }
+
   const { data: book } = await adminClient
     .from("college_books")
     .select("id, total_copies, available_copies")
@@ -62,5 +72,6 @@ export async function restoreBookCopy(adminClient, bookId) {
       .from("college_books")
       .update({ available_copies: nextAvail })
       .eq("id", book.id);
+    appCache.invalidatePrefix("college_books:list:");
   }
 }

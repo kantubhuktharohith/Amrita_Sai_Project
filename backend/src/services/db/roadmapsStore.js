@@ -1,4 +1,4 @@
-import { supabase } from "../supabase.js";
+import { getSupabaseAdminClient, supabase } from "../supabase.js";
 import {
   memoryStore,
   saveLocalStore,
@@ -190,19 +190,19 @@ export async function addRoadmapToDB(roadmapData) {
     project_ideas: newRoadmap.project_ideas,
   };
 
-  try {
-    const { error } = await supabase.from("course_roadmaps").insert([
-      {
-        ...basePayload,
-        roadmap_steps: newRoadmap.roadmap_steps,
-        recommended_courses: newRoadmap.recommended_courses,
-      },
-    ]);
-    if (error) {
-      await supabase.from("course_roadmaps").insert([basePayload]);
-    }
-  } catch (err) {
-    console.warn("[dbStore] Supabase roadmaps insert skipped:", err.message);
+  const writeClient = getSupabaseAdminClient() || supabase;
+  let { error } = await writeClient.from("course_roadmaps").insert([
+    {
+      ...basePayload,
+      roadmap_steps: newRoadmap.roadmap_steps,
+      recommended_courses: newRoadmap.recommended_courses,
+    },
+  ]);
+  if (error) {
+    ({ error } = await writeClient.from("course_roadmaps").insert([basePayload]));
+  }
+  if (error) {
+    throw new Error(error.message || "Failed to create roadmap in database");
   }
 
   const newKey = roadmapKey(newRoadmap);
@@ -258,21 +258,21 @@ export async function updateRoadmapInDB(id, updates = {}) {
     ...(nextProjects && { project_ideas: nextProjects }),
   };
 
-  try {
-    const extendedUpdate = {
-      ...baseUpdate,
-      ...(nextSteps && { roadmap_steps: nextSteps }),
-      ...(nextCourses && { recommended_courses: nextCourses }),
-    };
-    const { error } = await supabase
-      .from("course_roadmaps")
-      .update(extendedUpdate)
-      .eq("id", id);
-    if (error && Object.keys(baseUpdate).length > 0) {
-      await supabase.from("course_roadmaps").update(baseUpdate).eq("id", id);
-    }
-  } catch (err) {
-    console.warn("[dbStore] Supabase roadmap update skipped:", err.message);
+  const writeClient = getSupabaseAdminClient() || supabase;
+  const extendedUpdate = {
+    ...baseUpdate,
+    ...(nextSteps && { roadmap_steps: nextSteps }),
+    ...(nextCourses && { recommended_courses: nextCourses }),
+  };
+  let { error } = await writeClient
+    .from("course_roadmaps")
+    .update(extendedUpdate)
+    .eq("id", id);
+  if (error && Object.keys(baseUpdate).length > 0) {
+    ({ error } = await writeClient.from("course_roadmaps").update(baseUpdate).eq("id", id));
+  }
+  if (error) {
+    throw new Error(error.message || "Failed to update roadmap in database");
   }
 
   memoryStore.roadmaps = memoryStore.roadmaps.map((r) =>
@@ -284,7 +284,8 @@ export async function updateRoadmapInDB(id, updates = {}) {
 }
 
 export async function deleteRoadmapFromDB(id) {
-  const { error } = await supabase.from("course_roadmaps").delete().eq("id", id);
+  const writeClient = getSupabaseAdminClient() || supabase;
+  const { error } = await writeClient.from("course_roadmaps").delete().eq("id", id);
   if (error) {
     throw new Error(error.message || "Failed to delete roadmap from database");
   }

@@ -75,18 +75,11 @@ export const saveUserProfile = async (userId, updates) => {
     updated_at: new Date().toISOString(),
   };
 
-  try {
-    const res = await api.profiles.update(userId, updated);
-    if (res.data) {
-      localMap[userId] = res.data;
-      setStoredProfilesMap(localMap);
-      return res.data;
-    }
-  } catch (err) {
-    console.error("Backend profile save error:", err);
+  const res = await api.profiles.update(userId, updated);
+  if (!res?.data) {
+    throw new Error("Failed to save profile changes. Please try again.");
   }
-
-  localMap[userId] = updated;
+  localMap[userId] = res.data;
   setStoredProfilesMap(localMap);
-  return updated;
+  return res.data;
 };

@@ -37,13 +37,16 @@ router.get('/', async (req, res) => {
   try {
     const { department, semester, year, search, limit = 50, offset = 0 } = req.query;
 
+    const safeLimit = Math.max(1, Math.min(Number(limit) || 50, 100));
+    const safeOffset = Math.max(0, Number(offset) || 0);
+
     const cacheKey = `question-banks:list:${JSON.stringify({
       department: department || '',
       semester: semester || '',
       year: year || '',
       search: search || '',
-      limit: Number(limit),
-      offset: Number(offset),
+      limit: safeLimit,
+      offset: safeOffset,
     })}`;
 
     const result = await appCache.getOrSet(
@@ -78,8 +81,8 @@ router.get('/', async (req, res) => {
         }
 
         const { data, error, count } = await query.range(
-          Number(offset),
-          Number(offset) + Number(limit) - 1
+          safeOffset,
+          safeOffset + safeLimit - 1
         );
         if (error) throw error;
         return { count, data: data || [] };
@@ -243,29 +246,45 @@ router.delete('/:id', requireAuth, async (req, res) => {
   }
 });
 
-// POST /api/question-banks/:id/download - Increment download count
+// POST /api/question-banks/:id/download - Atomically increment download count
 router.post('/:id/download', async (req, res) => {
   try {
     const { id } = req.params;
-    const { data: item, error: fetchErr } = await supabase
-      .from('question_banks')
-      .select('downloads, status')
-      .eq('id', id)
-      .single();
+    const client = getSupabaseAdminClient() || supabase;
 
-    if (fetchErr || !item || item.status !== 'approved') {
-      logPrivateError('QuestionBanksDownloadNotFound', { id, fetchErr }, req);
+    const { data: rpcCount, error: rpcErr } = await client.rpc(
+      'increment_resource_downloads',
+      { p_table: 'question_banks', p_id: id }
+    );
+
+    let newCount = null;
+    if (!rpcErr && typeof rpcCount === 'number') {
+      newCount = rpcCount;
+    } else if (!rpcErr && rpcCount === null) {
+      logPrivateError('QuestionBanksDownloadNotFound', { id }, req);
       return res.status(404).json({ success: false, error: 'Question bank not found.' });
+    } else {
+      const { data: item, error: fetchErr } = await client
+        .from('question_banks')
+        .select('downloads, status')
+        .eq('id', id)
+        .single();
+
+      if (fetchErr || !item || item.status !== 'approved') {
+        logPrivateError('QuestionBanksDownloadNotFound', { id, fetchErr }, req);
+        return res.status(404).json({ success: false, error: 'Question bank not found.' });
+      }
+
+      newCount = (item.downloads || 0) + 1;
+      const { error: updateErr } = await client
+        .from('question_banks')
+        .update({ downloads: newCount })
+        .eq('id', id);
+      if (updateErr) throw updateErr;
     }
 
-    const newCount = (item.downloads || 0) + 1;
-    const { error: updateErr } = await supabase
-      .from('question_banks')
-      .update({ downloads: newCount })
-      .eq('id', id);
-    if (updateErr) throw updateErr;
-
-    await invalidateQuestionBankCaches();
+    appCache.delete(`question-banks:id:${id}`);
+    appCache.invalidatePrefix('stats:');
     res.json({ success: true, downloads: newCount });
   } catch (error) {
     return sendGenericError(res, error, {

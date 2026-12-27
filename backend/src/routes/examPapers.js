@@ -77,6 +77,9 @@ router.get('/', async (req, res) => {
       }
     }
 
+    const safeLimit = Math.max(1, Math.min(Number(limit) || 50, 100));
+    const safeOffset = Math.max(0, Number(offset) || 0);
+
     const fetchPapers = async () => {
       let query = supabase
         .from('resources_exam_papers')
@@ -117,7 +120,7 @@ router.get('/', async (req, res) => {
         }
       }
 
-      const { data, error, count } = await query.range(Number(offset), Number(offset) + Number(limit) - 1);
+      const { data, error, count } = await query.range(safeOffset, safeOffset + safeLimit - 1);
 
       if (error) throw error;
 
@@ -135,8 +138,8 @@ router.get('/', async (req, res) => {
       search: search || '',
       userId: userId || '',
       status: effectiveStatus || 'all',
-      limit: Number(limit),
-      offset: Number(offset),
+      limit: safeLimit,
+      offset: safeOffset,
       orderBy: orderBy || '',
     })}`;
 
@@ -377,30 +380,46 @@ router.delete('/:id', requireAuth, async (req, res) => {
   }
 });
 
-// POST /api/exam-papers/:id/download - Increment download count
+// POST /api/exam-papers/:id/download - Atomically increment download count
 router.post('/:id/download', async (req, res) => {
   try {
     const { id } = req.params;
-    const { data: paper, error: fetchErr } = await supabase
-      .from('resources_exam_papers')
-      .select('downloads, status')
-      .eq('id', id)
-      .single();
+    const client = getSupabaseAdminClient() || supabase;
 
-    if (fetchErr || !paper || paper.status !== 'approved') {
-      logPrivateError('ExamPapersDownloadNotFound', { id, fetchErr }, req);
+    const { data: rpcCount, error: rpcErr } = await client.rpc(
+      'increment_resource_downloads',
+      { p_table: 'resources_exam_papers', p_id: id }
+    );
+
+    let newCount = null;
+    if (!rpcErr && typeof rpcCount === 'number') {
+      newCount = rpcCount;
+    } else if (!rpcErr && rpcCount === null) {
+      logPrivateError('ExamPapersDownloadNotFound', { id }, req);
       return res.status(404).json({ success: false, error: 'Exam paper not found.' });
+    } else {
+      const { data: paper, error: fetchErr } = await client
+        .from('resources_exam_papers')
+        .select('downloads, status')
+        .eq('id', id)
+        .single();
+
+      if (fetchErr || !paper || paper.status !== 'approved') {
+        logPrivateError('ExamPapersDownloadNotFound', { id, fetchErr }, req);
+        return res.status(404).json({ success: false, error: 'Exam paper not found.' });
+      }
+
+      newCount = (paper.downloads || 0) + 1;
+      const { error: updateErr } = await client
+        .from('resources_exam_papers')
+        .update({ downloads: newCount })
+        .eq('id', id);
+
+      if (updateErr) throw updateErr;
     }
 
-    const newCount = (paper.downloads || 0) + 1;
-    const { error: updateErr } = await supabase
-      .from('resources_exam_papers')
-      .update({ downloads: newCount })
-      .eq('id', id);
-
-    if (updateErr) throw updateErr;
-
-    await invalidateExamPaperCaches();
+    appCache.delete(`exam-papers:id:${id}`);
+    appCache.invalidatePrefix('stats:');
     res.json({ success: true, downloads: newCount });
   } catch (error) {
     return sendGenericError(res, error, {

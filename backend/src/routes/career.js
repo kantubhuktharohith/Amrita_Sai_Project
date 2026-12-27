@@ -52,8 +52,12 @@ roadmapsRouter.get("/", async (req, res) => {
       data: roadmaps,
     });
   } catch (error) {
-    console.error("Error fetching career roadmaps:", error);
-    res.status(500).json({ success: false, error: "Failed to fetch roadmaps" });
+    return sendGenericError(res, error, {
+      context: "CareerListRoadmapsError",
+      status: 500,
+      req,
+      message: "Failed to fetch roadmaps. Please try again.",
+    });
   }
 });
 

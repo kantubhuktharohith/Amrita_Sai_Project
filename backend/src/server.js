@@ -71,9 +71,13 @@ app.use(
 );
 
 // Parse request bodies before auth rate limiters inspect req.body.email
+// Keep global JSON limit tight (1mb) to protect server memory under concurrency.
 app.use(compression());
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+app.use("/api/career/roadmaps/analyze-image", express.json({ limit: "10mb" }));
+app.use("/api/career/resume/analyze", express.json({ limit: "4mb" }));
+app.use("/api/career/mock-interview", express.json({ limit: "4mb" }));
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
 // Rate Limiting (15-minute sliding windows)
 const getClientIp = (req) => req.ip || req.socket?.remoteAddress || "unknown";
@@ -102,6 +106,11 @@ const loginLimiter = createRateLimiter({
   keyGenerator: getAuthEmailOrIpKey("login"),
   max: 10,
 });
+const sessionLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  keyGenerator: getTokenOrIpKey,
+  max: (_req, key) => (key.startsWith("token:") ? 300 : 120),
+});
 const authLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   keyGenerator: getAuthEmailOrIpKey("auth"),
@@ -111,7 +120,13 @@ const authLimiter = createRateLimiter({
 app.use("/api", apiLimiter);
 app.use("/api/auth/signup", signupLimiter);
 app.use("/api/auth/login", loginLimiter);
-app.use("/api/auth", authLimiter);
+app.use("/api/auth/session", sessionLimiter);
+app.use("/api/auth", (req, res, next) => {
+  if (req.path === "/session" || req.path === "/login" || req.path === "/signup") {
+    return next();
+  }
+  return authLimiter(req, res, next);
+});
 
 // Public Cache Headers & Development Logging
 const PUBLIC_CACHE_PREFIXES = ["/api/career/categories", "/api/news"];

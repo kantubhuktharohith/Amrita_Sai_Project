@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { requireAuth, requireLibraryAdmin } from "../../middleware/authMiddleware.js";
 import { sendGenericError } from "../../utils/errorHandler.js";
+import { appCache } from "../../utils/cache.js";
 import {
   addDaysISO,
   generatePickupCode,
@@ -122,46 +123,121 @@ router.post("/requests", requireAuth, async (req, res) => {
 
     let created = null;
     let lastInsertErr = null;
-    for (let attempt = 0; attempt < 4; attempt++) {
-      const { data, error } = await adminClient
-        .from("book_requests")
-        .insert([
-          {
-            pickup_code: generatePickupCode(),
-            book_id: book.id,
-            accession_number: book.accession_number,
-            book_title: book.title,
-            book_author: book.author || null,
-            book_department: book.department || null,
-            user_id: req.user.id,
-            student_name: studentName || studentEmail || "Student",
-            student_email: studentEmail || null,
-            student_department: studentDept || null,
-            roll_number: rollNumber || null,
-            status: "pending",
-            pickup_date: pickupDate,
-            student_note: studentNote,
-          },
-        ])
-        .select("*")
-        .single();
+    let usedAtomicRpc = false;
 
-      if (!error) {
-        created = data;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const pickupCode = generatePickupCode();
+      const { data: rpcRes, error: rpcErr } = await adminClient.rpc(
+        "create_book_request_atomic",
+        {
+          p_pickup_code: pickupCode,
+          p_book_id: book.id,
+          p_user_id: req.user.id,
+          p_student_name: studentName || studentEmail || "Student",
+          p_student_email: studentEmail || null,
+          p_student_department: studentDept || null,
+          p_roll_number: rollNumber || null,
+          p_pickup_date: pickupDate,
+          p_student_note: studentNote,
+        },
+      );
+
+      if (rpcErr) {
+        // RPC not deployed yet -> fall back to conditional update below
+        if (rpcErr.code === "PGRST202" || /create_book_request_atomic/i.test(rpcErr.message || "")) {
+          break;
+        }
+        lastInsertErr = rpcErr;
+        if (rpcErr.code === "23505") continue;
         break;
       }
-      lastInsertErr = error;
-      if (error.code !== "23505") break;
+
+      usedAtomicRpc = true;
+      if (rpcRes?.error_code === "NOT_FOUND") {
+        return res.status(404).json({
+          success: false,
+          error: "Selected book was not found in the library catalog.",
+        });
+      }
+      if (rpcRes?.error_code === "OUT_OF_STOCK") {
+        return res.status(409).json({
+          success: false,
+          error: "This book is currently reserved or out of stock. Please check back later.",
+        });
+      }
+      if (rpcRes?.error_code === "DUPLICATE") {
+        return res.status(409).json({
+          success: false,
+          error: `You already have an active request for this book (Code: ${rpcRes.pickup_code}).`,
+        });
+      }
+      if (rpcRes?.data) {
+        created = rpcRes.data;
+        break;
+      }
+    }
+
+    if (!usedAtomicRpc) {
+      // Safe fallback when RPC migration hasn't run yet: decrement with gt(available_copies, 0) guard
+      let reservedCopy = false;
+      if (book.available_copies !== undefined && book.available_copies !== null) {
+        const { data: decremented, error: decErr } = await adminClient
+          .from("college_books")
+          .update({ available_copies: Math.max(availableCopies - 1, 0) })
+          .eq("id", book.id)
+          .gt("available_copies", 0)
+          .select("id")
+          .maybeSingle();
+        if (decErr) throw decErr;
+        if (!decremented) {
+          return res.status(409).json({
+            success: false,
+            error: "This book is currently reserved or out of stock. Please check back later.",
+          });
+        }
+        reservedCopy = true;
+      }
+
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const { data, error } = await adminClient
+          .from("book_requests")
+          .insert([
+            {
+              pickup_code: generatePickupCode(),
+              book_id: book.id,
+              accession_number: book.accession_number,
+              book_title: book.title,
+              book_author: book.author || null,
+              book_department: book.department || null,
+              user_id: req.user.id,
+              student_name: studentName || studentEmail || "Student",
+              student_email: studentEmail || null,
+              student_department: studentDept || null,
+              roll_number: rollNumber || null,
+              status: "pending",
+              pickup_date: pickupDate,
+              student_note: studentNote,
+            },
+          ])
+          .select("*")
+          .single();
+
+        if (!error) {
+          created = data;
+          break;
+        }
+        lastInsertErr = error;
+        if (error.code !== "23505") break;
+      }
+
+      if (!created && reservedCopy) {
+        await restoreBookCopy(adminClient, book.id);
+      }
     }
 
     if (!created) throw lastInsertErr || new Error("Could not create book request.");
 
-    if (book.available_copies !== undefined && book.available_copies !== null) {
-      await adminClient
-        .from("college_books")
-        .update({ available_copies: Math.max(availableCopies - 1, 0) })
-        .eq("id", book.id);
-    }
+    appCache.invalidatePrefix("college_books:list:");
 
     res.status(201).json({
       success: true,
@@ -262,30 +338,52 @@ router.get("/admin/stats", requireAuth, requireLibraryAdmin, async (req, res) =>
     const adminClient = getBooksAdminClient();
     const todayStr = addDaysISO(0);
 
-    const [{ count: totalBooks }, { data: allRequests, error: reqErr }] = await Promise.all([
+    // Prefer SQL RPC to avoid loading all rows into Node memory
+    const { data: rpcStats, error: rpcErr } = await adminClient.rpc(
+      "get_library_admin_stats",
+      { p_today: todayStr },
+    );
+
+    if (!rpcErr && rpcStats && typeof rpcStats === "object") {
+      return res.json({
+        success: true,
+        data: {
+          totalBooks: Number(rpcStats.totalBooks) || 0,
+          pending: Number(rpcStats.pending) || 0,
+          ready: Number(rpcStats.ready) || 0,
+          collected: Number(rpcStats.collected) || 0,
+          returned: Number(rpcStats.returned) || 0,
+          rejected: Number(rpcStats.rejected) || 0,
+          cancelled: Number(rpcStats.cancelled) || 0,
+          overdue: Number(rpcStats.overdue) || 0,
+        },
+      });
+    }
+
+    // Fallback: parallel head-only COUNT queries (never downloads rows)
+    const statuses = ["pending", "ready", "collected", "returned", "rejected", "cancelled"];
+    const [totalBooksRes, overdueRes, ...statusResults] = await Promise.all([
       adminClient.from("college_books").select("id", { count: "exact", head: true }),
-      adminClient.from("book_requests").select("status, due_date"),
+      adminClient
+        .from("book_requests")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "collected")
+        .lt("due_date", todayStr),
+      ...statuses.map((s) =>
+        adminClient
+          .from("book_requests")
+          .select("id", { count: "exact", head: true })
+          .eq("status", s),
+      ),
     ]);
 
-    if (reqErr) throw reqErr;
-
     const counts = {
-      totalBooks: totalBooks || 0,
-      pending: 0,
-      ready: 0,
-      collected: 0,
-      returned: 0,
-      rejected: 0,
-      cancelled: 0,
-      overdue: 0,
+      totalBooks: totalBooksRes.count || 0,
+      overdue: overdueRes.count || 0,
     };
-
-    for (const r of allRequests || []) {
-      if (r.status in counts) counts[r.status]++;
-      if (r.status === "collected" && r.due_date && r.due_date < todayStr) {
-        counts.overdue++;
-      }
-    }
+    statuses.forEach((s, idx) => {
+      counts[s] = statusResults[idx]?.count || 0;
+    });
 
     res.json({ success: true, data: counts });
   } catch (error) {
@@ -302,14 +400,16 @@ router.get("/admin/requests", requireAuth, requireLibraryAdmin, async (req, res)
   try {
     const status = String(req.query.status || "all").trim().toLowerCase();
     const q = String(req.query.q || "").trim();
+    const limit = Math.max(1, Math.min(Number(req.query.limit) || 100, 500));
+    const offset = Math.max(0, Number(req.query.offset) || 0);
     const todayStr = addDaysISO(0);
 
     const adminClient = getBooksAdminClient();
     let query = adminClient
       .from("book_requests")
-      .select("*")
+      .select("*", { count: "exact" })
       .order("requested_at", { ascending: false })
-      .limit(500);
+      .range(offset, offset + limit - 1);
 
     if (status === "overdue") {
       query = query.eq("status", "collected").lt("due_date", todayStr);
@@ -326,13 +426,22 @@ router.get("/admin/requests", requireAuth, requireLibraryAdmin, async (req, res)
       }
     }
 
-    const { data, error } = await query;
+    const { data, error, count } = await query;
     if (error) throw error;
 
+    const rows = data || [];
+    const total = count ?? rows.length;
     res.json({
       success: true,
-      count: data?.length || 0,
-      data: data || [],
+      count: rows.length,
+      total,
+      data: rows,
+      pagination: {
+        total,
+        limit,
+        offset,
+        hasMore: offset + rows.length < total,
+      },
     });
   } catch (error) {
     return sendGenericError(res, error, {

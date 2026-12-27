@@ -76,6 +76,29 @@ export function normalizeStudentRow(rawRow) {
 
 export async function findAuthUserByEmail(adminClient, email) {
   const target = email.trim().toLowerCase();
+
+  // 1. O(1) indexed lookup via profiles table first
+  try {
+    const { data: profile } = await adminClient
+      .from("profiles")
+      .select("user_id")
+      .ilike("email", target)
+      .limit(1)
+      .maybeSingle();
+
+    if (profile?.user_id) {
+      const { data: userRes, error: userErr } = await adminClient.auth.admin.getUserById(
+        profile.user_id,
+      );
+      if (!userErr && userRes?.user) {
+        return userRes.user;
+      }
+    }
+  } catch {
+    // Fallback to paginated Auth scan below
+  }
+
+  // 2. Fallback: paginated Auth Admin API scan
   let page = 1;
   const perPage = 1000;
 

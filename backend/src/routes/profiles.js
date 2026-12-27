@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { supabase, getSupabaseClient } from '../services/supabase.js';
+import { supabase, getSupabaseClient, getSupabaseAdminClient } from '../services/supabase.js';
 import { requireAuth, requireAdmin } from '../middleware/authMiddleware.js';
 import { isUserAdmin } from '../utils/collegeEmail.js';
 import { getUserActivity, saveUserActivity } from '../services/activityStore.js';
@@ -9,15 +9,31 @@ import {
 } from '../utils/errorHandler.js';
 const router = Router();
 
-// GET /api/profiles - List all user profiles (Admin only)
+// GET /api/profiles - List user profiles (Admin only, paginated)
 router.get('/', requireAuth, requireAdmin, async (req, res) => {
     try {
-        const { data, error } = await supabase
+        const limit = Math.max(1, Math.min(Number(req.query.limit) || 100, 500));
+        const offset = Math.max(0, Number(req.query.offset) || 0);
+        const client = getSupabaseAdminClient() || supabase;
+        const { data, error, count } = await client
             .from('profiles')
-            .select('*')
-            .order('created_at', { ascending: false });
+            .select('*', { count: 'exact' })
+            .order('created_at', { ascending: false })
+            .range(offset, offset + limit - 1);
         if (error) throw error;
-        res.json({ success: true, data: data || [] });
+        const rows = data || [];
+        const total = count ?? rows.length;
+        res.json({
+            success: true,
+            count: total,
+            data: rows,
+            pagination: {
+                total,
+                limit,
+                offset,
+                hasMore: offset + rows.length < total,
+            },
+        });
     } catch (error) {
         return sendGenericError(res, error, {
             context: 'ProfilesListError',

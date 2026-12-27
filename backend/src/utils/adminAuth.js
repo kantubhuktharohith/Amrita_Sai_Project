@@ -221,62 +221,7 @@ export async function resolveAuthUserIdForInsert(adminClient, req) {
     }
   }
 
-  // 2. Check auth.users directly via paginated Admin API (safe for 5,000+ users)
-  if (adminClient?.auth?.admin?.listUsers) {
-    const perPage = 1000;
-    const maxPages = 10;
-    const allUsers = [];
-    for (let page = 1; page <= maxPages; page += 1) {
-      const { data: listData } = await adminClient.auth.admin.listUsers({
-        page,
-        perPage,
-      });
-      const batch = listData?.users || [];
-      if (batch.length === 0) break;
-      if (email) {
-        const matched = batch.find(
-          (u) => String(u.email || '').trim().toLowerCase() === email
-        );
-        if (matched?.id) {
-          return matched.id;
-        }
-      }
-      allUsers.push(...batch);
-      if (batch.length < perPage) break;
-    }
-    const users = allUsers;
-
-    // 3. Fallback to any configured admin account email present in auth.users
-    const configuredAdminEmails = String(process.env.ALLOWED_ADMIN_EMAILS || '')
-      .split(',')
-      .map((e) => e.trim().toLowerCase())
-      .filter(Boolean);
-    if (configuredAdminEmails.length > 0) {
-      const matchedConfigured = users.find((u) =>
-        configuredAdminEmails.includes(String(u.email || '').trim().toLowerCase())
-      );
-      if (matchedConfigured?.id) {
-        return matchedConfigured.id;
-      }
-    }
-
-    // 4. Fallback to any active admin_accounts email present in auth.users
-    const { data: adminRows } = await adminClient
-      .from('admin_accounts')
-      .select('email')
-      .eq('is_active', true);
-    const adminEmails = new Set(
-      (adminRows || []).map((a) => String(a.email || '').trim().toLowerCase())
-    );
-    const matchedDbAdmin = users.find((u) =>
-      adminEmails.has(String(u.email || '').trim().toLowerCase())
-    );
-    if (matchedDbAdmin?.id) {
-      return matchedDbAdmin.id;
-    }
-  }
-
-  // 5. Fallback to an existing admin user_id in user_roles (if present)
+  // 2. Check existing admin user_id in user_roles (fast indexed lookup)
   const { data: existingAdminRole } = await adminClient
     .from('user_roles')
     .select('user_id')
@@ -287,9 +232,31 @@ export async function resolveAuthUserIdForInsert(adminClient, req) {
     return existingAdminRole.user_id;
   }
 
-  // 6. Fallback to any existing auth.users id so FK constraints referencing auth.users(id) succeed
+  // 3. Check active admin_accounts email against profiles (avoids full auth.users scan)
+  const { data: adminRows } = await adminClient
+    .from('admin_accounts')
+    .select('email')
+    .eq('is_active', true)
+    .limit(10);
+  const adminEmails = (adminRows || [])
+    .map((a) => String(a.email || '').trim().toLowerCase())
+    .filter(Boolean);
+  if (adminEmails.length > 0) {
+    const { data: matchedProfile } = await adminClient
+      .from('profiles')
+      .select('user_id')
+      .in('email', adminEmails)
+      .limit(1)
+      .maybeSingle();
+    if (matchedProfile?.user_id) {
+      return matchedProfile.user_id;
+    }
+  }
+
+  // 4. Last-resort fallback: single auth.users lookup (perPage: 1) for FK constraint
   if (adminClient?.auth?.admin?.listUsers) {
     const { data: fallbackList } = await adminClient.auth.admin.listUsers({
+      page: 1,
       perPage: 1,
     });
     const fallbackUser = fallbackList?.users?.[0];

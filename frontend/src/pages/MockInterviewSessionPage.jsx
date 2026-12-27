@@ -7,122 +7,75 @@ import { loadActiveInterviewSession, saveActiveInterviewSession, clearActiveInte
 import { recordDailyActivity } from "@/lib/dailyStreak";
 import { Bot, ArrowLeft, RotateCcw, Loader2, Clock, PhoneOff } from "lucide-react";
 import { toast } from "sonner";
-import {
-  isTechnicalQuestion,
-  getQuestionTimeLimit,
-} from "@/components/mock-interview/mockInterviewUtils";
+import { isTechnicalQuestion, getQuestionTimeLimit } from "@/components/mock-interview/mockInterviewUtils";
 import { InterviewVideoPanel } from "@/components/mock-interview/InterviewVideoPanel";
 import { InterviewWorkspace } from "@/components/mock-interview/InterviewWorkspace";
 import { InterviewSummaryReport } from "@/components/mock-interview/InterviewSummaryReport";
+
+const DEFAULT_CODE = "// Write your solution or system design notes here...\n";
+const EMPTY_HINTS = {};
+const formatTime = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const getSpeechRecognition = () =>
+  typeof window !== "undefined" ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 
 const MockInterviewSessionPage = () => {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [session] = useState(
-    () => location.state?.session || loadActiveInterviewSession(),
-  );
+  // Session config (read-only values from setup)
+  const [session] = useState(() => location.state?.session || loadActiveInterviewSession());
+  const candidateSummary = session?.candidateSummary || null;
+  const effectiveRole = session?.effectiveRole || "Software Engineer";
+  const interviewType = session?.interviewType || "Full Loop (Coding + Design + Behavioral)";
+  const difficulty = session?.difficulty || "Intermediate";
+  const resumeText = session?.resumeText || "";
+  const totalTargetTopics = Number(session?.totalTargetTopics) || 5;
 
-  // Stage: "interview" | "summary"
-  const [stage, setStage] = useState("interview");
-
-  const [candidateSummary] = useState(session?.candidateSummary || null);
-  const [effectiveRole] = useState(
-    session?.effectiveRole || "Software Engineer",
-  );
-  const [interviewType] = useState(
-    session?.interviewType || "Full Loop (Coding + Design + Behavioral)",
-  );
-  const [difficulty] = useState(session?.difficulty || "Intermediate");
-  const [resumeText] = useState(session?.resumeText || "");
-  const [totalTargetTopics] = useState(Number(session?.totalTargetTopics) || 5);
-  const [providerUsed, setProviderUsed] = useState(session?.providerUsed || "");
+  const speechSupported = Boolean(getSpeechRecognition());
+  const ttsSupported = typeof window !== "undefined" && "speechSynthesis" in window;
+  const liveCallMode = speechSupported && ttsSupported;
 
   // Live room state
+  const [stage, setStage] = useState("interview"); // "interview" | "summary"
+  const [providerUsed, setProviderUsed] = useState(session?.providerUsed || "");
   const [roomTab, setRoomTab] = useState("transcript");
   const [codeLanguage, setCodeLanguage] = useState("javascript");
-  const [codeContent, setCodeContent] = useState(
-    "// Write your solution or system design notes here...\n",
-  );
+  const [codeContent, setCodeContent] = useState(DEFAULT_CODE);
   const [answer, setAnswer] = useState("");
   const [chatMessages, setChatMessages] = useState(session?.chatMessages || []);
-  const [questionsCovered, setQuestionsCovered] = useState(
-    session?.questionsCovered || 1,
-  );
+  const [questionsCovered, setQuestionsCovered] = useState(session?.questionsCovered || 1);
   const [qaHistory, setQaHistory] = useState(session?.qaHistory || []);
   const [isBotTyping, setIsBotTyping] = useState(false);
-  const [interviewEnded, setInterviewEnded] = useState(
-    Boolean(session?.interviewEnded),
-  );
+  const [interviewEnded, setInterviewEnded] = useState(Boolean(session?.interviewEnded));
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [autoSpeak, setAutoSpeak] = useState(
-    () => typeof window !== "undefined" && "speechSynthesis" in window,
-  );
-  const [expandedHints] = useState({});
+  const [autoSpeak, setAutoSpeak] = useState(ttsSupported);
   const [expandedFeedback, setExpandedFeedback] = useState({});
-  const chatScrollRef = useRef(null);
-
-  // Timers
-  const [sessionSeconds, setSessionSeconds] = useState(
-    session?.sessionSeconds || 0,
-  );
+  const [sessionSeconds, setSessionSeconds] = useState(session?.sessionSeconds || 0);
   const [questionSeconds, setQuestionSeconds] = useState(0);
-
-  // Camera
   const [cameraEnabled, setCameraEnabled] = useState(false);
   const [cameraError, setCameraError] = useState("");
-  const videoRef = useRef(null);
-  const streamRef = useRef(null);
-
-  // Voice STT & Hands-Free Real-Time Call Mode
   const [isListening, setIsListening] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState("");
-  const liveCallMode =
-    typeof window !== "undefined" &&
-    Boolean(window.SpeechRecognition || window.webkitSpeechRecognition) &&
-    "speechSynthesis" in window;
-  const recognitionRef = useRef(null);
-  const silenceTimerRef = useRef(null);
-  const answerRef = useRef("");
-  const liveCallModeRef = useRef(liveCallMode);
-  const roomTabRef = useRef(roomTab);
-  const isBotTypingRef = useRef(isBotTyping);
-  const interviewEndedRef = useRef(interviewEnded);
-  const handleSendRef = useRef(null);
-  const timedOutMsgIdRef = useRef(null);
-
-  useEffect(() => {
-    answerRef.current = answer;
-  }, [answer]);
-  useEffect(() => {
-    roomTabRef.current = roomTab;
-  }, [roomTab]);
-  useEffect(() => {
-    isBotTypingRef.current = isBotTyping;
-  }, [isBotTyping]);
-  useEffect(() => {
-    interviewEndedRef.current = interviewEnded;
-  }, [interviewEnded]);
-
-  // Summary
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
   const [finalReport, setFinalReport] = useState(null);
 
-  const speechSupported =
-    typeof window !== "undefined" &&
-    Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
-  const ttsSupported =
-    typeof window !== "undefined" && "speechSynthesis" in window;
+  // Refs for DOM elements & latest state inside async/speech callbacks
+  const chatScrollRef = useRef(null);
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const silenceTimerRef = useRef(null);
+  const timedOutMsgIdRef = useRef(null);
+  const handleSendRef = useRef(null);
+  const stateRef = useRef({});
+  stateRef.current = { answer, roomTab, isBotTyping, interviewEnded, liveCallMode };
 
+  // Media & speech helpers
   const stopCamera = useCallback(() => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
     setCameraEnabled(false);
   }, []);
 
@@ -145,7 +98,8 @@ const MockInterviewSessionPage = () => {
   }, []);
 
   const startVoiceInput = useCallback(() => {
-    if (!speechSupported || isBotTypingRef.current || interviewEndedRef.current) return;
+    const SpeechRecognition = getSpeechRecognition();
+    if (!SpeechRecognition || stateRef.current.isBotTyping || stateRef.current.interviewEnded) return;
     if (recognitionRef.current) return;
 
     if (ttsSupported) {
@@ -153,24 +107,23 @@ const MockInterviewSessionPage = () => {
       setIsSpeaking(false);
     }
 
-    const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SpeechRecognition();
     recognition.lang = "en-US";
     recognition.interimResults = true;
     recognition.continuous = true;
 
+    const resetListening = () => {
+      recognitionRef.current = null;
+      setIsListening(false);
+      setInterimTranscript("");
+    };
+
     const scheduleAutoSend = () => {
       if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
-      if (!liveCallModeRef.current || roomTabRef.current === "code") return;
+      if (!stateRef.current.liveCallMode || stateRef.current.roomTab === "code") return;
       silenceTimerRef.current = setTimeout(() => {
-        const text = answerRef.current.trim();
-        if (
-          text &&
-          text.split(/\s+/).length >= 2 &&
-          !isBotTypingRef.current &&
-          !interviewEndedRef.current
-        ) {
+        const text = stateRef.current.answer.trim();
+        if (text && text.split(/\s+/).length >= 2 && !stateRef.current.isBotTyping && !stateRef.current.interviewEnded) {
           stopVoiceInput();
           handleSendRef.current?.({ skip: false });
         }
@@ -182,11 +135,8 @@ const MockInterviewSessionPage = () => {
       let interimChunk = "";
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
         const piece = event.results[i][0]?.transcript || "";
-        if (event.results[i].isFinal) {
-          finalChunk += `${piece} `;
-        } else {
-          interimChunk += piece;
-        }
+        if (event.results[i].isFinal) finalChunk += `${piece} `;
+        else interimChunk += piece;
       }
 
       setInterimTranscript(interimChunk.trim());
@@ -194,7 +144,7 @@ const MockInterviewSessionPage = () => {
       if (finalChunk.trim()) {
         setAnswer((prev) => {
           const updated = prev ? `${prev.trim()} ${finalChunk.trim()}` : finalChunk.trim();
-          answerRef.current = updated;
+          stateRef.current.answer = updated;
           return updated;
         });
         scheduleAutoSend();
@@ -204,26 +154,17 @@ const MockInterviewSessionPage = () => {
       }
     };
 
-    recognition.onerror = () => {
-      recognitionRef.current = null;
-      setIsListening(false);
-      setInterimTranscript("");
-    };
-    recognition.onend = () => {
-      recognitionRef.current = null;
-      setIsListening(false);
-      setInterimTranscript("");
-    };
+    recognition.onerror = resetListening;
+    recognition.onend = resetListening;
 
     try {
       recognitionRef.current = recognition;
       recognition.start();
       setIsListening(true);
     } catch {
-      recognitionRef.current = null;
-      setIsListening(false);
+      resetListening();
     }
-  }, [speechSupported, ttsSupported, stopVoiceInput]);
+  }, [ttsSupported, stopVoiceInput]);
 
   const speakQuestion = useCallback(
     (text) => {
@@ -240,12 +181,7 @@ const MockInterviewSessionPage = () => {
       utterance.onstart = () => setIsSpeaking(true);
       utterance.onend = () => {
         setIsSpeaking(false);
-        if (
-          liveCallModeRef.current &&
-          speechSupported &&
-          !isBotTypingRef.current &&
-          !interviewEndedRef.current
-        ) {
+        if (stateRef.current.liveCallMode && speechSupported && !stateRef.current.isBotTyping && !stateRef.current.interviewEnded) {
           setTimeout(() => startVoiceInput(), 250);
         }
       };
@@ -255,7 +191,16 @@ const MockInterviewSessionPage = () => {
     [ttsSupported, speechSupported, stopVoiceInput, startVoiceInput],
   );
 
-  // Speak opening message once on mount if autoSpeak is on
+  // Derived question timer values
+  const latestBotMsg = [...chatMessages].reverse().find((m) => m.role === "interviewer");
+  const isLatestTechnical = isTechnicalQuestion(latestBotMsg?.category);
+  const currentQuestionLimit = getQuestionTimeLimit(latestBotMsg?.category);
+  const remainingQuestionSeconds = Math.max(0, currentQuestionLimit - questionSeconds);
+  const isQuestionTimeLow = !interviewEnded && remainingQuestionSeconds <= 30 && remainingQuestionSeconds > 0;
+  const isQuestionTimeUp = !interviewEnded && remainingQuestionSeconds === 0;
+  const hasCustomCode = Boolean(codeContent.trim() && codeContent.trim() !== DEFAULT_CODE.trim());
+
+  // Speak opening message once on mount
   useEffect(() => {
     if (session?.chatMessages?.length === 1 && autoSpeak && ttsSupported) {
       speakQuestion(session.chatMessages[0].content);
@@ -275,29 +220,7 @@ const MockInterviewSessionPage = () => {
       sessionSeconds,
       providerUsed,
     });
-  }, [
-    session,
-    stage,
-    chatMessages,
-    questionsCovered,
-    qaHistory,
-    interviewEnded,
-    sessionSeconds,
-    providerUsed,
-  ]);
-
-  const latestBotMsg = [...chatMessages]
-    .reverse()
-    .find((m) => m.role === "interviewer");
-  const isLatestTechnical = isTechnicalQuestion(latestBotMsg?.category);
-  const currentQuestionLimit = getQuestionTimeLimit(latestBotMsg?.category);
-  const remainingQuestionSeconds = Math.max(
-    0,
-    currentQuestionLimit - questionSeconds,
-  );
-  const isQuestionTimeLow =
-    !interviewEnded && remainingQuestionSeconds <= 30 && remainingQuestionSeconds > 0;
-  const isQuestionTimeUp = !interviewEnded && remainingQuestionSeconds === 0;
+  }, [session, stage, chatMessages, questionsCovered, qaHistory, interviewEnded, sessionSeconds, providerUsed]);
 
   // Session & per-question countdown timer
   useEffect(() => {
@@ -307,7 +230,7 @@ const MockInterviewSessionPage = () => {
     }
     const timer = setInterval(() => {
       setSessionSeconds((prev) => prev + 1);
-      if (!isBotTypingRef.current && !interviewEndedRef.current) {
+      if (!stateRef.current.isBotTyping && !stateRef.current.interviewEnded) {
         setQuestionSeconds((prev) => prev + 1);
       }
     }, 1000);
@@ -316,86 +239,48 @@ const MockInterviewSessionPage = () => {
 
   // Auto-submit or skip when per-question timer reaches 0
   useEffect(() => {
-    if (
-      stage !== "interview" ||
-      !latestBotMsg?.id ||
-      interviewEnded ||
-      isBotTyping ||
-      isGeneratingSummary
-    ) {
-      return;
-    }
-    if (questionSeconds < currentQuestionLimit) return;
-    if (timedOutMsgIdRef.current === latestBotMsg.id) return;
+    if (stage !== "interview" || !latestBotMsg?.id || interviewEnded || isBotTyping || isGeneratingSummary) return;
+    if (questionSeconds < currentQuestionLimit || timedOutMsgIdRef.current === latestBotMsg.id) return;
 
     timedOutMsgIdRef.current = latestBotMsg.id;
-    const hasAnswer = Boolean(answerRef.current.trim());
-    const hasCustomCode =
-      codeContent.trim() &&
-      codeContent.trim() !==
-        "// Write your solution or system design notes here...";
-
-    if (hasAnswer || hasCustomCode) {
+    if (stateRef.current.answer.trim() || hasCustomCode) {
       toast.warning("Time's up! Submitting your answer.");
       handleSendRef.current?.({ skip: false, includeCode: hasCustomCode });
     } else {
       toast.warning("Time's up! Moving to the next question.");
       handleSendRef.current?.({ skip: true });
     }
-  }, [
-    stage,
-    latestBotMsg?.id,
-    interviewEnded,
-    isBotTyping,
-    isGeneratingSummary,
-    questionSeconds,
-    currentQuestionLimit,
-    codeContent,
-  ]);
+  }, [stage, latestBotMsg?.id, interviewEnded, isBotTyping, isGeneratingSummary, questionSeconds, currentQuestionLimit, hasCustomCode]);
 
   // Cleanup media & speech on unmount
   useEffect(() => {
     return () => {
       stopVoiceInput();
-      if (ttsSupported) {
-        window.speechSynthesis.cancel();
-      }
+      if (ttsSupported) window.speechSynthesis.cancel();
       stopCamera();
     };
   }, [ttsSupported, stopCamera, stopVoiceInput]);
 
-  // Auto-scroll only the transcript box (keeps the page window fixed)
+  // Auto-scroll transcript box
   useEffect(() => {
     if (stage === "interview" && chatScrollRef.current) {
-      chatScrollRef.current.scrollTo({
-        top: chatScrollRef.current.scrollHeight,
-        behavior: "smooth",
-      });
+      chatScrollRef.current.scrollTo({ top: chatScrollRef.current.scrollHeight, behavior: "smooth" });
     }
   }, [chatMessages, isBotTyping, stage]);
 
+  // Actions
   const toggleCamera = async () => {
-    if (cameraEnabled) {
-      stopCamera();
-      return;
-    }
+    if (cameraEnabled) return stopCamera();
     if (!navigator?.mediaDevices?.getUserMedia) {
-      toast.error("Camera preview is not supported in this browser.");
-      return;
+      return toast.error("Camera preview is not supported in this browser.");
     }
-
     setCameraError("");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user" },
-        audio: false,
-      });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
       streamRef.current = stream;
       setCameraEnabled(true);
       setTimeout(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
+        if (videoRef.current) videoRef.current.srcObject = stream;
       }, 50);
     } catch (err) {
       const msg =
@@ -409,11 +294,8 @@ const MockInterviewSessionPage = () => {
 
   const toggleVoiceInput = () => {
     if (!speechSupported) return;
-    if (isListening) {
-      stopVoiceInput();
-      return;
-    }
-    startVoiceInput();
+    if (isListening) stopVoiceInput();
+    else startVoiceInput();
   };
 
   const toggleAutoSpeak = () => {
@@ -428,15 +310,13 @@ const MockInterviewSessionPage = () => {
   const finishInterview = async (updatedHistory) => {
     setIsGeneratingSummary(true);
     try {
-      const res = await api.career.mockInterview.summary({
+      const { data: report } = await api.career.mockInterview.summary({
         targetRole: effectiveRole,
         interviewType,
         qaPairs: updatedHistory,
         interviewStyle: "live",
       });
-      const report = res.data;
       setFinalReport(report);
-
       saveInterviewSession(user?.id, {
         targetRole: effectiveRole,
         interviewType,
@@ -465,53 +345,33 @@ const MockInterviewSessionPage = () => {
     }
   };
 
-  const handleSendChatMessage = async ({
-    skip = false,
-    includeCode = false,
-  } = {}) => {
+  const handleSendChatMessage = async ({ skip = false, includeCode = false } = {}) => {
     if (isBotTyping || isGeneratingSummary || interviewEnded) return;
     const trimmed = answer.trim();
-    const hasCustomCode =
-      includeCode &&
-      codeContent.trim() &&
-      codeContent.trim() !==
-        "// Write your solution or system design notes here...";
+    const attachCode = includeCode && hasCustomCode;
 
-    if (!skip && !trimmed && !hasCustomCode) {
-      toast.error("Please type, speak, or write code before sending.");
-      return;
+    if (!skip && !trimmed && !attachCode) {
+      return toast.error("Please type, speak, or write code before sending.");
     }
-
-    if (isListening) {
-      stopVoiceInput();
-    }
+    if (isListening) stopVoiceInput();
 
     const candidateText = skip
       ? "I'd like to skip this question and move to the next topic."
-      : hasCustomCode
+      : attachCode
         ? `${trimmed || "Here is my code implementation for review:"}\n\n\`\`\`${codeLanguage}\n${codeContent.trim()}\n\`\`\``
         : trimmed;
 
     const candidateMsgId = `msg-user-${Date.now()}`;
-    const candidateMsg = {
-      id: candidateMsgId,
-      role: "candidate",
-      content: candidateText,
-      skipped: skip,
-      timestamp: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    };
-
+    const candidateMsg = { id: candidateMsgId, role: "candidate", content: candidateText, skipped: skip, timestamp: formatTime() };
     const nextMessages = [...chatMessages, candidateMsg];
+
     setChatMessages(nextMessages);
     if (!skip) setAnswer("");
-    if (hasCustomCode) setRoomTab("transcript");
+    if (attachCode) setRoomTab("transcript");
     setIsBotTyping(true);
 
     try {
-      const res = await api.career.mockInterview.chat({
+      const { data } = await api.career.mockInterview.chat({
         resumeText: resumeText.trim(),
         targetRole: effectiveRole,
         interviewType,
@@ -519,28 +379,17 @@ const MockInterviewSessionPage = () => {
         targetQuestionCount: totalTargetTopics,
         questionsCovered,
         candidateName: candidateSummary?.name || "Candidate",
-        messages: nextMessages.map((m) => ({
-          role: m.role,
-          content: m.content,
-          topic: m.topic,
-          category: m.category,
-        })),
+        messages: nextMessages.map(({ role, content, topic, category }) => ({ role, content, topic, category })),
         skipRequested: skip,
         interviewStyle: "live",
-        codeSubmission: hasCustomCode ? codeContent.trim() : "",
-        codeLanguage: hasCustomCode ? codeLanguage : "javascript",
+        codeSubmission: attachCode ? codeContent.trim() : "",
+        codeLanguage: attachCode ? codeLanguage : "javascript",
       });
 
-      const data = res.data;
-      if (data.providerUsed) {
-        setProviderUsed(data.providerUsed);
-      }
-
+      if (data.providerUsed) setProviderUsed(data.providerUsed);
       if (data.evaluation) {
         setChatMessages((prev) =>
-          prev.map((m) =>
-            m.id === candidateMsgId ? { ...m, evaluation: data.evaluation } : m,
-          ),
+          prev.map((m) => (m.id === candidateMsgId ? { ...m, evaluation: data.evaluation } : m)),
         );
         setQaHistory((prev) => [
           ...prev,
@@ -555,10 +404,7 @@ const MockInterviewSessionPage = () => {
           },
         ]);
       }
-
-      if (data.turnType === "next_question") {
-        setQuestionsCovered((prev) => prev + 1);
-      }
+      if (data.turnType === "next_question") setQuestionsCovered((prev) => prev + 1);
 
       const botMsg = {
         id: `msg-bot-${Date.now()}`,
@@ -568,21 +414,12 @@ const MockInterviewSessionPage = () => {
         topic: data.topic,
         hint: data.hint || null,
         turnType: data.turnType,
-        timestamp: new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
+        timestamp: formatTime(),
       };
-
       setChatMessages((prev) => [...prev, botMsg]);
       setQuestionSeconds(0);
-
-      if (data.shouldEnd) {
-        setInterviewEnded(true);
-      }
-      if (autoSpeak && ttsSupported) {
-        speakQuestion(data.reply);
-      }
+      if (data.shouldEnd) setInterviewEnded(true);
+      if (autoSpeak && ttsSupported) speakQuestion(data.reply);
     } catch (err) {
       toast.error(getGenericErrorMessage(err));
     } finally {
@@ -606,10 +443,7 @@ const MockInterviewSessionPage = () => {
       </div>
     );
   }
-
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
+  if (!user) return <Navigate to="/login" replace />;
 
   if (!session || chatMessages.length === 0) {
     return (
@@ -618,12 +452,9 @@ const MockInterviewSessionPage = () => {
           <div className="mx-auto h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
             <Bot className="h-6 w-6" />
           </div>
-          <h1 className="font-display text-xl font-semibold text-foreground">
-            No Active Interview Session
-          </h1>
+          <h1 className="font-display text-xl font-semibold text-foreground">No Active Interview Session</h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            Upload your resume and configure your target role on the setup page
-            to start a live mock interview.
+            Upload your resume and configure your target role on the setup page to start a live mock interview.
           </p>
           <button
             type="button"
@@ -637,9 +468,7 @@ const MockInterviewSessionPage = () => {
     );
   }
 
-  const isLatestHintOpen = latestBotMsg
-    ? Boolean(expandedHints[latestBotMsg.id])
-    : false;
+  const isLatestHintOpen = latestBotMsg ? Boolean(EMPTY_HINTS[latestBotMsg.id]) : false;
 
   return (
     <div
@@ -658,11 +487,9 @@ const MockInterviewSessionPage = () => {
       >
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3 shrink-0">
-          <div>
-            <h1 className="font-display text-xl md:text-2xl font-semibold text-foreground">
-              {effectiveRole} • {interviewType}
-            </h1>
-          </div>
+          <h1 className="font-display text-xl md:text-2xl font-semibold text-foreground">
+            {effectiveRole} • {interviewType}
+          </h1>
 
           {stage === "summary" && (
             <div className="flex items-center gap-2 self-start sm:self-center">
@@ -678,8 +505,7 @@ const MockInterviewSessionPage = () => {
                 onClick={() => navigate("/")}
                 className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-foreground h-9 px-3 text-muted-foreground"
               >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Back to Home
+                <ArrowLeft className="h-3.5 w-3.5" /> Back to Home
               </button>
             </div>
           )}
@@ -688,24 +514,17 @@ const MockInterviewSessionPage = () => {
         {/* LIVE INTERVIEW ROOM */}
         {stage === "interview" && (
           <div className="flex-1 min-h-0 flex flex-col rounded-xl border bg-card text-foreground shadow-card overflow-hidden">
-            {/* Top Room Header Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b bg-muted/30">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/10 border border-red-500/30 px-2.5 py-0.5 font-semibold text-red-600 dark:text-red-400">
-                  <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
-                  LIVE
+                  <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" /> LIVE
                 </span>
-                <span className="font-display font-bold text-foreground">
-                  {difficulty}
-                </span>
-                <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 text-[10px] font-semibold transition-colors">
-                  Topic {Math.min(questionsCovered, totalTargetTopics)}/
-                  {totalTargetTopics}
+                <span className="font-display font-bold text-foreground">{difficulty}</span>
+                <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground px-2.5 py-0.5 text-[10px] font-semibold">
+                  Topic {Math.min(questionsCovered, totalTargetTopics)}/{totalTargetTopics}
                 </span>
                 {providerUsed && (
-                  <span
-                    className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold transition-colors uppercase text-primary border-primary/30"
-                  >
+                  <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase text-primary border-primary/30">
                     AI: {providerUsed}
                   </span>
                 )}
@@ -713,7 +532,7 @@ const MockInterviewSessionPage = () => {
 
               <div className="flex items-center gap-2">
                 <span
-                  className={`inline-flex items-center rounded-full border text-xs font-semibold transition-colors font-mono gap-1 py-1 px-2 ${
+                  className={`inline-flex items-center rounded-full border text-xs font-semibold font-mono gap-1 py-1 px-2 ${
                     isQuestionTimeUp
                       ? "bg-destructive/15 text-destructive border-destructive/40"
                       : isQuestionTimeLow
@@ -723,15 +542,10 @@ const MockInterviewSessionPage = () => {
                   title={`${isLatestTechnical ? "Technical" : "Normal"} question timer (${isLatestTechnical ? "5" : "3"} min limit)`}
                 >
                   Q: {formatInterviewDuration(remainingQuestionSeconds)}
-                  <span className="text-[10px] font-sans font-medium opacity-75">
-                    ({isLatestTechnical ? "5m" : "3m"})
-                  </span>
+                  <span className="text-[10px] font-sans font-medium opacity-75">({isLatestTechnical ? "5m" : "3m"})</span>
                 </span>
-                <span
-                  className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground text-xs font-semibold transition-colors font-mono gap-1.5 py-1 px-2.5"
-                >
-                  <Clock className="h-3 w-3 text-primary" />
-                  {formatInterviewDuration(sessionSeconds)}
+                <span className="inline-flex items-center rounded-full border border-transparent bg-secondary text-secondary-foreground text-xs font-semibold font-mono gap-1.5 py-1 px-2.5">
+                  <Clock className="h-3 w-3 text-primary" /> {formatInterviewDuration(sessionSeconds)}
                 </span>
                 {qaHistory.length > 0 && (
                   <button
@@ -741,21 +555,15 @@ const MockInterviewSessionPage = () => {
                     className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-destructive text-destructive-foreground hover:bg-destructive/90 px-3 h-7"
                   >
                     {isGeneratingSummary ? (
-                      <>
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />{" "}
-                        Scoring...
-                      </>
+                      <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Scoring...</>
                     ) : (
-                      <>
-                        <PhoneOff className="h-3.5 w-3.5" /> End Call
-                      </>
+                      <><PhoneOff className="h-3.5 w-3.5" /> End Call</>
                     )}
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Main Split Stage */}
             <div className="flex-1 min-h-0 grid lg:grid-cols-12">
               <InterviewVideoPanel
                 ttsSupported={ttsSupported}

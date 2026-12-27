@@ -13,6 +13,11 @@ export async function extractLinesFromPdf(file, options = {}) {
   const arrayBuffer = await file.arrayBuffer();
   const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
   const pdf = await loadingTask.promise;
+  if (options.maxAllowedPages && pdf.numPages > options.maxAllowedPages) {
+    throw new Error(
+      `This PDF has ${pdf.numPages} pages. Please upload a resume (max ${options.maxAllowedPages} pages).`
+    );
+  }
   const maxPages = Math.min(pdf.numPages, options.maxPages || 6);
   const allLines = [];
 
@@ -320,6 +325,121 @@ export function parseResumeLines(lines, currentTemplate = "classic", currentAcce
   return base;
 }
 
+const EXTRA_RESUME_SECTION_PATTERNS = [
+  /^(work\s+history|career\s+history|employment\s+history|internships?)\b/i,
+  /^(personal\s+(details|info|information)|contact\s*(details|info|information)?)\b/i,
+  /^(technical\s+expertise|areas?\s+of\s+interest|strengths?|soft\s+skills|languages?)\b/i,
+  /^(extracurricular|co-?curricular|activities|volunteer|leadership|positions?\s+of\s+responsibility)\b/i,
+  /^(publications?|workshops?|trainings?|seminars?|hackathons?|declaration|references?)\b/i,
+];
+
+const NON_RESUME_PATTERNS = [
+  /\b(tax\s+invoice|invoice\s*(no|number|#)|bill\s+to|amount\s+due|subtotal|gstin|igst|cgst|sgst)\b/i,
+  /\b(table\s+of\s+contents|chapter\s+\d+|isbn|bibliography|abstract\s*[:\-]?|keywords\s*:)\b/i,
+  /\b(question\s+paper|time\s+allowed|max(imum)?\.?\s+marks|answer\s+any|part\s*[-–]?\s*[a-c]|section\s*[-–]?\s*[a-c])\b/i,
+  /\b(this\s+is\s+to\s+certify\s+that|certificate\s+of\s+(completion|participation|appreciation|achievement))\b/i,
+  /\b(payment\s+receipt|receipt\s+no|transaction\s+id|paid\s+successfully|order\s+summary)\b/i,
+  /\b(hall\s+ticket|admit\s+card|roll\s+no.*examination|seat\s+number|invigilator)\b/i,
+];
+
+const RESUME_KEYWORD_PATTERNS = [
+  /\b(b\.?\s*tech|m\.?\s*tech|b\.?\s*e\.?|b\.?\s*sc|m\.?\s*sc|bca|mca|bachelor|master|diploma|cgpa|sgpa|gpa)\b/i,
+  /\b(university|institute|college|school\s+of\s+engineering|department\s+of)\b/i,
+  /\b(intern|internship|developer|engineer|analyst|designer|fresher|full[\s-]?stack|front[\s-]?end|back[\s-]?end)\b/i,
+  /\b(built|developed|implemented|designed|deployed|optimized|created|maintained|collaborated|led)\b/i,
+  /\b(resume|curriculum\s+vitae|cv)\b/i,
+];
+
+/**
+ * Validates that extracted document lines resemble an actual resume (no AI used).
+ * Returns { valid: true } or { valid: false, reason: string }.
+ */
+export function validateResumeContent(lines = []) {
+  const cleanLines = (Array.isArray(lines) ? lines : [])
+    .map((l) => String(l || "").trim())
+    .filter(Boolean);
+
+  if (!cleanLines.length) {
+    return {
+      valid: false,
+      reason: "No readable text found in this file. Please upload a text-based resume PDF.",
+    };
+  }
+
+  const fullText = cleanLines.join("\n");
+  const words = fullText.split(/\s+/).filter(Boolean);
+
+  if (words.length < 40) {
+    return {
+      valid: false,
+      reason: "This file has too little text to be a resume. Please upload a complete resume PDF.",
+    };
+  }
+
+  if (words.length > 2500) {
+    return {
+      valid: false,
+      reason: "This document is too long to be a resume. Please upload a standard 1–3 page resume PDF.",
+    };
+  }
+
+  const nonResumeHits = NON_RESUME_PATTERNS.filter((re) => re.test(fullText)).length;
+  if (nonResumeHits >= 2) {
+    return {
+      valid: false,
+      reason: "This PDF looks like another document (invoice, receipt, certificate, book, or question paper), not a resume.",
+    };
+  }
+
+  const foundSections = new Set();
+  for (const line of cleanLines) {
+    const normalized = line.replace(/^\d+[.)]\s*/, "").replace(/[:\-–—|]+$/g, "").trim();
+    const core = detectSectionHeader(normalized);
+    if (core) {
+      foundSections.add(core);
+      continue;
+    }
+    if (normalized.length <= 45) {
+      const extraIdx = EXTRA_RESUME_SECTION_PATTERNS.findIndex((re) => re.test(normalized));
+      if (extraIdx !== -1) foundSections.add(`extra_${extraIdx}`);
+    }
+  }
+
+  const hasEmail = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(fullText);
+  const hasPhone = /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3,5}\)?[\s.-]?)?\d{3,5}[\s.-]?\d{4,5}/.test(fullText);
+  const hasProfileLink = /(linkedin\.com\/in\/|github\.com\/)/i.test(fullText);
+  const hasContact = hasEmail || hasPhone || hasProfileLink;
+
+  const resumeKeywordHits = RESUME_KEYWORD_PATTERNS.filter((re) => re.test(fullText)).length;
+
+  // Reject single-certificate PDFs that slipped past nonResumeHits >= 2
+  if (
+    nonResumeHits === 1 &&
+    foundSections.size < 3 &&
+    !/\b(experience|projects|education)\b/i.test(fullText)
+  ) {
+    return {
+      valid: false,
+      reason: "This file looks like a certificate, invoice, or exam document rather than a resume.",
+    };
+  }
+
+  const isResume =
+    foundSections.size >= 3 ||
+    (foundSections.size >= 2 && hasContact) ||
+    (foundSections.size >= 1 && hasContact && resumeKeywordHits >= 2 && words.length >= 60);
+
+  if (isResume) {
+    return { valid: true };
+  }
+
+  return {
+    valid: false,
+    reason:
+      "This file does not appear to be a resume. Please upload a PDF in resume format containing sections like Education, Skills, Projects, or Experience.",
+  };
+}
+
 /**
  * Parses an uploaded resume file (.pdf, .json, .txt, .md) into the structured resume object.
  */
@@ -345,7 +465,7 @@ export async function parseResumeFile(file, template = "classic", accentColor = 
 
   let lines = [];
   if (lower.endsWith(".pdf") || file.type === "application/pdf") {
-    lines = await extractLinesFromPdf(file);
+    lines = await extractLinesFromPdf(file, { maxAllowedPages: 5 });
   } else {
     const text = await file.text();
     lines = text
@@ -358,6 +478,11 @@ export async function parseResumeFile(file, template = "classic", accentColor = 
     throw new Error(
       "No readable text found in this file. Try a text-based PDF or JSON export."
     );
+  }
+
+  const validation = validateResumeContent(lines);
+  if (!validation.valid) {
+    throw new Error(validation.reason);
   }
 
   return parseResumeLines(lines, template, accentColor);

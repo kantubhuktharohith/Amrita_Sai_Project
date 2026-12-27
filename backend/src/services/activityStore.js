@@ -1,6 +1,10 @@
 import { supabase, getSupabaseClient } from './supabase.js';
+import { TTLCache } from '../utils/cache.js';
 
-const activityCache = new Map();
+const activityCache = new TTLCache({
+  maxEntries: 500,
+  defaultTtlMs: 2 * 60 * 1000,
+});
 
 function normalizeActivityRow(userId, row) {
   const dailyActivity = row?.daily_activity || row?.dailyActivity;
@@ -164,11 +168,23 @@ export async function saveUserActivity(userId, updates = {}, authHeader) {
   return next;
 }
 
-export async function getAllStudentActivities() {
-  const merged = Object.fromEntries(activityCache.entries());
+export async function getAllStudentActivities({ limit = 1000, offset = 0 } = {}) {
+  const merged = {};
+  for (const [key, entry] of activityCache.store.entries()) {
+    if (Date.now() < entry.expiresAt) {
+      merged[key] = entry.value;
+    }
+  }
+
+  const safeLimit = Math.max(1, Math.min(Number(limit) || 1000, 2000));
+  const safeOffset = Math.max(0, Number(offset) || 0);
 
   try {
-    const { data, error } = await supabase.from('student_activity').select('*');
+    const { data, error } = await supabase
+      .from('student_activity')
+      .select('*')
+      .order('updated_at', { ascending: false })
+      .range(safeOffset, safeOffset + safeLimit - 1);
     if (error) {
       console.warn('[activityStore] Supabase getAllStudentActivities warning:', error.message);
     } else if (Array.isArray(data)) {

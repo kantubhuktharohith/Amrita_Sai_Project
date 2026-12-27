@@ -1,11 +1,18 @@
 import { invokeAiProvider } from './roadmapAnalyzer.js';
 
-function getInterviewAiKeys() {
-  return {
+const callInterviewAi = ({ prompt, base64, mimeType }) =>
+  invokeAiProvider({
     apiKey: process.env.INTERVIEW_GEMINI_API_KEY?.trim() || undefined,
     groqApiKey: process.env.INTERVIEW_GROQ_API_KEY?.trim() || undefined,
-  };
-}
+    prompt,
+    base64,
+    mimeType,
+  });
+
+const cleanNullableStr = (val) => {
+  const s = typeof val === 'string' ? val.trim() : '';
+  return s && s.toLowerCase() !== 'null' ? s : null;
+};
 
 function cleanList(items, limit = 6) {
   if (!Array.isArray(items)) return [];
@@ -87,11 +94,8 @@ Rules:
 - Order strictly by relevance to the resume, with the strongest match first.
 - Do not include explanations or extra fields.`;
 
-  const { apiKey: interviewApiKey, groqApiKey: interviewGroqApiKey } = getInterviewAiKeys();
   try {
-    const { parsed } = await invokeAiProvider({
-      apiKey: interviewApiKey,
-      groqApiKey: interviewGroqApiKey,
+    const { parsed } = await callInterviewAi({
       prompt,
       base64: hasImage ? imageBase64 : undefined,
       mimeType: hasImage ? mimeType : undefined,
@@ -172,10 +176,7 @@ Rules:
 - Match the requested difficulty (${difficulty}) and interview type (${interviewType}).
 - Keep questions conversational, realistic, and concise.`;
 
-  const { apiKey: interviewApiKey, groqApiKey: interviewGroqApiKey } = getInterviewAiKeys();
-  const { parsed, providerUsed, errors } = await invokeAiProvider({
-    apiKey: interviewApiKey,
-    groqApiKey: interviewGroqApiKey,
+  const { parsed, providerUsed, errors } = await callInterviewAi({
     prompt,
     base64: hasImage ? imageBase64 : undefined,
     mimeType: hasImage ? mimeType : undefined,
@@ -260,12 +261,7 @@ Rules:
       : '\n- If the answer is brief or mentions a specific technology/decision, ask a sharp follow-up question.'
   }`;
 
-  const { apiKey: interviewApiKey, groqApiKey: interviewGroqApiKey } = getInterviewAiKeys();
-  const { parsed, providerUsed, errors } = await invokeAiProvider({
-    apiKey: interviewApiKey,
-    groqApiKey: interviewGroqApiKey,
-    prompt,
-  });
+  const { parsed, providerUsed, errors } = await callInterviewAi({ prompt });
 
   if (!parsed || typeof parsed.feedback !== 'string') {
     throw new Error(
@@ -273,18 +269,13 @@ Rules:
     );
   }
 
-  const rawFollowUp =
-    !isFollowUp && typeof parsed.followUpQuestion === 'string'
-      ? parsed.followUpQuestion.trim()
-      : '';
-
   return {
     score: clampNumber(Math.round(parsed.score), 1, 10, 7),
     strengths: cleanList(parsed.strengths, 3),
     improvements: cleanList(parsed.improvements, 3),
     feedback: String(parsed.feedback).trim(),
     sampleBetterAnswer: String(parsed.sampleBetterAnswer || '').trim(),
-    followUpQuestion: rawFollowUp && rawFollowUp.toLowerCase() !== 'null' ? rawFollowUp : null,
+    followUpQuestion: !isFollowUp ? cleanNullableStr(parsed.followUpQuestion) : null,
     providerUsed: providerUsed || 'ai',
   };
 }
@@ -341,12 +332,7 @@ Return ONLY valid JSON with this exact schema:
 Rules:
 - Each rubricScore must be an integer from 1 to 10.`;
 
-  const { apiKey: interviewApiKey, groqApiKey: interviewGroqApiKey } = getInterviewAiKeys();
-  const { parsed, providerUsed, errors } = await invokeAiProvider({
-    apiKey: interviewApiKey,
-    groqApiKey: interviewGroqApiKey,
-    prompt,
-  });
+  const { parsed, providerUsed, errors } = await callInterviewAi({ prompt });
 
   if (!parsed || typeof parsed.summary !== 'string') {
     throw new Error(
@@ -495,16 +481,11 @@ Rules:
 - If ${skipRequested ? 'true' : 'false'}, set "evaluation.score" to 0, "turnType" to "${isNearEnd ? 'closing' : 'next_question'}", and move on politely.
 - Set "shouldEnd" to true ONLY when "turnType" is "closing".`;
 
-  const { apiKey: interviewApiKey, groqApiKey: interviewGroqApiKey } = getInterviewAiKeys();
   let parsed = null;
   let providerUsed = null;
   let errors = [];
   try {
-    const aiRes = await invokeAiProvider({
-      apiKey: interviewApiKey,
-      groqApiKey: interviewGroqApiKey,
-      prompt,
-    });
+    const aiRes = await callInterviewAi({ prompt });
     parsed = aiRes.parsed;
     providerUsed = aiRes.providerUsed;
     errors = aiRes.errors || [];
@@ -589,14 +570,12 @@ Rules:
     };
   }
 
-  const rawHint = typeof parsed.hint === 'string' ? parsed.hint.trim() : '';
-
   return {
     reply: parsed.reply.trim(),
     turnType,
     category: String(parsed.category || 'Technical').trim(),
     topic: String(parsed.topic || 'Interview Discussion').trim(),
-    hint: rawHint && rawHint.toLowerCase() !== 'null' && !shouldEnd ? rawHint : null,
+    hint: !shouldEnd ? cleanNullableStr(parsed.hint) : null,
     shouldEnd,
     evaluation,
     providerUsed: providerUsed || 'ai',

@@ -14,6 +14,25 @@ export const MAX_VIVA_BANK_SIZE = 50; // Per Department + Lab (branch + subject)
 export const DEFAULT_SESSION_COUNT = 5;
 
 let rotationState = null;
+let settingsCache = null;
+let warnedMissingVivaRuntimeTables = false;
+
+function isMissingRuntimeTable(error) {
+  const msg = String(error?.message || "");
+  return (
+    error?.code === "PGRST205" ||
+    error?.code === "42P01" ||
+    /viva_settings|viva_rotation/i.test(msg)
+  );
+}
+
+function warnMissingVivaTablesOnce() {
+  if (warnedMissingVivaRuntimeTables) return;
+  warnedMissingVivaRuntimeTables = true;
+  console.warn(
+    "[vivaQuestionsStore] Tables public.viva_settings / public.viva_rotation not found. Run backend/supabase/supabase_production_runtime.sql to persist viva settings and rotation across restarts."
+  );
+}
 
 function clampSessionCount(value) {
   const n = Math.floor(Number(value));
@@ -21,32 +40,76 @@ function clampSessionCount(value) {
   return Math.min(n, MAX_VIVA_BANK_SIZE);
 }
 
-export function getVivaSettings() {
+export async function getVivaSettings() {
+  if (settingsCache && Date.now() < settingsCache.expiresAt) {
+    return settingsCache.value;
+  }
+
+  try {
+    const { data, error } = await getClient()
+      .from("viva_settings")
+      .select("questions_per_student")
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (error) {
+      if (isMissingRuntimeTable(error)) {
+        warnMissingVivaTablesOnce();
+      } else {
+        console.warn("[vivaQuestionsStore] Settings read error:", error.message);
+      }
+    } else if (data) {
+      const value = {
+        questionsPerStudent: clampSessionCount(data.questions_per_student),
+      };
+      settingsCache = { value, expiresAt: Date.now() + 60_000 };
+      return value;
+    }
+  } catch (err) {
+    console.warn("[vivaQuestionsStore] Settings read exception:", err.message);
+  }
+
   try {
     if (fs.existsSync(SETTINGS_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
-      return {
+      const value = {
         questionsPerStudent: clampSessionCount(parsed?.questionsPerStudent),
       };
+      settingsCache = { value, expiresAt: Date.now() + 60_000 };
+      return value;
     }
   } catch {
     // ignore corrupt settings file
   }
-  return { questionsPerStudent: DEFAULT_SESSION_COUNT };
+  const value = { questionsPerStudent: DEFAULT_SESSION_COUNT };
+  settingsCache = { value, expiresAt: Date.now() + 60_000 };
+  return value;
 }
 
-export function updateVivaSettings({ questionsPerStudent } = {}) {
+export async function updateVivaSettings({ questionsPerStudent } = {}) {
   const next = {
     questionsPerStudent: clampSessionCount(questionsPerStudent),
   };
+  settingsCache = { value: next, expiresAt: Date.now() + 60_000 };
+
   try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
+    const { error } = await getClient().from("viva_settings").upsert(
+      {
+        id: 1,
+        questions_per_student: next.questionsPerStudent,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "id" }
+    );
+    if (error && isMissingRuntimeTable(error)) {
+      warnMissingVivaTablesOnce();
+    } else if (error) {
+      console.warn("[vivaQuestionsStore] Settings upsert error:", error.message);
     }
-    fs.writeFileSync(SETTINGS_FILE, JSON.stringify(next, null, 2), "utf8");
   } catch (err) {
-    console.warn("[vivaQuestionsStore] Settings write failed:", err.message);
+    console.warn("[vivaQuestionsStore] Settings upsert exception:", err.message);
   }
+
   return next;
 }
 
@@ -88,15 +151,41 @@ function loadRotationState() {
 }
 
 function saveRotationState() {
+  // Kept in-memory only; durable rotation is persisted asynchronously to Supabase public.viva_rotation.
+}
+
+async function persistRotationRows(selected) {
+  if (!Array.isArray(selected) || selected.length === 0) return;
   try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
+    const nowIso = new Date().toISOString();
+    const rows = selected.map((q) => ({
+      lab_key: getLabKey(q.branch, q.subject),
+      question_id: q.id,
+      last_served_at: nowIso,
+    }));
+    const { error } = await getClient()
+      .from("viva_rotation")
+      .upsert(rows, { onConflict: "lab_key,question_id" });
+    if (error && isMissingRuntimeTable(error)) {
+      warnMissingVivaTablesOnce();
+    } else if (error) {
+      console.warn("[vivaQuestionsStore] Rotation upsert error:", error.message);
     }
-    fs.writeFileSync(
-      ROTATION_FILE,
-      JSON.stringify(loadRotationState()),
-      "utf8",
-    );
+  } catch (err) {
+    console.warn("[vivaQuestionsStore] Rotation upsert exception:", err.message);
+  }
+}
+
+async function clearRotationKeysInDb(labKeys) {
+  if (!Array.isArray(labKeys) || labKeys.length === 0) return;
+  try {
+    const { error } = await getClient()
+      .from("viva_rotation")
+      .delete()
+      .in("lab_key", labKeys);
+    if (error && isMissingRuntimeTable(error)) {
+      warnMissingVivaTablesOnce();
+    }
   } catch {
     // non-fatal
   }
@@ -211,7 +300,7 @@ export function pickRandomQuestions(items, count = DEFAULT_SESSION_COUNT) {
  * for each Department + Lab, then Fisher-Yates shuffles the picked set so the order
  * is always jumbled.
  */
-export function pickNonRepeatingQuestions(
+export async function pickNonRepeatingQuestions(
   items,
   count = DEFAULT_SESSION_COUNT,
 ) {
@@ -222,6 +311,35 @@ export function pickNonRepeatingQuestions(
   );
 
   const state = loadRotationState();
+  const labKeys = [...new Set(items.map((item) => getLabKey(item.branch, item.subject)))];
+
+  // Hydrate latest timestamps from Supabase when available
+  if (labKeys.length > 0) {
+    try {
+      const { data, error } = await getClient()
+        .from("viva_rotation")
+        .select("lab_key, question_id, last_served_at")
+        .in("lab_key", labKeys);
+      if (error) {
+        if (isMissingRuntimeTable(error)) {
+          warnMissingVivaTablesOnce();
+        }
+      } else if (Array.isArray(data)) {
+        for (const row of data) {
+          if (!state.lastServed[row.lab_key]) {
+            state.lastServed[row.lab_key] = {};
+          }
+          const ts = new Date(row.last_served_at).getTime() || 0;
+          if (ts > (Number(state.lastServed[row.lab_key][row.question_id]) || 0)) {
+            state.lastServed[row.lab_key][row.question_id] = ts;
+          }
+        }
+      }
+    } catch {
+      // fallback to in-memory state
+    }
+  }
+
   const unseen = [];
   const seen = [];
 
@@ -251,16 +369,17 @@ export function pickNonRepeatingQuestions(
     selected.push(...recycled);
   }
 
-  // Mark selected questions with the latest sequence number
+  // Mark selected questions with the latest timestamp
+  const nowTs = Date.now();
   for (const q of selected) {
     const labKey = getLabKey(q.branch, q.subject);
     if (!state.lastServed[labKey]) {
       state.lastServed[labKey] = {};
     }
     state.seq += 1;
-    state.lastServed[labKey][q.id] = state.seq;
+    state.lastServed[labKey][q.id] = nowTs + (state.seq % 1000);
   }
-  saveRotationState();
+  await persistRotationRows(selected);
 
   // Final Fisher-Yates shuffle so the question order is jumbled for each student
   return pickRandomQuestions(selected, selected.length);
@@ -382,7 +501,7 @@ export async function bulkDumpVivaQuestionsToDB(items, { replace = false } = {})
     for (const key of affectedLabKeys) {
       delete state.lastServed[key];
     }
-    saveRotationState();
+    await clearRotationKeysInDb(affectedLabKeys);
   }
 
   if (toInsert.length === 0 && idsToDelete.length === 0) {

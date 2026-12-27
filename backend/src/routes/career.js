@@ -259,11 +259,21 @@ router.get("/ai-status", (_req, res) => {
 });
 
 // GET /api/career/mock-interview/usage - Check remaining weekly mock interview quota
-router.get("/mock-interview/usage", requireAuth, (req, res) => {
-  res.json({
-    success: true,
-    data: getMockInterviewUsage(req),
-  });
+router.get("/mock-interview/usage", requireAuth, async (req, res) => {
+  try {
+    const data = await getMockInterviewUsage(req);
+    res.json({
+      success: true,
+      data,
+    });
+  } catch (error) {
+    return sendGenericError(res, error, {
+      context: "CareerMockInterviewUsageError",
+      status: 500,
+      req,
+      message: "Could not load mock interview usage right now.",
+    });
+  }
 });
 
 // POST /api/career/mock-interview/suggest-roles - Suggest target roles based on resume
@@ -397,11 +407,21 @@ const resumeAnalyzeLimiter = createRateLimiter({
 });
 
 // GET /api/career/resume/usage - Check remaining weekly resume analysis quota & last report
-router.get("/resume/usage", requireAuth, (req, res) => {
-  res.json({
-    success: true,
-    data: getResumeAnalyzerUsage(req),
-  });
+router.get("/resume/usage", requireAuth, async (req, res) => {
+  try {
+    const data = await getResumeAnalyzerUsage(req);
+    res.json({
+      success: true,
+      data,
+    });
+  } catch (error) {
+    return sendGenericError(res, error, {
+      context: "CareerResumeUsageError",
+      status: 500,
+      req,
+      message: "Could not load resume analyzer usage right now.",
+    });
+  }
 });
 
 // POST /api/career/resume/analyze - Analyze resume using Gemini AI (weekly limit enforced)
@@ -414,7 +434,7 @@ router.post(
     try {
       const { resume, fileName } = req.body || {};
       const data = await analyzeResumeWithGemini({ resume });
-      const usage = recordResumeAnalyzerSuccess(req, {
+      const usage = await recordResumeAnalyzerSuccess(req, {
         fileName,
         analysis: data,
       });

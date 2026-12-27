@@ -49,4 +49,4 @@ node_modules
 client/.env
 server/.env
 *.env
-backend/data/student_activity.json
+backend/data/*.json

@@ -32,7 +32,7 @@ router.get("/", async (req, res) => {
       search,
     });
 
-    const settings = getVivaSettings();
+    const settings = await getVivaSettings();
     res.json({
       success: true,
       count: filtered.length,
@@ -53,29 +53,48 @@ router.get("/", async (req, res) => {
 });
 
 // GET /api/viva/settings - Read admin viva settings
-router.get("/settings", (_req, res) => {
-  res.json({
-    success: true,
-    data: getVivaSettings(),
-  });
+router.get("/settings", async (req, res) => {
+  try {
+    const data = await getVivaSettings();
+    res.json({
+      success: true,
+      data,
+    });
+  } catch (error) {
+    return sendGenericError(res, error, {
+      context: "VivaSettingsReadError",
+      status: 500,
+      req,
+      message: "Failed to load viva settings. Please try again.",
+    });
+  }
 });
 
 // PUT /api/viva/settings - Update per-student question count (Admin only)
-router.put("/settings", requireAuth, requireAdmin, (req, res) => {
-  const raw = req.body?.questionsPerStudent;
-  const num = Math.floor(Number(raw));
-  if (!Number.isFinite(num) || num < 1 || num > MAX_VIVA_BANK_SIZE) {
-    return res.status(400).json({
-      success: false,
-      error: `Questions per student must be between 1 and ${MAX_VIVA_BANK_SIZE}.`,
+router.put("/settings", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const raw = req.body?.questionsPerStudent;
+    const num = Math.floor(Number(raw));
+    if (!Number.isFinite(num) || num < 1 || num > MAX_VIVA_BANK_SIZE) {
+      return res.status(400).json({
+        success: false,
+        error: `Questions per student must be between 1 and ${MAX_VIVA_BANK_SIZE}.`,
+      });
+    }
+    const updated = await updateVivaSettings({ questionsPerStudent: num });
+    res.json({
+      success: true,
+      message: `Set ${updated.questionsPerStudent} question${updated.questionsPerStudent === 1 ? "" : "s"} per student.`,
+      data: updated,
+    });
+  } catch (error) {
+    return sendGenericError(res, error, {
+      context: "VivaSettingsUpdateError",
+      status: 500,
+      req,
+      message: "Failed to update viva settings. Please try again.",
     });
   }
-  const updated = updateVivaSettings({ questionsPerStudent: num });
-  res.json({
-    success: true,
-    message: `Set ${updated.questionsPerStudent} question${updated.questionsPerStudent === 1 ? "" : "s"} per student.`,
-    data: updated,
-  });
 });
 
 // GET /api/viva/session - Pick admin-configured questions matching user filters (non-repeating + jumbled)
@@ -88,9 +107,9 @@ router.get("/session", async (req, res) => {
       subject,
       search,
     });
-    const settings = getVivaSettings();
+    const settings = await getVivaSettings();
     const requestedCount = settings.questionsPerStudent || DEFAULT_SESSION_COUNT;
-    const picked = pickNonRepeatingQuestions(filtered, requestedCount);
+    const picked = await pickNonRepeatingQuestions(filtered, requestedCount);
 
     res.json({
       success: true,

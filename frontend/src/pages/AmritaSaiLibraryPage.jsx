@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, BookOpen, Globe, ClipboardList } from "lucide-react";
 import { toast } from "sonner";
@@ -8,6 +8,9 @@ import { DigitalLibraryTab } from "@/components/library/DigitalLibraryTab";
 import { BookRequestModal } from "@/components/library/BookRequestModal";
 import { MyBookRequestsTab } from "@/components/library/MyBookRequestsTab";
 
+const PAGE_SIZE = 100;
+const ACTIVE_STATUSES = ["pending", "ready", "collected"];
+
 const LIBRARY_SUB_TABS = [
   { id: "catalog", label: "Book Search", icon: BookOpen },
   { id: "my-requests", label: "My Requests", icon: ClipboardList },
@@ -15,175 +18,152 @@ const LIBRARY_SUB_TABS = [
 ];
 
 export const AmritaSaiLibraryPage = () => {
+  // Tabs & refresh trigger
   const [librarySubTab, setLibrarySubTab] = useState("catalog");
+  const [refreshKey, setRefreshKey] = useState(0);
+  const refresh = () => setRefreshKey((n) => n + 1);
+
+  // Catalog state
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDept, setSelectedDept] = useState("all");
   const [departments, setDepartments] = useState([]);
+  const [books, setBooks] = useState([]);
   const [totalBooks, setTotalBooks] = useState(0);
   const [page, setPage] = useState(0);
-  const PAGE_SIZE = 100;
-  const [books, setBooks] = useState([]);
   const [isBooksLoading, setIsBooksLoading] = useState(false);
 
-  // Digital Library links state
+  // Digital library state
   const [digitalItems, setDigitalItems] = useState([]);
   const [isDigitalLoading, setIsDigitalLoading] = useState(false);
   const [digitalSearch, setDigitalSearch] = useState("");
   const [digitalDept, setDigitalDept] = useState("all");
 
-  // Book Requests state
+  // Book requests state
   const [myRequests, setMyRequests] = useState([]);
   const [isRequestsLoading, setIsRequestsLoading] = useState(false);
   const [requestingBook, setRequestingBook] = useState(null);
   const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
   const [cancellingId, setCancellingId] = useState(null);
 
-  const booksAbortRef = useRef(null);
-
+  // 1. Fetch catalog books (debounced, cancels stale requests)
   useEffect(() => {
-    return () => {
-      if (booksAbortRef.current) booksAbortRef.current.abort();
-    };
-  }, []);
+    if (librarySubTab !== "catalog") return;
+    const controller = new AbortController();
 
-  const fetchRealBooks = useCallback(
-    async (queryText = "", dept = "all", pageIdx = 0) => {
-      if (booksAbortRef.current) {
-        booksAbortRef.current.abort();
-      }
-      const controller = new AbortController();
-      booksAbortRef.current = controller;
-
+    const timer = setTimeout(async () => {
       setIsBooksLoading(true);
       try {
         const res = await api.library.getCollegeBooks(
           {
-            q: queryText.trim(),
-            department: dept !== "all" ? dept : "",
+            q: searchQuery.trim(),
+            department: selectedDept !== "all" ? selectedDept : "",
             limit: PAGE_SIZE,
-            offset: pageIdx * PAGE_SIZE,
+            offset: page * PAGE_SIZE,
           },
           { signal: controller.signal },
         );
-        if (controller.signal.aborted) return;
         if (res?.success && Array.isArray(res.data)) {
           setBooks(res.data);
           setTotalBooks(res.total ?? res.data.length);
-          if (Array.isArray(res.departments)) {
-            setDepartments(res.departments);
-          }
+          if (Array.isArray(res.departments)) setDepartments(res.departments);
         } else {
           setBooks([]);
           setTotalBooks(0);
         }
       } catch (err) {
-        if (err?.name === "AbortError") return;
-        console.warn("Error fetching college library books:", err);
-        toast.error("Could not load college library books.");
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsBooksLoading(false);
+        if (err?.name !== "AbortError") {
+          toast.error("Could not load college library books.");
         }
+      } finally {
+        if (!controller.signal.aborted) setIsBooksLoading(false);
       }
-    },
-    [],
-  );
-
-  const fetchMyRequests = useCallback(async () => {
-    setIsRequestsLoading(true);
-    try {
-      const res = await api.library.getMyRequests();
-      if (res?.success && Array.isArray(res.data)) {
-        setMyRequests(res.data);
-      }
-    } catch (err) {
-      console.warn("Error fetching book requests:", err);
-    } finally {
-      setIsRequestsLoading(false);
-    }
-  }, []);
-
-  // Load books when viewing Book Search tab
-  useEffect(() => {
-    if (librarySubTab !== "catalog") return;
-    const timer = setTimeout(() => {
-      fetchRealBooks(searchQuery, selectedDept, page);
     }, 200);
-    return () => clearTimeout(timer);
-  }, [librarySubTab, searchQuery, selectedDept, page, fetchRealBooks]);
 
-  // Load student requests on Book Search and My Requests tabs
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [librarySubTab, searchQuery, selectedDept, page, refreshKey]);
+
+  // 2. Fetch student's book requests
   useEffect(() => {
-    if (librarySubTab === "my-requests" || librarySubTab === "catalog") {
-      fetchMyRequests();
-    }
-  }, [librarySubTab, fetchMyRequests]);
+    if (librarySubTab !== "my-requests" && librarySubTab !== "catalog") return;
+    let active = true;
 
-  // Load digital library items when viewing Digital Library tab
+    setIsRequestsLoading(true);
+    api.library
+      .getMyRequests()
+      .then((res) => {
+        if (active && res?.success && Array.isArray(res.data)) {
+          setMyRequests(res.data);
+        }
+      })
+      .catch((err) => console.warn("Error fetching book requests:", err))
+      .finally(() => active && setIsRequestsLoading(false));
+
+    return () => {
+      active = false;
+    };
+  }, [librarySubTab, refreshKey]);
+
+  // 3. Fetch digital library links
   useEffect(() => {
     if (librarySubTab !== "digital-library") return;
     const controller = new AbortController();
+
     setIsDigitalLoading(true);
     api.library
       .list({}, { signal: controller.signal })
       .then((res) => {
-        if (controller.signal.aborted) return;
-        if (res?.success && Array.isArray(res.data)) {
-          setDigitalItems(res.data);
-        } else {
-          setDigitalItems([]);
+        if (!controller.signal.aborted) {
+          setDigitalItems(res?.success && Array.isArray(res.data) ? res.data : []);
         }
       })
       .catch((err) => {
-        if (err?.name === "AbortError") return;
-        console.warn("Error fetching digital library items:", err);
-        toast.error("Could not load digital library links.");
+        if (err?.name !== "AbortError") {
+          toast.error("Could not load digital library links.");
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setIsDigitalLoading(false);
       });
+
     return () => controller.abort();
   }, [librarySubTab]);
 
-  const activeRequestedBookIds = useMemo(() => {
-    const ids = new Set();
-    myRequests.forEach((r) => {
-      if (["pending", "ready", "collected"].includes(r.status)) {
-        ids.add(r.book_id);
-      }
-    });
-    return ids;
-  }, [myRequests]);
+  // Derived data (computed lists)
+  const activeRequestedBookIds = useMemo(
+    () =>
+      new Set(
+        myRequests
+          .filter((r) => ACTIVE_STATUSES.includes(r.status))
+          .map((r) => r.book_id),
+      ),
+    [myRequests],
+  );
 
   const digitalDepartments = useMemo(() => {
-    const set = new Set();
-    digitalItems.forEach((item) => {
-      const dept = item.department?.trim();
-      if (dept) set.add(dept);
-    });
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
+    const depts = digitalItems.map((i) => i.department?.trim()).filter(Boolean);
+    return [...new Set(depts)].sort((a, b) => a.localeCompare(b));
   }, [digitalItems]);
 
   const filteredDigitalItems = useMemo(() => {
     const q = digitalSearch.trim().toLowerCase();
     return digitalItems.filter((item) => {
-      if (
-        digitalDept !== "all" &&
-        item.department !== digitalDept &&
-        item.department !== "All Departments"
-      ) {
-        return false;
-      }
-      if (!q) return true;
-      const haystack = `${item.title || ""} ${item.author || ""} ${item.description || ""} ${item.category || ""}`.toLowerCase();
-      return haystack.includes(q);
+      const deptMatch =
+        digitalDept === "all" ||
+        item.department === digitalDept ||
+        item.department === "All Departments";
+      const text = `${item.title || ""} ${item.author || ""} ${item.description || ""} ${item.category || ""}`.toLowerCase();
+      return deptMatch && (!q || text.includes(q));
     });
   }, [digitalItems, digitalSearch, digitalDept]);
 
+  // User actions
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     setPage(0);
-    fetchRealBooks(searchQuery, selectedDept, 0);
+    refresh();
   };
 
   const handleSubmitBookRequest = async (payload) => {
@@ -191,15 +171,9 @@ export const AmritaSaiLibraryPage = () => {
     try {
       const res = await api.library.requestBook(payload);
       if (res?.success) {
-        toast.success(
-          res.message ||
-            "Book requested! Check My Requests for your pickup code.",
-        );
+        toast.success(res.message || "Book requested! Check My Requests for your pickup code.");
         setRequestingBook(null);
-        await Promise.all([
-          fetchMyRequests(),
-          fetchRealBooks(searchQuery, selectedDept, page),
-        ]);
+        refresh();
       }
     } catch (err) {
       toast.error(getGenericErrorMessage(err));
@@ -214,10 +188,7 @@ export const AmritaSaiLibraryPage = () => {
       const res = await api.library.cancelRequest(requestId);
       if (res?.success) {
         toast.success("Book request cancelled.");
-        await Promise.all([
-          fetchMyRequests(),
-          fetchRealBooks(searchQuery, selectedDept, page),
-        ]);
+        refresh();
       }
     } catch (err) {
       toast.error(getGenericErrorMessage(err));

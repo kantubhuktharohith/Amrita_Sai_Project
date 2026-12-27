@@ -6,90 +6,7 @@ import dotenv from 'dotenv';
 
 const MAX_REMOTE_IMAGE_BYTES = 5 * 1024 * 1024;
 const REMOTE_FETCH_TIMEOUT_MS = 8000;
-
-function isPrivateOrReservedIp(ip) {
-  const normalized = String(ip || '').toLowerCase().trim();
-  if (!normalized) return true;
-  if (normalized.startsWith('::ffff:')) {
-    return isPrivateOrReservedIp(normalized.slice(7));
-  }
-  const version = net.isIP(normalized);
-  if (version === 4) {
-    const parts = normalized.split('.').map(Number);
-    if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {
-      return true;
-    }
-    const [a, b] = parts;
-    if (a === 0 || a === 10 || a === 127) return true;
-    if (a === 169 && b === 254) return true;
-    if (a === 172 && b >= 16 && b <= 31) return true;
-    if (a === 192 && b === 168) return true;
-    if (a === 100 && b >= 64 && b <= 127) return true;
-    if (a >= 224) return true;
-    return false;
-  }
-  if (version === 6) {
-    if (normalized === '::1' || normalized === '::') return true;
-    if (normalized.startsWith('fc') || normalized.startsWith('fd')) return true;
-    if (normalized.startsWith('fe8') || normalized.startsWith('fe9') || normalized.startsWith('fea') || normalized.startsWith('feb')) return true;
-    if (normalized.startsWith('ff')) return true;
-    return false;
-  }
-  return true;
-}
-
-async function assertSafeRemoteImageUrl(rawUrl) {
-  let parsed;
-  try {
-    parsed = new URL(rawUrl);
-  } catch {
-    throw new Error('Invalid image URL.');
-  }
-  if (parsed.protocol !== 'https:') {
-    throw new Error('Only HTTPS image URLs are allowed.');
-  }
-  const hostname = parsed.hostname.toLowerCase();
-  if (
-    !hostname ||
-    hostname === 'localhost' ||
-    hostname.endsWith('.local') ||
-    hostname.endsWith('.internal')
-  ) {
-    throw new Error('Image URL host is not allowed.');
-  }
-  if (net.isIP(hostname) && isPrivateOrReservedIp(hostname)) {
-    throw new Error('Image URL IP is not allowed.');
-  }
-  const addresses = await dns.lookup(hostname, { all: true, verbatim: true });
-  if (!addresses.length || addresses.some((entry) => isPrivateOrReservedIp(entry.address))) {
-    throw new Error('Image URL resolves to a disallowed IP address.');
-  }
-  return parsed.toString();
-}
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const BACKEND_ENV_PATH = path.resolve(__dirname, '../../.env');
-
-function refreshEnvIfNeeded() {
-  if (!process.env.GEMINI_API_KEY && !process.env.GROQ_API_KEY) {
-    dotenv.config({ path: BACKEND_ENV_PATH, override: true });
-  }
-}
-
-function parseJsonFromModelText(rawText, providerLabel) {
-  const cleaned = stripMarkdownFences(rawText);
-  try {
-    return JSON.parse(cleaned);
-  } catch {
-    const firstBrace = cleaned.indexOf('{');
-    const lastBrace = cleaned.lastIndexOf('}');
-    if (firstBrace !== -1 && lastBrace > firstBrace) {
-      return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
-    }
-    throw new Error(`${providerLabel} returned invalid JSON`);
-  }
-}
+const BACKEND_ENV_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.env');
 
 export const VALID_CATEGORIES = [
   'Software & IT',
@@ -100,21 +17,75 @@ export const VALID_CATEGORIES = [
   'Government & Higher Studies',
 ];
 
-function stripMarkdownFences(text) {
-  return String(text || '')
-    .trim()
-    .replace(/^```(?:json)?\s*/i, '')
-    .replace(/\s*```$/i, '')
-    .trim();
+const refreshEnvIfNeeded = () => {
+  if (!process.env.GEMINI_API_KEY && !process.env.GROQ_API_KEY) {
+    dotenv.config({ path: BACKEND_ENV_PATH, override: true });
+  }
+};
+
+const stripMarkdownFences = (text) =>
+  String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+
+const parseJsonFromModelText = (rawText, label) => {
+  const cleaned = stripMarkdownFences(rawText);
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start !== -1 && end > start) return JSON.parse(cleaned.slice(start, end + 1));
+    throw new Error(`${label} returned invalid JSON`);
+  }
+};
+
+const uniqueKeys = (...vals) => [...new Set(vals.map((v) => String(v || '').trim()).filter(Boolean))];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const isRetryable = (status) => status === 503 || status === 429 || status >= 500;
+
+function isPrivateOrReservedIp(ip) {
+  const normalized = String(ip || '').toLowerCase().trim();
+  if (!normalized) return true;
+  if (normalized.startsWith('::ffff:')) return isPrivateOrReservedIp(normalized.slice(7));
+  const version = net.isIP(normalized);
+  if (version === 4) {
+    const parts = normalized.split('.').map(Number);
+    if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return true;
+    const [a, b] = parts;
+    return (
+      a === 0 || a === 10 || a === 127 || a >= 224 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 100 && b >= 64 && b <= 127)
+    );
+  }
+  if (version === 6) {
+    return (
+      normalized === '::1' || normalized === '::' ||
+      /^(fc|fd|ff|fe[89ab])/.test(normalized)
+    );
+  }
+  return true;
 }
 
-function normalizeCategory(category) {
-  if (!category) return 'Software & IT';
-  const match = VALID_CATEGORIES.find(
-    (c) => c.toLowerCase() === String(category).trim().toLowerCase()
-  );
-  return match || 'Software & IT';
+async function assertSafeRemoteImageUrl(rawUrl) {
+  let parsed;
+  try { parsed = new URL(rawUrl); } catch { throw new Error('Invalid image URL.'); }
+  if (parsed.protocol !== 'https:') throw new Error('Only HTTPS image URLs are allowed.');
+  const host = parsed.hostname.toLowerCase();
+  if (!host || host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) {
+    throw new Error('Image URL host is not allowed.');
+  }
+  if (net.isIP(host) && isPrivateOrReservedIp(host)) throw new Error('Image URL IP is not allowed.');
+  const addresses = await dns.lookup(host, { all: true, verbatim: true });
+  if (!addresses.length || addresses.some((e) => isPrivateOrReservedIp(e.address))) {
+    throw new Error('Image URL resolves to a disallowed IP address.');
+  }
+  return parsed.toString();
 }
+
+const normalizeCategory = (category) =>
+  VALID_CATEGORIES.find((c) => c.toLowerCase() === String(category || '').trim().toLowerCase()) || 'Software & IT';
 
 function cleanStringArray(arr, max = 12) {
   if (!Array.isArray(arr)) return [];
@@ -140,27 +111,17 @@ function normalizeSteps(steps, fallbackTitle) {
       const topics = Array.isArray(step?.topics)
         ? step.topics
             .map((t) => {
-              if (typeof t === 'string') {
-                return { name: t.trim(), level: 'core', description: '' };
-              }
+              if (typeof t === 'string') return { name: t.trim(), level: 'core', description: '' };
               const name = String(t?.name || t?.title || '').trim();
               if (!name) return null;
               const rawLevel = String(t?.level || 'core').toLowerCase();
-              const level = ['core', 'recommended', 'optional'].includes(rawLevel)
-                ? rawLevel
-                : 'core';
-              return {
-                name,
-                level,
-                description: String(t?.description || '').trim(),
-              };
+              const level = ['core', 'recommended', 'optional'].includes(rawLevel) ? rawLevel : 'core';
+              return { name, level, description: String(t?.description || '').trim() };
             })
             .filter(Boolean)
         : [];
-
       const title = String(step?.title || `Stage ${idx + 1}: ${fallbackTitle}`).trim();
       if (!title && topics.length === 0) return null;
-
       return {
         stepNumber: Number(step?.stepNumber) || idx + 1,
         title,
@@ -173,118 +134,72 @@ function normalizeSteps(steps, fallbackTitle) {
 }
 
 function normalizeGeneratedRoadmap(raw, { hintTitle, hintCategory, fileName, analysisMode }) {
-  const titleCandidate = String(raw?.title || hintTitle || '').trim();
   const cleanedFileTitle = fileName
-    ? fileName
-        .replace(/\.[^.]+$/, '')
-        .replace(/[-_]+/g, ' ')
-        .replace(/\b(roadmap|diagram|chart|image|img|final|v\d+)\b/gi, '')
-        .trim()
+    ? fileName.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').replace(/\b(roadmap|diagram|chart|image|img|final|v\d+)\b/gi, '').trim()
     : '';
-
-  const title = titleCandidate || cleanedFileTitle || 'Custom Engineering Roadmap';
-  const category = normalizeCategory(raw?.category || hintCategory);
-
-  const primarySkills = cleanStringArray(raw?.primarySkills, 10);
-  const secondarySkills = cleanStringArray(raw?.secondarySkills, 8);
-  const toolsAndFrameworks = cleanStringArray(raw?.toolsAndFrameworks, 10);
-  const topRecruiters = cleanStringArray(raw?.topRecruiters, 6);
-  const recommendedCoursesInCollege = cleanStringArray(raw?.recommendedCoursesInCollege, 6);
-
+  const title = String(raw?.title || hintTitle || '').trim() || cleanedFileTitle || 'Custom Engineering Roadmap';
   const projectIdeas = Array.isArray(raw?.projectIdeas)
     ? raw.projectIdeas
         .map((p) => ({
           title: String(p?.title || '').trim(),
-          difficulty: ['Beginner', 'Intermediate', 'Advanced'].includes(p?.difficulty)
-            ? p.difficulty
-            : 'Intermediate',
+          difficulty: ['Beginner', 'Intermediate', 'Advanced'].includes(p?.difficulty) ? p.difficulty : 'Intermediate',
           description: String(p?.description || '').trim(),
         }))
         .filter((p) => p.title)
         .slice(0, 4)
     : [];
 
-  const roadmapSteps = normalizeSteps(raw?.roadmapSteps, title);
-
   return {
     title,
-    category,
+    category: normalizeCategory(raw?.category || hintCategory),
     summary: String(raw?.summary || '').trim(),
-    primarySkills,
-    secondarySkills,
-    toolsAndFrameworks,
-    topRecruiters,
-    recommendedCoursesInCollege,
+    primarySkills: cleanStringArray(raw?.primarySkills, 10),
+    secondarySkills: cleanStringArray(raw?.secondarySkills, 8),
+    toolsAndFrameworks: cleanStringArray(raw?.toolsAndFrameworks, 10),
+    topRecruiters: cleanStringArray(raw?.topRecruiters, 6),
+    recommendedCoursesInCollege: cleanStringArray(raw?.recommendedCoursesInCollege, 6),
     projectIdeas,
-    roadmapSteps,
+    roadmapSteps: normalizeSteps(raw?.roadmapSteps, title),
     analysisMode,
   };
 }
 
 function detectImageMimeType(buffer, providedMime, fileName) {
-  if (buffer && Buffer.isBuffer(buffer) && buffer.length >= 12) {
-    if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) {
-      return 'image/png';
-    }
-    if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
-      return 'image/jpeg';
-    }
-    if (buffer.subarray(0, 4).toString('ascii') === 'RIFF' && buffer.subarray(8, 12).toString('ascii') === 'WEBP') {
-      return 'image/webp';
-    }
-    if (buffer.subarray(0, 4).toString('ascii') === 'GIF8') {
-      return 'image/gif';
-    }
+  if (Buffer.isBuffer(buffer) && buffer.length >= 12) {
+    if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) return 'image/png';
+    if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return 'image/jpeg';
+    if (buffer.subarray(0, 4).toString('ascii') === 'RIFF' && buffer.subarray(8, 12).toString('ascii') === 'WEBP') return 'image/webp';
+    if (buffer.subarray(0, 4).toString('ascii') === 'GIF8') return 'image/gif';
   }
   if (providedMime && /^image\/(png|jpeg|jpg|webp|gif)$/i.test(providedMime)) {
     return providedMime.toLowerCase() === 'image/jpg' ? 'image/jpeg' : providedMime.toLowerCase();
   }
   const ext = String(fileName || '').split('.').pop()?.toLowerCase();
-  if (ext === 'webp') return 'image/webp';
-  if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg';
-  if (ext === 'gif') return 'image/gif';
-  return 'image/png';
+  return { webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif' }[ext] || 'image/png';
 }
 
 export async function resolveImageInput({ imageBase64, mimeType, imageUrl, fileBuffer, fileName }) {
-  if (fileBuffer && Buffer.isBuffer(fileBuffer)) {
-    return {
-      buffer: fileBuffer,
-      base64: fileBuffer.toString('base64'),
-      mimeType: detectImageMimeType(fileBuffer, mimeType, fileName),
-    };
+  if (Buffer.isBuffer(fileBuffer)) {
+    return { buffer: fileBuffer, base64: fileBuffer.toString('base64'), mimeType: detectImageMimeType(fileBuffer, mimeType, fileName) };
   }
-
   if (imageBase64 && typeof imageBase64 === 'string') {
-    const dataUrlMatch = imageBase64.match(/^data:([^;]+);base64,(.+)$/s);
-    const rawMime = dataUrlMatch ? dataUrlMatch[1] : mimeType;
-    const cleanBase64 = (dataUrlMatch ? dataUrlMatch[2] : imageBase64).replace(/\s+/g, '');
+    const match = imageBase64.match(/^data:([^;]+);base64,(.+)$/s);
+    const cleanBase64 = (match ? match[2] : imageBase64).replace(/\s+/g, '');
     const buffer = Buffer.from(cleanBase64, 'base64');
-    return {
-      buffer,
-      base64: cleanBase64,
-      mimeType: detectImageMimeType(buffer, rawMime, fileName),
-    };
+    return { buffer, base64: cleanBase64, mimeType: detectImageMimeType(buffer, match ? match[1] : mimeType, fileName) };
   }
-
   if (imageUrl && typeof imageUrl === 'string') {
     const safeUrl = await assertSafeRemoteImageUrl(imageUrl.trim());
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), REMOTE_FETCH_TIMEOUT_MS);
     let response;
     try {
-      response = await fetch(safeUrl, {
-        signal: controller.signal,
-        redirect: 'error',
-      });
+      response = await fetch(safeUrl, { signal: controller.signal, redirect: 'error' });
     } finally {
       clearTimeout(timeoutId);
     }
-    if (!response.ok) {
-      throw new Error(`Could not fetch roadmap image from URL (status ${response.status})`);
-    }
-    const contentLength = Number(response.headers.get('content-length') || 0);
-    if (contentLength > MAX_REMOTE_IMAGE_BYTES) {
+    if (!response.ok) throw new Error(`Could not fetch roadmap image from URL (status ${response.status})`);
+    if (Number(response.headers.get('content-length') || 0) > MAX_REMOTE_IMAGE_BYTES) {
       throw new Error('Remote image exceeds the maximum allowed size.');
     }
     const contentType = response.headers.get('content-type')?.split(';')[0]?.trim();
@@ -296,13 +211,8 @@ export async function resolveImageInput({ imageBase64, mimeType, imageUrl, fileB
       throw new Error('Remote image exceeds the maximum allowed size.');
     }
     const buffer = Buffer.from(arrayBuf);
-    return {
-      buffer,
-      base64: buffer.toString('base64'),
-      mimeType: detectImageMimeType(buffer, contentType, safeUrl),
-    };
+    return { buffer, base64: buffer.toString('base64'), mimeType: detectImageMimeType(buffer, contentType, safeUrl) };
   }
-
   throw new Error('Please upload an image file or provide a valid image URL.');
 }
 
@@ -395,337 +305,158 @@ Include 5 to 7 ordered roadmapSteps from fundamentals to production & interview 
 
 export function getAiStatus() {
   refreshEnvIfNeeded();
-  const hasGemini = Boolean(process.env.GEMINI_API_KEY);
-  const hasGroq = Boolean(process.env.GROQ_API_KEY);
-  return {
-    providers: { gemini: hasGemini, groq: hasGroq },
-    hasAnyKey: hasGemini || hasGroq,
-    activeProvider: hasGemini ? 'gemini' : hasGroq ? 'groq' : null,
-  };
+  const gemini = Boolean(process.env.GEMINI_API_KEY);
+  const groq = Boolean(process.env.GROQ_API_KEY);
+  return { providers: { gemini, groq }, hasAnyKey: gemini || groq, activeProvider: gemini ? 'gemini' : groq ? 'groq' : null };
 }
 
-async function callGeminiModel({ apiKey, prompt, base64, mimeType }) {
-  const primaryModel = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-  const candidateModels = Array.from(
-    new Set([primaryModel, 'gemini-2.5-flash-lite', 'gemini-2.0-flash'])
-  );
-  const parts = [{ text: prompt }];
-  if (base64) {
-    parts.push({
-      inline_data: {
-        mime_type: mimeType || 'image/png',
-        data: base64,
-      },
-    });
-  }
-
-  const buildBody = (model, includeThinkingConfig) =>
-    JSON.stringify({
-      contents: [{ parts }],
-      generationConfig: {
-        temperature: 0.25,
-        responseMimeType: 'application/json',
-        ...(includeThinkingConfig && model.includes('2.5')
-          ? { thinkingConfig: { thinkingBudget: 0 } }
-          : {}),
-      },
-    });
-
+// Shared model loop with 400-mode fallback & transient 5xx/429 retry
+async function requestJsonWithFallback({ label, models, request, extractText, canRetryWithoutFlag = () => true }) {
   let lastError = null;
-
-  for (const model of candidateModels) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
+  for (const model of models) {
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      let res = await fetch(endpoint, {
+      let res = await request(model, true);
+      if (!res.ok && res.status === 400 && canRetryWithoutFlag(model)) {
+        res = await request(model, false);
+      }
+      if (res.ok) {
+        const rawText = extractText(await res.json());
+        if (!rawText) {
+          lastError = new Error(`${label} returned an empty response`);
+          break;
+        }
+        try {
+          return parseJsonFromModelText(rawText, label);
+        } catch (err) {
+          lastError = err;
+          break;
+        }
+      }
+      const errText = await res.text().catch(() => res.statusText);
+      lastError = new Error(`${label} error (${res.status}): ${errText}`);
+      if (isRetryable(res.status) && attempt === 0) {
+        await sleep(600);
+        continue;
+      }
+      break;
+    }
+  }
+  throw lastError || new Error(`${label} request failed`);
+}
+
+const callGeminiModel = ({ apiKey, prompt, base64, mimeType }) => {
+  const parts = base64 ? [{ text: prompt }, { inline_data: { mime_type: mimeType || 'image/png', data: base64 } }] : [{ text: prompt }];
+  return requestJsonWithFallback({
+    label: 'Gemini',
+    models: uniqueKeys(process.env.GEMINI_MODEL || 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'),
+    canRetryWithoutFlag: (m) => m.includes('2.5'),
+    extractText: (d) => d?.candidates?.[0]?.content?.parts?.[0]?.text,
+    request: (model, useThinking) =>
+      fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: buildBody(model, true),
-      });
-
-      // Retry once without thinkingConfig if the selected Gemini model rejects it
-      if (!res.ok && res.status === 400 && model.includes('2.5')) {
-        res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: buildBody(model, false),
-        });
-      }
-
-      if (res.ok) {
-        const data = await res.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) {
-          lastError = new Error('Gemini returned an empty response');
-          break;
-        }
-
-        try {
-          return parseJsonFromModelText(rawText, 'Gemini');
-        } catch (err) {
-          lastError = err;
-          break;
-        }
-      }
-
-      const errText = await res.text().catch(() => res.statusText);
-      lastError = new Error(`Gemini error (${res.status}): ${errText}`);
-
-      // Retry briefly on transient overload/rate-limit, then fall back to next model
-      if ((res.status === 503 || res.status === 429 || res.status >= 500) && attempt === 0) {
-        await new Promise((resolve) => setTimeout(resolve, 600));
-        continue;
-      }
-      break;
-    }
-  }
-
-  throw lastError || new Error('Gemini request failed');
-}
-
-async function callGroqModel({ apiKey, prompt, base64, mimeType }) {
-  const isVision = Boolean(base64);
-  const candidateModels = isVision
-    ? Array.from(
-        new Set([
-          process.env.GROQ_VISION_MODEL || 'meta-llama/llama-4-scout-17b-16e-instruct',
-          'meta-llama/llama-4-maverick-17b-128e-instruct',
-        ])
-      )
-    : Array.from(
-        new Set([
-          process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
-          'llama-3.1-8b-instant',
-        ])
-      );
-
-  const userContent = isVision
-    ? [
-        { type: 'text', text: prompt },
-        {
-          type: 'image_url',
-          image_url: {
-            url: `data:${mimeType || 'image/png'};base64,${base64}`,
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            temperature: 0.25,
+            responseMimeType: 'application/json',
+            ...(useThinking && model.includes('2.5') ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
           },
-        },
-      ]
+        }),
+      }),
+  });
+};
+
+const callGroqModel = ({ apiKey, prompt, base64, mimeType }) => {
+  const isVision = Boolean(base64);
+  const models = isVision
+    ? uniqueKeys(process.env.GROQ_VISION_MODEL || 'meta-llama/llama-4-scout-17b-16e-instruct', 'meta-llama/llama-4-maverick-17b-128e-instruct')
+    : uniqueKeys(process.env.GROQ_MODEL || 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant');
+  const userContent = isVision
+    ? [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: `data:${mimeType || 'image/png'};base64,${base64}` } }]
     : prompt;
 
-  const endpoint = 'https://api.groq.com/openai/v1/chat/completions';
-  let lastError = null;
-
-  for (const model of candidateModels) {
-    const buildBody = (useJsonMode) =>
-      JSON.stringify({
-        model,
-        temperature: 0.25,
-        messages: [
-          {
-            role: 'system',
-            content: 'You are a helpful AI assistant. Return ONLY valid JSON with no markdown fences or extra text.',
-          },
-          {
-            role: 'user',
-            content: userContent,
-          },
-        ],
-        ...(useJsonMode ? { response_format: { type: 'json_object' } } : {}),
-      });
-
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      let res = await fetch(endpoint, {
+  return requestJsonWithFallback({
+    label: 'Groq',
+    models,
+    extractText: (d) => d?.choices?.[0]?.message?.content,
+    request: (model, useJsonMode) =>
+      fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: buildBody(true),
-      });
-
-      // Retry once without response_format if the model rejects json_object mode
-      if (!res.ok && res.status === 400) {
-        res = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: buildBody(false),
-        });
-      }
-
-      if (res.ok) {
-        const data = await res.json();
-        const rawText = data?.choices?.[0]?.message?.content;
-        if (!rawText) {
-          lastError = new Error('Groq returned an empty response');
-          break;
-        }
-        try {
-          return parseJsonFromModelText(rawText, 'Groq');
-        } catch (err) {
-          lastError = err;
-          break;
-        }
-      }
-
-      const errText = await res.text().catch(() => res.statusText);
-      lastError = new Error(`Groq error (${res.status}): ${errText}`);
-
-      if ((res.status === 503 || res.status === 429 || res.status >= 500) && attempt === 0) {
-        await new Promise((resolve) => setTimeout(resolve, 600));
-        continue;
-      }
-      break;
-    }
-  }
-
-  throw lastError || new Error('Groq request failed');
-}
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+        body: JSON.stringify({
+          model,
+          temperature: 0.25,
+          messages: [
+            { role: 'system', content: 'You are a helpful AI assistant. Return ONLY valid JSON with no markdown fences or extra text.' },
+            { role: 'user', content: userContent },
+          ],
+          ...(useJsonMode ? { response_format: { type: 'json_object' } } : {}),
+        }),
+      }),
+  });
+};
 
 export async function invokeAiProvider({ apiKey, groqApiKey, prompt, base64, mimeType }) {
   refreshEnvIfNeeded();
-
-  const geminiKeys = Array.from(
-    new Set(
-      [
-        apiKey ? String(apiKey).trim() : '',
-        process.env.GEMINI_API_KEY ? String(process.env.GEMINI_API_KEY).trim() : '',
-      ].filter(Boolean)
-    )
-  );
-
-  const groqKeys = Array.from(
-    new Set(
-      [
-        groqApiKey ? String(groqApiKey).trim() : '',
-        process.env.GROQ_API_KEY ? String(process.env.GROQ_API_KEY).trim() : '',
-      ].filter(Boolean)
-    )
-  );
-
-  if (geminiKeys.length === 0 && groqKeys.length === 0) {
-    return {
-      parsed: null,
-      providerUsed: null,
-      errors: ['No AI API key configured (set GEMINI_API_KEY and/or GROQ_API_KEY).'],
-    };
+  const geminiKeys = uniqueKeys(apiKey, process.env.GEMINI_API_KEY);
+  const groqKeys = uniqueKeys(groqApiKey, process.env.GROQ_API_KEY);
+  if (!geminiKeys.length && !groqKeys.length) {
+    return { parsed: null, providerUsed: null, errors: ['No AI API key configured (set GEMINI_API_KEY and/or GROQ_API_KEY).'] };
   }
 
   const errors = [];
-
-  for (let i = 0; i < geminiKeys.length; i += 1) {
+  const attempts = [
+    ...geminiKeys.map((key, i) => ({ name: 'gemini', key, i, call: callGeminiModel })),
+    ...groqKeys.map((key, i) => ({ name: 'groq', key, i, call: callGroqModel })),
+  ];
+  for (const { name, key, i, call } of attempts) {
     try {
-      const parsed = await callGeminiModel({ apiKey: geminiKeys[i], prompt, base64, mimeType });
-      if (parsed) {
-        return { parsed, providerUsed: 'gemini' };
-      }
-      errors.push(`gemini[${i}]: empty response`);
-    } catch (err) {
-      console.warn(`[roadmapAnalyzer] gemini${i > 0 ? ' (fallback)' : ''} failed:`, err.message);
-      errors.push(`gemini: ${err.message}`);
-    }
-  }
-
-  for (let i = 0; i < groqKeys.length; i += 1) {
-    try {
-      if (geminiKeys.length > 0 && i === 0) {
+      if (name === 'groq' && geminiKeys.length > 0 && i === 0) {
         console.warn('[roadmapAnalyzer] falling back to Groq backup API...');
       }
-      const parsed = await callGroqModel({ apiKey: groqKeys[i], prompt, base64, mimeType });
-      if (parsed) {
-        return { parsed, providerUsed: 'groq' };
-      }
-      errors.push(`groq[${i}]: empty response`);
+      const parsed = await call({ apiKey: key, prompt, base64, mimeType });
+      if (parsed) return { parsed, providerUsed: name };
+      errors.push(`${name}[${i}]: empty response`);
     } catch (err) {
-      console.warn(`[roadmapAnalyzer] groq${i > 0 ? ' (fallback)' : ''} failed:`, err.message);
-      errors.push(`groq: ${err.message}`);
+      console.warn(`[roadmapAnalyzer] ${name}${i > 0 ? ' (fallback)' : ''} failed:`, err.message);
+      errors.push(`${name}: ${err.message}`);
     }
   }
-
   return { parsed: null, providerUsed: null, errors };
 }
 
-export async function analyzeRoadmapImage({
-  imageBase64,
-  mimeType,
-  imageUrl,
-  fileBuffer,
-  fileName,
-  hintTitle,
-  hintCategory,
-  provider,
-  apiKey,
-}) {
+export async function analyzeRoadmapImage({ imageBase64, mimeType, imageUrl, fileBuffer, fileName, hintTitle, hintCategory, provider, apiKey }) {
   const resolved = await resolveImageInput({ imageBase64, mimeType, imageUrl, fileBuffer, fileName });
-
   const contextNote = [
     hintTitle ? `Admin-provided title hint: "${hintTitle}".` : '',
     hintCategory ? `Admin-provided category hint: "${hintCategory}".` : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-  const fullPrompt = contextNote ? `${VISION_PROMPT}\n\n${contextNote}` : VISION_PROMPT;
+  ].filter(Boolean).join(' ');
 
-  // 1. Try configured AI Vision models (Gemini / Groq / OpenAI / OpenRouter)
   const aiResult = await invokeAiProvider({
     provider,
     apiKey,
-    prompt: fullPrompt,
+    prompt: contextNote ? `${VISION_PROMPT}\n\n${contextNote}` : VISION_PROMPT,
     base64: resolved.base64,
     mimeType: resolved.mimeType,
   });
-
   if (!aiResult.parsed) {
-    throw new Error(
-      aiResult.errors?.[0] || 'AI provider failed to analyze the roadmap image. Please check your API key.'
-    );
+    throw new Error(aiResult.errors?.[0] || 'AI provider failed to analyze the roadmap image. Please check your API key.');
   }
-
-  return normalizeGeneratedRoadmap(aiResult.parsed, {
-    hintTitle,
-    hintCategory,
-    fileName,
-    analysisMode: aiResult.providerUsed,
-  });
+  return normalizeGeneratedRoadmap(aiResult.parsed, { hintTitle, hintCategory, fileName, analysisMode: aiResult.providerUsed });
 }
 
-export async function generateRealtimeRoadmap({
-  topic,
-  category,
-  experienceLevel,
-  focusArea,
-  provider,
-  apiKey,
-}) {
+export async function generateRealtimeRoadmap({ topic, category, experienceLevel, focusArea, provider, apiKey }) {
   const cleanTopic = String(topic || '').trim();
-  if (!cleanTopic) {
-    throw new Error('Please provide a role or topic (e.g. "Full Stack Next.js Developer") to generate a roadmap.');
-  }
-
-  const prompt = buildRealtimeRoadmapPrompt({
-    topic: cleanTopic,
-    category,
-    experienceLevel,
-    focusArea,
-  });
+  if (!cleanTopic) throw new Error('Please provide a role or topic (e.g. "Full Stack Next.js Developer") to generate a roadmap.');
 
   const aiResult = await invokeAiProvider({
     provider,
     apiKey,
-    prompt,
+    prompt: buildRealtimeRoadmapPrompt({ topic: cleanTopic, category, experienceLevel, focusArea }),
   });
-
   if (!aiResult.parsed) {
-    throw new Error(
-      aiResult.errors?.[0] || 'AI provider failed to generate the roadmap. Please check your API key.'
-    );
+    throw new Error(aiResult.errors?.[0] || 'AI provider failed to generate the roadmap. Please check your API key.');
   }
-
-  return normalizeGeneratedRoadmap(aiResult.parsed, {
-    hintTitle: cleanTopic,
-    hintCategory: category,
-    fileName: '',
-    analysisMode: aiResult.providerUsed,
-  });
+  return normalizeGeneratedRoadmap(aiResult.parsed, { hintTitle: cleanTopic, hintCategory: category, fileName: '', analysisMode: aiResult.providerUsed });
 }

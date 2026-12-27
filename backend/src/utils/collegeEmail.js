@@ -11,8 +11,13 @@ export const ALLOWED_COLLEGE_EMAIL_DOMAIN = (
   .toLowerCase()
   .replace(/^@+/, '');
 
+const isProduction = process.env.NODE_ENV === 'production';
+const rawAdminEmails =
+  process.env.ALLOWED_ADMIN_EMAILS ??
+  (isProduction ? '' : 'kantubhuktharohith@gmail.com,sanjeevchintala111@gmail.com');
+
 export const ALLOWED_ADMIN_EMAILS = new Set(
-  (process.env.ALLOWED_ADMIN_EMAILS || 'kantubhuktharohith@gmail.com,sanjeevchintala111@gmail.com')
+  rawAdminEmails
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean)

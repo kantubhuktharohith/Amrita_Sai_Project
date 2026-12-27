@@ -2,15 +2,29 @@ import crypto from 'node:crypto';
 
 const ADMIN_TOKEN_TTL_SECONDS = 12 * 60 * 60; // 12 hours
 
+let warnedMissingAdminJwtSecret = false;
+
 function getAdminSigningKey() {
+  const dedicatedSecret = process.env.ADMIN_JWT_SECRET;
   const secret =
-    process.env.ADMIN_JWT_SECRET ||
+    dedicatedSecret ||
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
     process.env.JWT_SECRET;
 
   if (!secret) {
     throw new Error(
       'Missing ADMIN_JWT_SECRET or SUPABASE_SERVICE_ROLE_KEY for admin token signing.'
+    );
+  }
+
+  if (
+    !dedicatedSecret &&
+    process.env.NODE_ENV === 'production' &&
+    !warnedMissingAdminJwtSecret
+  ) {
+    warnedMissingAdminJwtSecret = true;
+    console.warn(
+      '[security] ADMIN_JWT_SECRET is not set in production; falling back to SUPABASE_SERVICE_ROLE_KEY.'
     );
   }
 
@@ -207,20 +221,30 @@ export async function resolveAuthUserIdForInsert(adminClient, req) {
     }
   }
 
-  // 2. Check auth.users directly via Admin API for the admin's email
+  // 2. Check auth.users directly via paginated Admin API (safe for 5,000+ users)
   if (adminClient?.auth?.admin?.listUsers) {
-    const { data: listData } = await adminClient.auth.admin.listUsers({
-      perPage: 200,
-    });
-    const users = listData?.users || [];
-    if (email) {
-      const matched = users.find(
-        (u) => String(u.email || '').trim().toLowerCase() === email
-      );
-      if (matched?.id) {
-        return matched.id;
+    const perPage = 1000;
+    const maxPages = 10;
+    const allUsers = [];
+    for (let page = 1; page <= maxPages; page += 1) {
+      const { data: listData } = await adminClient.auth.admin.listUsers({
+        page,
+        perPage,
+      });
+      const batch = listData?.users || [];
+      if (batch.length === 0) break;
+      if (email) {
+        const matched = batch.find(
+          (u) => String(u.email || '').trim().toLowerCase() === email
+        );
+        if (matched?.id) {
+          return matched.id;
+        }
       }
+      allUsers.push(...batch);
+      if (batch.length < perPage) break;
     }
+    const users = allUsers;
 
     // 3. Fallback to any configured admin account email present in auth.users
     const configuredAdminEmails = String(process.env.ALLOWED_ADMIN_EMAILS || '')

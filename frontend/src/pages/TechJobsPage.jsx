@@ -9,7 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { extractLinesFromPdf } from "@/lib/resumeParser";
+import { extractLinesFromPdf, validateResumeContent } from "@/lib/resumeParser";
 
 function buildPortalLinks(query, experienceLevel, locationPref) {
   const q = encodeURIComponent(query);
@@ -86,17 +86,24 @@ const TechJobsPage = () => {
     try {
       const lower = file.name.toLowerCase();
       if (lower.endsWith(".pdf")) {
-        const lines = await extractLinesFromPdf(file);
-        const text = lines.join("\n").trim();
-        if (!text) {
-          toast.error("Could not extract text from this PDF. Try pasting your resume text.");
+        const lines = await extractLinesFromPdf(file, { maxAllowedPages: 5 });
+        const validation = validateResumeContent(lines);
+        if (!validation.valid) {
+          toast.error(validation.reason);
           return;
         }
+        const text = lines.join("\n").trim();
         setResumeText(text);
         setFileName(file.name);
         toast.success(`Loaded "${file.name}"`);
       } else if (lower.endsWith(".txt") || lower.endsWith(".md")) {
         const text = (await file.text()).trim();
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const validation = validateResumeContent(lines);
+        if (!validation.valid) {
+          toast.error(validation.reason);
+          return;
+        }
         setResumeText(text);
         setFileName(file.name);
         toast.success(`Loaded "${file.name}"`);
@@ -118,7 +125,7 @@ const TechJobsPage = () => {
       }
     } catch (err) {
       console.error("Resume file parse error:", err);
-      toast.error("Failed to read file. Please paste your resume text instead.");
+      toast.error(err?.message || "Failed to read file. Please upload a valid resume PDF.");
     } finally {
       setIsParsingFile(false);
       if (fileInputRef.current) fileInputRef.current.value = "";

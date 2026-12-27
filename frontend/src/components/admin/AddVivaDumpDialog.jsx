@@ -1,17 +1,19 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { extractLinesFromPdf } from "@/lib/resumeParser";
-import { BRANCH_PILLS } from "@/data/academicConstants";
+import { BRANCH_PILLS, YEARS, SEMESTERS } from "@/data/academicConstants";
 import { Loader2, Upload, FileText, X, CheckCircle2, Eye } from "lucide-react";
 import { toast } from "sonner";
 
-function parseVivaText(raw, department, subject) {
+function parseVivaText(raw, department, subject, year = "All", semester = "All") {
   const text = String(raw || "").trim();
   if (!text) return [];
 
   const base = {
     subject: subject || "General Lab Viva",
     branch: department || "General / All Branches",
+    year: year || "All",
+    semester: semester || "All",
   };
 
   // 1. JSON array / object
@@ -23,6 +25,8 @@ function parseVivaText(raw, department, subject) {
         .map((q) => ({
           branch: String(q?.branch || base.branch).trim(),
           subject: String(q?.subject || base.subject).trim(),
+          year: String(q?.year || base.year).trim(),
+          semester: String(q?.semester || base.semester).trim(),
           question: String(q?.question || "").trim(),
           answer: String(q?.answer || "").trim(),
           tip: String(q?.tip || "").trim(),
@@ -55,6 +59,8 @@ function parseVivaText(raw, department, subject) {
         answer,
         subject: rowSubject || base.subject,
         branch: rowBranch || base.branch,
+        year: base.year,
+        semester: base.semester,
         tip,
       };
     })
@@ -147,10 +153,12 @@ export function AddVivaDumpDialog({
   onOpenChange,
   onSuccess,
   existingQuestions = [],
-  maxCapacity = 50,
+  maxCapacity = 100,
   defaultSessionSize = 5,
 }) {
   const [department, setDepartment] = useState("General / All Branches");
+  const [year, setYear] = useState("All");
+  const [semester, setSemester] = useState("All");
   const [subject, setSubject] = useState("");
   const [questionsPerStudent, setQuestionsPerStudent] = useState(
     String(defaultSessionSize),
@@ -176,6 +184,8 @@ export function AddVivaDumpDialog({
     const targetSubject = String(subject.trim() || "General Lab Viva")
       .trim()
       .toLowerCase();
+    const targetYear = String(year || "All").trim().toLowerCase();
+    const targetSem = String(semester || "All").trim().toLowerCase();
     return existingQuestions.filter(
       (q) =>
         String(q?.branch || "General / All Branches")
@@ -183,9 +193,11 @@ export function AddVivaDumpDialog({
           .toLowerCase() === targetBranch &&
         String(q?.subject || "General Lab Viva")
           .trim()
-          .toLowerCase() === targetSubject,
+          .toLowerCase() === targetSubject &&
+        String(q?.year || "All").trim().toLowerCase() === targetYear &&
+        String(q?.semester || "All").trim().toLowerCase() === targetSem,
     ).length;
-  }, [existingQuestions, department, subject]);
+  }, [existingQuestions, department, subject, year, semester]);
 
   const parsedQuestions = useMemo(
     () =>
@@ -193,8 +205,10 @@ export function AddVivaDumpDialog({
         rawText,
         department,
         subject.trim() || "General Lab Viva",
+        year,
+        semester,
       ),
-    [rawText, department, subject],
+    [rawText, department, subject, year, semester],
   );
 
   const resetForm = () => {
@@ -235,6 +249,8 @@ export function AddVivaDumpDialog({
             text,
             department,
             subject.trim() || "General Lab Viva",
+            year,
+            semester,
           );
           if (found.length === 0) {
             setShowPreview(true);
@@ -353,6 +369,45 @@ export function AddVivaDumpDialog({
                 </option>
               ))}
             </select>
+          </div>
+
+          {/* Year & Semester */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-foreground">
+                Year
+              </label>
+              <select
+                value={year}
+                onChange={(e) => setYear(e.target.value)}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <option value="All">All Years</option>
+                {YEARS.map((y) => (
+                  <option key={y} value={String(y)}>
+                    Year {y}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-foreground">
+                Semester
+              </label>
+              <select
+                value={semester}
+                onChange={(e) => setSemester(e.target.value)}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <option value="All">All Semesters</option>
+                {SEMESTERS.map((s) => (
+                  <option key={s} value={String(s)}>
+                    Semester {s}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           {/* Subject (matches student page) */}

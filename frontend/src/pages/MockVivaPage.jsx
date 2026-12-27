@@ -12,23 +12,16 @@ import {
   Volume2,
   VolumeX,
   Square,
+  ShieldAlert,
+  Maximize2,
+  Lock,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { BRANCH_PILLS } from "@/data/academicConstants";
-import { VIVA_SUBJECTS_BY_BRANCH } from "@/data/vivaData";
-
-function flattenStaticVivaBank() {
-  const flat = [];
-  Object.entries(VIVA_SUBJECTS_BY_BRANCH).forEach(([branch, subjects]) => {
-    (subjects || []).forEach((group) => {
-      (group.questions || []).forEach((q) => {
-        flat.push({ ...q, branch, subject: group.subject });
-      });
-    });
-  });
-  return flat;
-}
+import { useAuth } from "@/contexts/AuthContext";
+import { getUserProfile } from "@/lib/profileService";
+import { BRANCH_PILLS, YEARS, SEMESTERS } from "@/data/academicConstants";
 
 function pickRandomLocal(items, count) {
   const pool = [...items];
@@ -53,7 +46,7 @@ function pickPreferredVoice() {
   );
 }
 
-const STATIC_FALLBACK_QUESTIONS = flattenStaticVivaBank();
+const MAX_EXAM_VIOLATIONS = 3;
 
 const SpeakButton = ({ active, onClick, label = "Speak", size = "md" }) => (
   <button
@@ -81,13 +74,35 @@ const SpeakButton = ({ active, onClick, label = "Speak", size = "md" }) => (
 );
 
 const MockVivaPage = () => {
+  const { user } = useAuth();
+  const { data: userProfile } = useQuery({
+    queryKey: ["user-profile", user?.id],
+    queryFn: () => getUserProfile(user.id),
+    enabled: Boolean(user?.id),
+    staleTime: 5 * 60_000,
+  });
+
+  const profileYear = useMemo(() => {
+    const raw = String(userProfile?.year ?? "").trim();
+    const match = raw.match(/[1-4]/);
+    return match ? match[0] : "";
+  }, [userProfile?.year]);
+
   const [bankQuestions, setBankQuestions] = useState([]);
-  const [isAdminBank, setIsAdminBank] = useState(false);
   const [loadingBank, setLoadingBank] = useState(true);
 
   const [selectedBranch, setSelectedBranch] = useState("All");
+  const [selectedYear, setSelectedYear] = useState("All");
+  const [selectedSemester, setSelectedSemester] = useState("All");
   const [selectedSubject, setSelectedSubject] = useState("All");
   const [questionsPerStudent, setQuestionsPerStudent] = useState(5);
+
+  useEffect(() => {
+    if (profileYear) {
+      setSelectedYear(profileYear);
+      setSelectedSubject("All");
+    }
+  }, [profileYear]);
 
   const [sessionActive, setSessionActive] = useState(false);
   const [sessionLoading, setSessionLoading] = useState(false);
@@ -95,6 +110,14 @@ const MockVivaPage = () => {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [sessionAnswers, setSessionAnswers] = useState({});
   const [sessionFinished, setSessionFinished] = useState(false);
+
+  // Secure exam lockdown state
+  const [violations, setViolations] = useState(0);
+  const [autoSubmitted, setAutoSubmitted] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const hasEnteredFullscreenRef = useRef(false);
+  const lastViolationAtRef = useRef(0);
+  const isExamLocked = sessionActive && !sessionFinished;
 
   const ttsSupported =
     typeof window !== "undefined" && "speechSynthesis" in window;
@@ -164,6 +187,139 @@ const MockVivaPage = () => {
   // Stop speech when leaving the page
   useEffect(() => stopSpeaking, [stopSpeaking]);
 
+  const enterFullscreen = useCallback(async () => {
+    try {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) {
+        await el.requestFullscreen();
+      }
+      setIsFullscreen(Boolean(document.fullscreenElement));
+      if (document.fullscreenElement) {
+        hasEnteredFullscreenRef.current = true;
+      }
+    } catch {
+      // Browser may block fullscreen if not triggered by a direct user gesture
+    }
+  }, []);
+
+  const exitFullscreen = useCallback(async () => {
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // ignore
+    } finally {
+      setIsFullscreen(false);
+    }
+  }, []);
+
+  const recordViolation = useCallback(
+    (reason) => {
+      const now = Date.now();
+      // Debounce so a single Alt+Tab firing both blur & visibilitychange counts once
+      if (now - lastViolationAtRef.current < 1200) return;
+      lastViolationAtRef.current = now;
+
+      setViolations((prev) => {
+        const next = prev + 1;
+        if (next >= MAX_EXAM_VIOLATIONS) {
+          stopSpeaking();
+          setAutoSubmitted(true);
+          setSessionFinished(true);
+          exitFullscreen();
+          toast.error(
+            `Exam auto-submitted (${MAX_EXAM_VIOLATIONS}/${MAX_EXAM_VIOLATIONS} violations): ${reason}.`,
+          );
+        } else {
+          toast.warning(
+            `Warning ${next}/${MAX_EXAM_VIOLATIONS}: ${reason}. Leaving the exam window again will auto-submit your viva.`,
+          );
+        }
+        return next;
+      });
+    },
+    [stopSpeaking, exitFullscreen],
+  );
+
+  // Exam window lockdown listeners (active only while viva is in progress)
+  useEffect(() => {
+    if (!isExamLocked) return;
+
+    const handleFullscreenChange = () => {
+      const active = Boolean(document.fullscreenElement);
+      setIsFullscreen(active);
+      if (active) {
+        hasEnteredFullscreenRef.current = true;
+      } else if (hasEnteredFullscreenRef.current) {
+        recordViolation("Exited fullscreen mode");
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        recordViolation("Switched tab or minimized browser");
+      }
+    };
+
+    const handleWindowBlur = () => {
+      recordViolation("Left the exam window");
+    };
+
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+
+    const preventAction = (e) => {
+      e.preventDefault();
+    };
+
+    const handleKeyDown = (e) => {
+      const key = e.key.toLowerCase();
+      const ctrlOrMeta = e.ctrlKey || e.metaKey;
+      const blockedShortcut =
+        key === "f12" ||
+        (ctrlOrMeta && e.shiftKey && ["i", "j", "c"].includes(key)) ||
+        (ctrlOrMeta && ["u", "p", "s", "c", "v", "x"].includes(key));
+      if (blockedShortcut) {
+        e.preventDefault();
+      }
+    };
+
+    setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("blur", handleWindowBlur);
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    document.addEventListener("contextmenu", preventAction);
+    document.addEventListener("copy", preventAction);
+    document.addEventListener("cut", preventAction);
+    document.addEventListener("paste", preventAction);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("blur", handleWindowBlur);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      document.removeEventListener("contextmenu", preventAction);
+      document.removeEventListener("copy", preventAction);
+      document.removeEventListener("cut", preventAction);
+      document.removeEventListener("paste", preventAction);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isExamLocked, recordViolation]);
+
+  // Exit fullscreen if component unmounts during an exam
+  useEffect(() => {
+    return () => {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    };
+  }, []);
+
   const loadBank = useCallback(async () => {
     setLoadingBank(true);
     try {
@@ -172,11 +328,9 @@ const MockVivaPage = () => {
       if (Number(res?.sessionSize) > 0) {
         setQuestionsPerStudent(Number(res.sessionSize));
       }
-      setBankQuestions(items.length > 0 ? items : STATIC_FALLBACK_QUESTIONS);
-      setIsAdminBank(items.length > 0);
+      setBankQuestions(items);
     } catch {
-      setBankQuestions(STATIC_FALLBACK_QUESTIONS);
-      setIsAdminBank(false);
+      setBankQuestions([]);
     } finally {
       setLoadingBank(false);
     }
@@ -195,7 +349,7 @@ const MockVivaPage = () => {
         !BRANCH_PILLS.some((p) => p.value === b),
     );
     return [
-      { label: "All Departments", value: "All" },
+      { label: "Select Department", value: "All" },
       ...pills,
       ...extra.map((b) => ({ label: b, value: b })),
     ];
@@ -212,31 +366,68 @@ const MockVivaPage = () => {
     [bankQuestions, selectedBranch],
   );
 
+  const academicFiltered = useMemo(
+    () =>
+      branchFiltered.filter((q) => {
+        const qYear = String(q.year || "All").trim();
+        const qSem = String(q.semester || "All").trim();
+        if (selectedYear !== "All" && qYear !== "All" && qYear !== selectedYear) {
+          return false;
+        }
+        if (
+          selectedSemester !== "All" &&
+          qSem !== "All" &&
+          qSem !== selectedSemester
+        ) {
+          return false;
+        }
+        return true;
+      }),
+    [branchFiltered, selectedYear, selectedSemester],
+  );
+
   const subjectNames = useMemo(
     () => [
       "All",
-      ...new Set(branchFiltered.map((q) => q.subject).filter(Boolean)),
+      ...new Set(academicFiltered.map((q) => q.subject).filter(Boolean)),
     ],
-    [branchFiltered],
+    [academicFiltered],
   );
 
   const matchingQuestions = useMemo(
     () =>
       selectedSubject === "All"
-        ? branchFiltered
-        : branchFiltered.filter((item) => item.subject === selectedSubject),
-    [branchFiltered, selectedSubject],
+        ? academicFiltered
+        : academicFiltered.filter((item) => item.subject === selectedSubject),
+    [academicFiltered, selectedSubject],
   );
 
   const beginSession = (picked) => {
     setSessionQuestions(picked);
     setCurrentIdx(0);
     setSessionAnswers({});
+    setViolations(0);
+    setAutoSubmitted(false);
+    hasEnteredFullscreenRef.current = false;
+    lastViolationAtRef.current = 0;
     setSessionFinished(false);
     setSessionActive(true);
   };
 
+  const effectiveYear = profileYear || selectedYear;
+  const isSelectionComplete =
+    selectedBranch !== "All" &&
+    effectiveYear !== "All" &&
+    selectedSemester !== "All" &&
+    selectedSubject !== "All";
+
   const startSession = async () => {
+    if (!isSelectionComplete) {
+      toast.error(
+        "Please select Department, Year, Semester, and Subject first.",
+      );
+      return;
+    }
     if (matchingQuestions.length === 0) {
       toast.error("No questions available for the selected options.");
       return;
@@ -247,16 +438,18 @@ const MockVivaPage = () => {
       matchingQuestions.length,
     );
 
+    // Enter fullscreen immediately inside the click gesture
+    await enterFullscreen();
+
     setSessionLoading(true);
     try {
-      let picked = [];
-      if (isAdminBank) {
-        const res = await api.viva.getSession({
-          branch: selectedBranch,
-          subject: selectedSubject,
-        });
-        picked = Array.isArray(res?.data) ? res.data : [];
-      }
+      const res = await api.viva.getSession({
+        branch: selectedBranch,
+        year: selectedYear,
+        semester: selectedSemester,
+        subject: selectedSubject,
+      });
+      const picked = Array.isArray(res?.data) ? res.data : [];
       beginSession(picked.length > 0 ? picked : pickRandomLocal(matchingQuestions, desiredCount));
     } catch {
       beginSession(pickRandomLocal(matchingQuestions, desiredCount));
@@ -267,8 +460,10 @@ const MockVivaPage = () => {
 
   const exitSession = () => {
     stopSpeaking();
+    exitFullscreen();
     setSessionActive(false);
     setSessionFinished(false);
+    setAutoSubmitted(false);
   };
 
   // Completed viva: show all questions & answers
@@ -287,6 +482,13 @@ const MockVivaPage = () => {
             <h1 className="font-display text-2xl sm:text-3xl font-semibold text-foreground">
               Viva Complete
             </h1>
+            {autoSubmitted && (
+              <div className="inline-flex items-center gap-1.5 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs font-medium text-destructive mt-2">
+                <ShieldAlert className="h-4 w-4 shrink-0" />
+                Auto-submitted after {violations}/{MAX_EXAM_VIOLATIONS} window or
+                tab violations.
+              </div>
+            )}
             <p className="text-sm text-muted-foreground">
               You answered {answeredCount} of {sessionQuestions.length} question
               {sessionQuestions.length === 1 ? "" : "s"}. Review all questions
@@ -380,16 +582,73 @@ const MockVivaPage = () => {
 
   // Active viva: one question at a time
   if (sessionActive && currentQuestion) {
-    const progressPct = ((currentIdx + 1) / sessionQuestions.length) * 100;
+    const answeredCount = sessionQuestions.filter(
+      (q) => (sessionAnswers[q.id] || "").trim().length > 0,
+    ).length;
+    const progressPct = (answeredCount / sessionQuestions.length) * 100;
 
     return (
+      <div className="fixed inset-0 z-50 bg-background overflow-y-auto select-none">
+        {!isFullscreen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 backdrop-blur-sm p-4">
+            <div className="w-full max-w-md rounded-2xl border border-destructive/30 bg-card p-6 sm:p-8 shadow-xl text-center space-y-4">
+              <div className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10 text-destructive mx-auto">
+                <Lock className="h-7 w-7" />
+              </div>
+              <div className="space-y-1.5">
+                <h2 className="font-display text-xl font-semibold text-foreground">
+                  Exam Paused — Fullscreen Required
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Stay in fullscreen mode to continue your viva exam. Switching
+                  tabs, minimizing, or exiting fullscreen will auto-submit after{" "}
+                  <strong>{MAX_EXAM_VIOLATIONS}</strong> warnings.
+                </p>
+                {violations > 0 && (
+                  <p className="text-xs font-semibold text-destructive pt-1">
+                    Warnings used: {violations} / {MAX_EXAM_VIOLATIONS}
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={enterFullscreen}
+                  className="inline-flex items-center justify-center gap-2 rounded-md bg-hero-gradient text-white text-sm font-semibold h-10 px-5 shadow-sm hover:opacity-95"
+                >
+                  <Maximize2 className="h-4 w-4" />
+                  Re-enter Fullscreen
+                </button>
+                <button
+                  type="button"
+                  onClick={exitSession}
+                  className="inline-flex items-center justify-center rounded-md border border-input bg-background hover:bg-accent text-sm font-medium h-10 px-4"
+                >
+                  Exit Exam
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
       <div className="min-h-full py-8 px-4 md:px-8 max-w-3xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-            <Mic className="h-4 w-4" />
-            <span>
-              Question {currentIdx + 1} of {sessionQuestions.length}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+              <Mic className="h-4 w-4" />
+              <span>
+                Question {currentIdx + 1} of {sessionQuestions.length}
+              </span>
+            </div>
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+              <Lock className="h-3 w-3" /> Locked Mode
             </span>
+            {violations > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-destructive/30 bg-destructive/10 px-2.5 py-0.5 text-[11px] font-semibold text-destructive">
+                <ShieldAlert className="h-3 w-3" /> Warnings: {violations}/
+                {MAX_EXAM_VIOLATIONS}
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-2">
             {ttsSupported && (
@@ -419,13 +678,6 @@ const MockVivaPage = () => {
             )}
             <button
               type="button"
-              onClick={startSession}
-              className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background hover:bg-accent text-xs font-medium h-8 px-3"
-            >
-              <RotateCcw className="h-3.5 w-3.5" /> Restart
-            </button>
-            <button
-              type="button"
               onClick={exitSession}
               className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background hover:bg-accent text-xs font-medium h-8 px-3"
             >
@@ -437,7 +689,7 @@ const MockVivaPage = () => {
         <div className="space-y-2.5">
           <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
             <div
-              className="h-full bg-hero-gradient transition-all duration-300"
+              className="h-full rounded-full bg-hero-gradient transition-all duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -531,6 +783,7 @@ const MockVivaPage = () => {
               type="button"
               onClick={() => {
                 stopSpeaking();
+                exitFullscreen();
                 setSessionFinished(true);
               }}
               className="inline-flex items-center gap-1.5 rounded-md bg-hero-gradient text-white hover:opacity-95 text-sm font-semibold h-10 px-5"
@@ -539,6 +792,7 @@ const MockVivaPage = () => {
             </button>
           )}
         </div>
+      </div>
       </div>
     );
   }
@@ -554,8 +808,8 @@ const MockVivaPage = () => {
             Mock Lab Viva
           </h1>
           <p className="text-sm text-muted-foreground">
-            Select your department and start the viva. Answers are shown after
-            you finish.
+            Select your department, year, semester, and subject to start the
+            viva. Answers are shown after you finish.
           </p>
         </div>
 
@@ -563,6 +817,17 @@ const MockVivaPage = () => {
           <div className="py-10 text-center space-y-2">
             <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
             <p className="text-xs text-muted-foreground">Loading viva setup...</p>
+          </div>
+        ) : bankQuestions.length === 0 ? (
+          <div className="py-10 text-center space-y-2 rounded-xl border border-dashed border-border bg-muted/20 px-4">
+            <Mic className="h-8 w-8 text-muted-foreground/70 mx-auto" />
+            <p className="text-sm font-medium text-foreground">
+              No viva labs available yet
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Once your admin creates a lab and uploads viva questions, its
+              subject will appear here.
+            </p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -586,6 +851,56 @@ const MockVivaPage = () => {
               </select>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-foreground flex items-center justify-between gap-2">
+                  <span>Year</span>
+                  {profileYear && (
+                    <span className="text-[11px] font-normal text-muted-foreground">
+                      From profile
+                    </span>
+                  )}
+                </label>
+                <select
+                  value={profileYear || selectedYear}
+                  disabled={Boolean(profileYear)}
+                  onChange={(e) => {
+                    setSelectedYear(e.target.value);
+                    setSelectedSubject("All");
+                  }}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-75 disabled:cursor-not-allowed"
+                >
+                  {!profileYear && <option value="All">Select Year</option>}
+                  {YEARS.map((y) => (
+                    <option key={y} value={String(y)}>
+                      Year {y}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-foreground">
+                  Semester
+                </label>
+                <select
+                  value={selectedSemester}
+                  onChange={(e) => {
+                    setSelectedSemester(e.target.value);
+                    setSelectedSubject("All");
+                  }}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <option value="All">Select Semester</option>
+                  {SEMESTERS.map((s) => (
+                    <option key={s} value={String(s)}>
+                      Semester {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-foreground">
                 Subject
@@ -597,7 +912,7 @@ const MockVivaPage = () => {
               >
                 {subjectNames.map((subj) => (
                   <option key={subj} value={subj}>
-                    {subj === "All" ? "All Subjects" : subj}
+                    {subj === "All" ? "Select Subject" : subj}
                   </option>
                 ))}
               </select>
@@ -605,16 +920,28 @@ const MockVivaPage = () => {
 
             <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span className="text-xs text-muted-foreground">
-                <strong className="text-foreground">{displayCount}</strong>{" "}
-                question{displayCount === 1 ? "" : "s"} per viva
-                {matchingQuestions.length > 0
-                  ? ` (${matchingQuestions.length} in pool)`
-                  : ""}
+                {!isSelectionComplete ? (
+                  <>Select Department, Year, Semester, and Subject to start.</>
+                ) : matchingQuestions.length > 0 ? (
+                  <>
+                    <strong className="text-foreground">{displayCount}</strong>{" "}
+                    question{displayCount === 1 ? "" : "s"} per viva (
+                    {matchingQuestions.length} in pool)
+                  </>
+                ) : profileYear ? (
+                  <>No viva labs available for Year {profileYear} yet.</>
+                ) : (
+                  <>No matching viva questions found.</>
+                )}
               </span>
 
               <button
                 type="button"
-                disabled={sessionLoading || matchingQuestions.length === 0}
+                disabled={
+                  sessionLoading ||
+                  !isSelectionComplete ||
+                  matchingQuestions.length === 0
+                }
                 onClick={startSession}
                 className="inline-flex items-center justify-center gap-2 rounded-md bg-hero-gradient text-white text-sm font-semibold h-11 px-6 shadow-sm hover:opacity-95 disabled:opacity-50 transition-opacity"
               >

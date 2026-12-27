@@ -457,7 +457,7 @@ export const api = {
       request(`/visual-represent/${id}`, { method: "DELETE" }),
   },
 
-  // Mock Lab Viva Question Bank API (50-question dump, 5-question random sessions)
+  // Mock Lab Viva Question Bank API (100-question per lab dump, random non-repeating sessions)
   viva: {
     list: (params = {}) =>
       request(`/viva${buildQueryString(params, { excludeAll: true })}`),
@@ -480,6 +480,10 @@ export const api = {
         body: JSON.stringify(data),
       }),
     delete: (id) => request(`/viva/${id}`, { method: "DELETE" }),
+    deleteAll: (params = {}) =>
+      request(`/viva${buildQueryString(params, { excludeAll: true })}`, {
+        method: "DELETE",
+      }),
   },
 
   // Career & Roadmaps API

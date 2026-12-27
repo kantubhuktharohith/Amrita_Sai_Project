@@ -19,7 +19,15 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import RouteMetadataUpdater from "@/components/RouteMetadataUpdater";
 import AppShell from "@/components/AppShell";
 import RequireAuth from "@/components/RequireAuth";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { Toaster } from "sonner";
+
+const RequireAdminRoute = ({ children }) => {
+  const { isAdmin, isLoading } = useIsAdmin();
+  if (isLoading) return null;
+  if (!isAdmin) return <Navigate to="/" replace />;
+  return children;
+};
 import { SpeedInsights } from "@vercel/speed-insights/react";
 
 // Eagerly loaded entry pages (keeps first paint fast)
@@ -168,12 +176,33 @@ const AppRoutes = () => (
       <Route path="/courses" element={<CoursesPage />} />
       <Route path="/watch/:id" element={<CourseViewerPage />} />
       <Route path="/analysis" element={<AnalysisPage />} />
-      <Route path="/upload" element={<UploadPage />} />
-      <Route path="/upload-exam-paper" element={<UploadExamPaperPage />} />
+      <Route
+        path="/upload"
+        element={
+          <RequireAdminRoute>
+            <UploadPage />
+          </RequireAdminRoute>
+        }
+      />
+      <Route
+        path="/upload-exam-paper"
+        element={
+          <RequireAdminRoute>
+            <UploadExamPaperPage />
+          </RequireAdminRoute>
+        }
+      />
       <Route path="/note/:id" element={<NoteDetailPage />} />
       <Route path="/exam-paper/:id" element={<ExamPaperDetailPage />} />
       <Route path="/view/:type/:id" element={<DocumentViewerPage />} />
-      <Route path="/my-uploads" element={<MyUploadsPage />} />
+      <Route
+        path="/my-uploads"
+        element={
+          <RequireAdminRoute>
+            <MyUploadsPage />
+          </RequireAdminRoute>
+        }
+      />
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/profile/:userId" element={<ProfilePage />} />
       <Route path="/roadmaps" element={<CareerGuidancePage />} />

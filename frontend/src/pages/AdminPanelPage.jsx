@@ -130,14 +130,14 @@ const AdminPanelPage = () => {
       const res = await api.viva.list();
       return {
         items: res?.data || [],
-        maxCapacity: res?.maxCapacity || 50,
+        maxCapacity: res?.maxCapacity || 100,
         sessionSize: res?.sessionSize || 5,
       };
     },
     enabled: isAuthenticated,
   });
   const vivaQuestionsList = vivaBankData?.items || [];
-  const vivaMaxCapacity = vivaBankData?.maxCapacity || 50;
+  const vivaMaxCapacity = vivaBankData?.maxCapacity || 100;
   const vivaSessionSize = vivaBankData?.sessionSize || 5;
 
   const { data: trackedStudents = [], isLoading: studentsLoading } = useQuery({

@@ -6,8 +6,30 @@ import { AddVivaDumpDialog } from "@/components/admin/AddVivaDumpDialog";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-function labKeyOf(branch, subject) {
-  return `${String(branch || "General / All Branches").trim().toLowerCase()}::${String(subject || "General Lab Viva").trim().toLowerCase()}`;
+function normalizeAcad(value) {
+  const s = String(value ?? "").trim();
+  if (!s || /^all/i.test(s)) return "All";
+  const m = s.match(/\d+/);
+  return m ? m[0] : s;
+}
+
+function labKeyOf(branch, subject, year = "All", semester = "All") {
+  const b = String(branch || "General / All Branches").trim().toLowerCase();
+  const s = String(subject || "General Lab Viva").trim().toLowerCase();
+  const y = normalizeAcad(year);
+  const sem = normalizeAcad(semester);
+  if (y === "All" && sem === "All") return `${b}::${s}`;
+  return `${b}::${s}::y${y.toLowerCase()}::s${sem.toLowerCase()}`;
+}
+
+function formatYearSem(year, semester) {
+  const y = normalizeAcad(year);
+  const s = normalizeAcad(semester);
+  if (y === "All" && s === "All") return "All";
+  const parts = [];
+  if (y !== "All") parts.push(`Y${y}`);
+  if (s !== "All") parts.push(`S${s}`);
+  return parts.join(" • ");
 }
 
 const AdminMockVivaPage = () => {
@@ -24,12 +46,16 @@ const AdminMockVivaPage = () => {
   const labSummaries = useMemo(() => {
     const map = new Map();
     for (const q of vivaQuestionsList) {
-      const key = labKeyOf(q.branch, q.subject);
+      const year = normalizeAcad(q.year);
+      const semester = normalizeAcad(q.semester);
+      const key = labKeyOf(q.branch, q.subject, year, semester);
       if (!map.has(key)) {
         map.set(key, {
           key,
           branch: q.branch,
           subject: q.subject,
+          year,
+          semester,
           count: 0,
         });
       }
@@ -37,22 +63,48 @@ const AdminMockVivaPage = () => {
     }
     return [...map.values()].sort(
       (a, b) =>
-        a.branch.localeCompare(b.branch) || a.subject.localeCompare(b.subject),
+        a.branch.localeCompare(b.branch) ||
+        a.year.localeCompare(b.year) ||
+        a.semester.localeCompare(b.semester) ||
+        a.subject.localeCompare(b.subject),
     );
   }, [vivaQuestionsList]);
 
   const filteredQuestions = useMemo(() => {
     if (selectedLabKey === "all") return vivaQuestionsList;
     return vivaQuestionsList.filter(
-      (q) => labKeyOf(q.branch, q.subject) === selectedLabKey,
+      (q) => labKeyOf(q.branch, q.subject, q.year, q.semester) === selectedLabKey,
     );
   }, [vivaQuestionsList, selectedLabKey]);
+
+  const selectedLab = useMemo(
+    () => labSummaries.find((l) => l.key === selectedLabKey) || null,
+    [labSummaries, selectedLabKey],
+  );
 
   const handleDeleteVivaQuestion = async (id) => {
     try {
       await api.viva.delete(id);
       queryClient.invalidateQueries({ queryKey: ["viva-questions-bank"] });
       toast.success("Viva question deleted.");
+    } catch (err) {
+      toast.error(getGenericErrorMessage(err));
+    }
+  };
+
+  const handleDeleteAllVivaQuestions = async () => {
+    try {
+      const res = selectedLab
+        ? await api.viva.deleteAll({
+            branch: selectedLab.branch,
+            subject: selectedLab.subject,
+            year: selectedLab.year,
+            semester: selectedLab.semester,
+          })
+        : await api.viva.deleteAll();
+      if (selectedLab) setSelectedLabKey("all");
+      queryClient.invalidateQueries({ queryKey: ["viva-questions-bank"] });
+      toast.success(res?.message || "Viva questions deleted.");
     } catch (err) {
       toast.error(getGenericErrorMessage(err));
     }
@@ -68,6 +120,29 @@ const AdminMockVivaPage = () => {
           </h2>
         </div>
         <div className="flex items-center gap-2">
+          {filteredQuestions.length > 0 && (
+            <button
+              type="button"
+              onClick={() =>
+                setDeleteConfirm({
+                  title: selectedLab
+                    ? "Delete All Questions in This Lab?"
+                    : "Delete All Viva Questions?",
+                  description: selectedLab
+                    ? `This will permanently remove all ${selectedLab.count} question${selectedLab.count === 1 ? "" : "s"} for "${selectedLab.branch} • ${selectedLab.subject}".`
+                    : `This will permanently remove all ${vivaQuestionsList.length} question${vivaQuestionsList.length === 1 ? "" : "s"} from the Mock Viva bank across all labs.`,
+                  destructive: true,
+                  onConfirm: handleDeleteAllVivaQuestions,
+                })
+              }
+              className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive hover:text-destructive-foreground h-9 rounded-md px-3 gap-1.5"
+            >
+              <Trash2 className="h-4 w-4" />
+              {selectedLab
+                ? `Delete Lab (${selectedLab.count})`
+                : `Delete All (${vivaQuestionsList.length})`}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setIsAddVivaOpen(true)}
@@ -102,8 +177,11 @@ const AdminMockVivaPage = () => {
                   : "bg-card text-foreground hover:bg-accent"
               }`}
             >
-              <span className="max-w-[200px] truncate">
+              <span className="max-w-[260px] truncate">
                 {lab.branch} • {lab.subject}
+                {formatYearSem(lab.year, lab.semester) !== "All"
+                  ? ` (${formatYearSem(lab.year, lab.semester)})`
+                  : ""}
               </span>
               <span className="opacity-75">
                 {lab.count}/{vivaMaxCapacity}
@@ -129,6 +207,9 @@ const AdminMockVivaPage = () => {
               <th className="h-11 px-4 text-left align-middle font-medium text-muted-foreground">
                 Branch
               </th>
+              <th className="h-11 px-4 text-left align-middle font-medium text-muted-foreground">
+                Year / Sem
+              </th>
               <th className="h-11 px-4 align-middle font-medium text-muted-foreground text-right">
                 Action
               </th>
@@ -137,7 +218,7 @@ const AdminMockVivaPage = () => {
           <tbody>
             {filteredQuestions.length === 0 ? (
               <tr>
-                <td colSpan={5} className="p-8 text-center text-muted-foreground text-sm">
+                <td colSpan={6} className="p-8 text-center text-muted-foreground text-sm">
                   No admin viva questions dumped yet. Click{" "}
                   <strong>Dump / Add Questions</strong> to upload up to{" "}
                   {vivaMaxCapacity} questions per department &amp; lab.
@@ -159,6 +240,9 @@ const AdminMockVivaPage = () => {
                   </td>
                   <td className="p-4 align-middle text-xs text-muted-foreground whitespace-nowrap">
                     {item.branch}
+                  </td>
+                  <td className="p-4 align-middle text-xs text-muted-foreground whitespace-nowrap">
+                    {formatYearSem(item.year, item.semester)}
                   </td>
                   <td className="p-4 align-middle text-right">
                     <button

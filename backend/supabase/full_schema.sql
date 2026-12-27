@@ -650,12 +650,18 @@ CREATE TABLE IF NOT EXISTS public.mock_viva (
   id TEXT PRIMARY KEY,
   branch TEXT NOT NULL DEFAULT 'General / All Branches',
   subject TEXT NOT NULL DEFAULT 'General Lab Viva',
+  year TEXT NOT NULL DEFAULT 'All',
+  semester TEXT NOT NULL DEFAULT 'All',
   difficulty TEXT NOT NULL DEFAULT 'Basic',
   question TEXT NOT NULL,
   answer TEXT NOT NULL,
   tip TEXT DEFAULT '',
   created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.mock_viva
+  ADD COLUMN IF NOT EXISTS year TEXT NOT NULL DEFAULT 'All',
+  ADD COLUMN IF NOT EXISTS semester TEXT NOT NULL DEFAULT 'All';
 
 ALTER TABLE public.mock_viva ENABLE ROW LEVEL SECURITY;
 

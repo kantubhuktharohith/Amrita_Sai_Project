@@ -13,6 +13,8 @@ import {
   addVivaQuestionToDB,
   bulkDumpVivaQuestionsToDB,
   deleteVivaQuestionFromDB,
+  clearVivaLabQuestionsFromDB,
+  clearVivaQuestionsFromDB,
 } from "../services/vivaQuestionsStore.js";
 import {
   logPrivateError,
@@ -24,11 +26,13 @@ const router = Router();
 // GET /api/viva - List viva questions (optionally filtered)
 router.get("/", async (req, res) => {
   try {
-    const { branch, subject, search } = req.query || {};
+    const { branch, subject, year, semester, search } = req.query || {};
     const all = await getVivaQuestionsFromDB();
     const filtered = filterVivaQuestions(all, {
       branch,
       subject,
+      year,
+      semester,
       search,
     });
 
@@ -100,11 +104,13 @@ router.put("/settings", requireAuth, requireAdmin, async (req, res) => {
 // GET /api/viva/session - Pick admin-configured questions matching user filters (non-repeating + jumbled)
 router.get("/session", async (req, res) => {
   try {
-    const { branch, subject, search } = req.query || {};
+    const { branch, subject, year, semester, search } = req.query || {};
     const all = await getVivaQuestionsFromDB();
     const filtered = filterVivaQuestions(all, {
       branch,
       subject,
+      year,
+      semester,
       search,
     });
     const settings = await getVivaSettings();
@@ -133,7 +139,7 @@ router.get("/session", async (req, res) => {
 // POST /api/viva - Add a single viva question (Admin only)
 router.post("/", requireAuth, requireAdmin, async (req, res) => {
   try {
-    const { branch, subject, question, answer, tip } = req.body || {};
+    const { branch, subject, year, semester, question, answer, tip } = req.body || {};
 
     if (!question?.trim() || !answer?.trim()) {
       logPrivateError(
@@ -151,9 +157,9 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
     }
 
     const existing = await getVivaQuestionsFromDB();
-    const labKey = getLabKey(branch, subject);
+    const labKey = getLabKey(branch, subject, year, semester);
     const labCount = existing.filter(
-      (q) => getLabKey(q.branch, q.subject) === labKey,
+      (q) => getLabKey(q.branch, q.subject, q.year, q.semester) === labKey,
     ).length;
     if (labCount >= MAX_VIVA_BANK_SIZE) {
       return res.status(400).json({
@@ -165,6 +171,8 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
     const created = await addVivaQuestionToDB({
       branch,
       subject,
+      year,
+      semester,
       question,
       answer,
       tip,
@@ -185,7 +193,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
   }
 });
 
-// POST /api/viva/bulk - Bulk dump up to 50 viva questions (Admin only)
+// POST /api/viva/bulk - Bulk dump up to 100 viva questions per lab (Admin only)
 router.post("/bulk", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { questions, replace = false } = req.body || {};
@@ -233,6 +241,41 @@ router.post("/bulk", requireAuth, requireAdmin, async (req, res) => {
       status: 500,
       req,
       message: "Failed to import viva questions. Please try again.",
+    });
+  }
+});
+
+// DELETE /api/viva - Delete all viva questions or all questions for one lab (Admin only)
+router.delete("/", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const branch = String(req.query?.branch || "").trim();
+    const subject = String(req.query?.subject || "").trim();
+    const year = String(req.query?.year || "All").trim();
+    const semester = String(req.query?.semester || "All").trim();
+
+    if (branch && subject) {
+      const result = await clearVivaLabQuestionsFromDB(branch, subject, year, semester);
+      const yLabel = year && year !== "All" ? ` • Y${year}` : "";
+      const sLabel = semester && semester !== "All" ? ` • S${semester}` : "";
+      return res.json({
+        success: true,
+        message: `Deleted ${result.deletedCount} viva question${result.deletedCount === 1 ? "" : "s"} for ${branch} • ${subject}${yLabel}${sLabel}.`,
+        deletedCount: result.deletedCount,
+      });
+    }
+
+    const result = await clearVivaQuestionsFromDB();
+    return res.json({
+      success: true,
+      message: `Deleted all ${result.deletedCount} viva question${result.deletedCount === 1 ? "" : "s"}.`,
+      deletedCount: result.deletedCount,
+    });
+  } catch (error) {
+    return sendGenericError(res, error, {
+      context: "VivaQuestionsClearError",
+      status: 500,
+      req,
+      message: "Failed to delete viva questions. Please try again.",
     });
   }
 });

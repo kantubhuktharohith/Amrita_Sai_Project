@@ -3,23 +3,23 @@ import { TTLCache } from "../utils/cache.js";
 import { logPrivateError } from "../utils/errorHandler.js";
 
 const FEATURE_KEY = "mock_interview";
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
 // Bounded in-memory cache/fallback (no synchronous disk writes on the event loop).
 const usageCache = new TTLCache({
   maxEntries: 6000,
-  defaultTtlMs: WEEK_MS,
+  defaultTtlMs: YEAR_MS,
 });
 
 let warnedMissingTable = false;
 
 function getSessionsLimit() {
-  const n = Number(process.env.MOCK_INTERVIEW_WEEKLY_LIMIT);
+  const n = Number(process.env.MOCK_INTERVIEW_YEARLY_LIMIT);
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 3;
 }
 
 function getCallsLimit() {
-  const n = Number(process.env.MOCK_INTERVIEW_WEEKLY_CALL_LIMIT);
+  const n = Number(process.env.MOCK_INTERVIEW_YEARLY_CALL_LIMIT);
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 45;
 }
 
@@ -37,14 +37,14 @@ function isMissingTableError(error) {
 }
 
 function createFreshEntry() {
-  return { sessions: 0, calls: 0, resetAt: Date.now() + WEEK_MS };
+  return { sessions: 0, calls: 0, resetAt: Date.now() + YEAR_MS };
 }
 
 function formatUsageResponse(entry) {
   const sessionsLimit = getSessionsLimit();
   const callsLimit = getCallsLimit();
   return {
-    period: "week",
+    period: "year",
     sessionsUsed: entry.sessions,
     sessionsLimit,
     remainingSessions: Math.max(0, sessionsLimit - entry.sessions),
@@ -91,11 +91,11 @@ async function readEntry(key) {
           return entry;
         }
         const fresh = createFreshEntry();
-        usageCache.set(key, fresh, WEEK_MS);
+        usageCache.set(key, fresh, YEAR_MS);
         return fresh;
       } else {
         const fresh = createFreshEntry();
-        usageCache.set(key, fresh, WEEK_MS);
+        usageCache.set(key, fresh, YEAR_MS);
         return fresh;
       }
     } catch (err) {
@@ -106,7 +106,7 @@ async function readEntry(key) {
   let cached = usageCache.get(key);
   if (!cached || now >= cached.resetAt) {
     cached = createFreshEntry();
-    usageCache.set(key, cached, WEEK_MS);
+    usageCache.set(key, cached, YEAR_MS);
   }
   return cached;
 }
@@ -159,7 +159,7 @@ export const limitMockInterviewStart = async (req, res, next) => {
       logPrivateError("MockInterviewSessionLimit", { key, sessionsLimit }, req);
       return res.status(429).json({
         success: false,
-        error: `Weekly mock interview limit reached (${sessionsLimit}/week). Please try again next week.`,
+        error: `Yearly mock interview limit reached (${sessionsLimit}/year). Please try again next year.`,
       });
     }
 
@@ -190,7 +190,7 @@ export const limitMockInterviewAiCall = async (req, res, next) => {
       logPrivateError("MockInterviewCallLimit", { key, callsLimit }, req);
       return res.status(429).json({
         success: false,
-        error: `Weekly AI interview interaction limit reached (${callsLimit}/week). Please try again next week.`,
+        error: `Yearly AI interview interaction limit reached (${callsLimit}/year). Please try again next year.`,
       });
     }
 

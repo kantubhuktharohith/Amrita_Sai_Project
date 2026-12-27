@@ -925,7 +925,7 @@ GRANT ALL ON TABLE public.book_requests TO service_role;
 
 -- 16. Production Runtime State Tables (5,000+ concurrent users)
 
--- Weekly AI usage limits (mock interviews & resume analyzer)
+-- AI usage limits (yearly mock interviews & weekly resume analyzer)
 CREATE TABLE IF NOT EXISTS public.ai_feature_usage (
   user_id text not null,
   feature text not null check (feature in ('mock_interview', 'resume_analyzer')),

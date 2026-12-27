@@ -138,7 +138,7 @@ const MockInterviewPage = () => {
   const handleStartInterview = async (e) => {
     e.preventDefault();
     if (usage && usage.remainingSessions <= 0) {
-      return toast.error(`Weekly limit reached (${usage.sessionsLimit} mock interviews per week). Please try again next week.`);
+      return toast.error(`Yearly limit reached (${usage.sessionsLimit} mock interviews per year). Please try again next year.`);
     }
     if (!resume.text.trim() && !resume.imageBase64) {
       return toast.error("Please upload your resume first.");
@@ -245,7 +245,7 @@ const MockInterviewPage = () => {
                   usage.remainingSessions > 0 ? "bg-secondary text-secondary-foreground" : "bg-destructive text-destructive-foreground"
                 }`}
               >
-                Weekly Limit: {usage.remainingSessions}/{usage.sessionsLimit} left
+                Yearly Limit: {usage.remainingSessions}/{usage.sessionsLimit} left
               </span>
             )}
             <button

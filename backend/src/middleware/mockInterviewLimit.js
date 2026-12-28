@@ -1,17 +1,12 @@
-import { getSupabaseAdminClient } from "../services/supabase.js";
-import { TTLCache } from "../utils/cache.js";
 import { logPrivateError } from "../utils/errorHandler.js";
+import {
+  createAiUsageStore,
+  getUserKey,
+  setRetryAfterHeader,
+} from "./aiUsageStore.js";
 
 const FEATURE_KEY = "mock_interview";
 const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
-
-// Bounded in-memory cache/fallback (no synchronous disk writes on the event loop).
-const usageCache = new TTLCache({
-  maxEntries: 6000,
-  defaultTtlMs: YEAR_MS,
-});
-
-let warnedMissingTable = false;
 
 function getSessionsLimit() {
   const n = Number(process.env.MOCK_INTERVIEW_YEARLY_LIMIT);
@@ -21,23 +16,6 @@ function getSessionsLimit() {
 function getCallsLimit() {
   const n = Number(process.env.MOCK_INTERVIEW_YEARLY_CALL_LIMIT);
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 45;
-}
-
-function getUserKey(req) {
-  return req.user?.id || req.ip || req.socket?.remoteAddress || "unknown";
-}
-
-function isMissingTableError(error) {
-  const msg = String(error?.message || "");
-  return (
-    error?.code === "PGRST205" ||
-    error?.code === "42P01" ||
-    /ai_feature_usage/i.test(msg)
-  );
-}
-
-function createFreshEntry() {
-  return { sessions: 0, calls: 0, resetAt: Date.now() + YEAR_MS };
 }
 
 function formatUsageResponse(entry) {
@@ -55,88 +33,27 @@ function formatUsageResponse(entry) {
   };
 }
 
-async function readEntry(key) {
-  const now = Date.now();
-  const adminClient = getSupabaseAdminClient();
-
-  if (adminClient) {
-    try {
-      const { data, error } = await adminClient
-        .from("ai_feature_usage")
-        .select("sessions_used, calls_used, reset_at")
-        .eq("user_id", key)
-        .eq("feature", FEATURE_KEY)
-        .maybeSingle();
-
-      if (error) {
-        if (isMissingTableError(error)) {
-          if (!warnedMissingTable) {
-            warnedMissingTable = true;
-            console.warn(
-              "[mockInterviewLimit] Table public.ai_feature_usage not found. Run backend/supabase/full_schema.sql to persist quotas across restarts."
-            );
-          }
-        } else {
-          console.warn("[mockInterviewLimit] Supabase read error:", error.message);
-        }
-      } else if (data) {
-        const resetAt = new Date(data.reset_at).getTime();
-        if (Number.isFinite(resetAt) && now < resetAt) {
-          const entry = {
-            sessions: Number(data.sessions_used) || 0,
-            calls: Number(data.calls_used) || 0,
-            resetAt,
-          };
-          usageCache.set(key, entry, Math.max(1000, resetAt - now));
-          return entry;
-        }
-        const fresh = createFreshEntry();
-        usageCache.set(key, fresh, YEAR_MS);
-        return fresh;
-      } else {
-        const fresh = createFreshEntry();
-        usageCache.set(key, fresh, YEAR_MS);
-        return fresh;
-      }
-    } catch (err) {
-      console.warn("[mockInterviewLimit] Supabase read exception:", err.message);
-    }
-  }
-
-  let cached = usageCache.get(key);
-  if (!cached || now >= cached.resetAt) {
-    cached = createFreshEntry();
-    usageCache.set(key, cached, YEAR_MS);
-  }
-  return cached;
-}
-
-async function writeEntry(key, entry) {
-  const ttlMs = Math.max(1000, entry.resetAt - Date.now());
-  usageCache.set(key, entry, ttlMs);
-
-  const adminClient = getSupabaseAdminClient();
-  if (!adminClient) return;
-
-  try {
-    const { error } = await adminClient.from("ai_feature_usage").upsert(
-      {
-        user_id: key,
-        feature: FEATURE_KEY,
-        sessions_used: entry.sessions,
-        calls_used: entry.calls,
-        reset_at: new Date(entry.resetAt).toISOString(),
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "user_id,feature" }
-    );
-    if (error && !isMissingTableError(error)) {
-      console.warn("[mockInterviewLimit] Supabase upsert error:", error.message);
-    }
-  } catch (err) {
-    console.warn("[mockInterviewLimit] Supabase upsert exception:", err.message);
-  }
-}
+const { readEntry, writeEntry } = createAiUsageStore({
+  featureKey: FEATURE_KEY,
+  periodMs: YEAR_MS,
+  maxEntries: 6000,
+  logTag: "mockInterviewLimit",
+  selectColumns: "sessions_used, calls_used, reset_at",
+  createFreshEntry: () => ({ sessions: 0, calls: 0, resetAt: Date.now() + YEAR_MS }),
+  fromRow: (data, resetAt) => ({
+    sessions: Number(data.sessions_used) || 0,
+    calls: Number(data.calls_used) || 0,
+    resetAt,
+  }),
+  toRow: (key, entry) => ({
+    user_id: key,
+    feature: FEATURE_KEY,
+    sessions_used: entry.sessions,
+    calls_used: entry.calls,
+    reset_at: new Date(entry.resetAt).toISOString(),
+    updated_at: new Date().toISOString(),
+  }),
+});
 
 export async function getMockInterviewUsage(req) {
   const key = getUserKey(req);
@@ -151,11 +68,7 @@ export const limitMockInterviewStart = async (req, res, next) => {
     const sessionsLimit = getSessionsLimit();
 
     if (entry.sessions >= sessionsLimit) {
-      const retryAfterSec = Math.max(
-        1,
-        Math.ceil((entry.resetAt - Date.now()) / 1000)
-      );
-      res.setHeader("Retry-After", String(retryAfterSec));
+      setRetryAfterHeader(res, entry.resetAt);
       logPrivateError("MockInterviewSessionLimit", { key, sessionsLimit }, req);
       return res.status(429).json({
         success: false,
@@ -182,11 +95,7 @@ export const limitMockInterviewAiCall = async (req, res, next) => {
     const callsLimit = getCallsLimit();
 
     if (entry.calls >= callsLimit) {
-      const retryAfterSec = Math.max(
-        1,
-        Math.ceil((entry.resetAt - Date.now()) / 1000)
-      );
-      res.setHeader("Retry-After", String(retryAfterSec));
+      setRetryAfterHeader(res, entry.resetAt);
       logPrivateError("MockInterviewCallLimit", { key, callsLimit }, req);
       return res.status(429).json({
         success: false,

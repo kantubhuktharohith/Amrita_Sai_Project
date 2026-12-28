@@ -1,44 +1,16 @@
-import { getSupabaseAdminClient } from "../services/supabase.js";
-import { TTLCache } from "../utils/cache.js";
 import { logPrivateError } from "../utils/errorHandler.js";
+import {
+  createAiUsageStore,
+  getUserKey,
+  setRetryAfterHeader,
+} from "./aiUsageStore.js";
 
 const FEATURE_KEY = "resume_analyzer";
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-// Bounded in-memory cache/fallback (no synchronous disk writes on the event loop).
-const usageCache = new TTLCache({
-  maxEntries: 2000,
-  defaultTtlMs: WEEK_MS,
-});
-
-let warnedMissingTable = false;
-
 function getWeeklyLimit() {
   const n = Number(process.env.RESUME_ANALYZER_WEEKLY_LIMIT);
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 1;
-}
-
-function getUserKey(req) {
-  return req.user?.id || req.ip || req.socket?.remoteAddress || "unknown";
-}
-
-function isMissingTableError(error) {
-  const msg = String(error?.message || "");
-  return (
-    error?.code === "PGRST205" ||
-    error?.code === "42P01" ||
-    /ai_feature_usage/i.test(msg)
-  );
-}
-
-function createFreshEntry() {
-  return {
-    used: 0,
-    resetAt: Date.now() + WEEK_MS,
-    lastFileName: "",
-    lastAnalyzedAt: null,
-    lastAnalysis: null,
-  };
 }
 
 function formatUsageResponse(entry) {
@@ -55,93 +27,38 @@ function formatUsageResponse(entry) {
   };
 }
 
-async function readEntry(key) {
-  const now = Date.now();
-  const adminClient = getSupabaseAdminClient();
-
-  if (adminClient) {
-    try {
-      const { data, error } = await adminClient
-        .from("ai_feature_usage")
-        .select("calls_used, reset_at, last_file_name, last_analyzed_at, last_analysis")
-        .eq("user_id", key)
-        .eq("feature", FEATURE_KEY)
-        .maybeSingle();
-
-      if (error) {
-        if (isMissingTableError(error)) {
-          if (!warnedMissingTable) {
-            warnedMissingTable = true;
-            console.warn(
-              "[resumeAnalyzerLimit] Table public.ai_feature_usage not found. Run backend/supabase/full_schema.sql to persist quotas across restarts."
-            );
-          }
-        } else {
-          console.warn("[resumeAnalyzerLimit] Supabase read error:", error.message);
-        }
-      } else if (data) {
-        const resetAt = new Date(data.reset_at).getTime();
-        if (Number.isFinite(resetAt) && now < resetAt) {
-          const entry = {
-            used: Number(data.calls_used) || 0,
-            resetAt,
-            lastFileName: data.last_file_name || "",
-            lastAnalyzedAt: data.last_analyzed_at || null,
-            lastAnalysis: data.last_analysis || null,
-          };
-          usageCache.set(key, entry, Math.max(1000, resetAt - now));
-          return entry;
-        }
-        const fresh = createFreshEntry();
-        usageCache.set(key, fresh, WEEK_MS);
-        return fresh;
-      } else {
-        const fresh = createFreshEntry();
-        usageCache.set(key, fresh, WEEK_MS);
-        return fresh;
-      }
-    } catch (err) {
-      console.warn("[resumeAnalyzerLimit] Supabase read exception:", err.message);
-    }
-  }
-
-  let cached = usageCache.get(key);
-  if (!cached || now >= cached.resetAt) {
-    cached = createFreshEntry();
-    usageCache.set(key, cached, WEEK_MS);
-  }
-  return cached;
-}
-
-async function writeEntry(key, entry) {
-  const ttlMs = Math.max(1000, entry.resetAt - Date.now());
-  usageCache.set(key, entry, ttlMs);
-
-  const adminClient = getSupabaseAdminClient();
-  if (!adminClient) return;
-
-  try {
-    const { error } = await adminClient.from("ai_feature_usage").upsert(
-      {
-        user_id: key,
-        feature: FEATURE_KEY,
-        sessions_used: 0,
-        calls_used: entry.used,
-        reset_at: new Date(entry.resetAt).toISOString(),
-        last_file_name: entry.lastFileName || null,
-        last_analyzed_at: entry.lastAnalyzedAt || null,
-        last_analysis: entry.lastAnalysis || null,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "user_id,feature" }
-    );
-    if (error && !isMissingTableError(error)) {
-      console.warn("[resumeAnalyzerLimit] Supabase upsert error:", error.message);
-    }
-  } catch (err) {
-    console.warn("[resumeAnalyzerLimit] Supabase upsert exception:", err.message);
-  }
-}
+const { readEntry, writeEntry } = createAiUsageStore({
+  featureKey: FEATURE_KEY,
+  periodMs: WEEK_MS,
+  maxEntries: 2000,
+  logTag: "resumeAnalyzerLimit",
+  selectColumns: "calls_used, reset_at, last_file_name, last_analyzed_at, last_analysis",
+  createFreshEntry: () => ({
+    used: 0,
+    resetAt: Date.now() + WEEK_MS,
+    lastFileName: "",
+    lastAnalyzedAt: null,
+    lastAnalysis: null,
+  }),
+  fromRow: (data, resetAt) => ({
+    used: Number(data.calls_used) || 0,
+    resetAt,
+    lastFileName: data.last_file_name || "",
+    lastAnalyzedAt: data.last_analyzed_at || null,
+    lastAnalysis: data.last_analysis || null,
+  }),
+  toRow: (key, entry) => ({
+    user_id: key,
+    feature: FEATURE_KEY,
+    sessions_used: 0,
+    calls_used: entry.used,
+    reset_at: new Date(entry.resetAt).toISOString(),
+    last_file_name: entry.lastFileName || null,
+    last_analyzed_at: entry.lastAnalyzedAt || null,
+    last_analysis: entry.lastAnalysis || null,
+    updated_at: new Date().toISOString(),
+  }),
+});
 
 export async function getResumeAnalyzerUsage(req) {
   const key = getUserKey(req);
@@ -156,11 +73,7 @@ export const checkResumeAnalyzerLimit = async (req, res, next) => {
     const limit = getWeeklyLimit();
 
     if (entry.used >= limit) {
-      const retryAfterSec = Math.max(
-        1,
-        Math.ceil((entry.resetAt - Date.now()) / 1000)
-      );
-      res.setHeader("Retry-After", String(retryAfterSec));
+      setRetryAfterHeader(res, entry.resetAt);
       logPrivateError("ResumeAnalyzerWeeklyLimit", { key, limit }, req);
       return res.status(429).json({
         success: false,

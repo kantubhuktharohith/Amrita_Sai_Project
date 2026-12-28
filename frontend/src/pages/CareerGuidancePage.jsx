@@ -21,7 +21,8 @@ const TABS = [
 ];
 
 const COLLEGE_OPEN_SOURCE_URL = (
-  import.meta.env.VITE_OPEN_SOURCE_URL || ""
+  import.meta.env.VITE_OPEN_SOURCE_URL ||
+  "https://open-source-jet.vercel.app/Open.html"
 ).trim();
 
 const OPEN_SOURCE_KEY_POINTS = [

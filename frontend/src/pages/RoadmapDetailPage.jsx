@@ -210,7 +210,7 @@ const RoadmapDetailPage = () => {
         </div>
 
         {/* =========================================================================
-           ROADMAP.SH INTERACTIVE FLOWCHART & UPLOADED IMAGE VIEW
+          ROADMAP.SH INTERACTIVE FLOWCHART & UPLOADED IMAGE VIEW
            ========================================================================= */}
         {viewMode === "flowchart" && resolvedSteps.length > 0 ? (
           <RoadmapShFlowchart

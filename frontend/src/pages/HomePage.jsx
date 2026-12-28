@@ -84,11 +84,8 @@ const HomePage = () => {
           />
           <div className="min-w-0">
             <h1 className="font-display font-semibold text-2xl sm:text-3xl lg:text-5xl leading-tight text-foreground tracking-tight">
-              AMRITA SAI
+              AMRITA SAI UNIFIED LEARNING PORTAL
             </h1>
-            <p className="text-sm sm:text-base text-muted-foreground font-medium mt-1">
-              Unified Learning Portal
-            </p>
           </div>
         </div>
 

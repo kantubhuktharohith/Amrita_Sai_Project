@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { getGenericErrorMessage } from "@/lib/api";
 import { studentPerksStore } from "@/lib/studentPerksStore";
 import { toast } from "sonner";
 
@@ -46,8 +45,8 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
       setBenefit("");
       setHowToClaim("");
       onSuccess?.();
-    } catch (err) {
-      toast.error(getGenericErrorMessage(err));
+    } catch (error) {
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -65,14 +64,19 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-col space-y-1.5 text-center sm:text-left">
-          <h2 className="text-lg font-semibold leading-none tracking-tight">Add Student Email Perk</h2>
+          <h2 className="text-lg font-semibold leading-none tracking-tight">
+            Add Student Email Perk
+          </h2>
           <p className="text-sm text-muted-foreground">
-            Add a new free AI tool, cloud credit, or software offer available with a student email.
+            Add a new free AI tool, cloud credit, or software offer available
+            with a student email.
           </p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-3.5 mt-2">
           <div className="space-y-1">
-            <label className="leading-none text-xs font-medium">Tool / Offer Name *</label>
+            <label className="leading-none text-xs font-medium">
+              Tool / Offer Name *
+            </label>
             <input
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               placeholder="e.g. Windsurf Student Pro"
@@ -84,7 +88,9 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="leading-none text-xs font-medium">Provider</label>
+              <label className="leading-none text-xs font-medium">
+                Provider
+              </label>
               <input
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="e.g. Codeium / Google"
@@ -93,7 +99,9 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
               />
             </div>
             <div className="space-y-1">
-              <label className="leading-none text-xs font-medium">Category</label>
+              <label className="leading-none text-xs font-medium">
+                Category
+              </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
@@ -109,7 +117,9 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="leading-none text-xs font-medium">Badge Label</label>
+              <label className="leading-none text-xs font-medium">
+                Badge Label
+              </label>
               <input
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="e.g. Free 1 Year"
@@ -118,7 +128,9 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
               />
             </div>
             <div className="space-y-1">
-              <label className="leading-none text-xs font-medium">Official Offer URL *</label>
+              <label className="leading-none text-xs font-medium">
+                Official Offer URL *
+              </label>
               <input
                 type="url"
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
@@ -131,7 +143,9 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
           </div>
 
           <div className="space-y-1">
-            <label className="leading-none text-xs font-medium">What Students Get</label>
+            <label className="leading-none text-xs font-medium">
+              What Students Get
+            </label>
             <textarea
               rows={2}
               className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
@@ -142,7 +156,9 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
           </div>
 
           <div className="space-y-1">
-            <label className="leading-none text-xs font-medium">How to Claim</label>
+            <label className="leading-none text-xs font-medium">
+              How to Claim
+            </label>
             <input
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               placeholder="e.g. Verify your college email on the official student page"

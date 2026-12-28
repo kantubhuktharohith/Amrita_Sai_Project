@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { AddUserDialog } from "@/components/admin/AddUserDialog";
 import { ImportStudentsDialog } from "@/components/admin/ImportStudentsDialog";
-import { DEPARTMENTS } from "@/components/admin/adminConstants";
+import { DEPARTMENTS } from "@/data/academicConstants";
 import {
   FileSpreadsheet,
   Loader2,

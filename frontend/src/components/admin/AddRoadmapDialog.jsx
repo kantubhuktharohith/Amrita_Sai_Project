@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, getGenericErrorMessage } from "@/lib/api";
+import { api } from "@/lib/api";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import { CheckCircle2, Cpu, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -12,7 +12,6 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
   const [skills, setSkills] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
   const [generatedData, setGeneratedData] = useState(null);
-
   const [submitting, setSubmitting] = useState(false);
 
   const applyGeneratedResult = (data) => {
@@ -28,7 +27,9 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
   const runRealtimeAiGeneration = async () => {
     const topicText = aiTopic.trim() || title.trim();
     if (!topicText) {
-      toast.error("Enter a role or topic (e.g. 'Cloud & DevOps 2026' or 'GenAI Engineer').");
+      toast.error(
+        "Enter a role or topic (e.g. 'Cloud & DevOps 2026' or 'GenAI Engineer').",
+      );
       return;
     }
     setAnalyzing(true);
@@ -41,15 +42,17 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
       const data = res?.data;
       if (data) {
         applyGeneratedResult(data);
-        const modeLabel = ["gemini", "groq", "openai", "openrouter"].includes(data.analysisMode)
+        const modeLabel = ["gemini", "groq", "openai", "openrouter"].includes(
+          data.analysisMode,
+        )
           ? `AI Model (${data.analysisMode})`
           : "Curated Blueprint";
         toast.success(
-          `Generated ${data.roadmapSteps?.length || 0} stages & real-time skills using ${modeLabel}!`
+          `Generated ${data.roadmapSteps?.length || 0} stages & real-time skills using ${modeLabel}!`,
         );
       }
-    } catch (err) {
-      toast.error(getGenericErrorMessage(err));
+    } catch (error) {
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setAnalyzing(false);
     }
@@ -79,7 +82,8 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
         }
       }
 
-      const resolvedTitle = title.trim() || activeGenerated?.title || aiTopic.trim();
+      const resolvedTitle =
+        title.trim() || activeGenerated?.title || aiTopic.trim();
       const skillsArray = skills
         .split(",")
         .map((s) => s.trim())
@@ -94,7 +98,11 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
         coreSkills:
           skillsArray.length > 0
             ? skillsArray
-            : activeGenerated?.primarySkills || ["Fundamentals", "Core Technologies", "Projects"],
+            : activeGenerated?.primarySkills || [
+                "Fundamentals",
+                "Core Technologies",
+                "Projects",
+              ],
         secondarySkills: activeGenerated?.secondarySkills || [],
         toolsAndFrameworks: activeGenerated?.toolsAndFrameworks || [],
         topRecruiters: activeGenerated?.topRecruiters || [
@@ -102,7 +110,8 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
           "Product Startups",
           "Global Tech Firms",
         ],
-        recommendedCoursesInCollege: activeGenerated?.recommendedCoursesInCollege || [],
+        recommendedCoursesInCollege:
+          activeGenerated?.recommendedCoursesInCollege || [],
         projectIdeas: activeGenerated?.projectIdeas || [],
         roadmapSteps: activeGenerated?.roadmapSteps || [],
         analysisMode: activeGenerated?.analysisMode || null,
@@ -116,8 +125,8 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
       setSkills("");
       setGeneratedData(null);
       onSuccess?.();
-    } catch (err) {
-      toast.error(getGenericErrorMessage(err));
+    } catch (error) {
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -167,9 +176,7 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
                 onClick={runRealtimeAiGeneration}
                 className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 shrink-0 text-xs gap-1.5 bg-hero-gradient text-white"
               >
-                {analyzing && (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                )}
+                {analyzing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {analyzing ? "Generating..." : "Generate"}
               </button>
             </div>
@@ -186,10 +193,13 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
               <div className="flex items-center justify-between text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4" />
-                  Generated {generatedData.roadmapSteps.length} Interactive Roadmap Stages
+                  Generated {generatedData.roadmapSteps.length} Interactive
+                  Roadmap Stages
                 </span>
                 <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15">
-                  {["gemini", "groq", "openai", "openrouter"].includes(generatedData.analysisMode)
+                  {["gemini", "groq", "openai", "openrouter"].includes(
+                    generatedData.analysisMode,
+                  )
                     ? `AI (${generatedData.analysisMode})`
                     : generatedData.analysisMode === "ocr"
                       ? "OCR Parser"
@@ -198,14 +208,24 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
               </div>
               <div className="max-h-28 overflow-y-auto space-y-1.5 pr-1">
                 {generatedData.roadmapSteps.map((st, idx) => (
-                  <div key={idx} className="text-[11px] bg-background/80 rounded border px-2.5 py-1.5">
+                  <div
+                    key={idx}
+                    className="text-[11px] bg-background/80 rounded border px-2.5 py-1.5"
+                  >
                     <span className="font-semibold text-foreground">
                       {st.stepNumber || idx + 1}. {st.title}
                     </span>
                     {st.topics?.length > 0 && (
                       <span className="text-muted-foreground ml-1.5">
-                        ({st.topics.slice(0, 4).map((t) => t.name).join(", ")}
-                        {st.topics.length > 4 ? ` +${st.topics.length - 4}` : ""})
+                        (
+                        {st.topics
+                          .slice(0, 4)
+                          .map((t) => t.name)
+                          .join(", ")}
+                        {st.topics.length > 4
+                          ? ` +${st.topics.length - 4}`
+                          : ""}
+                        )
                       </span>
                     )}
                   </div>
@@ -228,7 +248,9 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
               />
             </div>
             <div className="space-y-1">
-              <label className="leading-none text-xs font-medium">Category</label>
+              <label className="leading-none text-xs font-medium">
+                Category
+              </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}

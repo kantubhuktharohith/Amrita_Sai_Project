@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { api, getGenericErrorMessage } from "@/lib/api";
+import { api } from "@/lib/api";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { DEPARTMENTS } from "./adminConstants";
+import { DEPARTMENTS } from "@/data/academicConstants";
 
 export function AddQuestionBankDialog({ open, onOpenChange, onSuccess }) {
   const [title, setTitle] = useState("");
@@ -40,8 +40,8 @@ export function AddQuestionBankDialog({ open, onOpenChange, onSuccess }) {
       setSubject("");
       setFile(null);
       onSuccess?.();
-    } catch (err) {
-      toast.error(getGenericErrorMessage(err));
+    } catch (error) {
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }

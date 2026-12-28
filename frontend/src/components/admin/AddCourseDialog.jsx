@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, getGenericErrorMessage } from "@/lib/api";
+import { api } from "@/lib/api";
 import { coursesStore } from "@/lib/coursesStore";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -30,8 +30,8 @@ export function AddCourseDialog({ open, onOpenChange, onSuccess }) {
         }
         toast.success(`Generated ${data.topics?.length || 0} modules from video!`);
       }
-    } catch (err) {
-      toast.error(getGenericErrorMessage(err));
+    } catch (error) {
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setGenerating(false);
     }
@@ -66,8 +66,8 @@ export function AddCourseDialog({ open, onOpenChange, onSuccess }) {
       setTopics("");
       setYoutubeUrl("");
       onSuccess?.();
-    } catch (err) {
-      toast.error(getGenericErrorMessage(err));
+    } catch (error) {
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
     }

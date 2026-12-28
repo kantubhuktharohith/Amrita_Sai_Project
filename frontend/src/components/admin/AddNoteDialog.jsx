@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { api, getGenericErrorMessage } from "@/lib/api";
+import { api } from "@/lib/api";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { DEPARTMENTS } from "./adminConstants";
+import { DEPARTMENTS } from "@/data/academicConstants";
 
 export function AddNoteDialog({ open, onOpenChange, onSuccess }) {
   const [title, setTitle] = useState("");
@@ -41,8 +41,8 @@ export function AddNoteDialog({ open, onOpenChange, onSuccess }) {
       setDescription("");
       setFile(null);
       onSuccess?.();
-    } catch (err) {
-      toast.error(getGenericErrorMessage(err));
+    } catch (error) {
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -60,7 +60,9 @@ export function AddNoteDialog({ open, onOpenChange, onSuccess }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-col space-y-1.5 text-center sm:text-left">
-          <h2 className="text-lg font-semibold leading-none tracking-tight">Upload New Note</h2>
+          <h2 className="text-lg font-semibold leading-none tracking-tight">
+            Upload New Note
+          </h2>
           <p className="text-sm text-muted-foreground">
             Add study materials, lecture summaries, or subject notes.
           </p>
@@ -78,7 +80,9 @@ export function AddNoteDialog({ open, onOpenChange, onSuccess }) {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="leading-none text-xs font-medium">Subject *</label>
+              <label className="leading-none text-xs font-medium">
+                Subject *
+              </label>
               <input
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="e.g. Operating Systems"
@@ -88,7 +92,9 @@ export function AddNoteDialog({ open, onOpenChange, onSuccess }) {
               />
             </div>
             <div className="space-y-1">
-              <label className="leading-none text-xs font-medium">Semester</label>
+              <label className="leading-none text-xs font-medium">
+                Semester
+              </label>
               <select
                 value={semester}
                 onChange={(e) => setSemester(e.target.value)}
@@ -103,7 +109,9 @@ export function AddNoteDialog({ open, onOpenChange, onSuccess }) {
             </div>
           </div>
           <div className="space-y-1">
-            <label className="leading-none text-xs font-medium">Department</label>
+            <label className="leading-none text-xs font-medium">
+              Department
+            </label>
             <select
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
@@ -117,7 +125,9 @@ export function AddNoteDialog({ open, onOpenChange, onSuccess }) {
             </select>
           </div>
           <div className="space-y-1">
-            <label className="leading-none text-xs font-medium">Description</label>
+            <label className="leading-none text-xs font-medium">
+              Description
+            </label>
             <textarea
               className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               placeholder="Brief summary of topics covered in this note..."
@@ -127,7 +137,9 @@ export function AddNoteDialog({ open, onOpenChange, onSuccess }) {
             />
           </div>
           <div className="space-y-1">
-            <label className="leading-none text-xs font-medium">File (PDF, Doc) *</label>
+            <label className="leading-none text-xs font-medium">
+              File (PDF, Doc) *
+            </label>
             <input
               type="file"
               accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.webp"

@@ -65,6 +65,9 @@ const TechJobsPage = lazy(() => import("@/pages/TechJobsPage"));
 // Admin & Library Admin Panels
 const AdminPanelPage = lazy(() => import("@/pages/AdminPanelPage"));
 const AdminNotesPage = lazy(() => import("@/pages/admin/AdminNotesPage"));
+const AdminDriveLinksPage = lazy(
+  () => import("@/pages/admin/AdminDriveLinksPage"),
+);
 const AdminExamPapersPage = lazy(
   () => import("@/pages/admin/AdminExamPapersPage"),
 );
@@ -101,6 +104,10 @@ const GuidedLabsPage = lazy(() => import("@/pages/GuidedLabsPage"));
 const VirtualLabsPage = lazy(() => import("@/pages/VirtualLabsPage"));
 const VisualRepresentPage = lazy(() => import("@/pages/VisualRepresentPage"));
 const TeachmintClassPage = lazy(() => import("@/pages/TeachmintClassPage"));
+const DriveLinksPage = lazy(() => import("@/pages/DriveLinksPage"));
+const DriveYearBranchesPage = lazy(
+  () => import("@/pages/DriveYearBranchesPage"),
+);
 const AcademicsPage = lazy(() => import("@/pages/AcademicsPage"));
 const ResourcesPage = lazy(() => import("@/pages/ResourcesPage"));
 const AiToolsPage = lazy(() => import("@/pages/AiToolsPage"));
@@ -142,6 +149,7 @@ const AppRoutes = () => (
     <Route path="/admin" caseSensitive element={<AdminPanelPage />}>
       <Route index element={<AdminNotesPage />} />
       <Route path="notes" element={<AdminNotesPage />} />
+      <Route path="drive-links" element={<AdminDriveLinksPage />} />
       <Route path="papers" element={<AdminExamPapersPage />} />
       <Route path="question-bank" element={<AdminQuestionBankPage />} />
       <Route path="courses" element={<AdminCoursesPage />} />
@@ -162,6 +170,8 @@ const AppRoutes = () => (
       <Route path="/ai-tools" element={<AiToolsPage />} />
       <Route path="/browse" element={<BrowsePage />} />
       <Route path="/teachmint-class" element={<TeachmintClassPage />} />
+      <Route path="/drive-links" element={<DriveLinksPage />} />
+      <Route path="/drive-links/:year" element={<DriveYearBranchesPage />} />
       <Route path="/guided-labs" element={<GuidedLabsPage />} />
       <Route path="/virtual-labs" element={<VirtualLabsPage />} />
       <Route path="/visual-represent" element={<VisualRepresentPage />} />

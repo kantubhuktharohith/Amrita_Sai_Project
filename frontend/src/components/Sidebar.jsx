@@ -59,7 +59,8 @@ const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {
       return (
         location.pathname.startsWith("/academics") ||
         location.pathname.startsWith("/browse") ||
-        location.pathname.startsWith("/teachmint-class")
+        location.pathname.startsWith("/teachmint-class") ||
+        location.pathname.startsWith("/drive-links")
       );
     }
     if (path === "/resources") {

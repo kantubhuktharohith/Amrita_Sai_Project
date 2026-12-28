@@ -357,6 +357,14 @@ export const api = {
       recordNoteDownload(id);
       return request(`/notes/${id}/download`, { method: "POST" });
     },
+    getDriveLink: (options = {}) => request("/notes/drive-link", options),
+    updateDriveLink: (payload) =>
+      request("/notes/drive-link", {
+        method: "PUT",
+        body: JSON.stringify(
+          typeof payload === "string" ? { driveUrl: payload } : payload,
+        ),
+      }),
   },
 
   // Exam Papers API

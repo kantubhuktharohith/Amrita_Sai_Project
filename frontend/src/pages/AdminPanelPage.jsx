@@ -18,6 +18,7 @@ import { Shield, FileText, BookOpen, Compass, Library, Award } from "lucide-reac
 
 const ADMIN_TABS = new Set([
   "notes",
+  "drive-links",
   "papers",
   "question-bank",
   "courses",
@@ -348,6 +349,7 @@ const AdminPanelPage = () => {
         >
           {[
             { value: "notes", label: `Academics (${allNotes.length})` },
+            { value: "drive-links", label: "Drive Links" },
             { value: "papers", label: `Resources (${examPapersList.length})` },
             {
               value: "question-bank",

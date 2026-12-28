@@ -32,6 +32,11 @@ export const ROUTE_META = [
     desc: "Join Teachmint online classrooms, live lectures, and recorded academic sessions.",
   },
   {
+    path: "/drive-links",
+    title: "Drive Links | Amrita Sai Interactive",
+    desc: "Access year-wise Google Drive folders for 1st, 2nd, 3rd, and 4th year study materials.",
+  },
+  {
     path: "/exam-papers",
     title: "Previous Years Exam Papers | Amrita Sai Interactive",
     desc: "Access previous year question papers and exam resources across engineering departments.",
@@ -140,6 +145,7 @@ export const KNOWN_ROUTES = [
   "/auth/callback",
   { path: "/admin", caseSensitive: true },
   { path: "/admin/notes", caseSensitive: true },
+  { path: "/admin/drive-links", caseSensitive: true },
   { path: "/admin/papers", caseSensitive: true },
   { path: "/admin/question-bank", caseSensitive: true },
   { path: "/admin/courses", caseSensitive: true },
@@ -157,6 +163,8 @@ export const KNOWN_ROUTES = [
   "/ai-tools",
   "/browse",
   "/teachmint-class",
+  "/drive-links",
+  "/drive-links/:year",
   "/guided-labs",
   "/virtual-labs",
   "/visual-represent",

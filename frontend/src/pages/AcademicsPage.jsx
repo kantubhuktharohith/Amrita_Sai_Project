@@ -1,13 +1,15 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { BookOpen, Video } from "lucide-react";
+import { BookOpen, HardDrive, Video } from "lucide-react";
 
 const BrowsePage = lazy(() => import("@/pages/BrowsePage"));
 const TeachmintClassPage = lazy(() => import("@/pages/TeachmintClassPage"));
+const DriveLinksPage = lazy(() => import("@/pages/DriveLinksPage"));
 
 const TABS = [
   { id: "class-notes", label: "Class Notes", icon: BookOpen },
   { id: "teachmint-class", label: "Teachmint Class", icon: Video },
+  { id: "drive-links", label: "Drive Links", icon: HardDrive },
 ];
 
 const AcademicsPage = () => {
@@ -63,7 +65,13 @@ const AcademicsPage = () => {
           </div>
         }
       >
-        {activeTab === "class-notes" ? <BrowsePage /> : <TeachmintClassPage />}
+        {activeTab === "class-notes" ? (
+          <BrowsePage />
+        ) : activeTab === "teachmint-class" ? (
+          <TeachmintClassPage />
+        ) : (
+          <DriveLinksPage />
+        )}
       </Suspense>
     </div>
   );

@@ -25,6 +25,7 @@ const AuthContext = createContext({
 });
 
 /** Hook to access the current user, session, loading flag, and signOut helper. */
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {

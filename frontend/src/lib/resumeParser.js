@@ -6,9 +6,15 @@ if (typeof window !== "undefined") {
   pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 }
 
-/**
- * Extracts text from a PDF file while preserving line breaks using Y-coordinates.
- */
+const EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+const PHONE_REGEX = /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3,5}\)?[\s.-]?)?\d{3,5}[\s.-]?\d{4,5}/;
+const LINKEDIN_REGEX = /(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[a-zA-Z0-9_-]+/i;
+const GITHUB_REGEX = /(?:https?:\/\/)?(?:www\.)?github\.com\/[a-zA-Z0-9_-]+/i;
+
+function joinPdfLine(tokens) {
+  return tokens.join(" ").replace(/\s+/g, " ").trim();
+}
+
 export async function extractLinesFromPdf(file, options = {}) {
   const arrayBuffer = await file.arrayBuffer();
   const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
@@ -27,27 +33,27 @@ export async function extractLinesFromPdf(file, options = {}) {
     let currentLine = [];
     let lastY = null;
 
+    const flushLine = () => {
+      if (!currentLine.length) return;
+      allLines.push(joinPdfLine(currentLine));
+      currentLine = [];
+    };
+
     for (const item of content.items) {
       const text = (item.str || "").trim();
       if (!text) continue;
       const y = item.transform ? Math.round(item.transform[5]) : null;
       if (lastY !== null && y !== null && Math.abs(y - lastY) > 3) {
-        if (currentLine.length) {
-          allLines.push(currentLine.join(" ").replace(/\s+/g, " ").trim());
-          currentLine = [];
-        }
+        flushLine();
       }
       currentLine.push(text);
       if (y !== null) lastY = y;
-      if (item.hasEOL && currentLine.length) {
-        allLines.push(currentLine.join(" ").replace(/\s+/g, " ").trim());
-        currentLine = [];
+      if (item.hasEOL) {
+        flushLine();
         lastY = null;
       }
     }
-    if (currentLine.length) {
-      allLines.push(currentLine.join(" ").replace(/\s+/g, " ").trim());
-    }
+    flushLine();
   }
 
   return allLines.filter(Boolean);
@@ -264,11 +270,10 @@ export function parseResumeLines(lines, currentTemplate = "classic", currentAcce
 
   const fullText = lines.join("\n");
 
-  // Extract contact details anywhere in header/text
-  const emailMatch = fullText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-  const phoneMatch = fullText.match(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3,5}\)?[\s.-]?)?\d{3,5}[\s.-]?\d{4,5}/);
-  const linkedinMatch = fullText.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[a-zA-Z0-9_-]+/i);
-  const githubMatch = fullText.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/[a-zA-Z0-9_-]+/i);
+  const emailMatch = fullText.match(EMAIL_REGEX);
+  const phoneMatch = fullText.match(PHONE_REGEX);
+  const linkedinMatch = fullText.match(LINKEDIN_REGEX);
+  const githubMatch = fullText.match(GITHUB_REGEX);
 
   if (emailMatch) base.personal.email = emailMatch[0];
   if (phoneMatch) base.personal.phone = phoneMatch[0].trim();
@@ -335,7 +340,7 @@ const EXTRA_RESUME_SECTION_PATTERNS = [
 
 const NON_RESUME_PATTERNS = [
   /\b(tax\s+invoice|invoice\s*(no|number|#)|bill\s+to|amount\s+due|subtotal|gstin|igst|cgst|sgst)\b/i,
-  /\b(table\s+of\s+contents|chapter\s+\d+|isbn|bibliography|abstract\s*[:\-]?|keywords\s*:)\b/i,
+  /\b(table\s+of\s+contents|chapter\s+\d+|isbn|bibliography|abstract\s*[:-]?|keywords\s*:)\b/i,
   /\b(question\s+paper|time\s+allowed|max(imum)?\.?\s+marks|answer\s+any|part\s*[-–]?\s*[a-c]|section\s*[-–]?\s*[a-c])\b/i,
   /\b(this\s+is\s+to\s+certify\s+that|certificate\s+of\s+(completion|participation|appreciation|achievement))\b/i,
   /\b(payment\s+receipt|receipt\s+no|transaction\s+id|paid\s+successfully|order\s+summary)\b/i,
@@ -405,8 +410,8 @@ export function validateResumeContent(lines = []) {
     }
   }
 
-  const hasEmail = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(fullText);
-  const hasPhone = /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3,5}\)?[\s.-]?)?\d{3,5}[\s.-]?\d{4,5}/.test(fullText);
+  const hasEmail = EMAIL_REGEX.test(fullText);
+  const hasPhone = PHONE_REGEX.test(fullText);
   const hasProfileLink = /(linkedin\.com\/in\/|github\.com\/)/i.test(fullText);
   const hasContact = hasEmail || hasPhone || hasProfileLink;
 

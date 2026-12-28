@@ -156,6 +156,37 @@ export function getLabKey(branch, subject, year = "All", semester = "All") {
   return `${b}::${s}::y${y.toLowerCase()}::s${sem.toLowerCase()}`;
 }
 
+function getItemLabKey(item) {
+  return getLabKey(item.branch, item.subject, item.year, item.semester);
+}
+
+function toDbRow(q) {
+  return {
+    id: q.id,
+    branch: q.branch,
+    subject: q.subject,
+    year: q.year,
+    semester: q.semester,
+    question: q.question,
+    answer: q.answer,
+    tip: q.tip,
+  };
+}
+
+function stripYearSemester({ year: _y, semester: _s, ...rest }) {
+  return rest;
+}
+
+function groupQuestionsByLab(items) {
+  const grouped = new Map();
+  for (const item of items) {
+    const key = getItemLabKey(item);
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(item);
+  }
+  return grouped;
+}
+
 function loadRotationState() {
   if (rotationState) return rotationState;
   try {
@@ -179,8 +210,55 @@ function loadRotationState() {
   return rotationState;
 }
 
-function saveRotationState() {
-  // Kept in-memory only; durable rotation is persisted asynchronously to Supabase public.viva_rotation.
+async function hydrateRotationFromDb(state, labKeys) {
+  if (labKeys.length === 0) return;
+  try {
+    const { data, error } = await getClient()
+      .from("viva_rotation")
+      .select("lab_key, question_id, last_served_at")
+      .in("lab_key", labKeys);
+    if (error) {
+      if (isMissingRuntimeTable(error)) {
+        warnMissingVivaTablesOnce();
+      }
+      return;
+    }
+    if (!Array.isArray(data)) return;
+    for (const row of data) {
+      if (!state.lastServed[row.lab_key]) {
+        state.lastServed[row.lab_key] = {};
+      }
+      const ts = new Date(row.last_served_at).getTime() || 0;
+      if (ts > (Number(state.lastServed[row.lab_key][row.question_id]) || 0)) {
+        state.lastServed[row.lab_key][row.question_id] = ts;
+      }
+    }
+  } catch {
+    // fallback to in-memory state
+  }
+}
+
+function partitionBySeenStatus(items, state) {
+  const unseen = [];
+  const seen = [];
+  for (const item of items) {
+    const labUsage = state.lastServed[getItemLabKey(item)];
+    const lastUsed = labUsage ? Number(labUsage[item.id]) || 0 : 0;
+    if (lastUsed === 0) {
+      unseen.push(item);
+    } else {
+      seen.push({ item, lastUsed });
+    }
+  }
+  return { unseen, seen };
+}
+
+function removeLocalItemsByIds(ids) {
+  const deleteSet = new Set(ids);
+  const local = readLocalItems();
+  if (local.some((x) => deleteSet.has(x.id))) {
+    writeLocalItems(local.filter((x) => !deleteSet.has(x.id)));
+  }
 }
 
 async function persistRotationRows(selected) {
@@ -357,52 +435,10 @@ export async function pickNonRepeatingQuestions(
   );
 
   const state = loadRotationState();
-  const labKeys = [
-    ...new Set(items.map((item) => getLabKey(item.branch, item.subject, item.year, item.semester))),
-  ];
+  const labKeys = [...new Set(items.map(getItemLabKey))];
+  await hydrateRotationFromDb(state, labKeys);
 
-  // Hydrate latest timestamps from Supabase when available
-  if (labKeys.length > 0) {
-    try {
-      const { data, error } = await getClient()
-        .from("viva_rotation")
-        .select("lab_key, question_id, last_served_at")
-        .in("lab_key", labKeys);
-      if (error) {
-        if (isMissingRuntimeTable(error)) {
-          warnMissingVivaTablesOnce();
-        }
-      } else if (Array.isArray(data)) {
-        for (const row of data) {
-          if (!state.lastServed[row.lab_key]) {
-            state.lastServed[row.lab_key] = {};
-          }
-          const ts = new Date(row.last_served_at).getTime() || 0;
-          if (ts > (Number(state.lastServed[row.lab_key][row.question_id]) || 0)) {
-            state.lastServed[row.lab_key][row.question_id] = ts;
-          }
-        }
-      }
-    } catch {
-      // fallback to in-memory state
-    }
-  }
-
-  const unseen = [];
-  const seen = [];
-
-  for (const item of items) {
-    const labKey = getLabKey(item.branch, item.subject, item.year, item.semester);
-    const labUsage = state.lastServed[labKey];
-    const lastUsed = labUsage ? Number(labUsage[item.id]) || 0 : 0;
-    if (lastUsed === 0) {
-      unseen.push(item);
-    } else {
-      seen.push({ item, lastUsed });
-    }
-  }
-
-  // Shuffle unseen questions so students don't get them in predictable insertion order
+  const { unseen, seen } = partitionBySeenStatus(items, state);
   const shuffledUnseen = pickRandomQuestions(unseen, unseen.length);
 
   let selected = [];
@@ -411,16 +447,13 @@ export async function pickNonRepeatingQuestions(
   } else {
     selected = [...shuffledUnseen];
     const needed = targetCount - selected.length;
-    // Pick the oldest (least recently served) questions first
     seen.sort((a, b) => a.lastUsed - b.lastUsed);
-    const recycled = seen.slice(0, needed).map((entry) => entry.item);
-    selected.push(...recycled);
+    selected.push(...seen.slice(0, needed).map((entry) => entry.item));
   }
 
-  // Mark selected questions with the latest timestamp
   const nowTs = Date.now();
   for (const q of selected) {
-    const labKey = getLabKey(q.branch, q.subject, q.year, q.semester);
+    const labKey = getItemLabKey(q);
     if (!state.lastServed[labKey]) {
       state.lastServed[labKey] = {};
     }
@@ -429,7 +462,6 @@ export async function pickNonRepeatingQuestions(
   }
   await persistRotationRows(selected);
 
-  // Final Fisher-Yates shuffle so the question order is jumbled for each student
   return pickRandomQuestions(selected, selected.length);
 }
 
@@ -453,16 +485,7 @@ export async function addVivaQuestionToDB(item) {
   const normalized = normalizeVivaQuestion(item);
 
   try {
-    const fullRow = {
-      id: normalized.id,
-      branch: normalized.branch,
-      subject: normalized.subject,
-      year: normalized.year,
-      semester: normalized.semester,
-      question: normalized.question,
-      answer: normalized.answer,
-      tip: normalized.tip,
-    };
+    const fullRow = toDbRow(normalized);
     let { data, error } = await getClient()
       .from("mock_viva")
       .insert(fullRow)
@@ -471,10 +494,9 @@ export async function addVivaQuestionToDB(item) {
 
     if (error && isMissingYearSemColumn(error)) {
       warnMissingVivaYearSemOnce();
-      const { year: _y, semester: _s, ...legacyRow } = fullRow;
       ({ data, error } = await getClient()
         .from("mock_viva")
-        .insert(legacyRow)
+        .insert(stripYearSemester(fullRow))
         .select()
         .single());
     }
@@ -516,21 +538,9 @@ export async function bulkDumpVivaQuestionsToDB(items, { replace = false } = {})
     };
   }
 
-  // Group incoming questions by Department + Lab + Year + Semester
-  const incomingByLab = new Map();
-  for (const q of normalized) {
-    const key = getLabKey(q.branch, q.subject, q.year, q.semester);
-    if (!incomingByLab.has(key)) incomingByLab.set(key, []);
-    incomingByLab.get(key).push(q);
-  }
-
+  const incomingByLab = groupQuestionsByLab(normalized);
   const allExisting = await getVivaQuestionsFromDB();
-  const existingByLab = new Map();
-  for (const q of allExisting) {
-    const key = getLabKey(q.branch, q.subject, q.year, q.semester);
-    if (!existingByLab.has(key)) existingByLab.set(key, []);
-    existingByLab.get(key).push(q);
-  }
+  const existingByLab = groupQuestionsByLab(allExisting);
 
   const idsToDelete = [];
   const toInsert = [];
@@ -584,16 +594,7 @@ export async function bulkDumpVivaQuestionsToDB(items, { replace = false } = {})
       if (delError) throw delError;
     }
 
-    const rows = toInsert.map((q) => ({
-      id: q.id,
-      branch: q.branch,
-      subject: q.subject,
-      year: q.year,
-      semester: q.semester,
-      question: q.question,
-      answer: q.answer,
-      tip: q.tip,
-    }));
+    const rows = toInsert.map(toDbRow);
 
     let { data, error } = await client
       .from("mock_viva")
@@ -602,10 +603,9 @@ export async function bulkDumpVivaQuestionsToDB(items, { replace = false } = {})
 
     if (error && isMissingYearSemColumn(error)) {
       warnMissingVivaYearSemOnce();
-      const legacyRows = rows.map(({ year: _y, semester: _s, ...rest }) => rest);
       ({ data, error } = await client
         .from("mock_viva")
-        .insert(legacyRows)
+        .insert(rows.map(stripYearSemester))
         .select());
     }
 
@@ -651,18 +651,14 @@ export async function deleteVivaQuestionFromDB(id) {
       .eq("id", id);
 
     if (!error) {
-      const local = readLocalItems();
-      if (local.some((x) => x.id === id)) {
-        writeLocalItems(local.filter((x) => x.id !== id));
-      }
+      removeLocalItemsByIds([id]);
       return true;
     }
   } catch {
     // Fallback to local JSON store
   }
 
-  const local = readLocalItems();
-  writeLocalItems(local.filter((x) => x.id !== id));
+  removeLocalItemsByIds([id]);
   return true;
 }
 
@@ -670,7 +666,7 @@ export async function clearVivaLabQuestionsFromDB(branch, subject, year = "All",
   const labKey = getLabKey(branch, subject, year, semester);
   const all = await getVivaQuestionsFromDB();
   const idsToDelete = all
-    .filter((q) => getLabKey(q.branch, q.subject, q.year, q.semester) === labKey)
+    .filter((q) => getItemLabKey(q) === labKey)
     .map((q) => q.id);
 
   if (idsToDelete.length === 0) {
@@ -688,20 +684,14 @@ export async function clearVivaLabQuestionsFromDB(branch, subject, year = "All",
       .in("id", idsToDelete);
 
     if (!error) {
-      const deleteSet = new Set(idsToDelete);
-      const local = readLocalItems();
-      if (local.some((x) => deleteSet.has(x.id))) {
-        writeLocalItems(local.filter((x) => !deleteSet.has(x.id)));
-      }
+      removeLocalItemsByIds(idsToDelete);
       return { deletedCount: idsToDelete.length };
     }
   } catch {
     // Fallback to local JSON store
   }
 
-  const deleteSet = new Set(idsToDelete);
-  const local = readLocalItems();
-  writeLocalItems(local.filter((x) => !deleteSet.has(x.id)));
+  removeLocalItemsByIds(idsToDelete);
   return { deletedCount: idsToDelete.length };
 }
 

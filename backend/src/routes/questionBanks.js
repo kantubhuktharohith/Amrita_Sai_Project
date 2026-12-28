@@ -1,11 +1,6 @@
 import { Router } from 'express';
-import {
-  supabase,
-  getSupabaseAdminClient,
-  getSupabaseClient,
-} from '../services/supabase.js';
+import { supabase } from '../services/supabase.js';
 import { requireAuth, requireAdmin } from '../middleware/authMiddleware.js';
-import { isUserAdmin } from '../utils/collegeEmail.js';
 import { resolveAuthUserIdForInsert } from '../utils/adminAuth.js';
 import { deleteStorageFileByUrl } from '../services/supabaseStorage.js';
 import { appCache } from '../utils/cache.js';
@@ -13,20 +8,16 @@ import {
   logPrivateError,
   sendGenericError,
 } from '../utils/errorHandler.js';
+import {
+  checkOwnerOrAdmin,
+  getWriteClient,
+  incrementResourceDownloads,
+  normalizeFileType,
+  sanitizeSearchTerm,
+} from './resourceHelpers.js';
 
 const router = Router();
 const QUESTION_BANKS_CACHE_TTL_MS = 60 * 1000;
-
-function getWriteClient(req) {
-  if (req.user?.isDbAdmin && req.user?.role === 'admin') {
-    const adminClient = getSupabaseAdminClient();
-    if (!adminClient) {
-      throw new Error('SUPABASE_SERVICE_ROLE_KEY is required for DB admin write operations.');
-    }
-    return adminClient;
-  }
-  return getSupabaseClient(req.headers.authorization);
-}
 
 async function invalidateQuestionBankCaches() {
   appCache.invalidatePrefix('question-banks:');
@@ -68,17 +59,11 @@ router.get('/', async (req, res) => {
         if (year && !isNaN(Number(year))) {
           query = query.eq('year', Number(year));
         }
-        if (search && typeof search === 'string') {
-          const sanitizedSearch = search
-            .replace(/[,()"'\\*%_]/g, ' ')
-            .replace(/\s+/g, ' ')
-            .trim()
-            .slice(0, 100);
-          if (sanitizedSearch) {
-            query = query.or(
-              `title.ilike.%${sanitizedSearch}%,subject.ilike.%${sanitizedSearch}%`
-            );
-          }
+        const sanitizedSearch = sanitizeSearchTerm(search);
+        if (sanitizedSearch) {
+          query = query.or(
+            `title.ilike.%${sanitizedSearch}%,subject.ilike.%${sanitizedSearch}%`
+          );
         }
 
         const { data, error, count } = await query.range(
@@ -162,12 +147,7 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
       return res.status(400).json({ success: false, error: 'Title, subject, and uploaded file are required.' });
     }
 
-    const rawType = String(file_type || 'pdf').toLowerCase();
-    const normalizedFileType = ['pdf', 'image', 'doc'].includes(rawType)
-      ? rawType
-      : ['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(rawType)
-        ? 'image'
-        : 'doc';
+    const normalizedFileType = normalizeFileType(file_type);
 
     const client = getWriteClient(req);
     const authorUserId = await resolveAuthUserIdForInsert(client, req);
@@ -223,14 +203,10 @@ router.delete('/:id', requireAuth, async (req, res) => {
       return res.status(404).json({ success: false, error: 'Question bank not found.' });
     }
 
-    const isDbAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === 'admin');
-    let isAdmin = isDbAdmin;
-    if (item.user_id !== req.user.id && !isDbAdmin) {
-      isAdmin = await isUserAdmin(req.user.id, req.headers.authorization, req.user.email);
-      if (!isAdmin) {
-        logPrivateError('QuestionBanksDeleteUnauthorized', { id, userId: req.user.id }, req);
-        return res.status(403).json({ success: false, error: 'You do not have permission to delete this question bank.' });
-      }
+    const { allowed, isAdmin, isDbAdmin } = await checkOwnerOrAdmin(req, item.user_id);
+    if (!allowed) {
+      logPrivateError('QuestionBanksDeleteUnauthorized', { id, userId: req.user.id }, req);
+      return res.status(403).json({ success: false, error: 'You do not have permission to delete this question bank.' });
     }
 
     const { error } = await client.from('question_banks').delete().eq('id', id);
@@ -261,37 +237,14 @@ router.delete('/:id', requireAuth, async (req, res) => {
 router.post('/:id/download', async (req, res) => {
   try {
     const { id } = req.params;
-    const client = getSupabaseAdminClient() || supabase;
-
-    const { data: rpcCount, error: rpcErr } = await client.rpc(
-      'increment_resource_downloads',
-      { p_table: 'question_banks', p_id: id }
-    );
-
-    let newCount = null;
-    if (!rpcErr && typeof rpcCount === 'number') {
-      newCount = rpcCount;
-    } else if (!rpcErr && rpcCount === null) {
-      logPrivateError('QuestionBanksDownloadNotFound', { id }, req);
+    const newCount = await incrementResourceDownloads({
+      table: 'question_banks',
+      id,
+      notFoundContext: 'QuestionBanksDownloadNotFound',
+      req,
+    });
+    if (newCount === null) {
       return res.status(404).json({ success: false, error: 'Question bank not found.' });
-    } else {
-      const { data: item, error: fetchErr } = await client
-        .from('question_banks')
-        .select('downloads, status')
-        .eq('id', id)
-        .single();
-
-      if (fetchErr || !item || item.status !== 'approved') {
-        logPrivateError('QuestionBanksDownloadNotFound', { id, fetchErr }, req);
-        return res.status(404).json({ success: false, error: 'Question bank not found.' });
-      }
-
-      newCount = (item.downloads || 0) + 1;
-      const { error: updateErr } = await client
-        .from('question_banks')
-        .update({ downloads: newCount })
-        .eq('id', id);
-      if (updateErr) throw updateErr;
     }
 
     appCache.delete(`question-banks:id:${id}`);

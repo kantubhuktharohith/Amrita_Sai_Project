@@ -64,17 +64,13 @@ export function createAiUsageStore({
           } else {
             console.warn(`[${logTag}] Supabase read error:`, error.message);
           }
-        } else if (data) {
-          const resetAt = new Date(data.reset_at).getTime();
-          if (Number.isFinite(resetAt) && now < resetAt) {
+        } else {
+          const resetAt = data ? new Date(data.reset_at).getTime() : NaN;
+          if (data && Number.isFinite(resetAt) && now < resetAt) {
             const entry = fromRow(data, resetAt);
             usageCache.set(key, entry, Math.max(1000, resetAt - now));
             return entry;
           }
-          const fresh = createFreshEntry();
-          usageCache.set(key, fresh, periodMs);
-          return fresh;
-        } else {
           const fresh = createFreshEntry();
           usageCache.set(key, fresh, periodMs);
           return fresh;

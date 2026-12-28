@@ -43,7 +43,7 @@ function base64UrlDecodeJson(segment) {
   return JSON.parse(Buffer.from(segment, 'base64url').toString('utf8'));
 }
 
-export function signAdminToken(admin) {
+function signScopedToken(admin, { defaultName, role, typ }) {
   const now = Math.floor(Date.now() / 1000);
   const header = base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
   const payload = base64UrlEncode(
@@ -51,9 +51,9 @@ export function signAdminToken(admin) {
       sub: admin.id,
       email: admin.email,
       admin_id: admin.admin_id || null,
-      full_name: admin.full_name || 'Administrator',
-      role: 'admin',
-      typ: 'admin_db',
+      full_name: admin.full_name || defaultName,
+      role,
+      typ,
       iat: now,
       exp: now + ADMIN_TOKEN_TTL_SECONDS,
     })
@@ -66,135 +66,106 @@ export function signAdminToken(admin) {
     .digest('base64url');
 
   return `${signingInput}.${signature}`;
+}
+
+function verifyScopedToken(token, { role, typ }) {
+  if (!token || typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+
+  try {
+    const [headerB64, payloadB64, sigB64] = parts;
+    const expectedSig = crypto
+      .createHmac('sha256', getAdminSigningKey())
+      .update(`${headerB64}.${payloadB64}`)
+      .digest();
+    const providedSig = Buffer.from(sigB64, 'base64url');
+
+    if (
+      expectedSig.length !== providedSig.length ||
+      !crypto.timingSafeEqual(expectedSig, providedSig)
+    ) {
+      return null;
+    }
+
+    const payload = base64UrlDecodeJson(payloadB64);
+    if (payload?.typ !== typ || payload?.role !== role) {
+      return null;
+    }
+
+    const now = Math.floor(Date.now() / 1000);
+    if (typeof payload.exp !== 'number' || payload.exp <= now) {
+      return null;
+    }
+
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+function buildScopedUserObject(payload, { defaultName, role, flag }) {
+  const fullName = payload.full_name || defaultName;
+  const adminId = payload.admin_id || null;
+  return {
+    id: payload.sub,
+    email: payload.email,
+    admin_id: adminId,
+    full_name: fullName,
+    role,
+    [flag]: true,
+    user_metadata: {
+      full_name: fullName,
+      admin_id: adminId,
+      role,
+    },
+  };
+}
+
+export function signAdminToken(admin) {
+  return signScopedToken(admin, {
+    defaultName: 'Administrator',
+    role: 'admin',
+    typ: 'admin_db',
+  });
 }
 
 export function verifyAdminToken(token) {
-  if (!token || typeof token !== 'string') return null;
-  const parts = token.split('.');
-  if (parts.length !== 3) return null;
-
-  try {
-    const [headerB64, payloadB64, sigB64] = parts;
-    const expectedSig = crypto
-      .createHmac('sha256', getAdminSigningKey())
-      .update(`${headerB64}.${payloadB64}`)
-      .digest();
-    const providedSig = Buffer.from(sigB64, 'base64url');
-
-    if (
-      expectedSig.length !== providedSig.length ||
-      !crypto.timingSafeEqual(expectedSig, providedSig)
-    ) {
-      return null;
-    }
-
-    const payload = base64UrlDecodeJson(payloadB64);
-    if (payload?.typ !== 'admin_db' || payload?.role !== 'admin') {
-      return null;
-    }
-
-    const now = Math.floor(Date.now() / 1000);
-    if (typeof payload.exp !== 'number' || payload.exp <= now) {
-      return null;
-    }
-
-    return payload;
-  } catch {
-    return null;
-  }
+  return verifyScopedToken(token, {
+    role: 'admin',
+    typ: 'admin_db',
+  });
 }
 
 export function buildAdminUserObject(payload) {
-  return {
-    id: payload.sub,
-    email: payload.email,
-    admin_id: payload.admin_id || null,
-    full_name: payload.full_name || 'Administrator',
+  return buildScopedUserObject(payload, {
+    defaultName: 'Administrator',
     role: 'admin',
-    isDbAdmin: true,
-    user_metadata: {
-      full_name: payload.full_name || 'Administrator',
-      admin_id: payload.admin_id || null,
-      role: 'admin',
-    },
-  };
+    flag: 'isDbAdmin',
+  });
 }
 
 export function signLibraryAdminToken(admin) {
-  const now = Math.floor(Date.now() / 1000);
-  const header = base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
-  const payload = base64UrlEncode(
-    JSON.stringify({
-      sub: admin.id,
-      email: admin.email,
-      admin_id: admin.admin_id || null,
-      full_name: admin.full_name || 'Library Admin',
-      role: 'library_admin',
-      typ: 'library_admin_db',
-      iat: now,
-      exp: now + ADMIN_TOKEN_TTL_SECONDS,
-    })
-  );
-
-  const signingInput = `${header}.${payload}`;
-  const signature = crypto
-    .createHmac('sha256', getAdminSigningKey())
-    .update(signingInput)
-    .digest('base64url');
-
-  return `${signingInput}.${signature}`;
+  return signScopedToken(admin, {
+    defaultName: 'Library Admin',
+    role: 'library_admin',
+    typ: 'library_admin_db',
+  });
 }
 
 export function verifyLibraryAdminToken(token) {
-  if (!token || typeof token !== 'string') return null;
-  const parts = token.split('.');
-  if (parts.length !== 3) return null;
-
-  try {
-    const [headerB64, payloadB64, sigB64] = parts;
-    const expectedSig = crypto
-      .createHmac('sha256', getAdminSigningKey())
-      .update(`${headerB64}.${payloadB64}`)
-      .digest();
-    const providedSig = Buffer.from(sigB64, 'base64url');
-
-    if (
-      expectedSig.length !== providedSig.length ||
-      !crypto.timingSafeEqual(expectedSig, providedSig)
-    ) {
-      return null;
-    }
-
-    const payload = base64UrlDecodeJson(payloadB64);
-    if (payload?.typ !== 'library_admin_db' || payload?.role !== 'library_admin') {
-      return null;
-    }
-
-    const now = Math.floor(Date.now() / 1000);
-    if (typeof payload.exp !== 'number' || payload.exp <= now) {
-      return null;
-    }
-
-    return payload;
-  } catch {
-    return null;
-  }
+  return verifyScopedToken(token, {
+    role: 'library_admin',
+    typ: 'library_admin_db',
+  });
 }
 
 export function buildLibraryAdminUserObject(payload) {
-  return {
-    id: payload.sub,
-    email: payload.email,
-    admin_id: payload.admin_id || null,
-    full_name: payload.full_name || 'Library Admin',
+  return buildScopedUserObject(payload, {
+    defaultName: 'Library Admin',
     role: 'library_admin',
-    isLibraryAdmin: true,
-    user_metadata: {
-      full_name: payload.full_name || 'Library Admin',
-      admin_id: payload.admin_id || null,
-      role: 'library_admin',
-    },
-  };
+    flag: 'isLibraryAdmin',
+  });
 }
 
 /**

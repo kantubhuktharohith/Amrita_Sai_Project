@@ -28,6 +28,64 @@ function clampNumber(val, min, max, fallback) {
   return Math.max(min, Math.min(max, num));
 }
 
+function clampRounded(val, min, max, fallback) {
+  return clampNumber(Math.round(val), min, max, fallback);
+}
+
+function buildFallbackChatTurn({
+  targetRole,
+  covered,
+  maxTopics,
+  skipRequested,
+  lastInterviewerMsg,
+  lastCandidateMsg,
+}) {
+  const isClosing = covered >= maxTopics;
+  const fallbackQuestions = [
+    `Thanks for sharing that. Can you walk me through a specific technical challenge you solved in one of your ${targetRole} projects and how you measured the outcome?`,
+    `Good point. How would you design the data model and APIs for a high-traffic feature in a ${targetRole} system, and what bottlenecks would you watch for?`,
+    `Got it. Tell me about a time you debugged a tricky production or integration issue—how did you isolate the root cause?`,
+    `Makes sense. If you had to scale that solution to 10x more users, what caching, indexing, or architecture changes would you make first?`,
+  ];
+  const reply = isClosing
+    ? `Thank you for walking me through your experience for the ${targetRole} role. We've covered our target topics—click "View Hiring Scorecard" whenever you're ready for your detailed feedback.`
+    : fallbackQuestions[covered % fallbackQuestions.length];
+
+  const evaluation =
+    lastInterviewerMsg && lastCandidateMsg
+      ? {
+          question: lastInterviewerMsg.content,
+          topic: lastInterviewerMsg.topic || 'Technical Discussion',
+          category: lastInterviewerMsg.category || 'Technical',
+          answer: skipRequested ? '(Skipped)' : lastCandidateMsg.content,
+          score: skipRequested ? 0 : 7,
+          strengths: skipRequested
+            ? []
+            : ['Communicated your approach clearly and stayed focused on the question.'],
+          improvements: skipRequested
+            ? ['Try outlining your high-level thought process before moving on.']
+            : ['Add concrete metrics, edge cases, or time/space complexity to strengthen your answer.'],
+          feedback: skipRequested
+            ? 'Question skipped; moving on to the next topic.'
+            : 'Solid response. Backing up your explanation with specific trade-offs and metrics will make it even stronger.',
+          sampleBetterAnswer: '',
+        }
+      : null;
+
+  return {
+    reply,
+    turnType: isClosing ? 'closing' : 'next_question',
+    category: 'Technical',
+    topic: isClosing ? 'Wrap Up' : 'Problem Solving',
+    hint: isClosing
+      ? null
+      : 'Structure your answer using Context, Action, Trade-offs, and Measurable Result.',
+    shouldEnd: isClosing,
+    evaluation,
+    providerUsed: 'fallback',
+  };
+}
+
 const ROLE_KEYWORD_RULES = [
   { role: 'AI / ML Engineer', keywords: ['machine learning', 'deep learning', 'pytorch', 'tensorflow', 'scikit-learn', 'nlp', 'llm', 'computer vision', 'neural network'] },
   { role: 'Data Analyst', keywords: ['power bi', 'tableau', 'excel', 'data analysis', 'sql', 'pandas', 'matplotlib', 'statistics', 'data visualization'] },
@@ -270,7 +328,7 @@ Rules:
   }
 
   return {
-    score: clampNumber(Math.round(parsed.score), 1, 10, 7),
+    score: clampRounded(parsed.score, 1, 10, 7),
     strengths: cleanList(parsed.strengths, 3),
     improvements: cleanList(parsed.improvements, 3),
     feedback: String(parsed.feedback).trim(),
@@ -340,7 +398,7 @@ Rules:
     );
   }
 
-  const overallScore = clampNumber(Math.round(parsed.overallScore), 0, 100, fallbackOverall);
+  const overallScore = clampRounded(parsed.overallScore, 0, 100, fallbackOverall);
   const fallbackSignal =
     overallScore >= 85
       ? 'Strong Hire'
@@ -350,7 +408,7 @@ Rules:
           ? 'Lean Hire'
           : 'Lean No Hire';
   const rubric = parsed.rubricScores || {};
-  const fallbackRubric = clampNumber(Math.round(overallScore / 10), 1, 10, 7);
+  const fallbackRubric = clampRounded(overallScore / 10, 1, 10, 7);
 
   return {
     overallScore,
@@ -364,15 +422,10 @@ Rules:
     ),
     hireSignal: String(parsed.hireSignal || fallbackSignal),
     rubricScores: {
-      problemSolving: clampNumber(Math.round(rubric.problemSolving), 1, 10, fallbackRubric),
-      codingAndTechnical: clampNumber(Math.round(rubric.codingAndTechnical), 1, 10, fallbackRubric),
-      communication: clampNumber(Math.round(rubric.communication), 1, 10, fallbackRubric),
-      leadershipAndOwnership: clampNumber(
-        Math.round(rubric.leadershipAndOwnership),
-        1,
-        10,
-        fallbackRubric
-      ),
+      problemSolving: clampRounded(rubric.problemSolving, 1, 10, fallbackRubric),
+      codingAndTechnical: clampRounded(rubric.codingAndTechnical, 1, 10, fallbackRubric),
+      communication: clampRounded(rubric.communication, 1, 10, fallbackRubric),
+      leadershipAndOwnership: clampRounded(rubric.leadershipAndOwnership, 1, 10, fallbackRubric),
     },
     summary: String(parsed.summary).trim(),
     topStrengths: cleanList(parsed.topStrengths, 4),
@@ -496,48 +549,14 @@ Rules:
 
   if (!parsed || typeof parsed.reply !== 'string' || !parsed.reply.trim()) {
     console.warn('conductInterviewChatTurn using fallback turn:', errors?.[0] || 'Empty AI response');
-    const fallbackClosing = covered >= maxTopics;
-    const fallbackQuestions = [
-      `Thanks for sharing that. Can you walk me through a specific technical challenge you solved in one of your ${targetRole} projects and how you measured the outcome?`,
-      `Good point. How would you design the data model and APIs for a high-traffic feature in a ${targetRole} system, and what bottlenecks would you watch for?`,
-      `Got it. Tell me about a time you debugged a tricky production or integration issue—how did you isolate the root cause?`,
-      `Makes sense. If you had to scale that solution to 10x more users, what caching, indexing, or architecture changes would you make first?`,
-    ];
-    const nextReply = fallbackClosing
-      ? `Thank you for walking me through your experience for the ${targetRole} role. We've covered our target topics—click "View Hiring Scorecard" whenever you're ready for your detailed feedback.`
-      : fallbackQuestions[covered % fallbackQuestions.length];
-
-    const fallbackEval =
-      lastInterviewerMsg && lastCandidateMsg
-        ? {
-            question: lastInterviewerMsg.content,
-            topic: lastInterviewerMsg.topic || 'Technical Discussion',
-            category: lastInterviewerMsg.category || 'Technical',
-            answer: skipRequested ? '(Skipped)' : lastCandidateMsg.content,
-            score: skipRequested ? 0 : 7,
-            strengths: skipRequested
-              ? []
-              : ['Communicated your approach clearly and stayed focused on the question.'],
-            improvements: skipRequested
-              ? ['Try outlining your high-level thought process before moving on.']
-              : ['Add concrete metrics, edge cases, or time/space complexity to strengthen your answer.'],
-            feedback: skipRequested
-              ? 'Question skipped; moving on to the next topic.'
-              : 'Solid response. Backing up your explanation with specific trade-offs and metrics will make it even stronger.',
-            sampleBetterAnswer: '',
-          }
-        : null;
-
-    return {
-      reply: nextReply,
-      turnType: fallbackClosing ? 'closing' : 'next_question',
-      category: 'Technical',
-      topic: fallbackClosing ? 'Wrap Up' : 'Problem Solving',
-      hint: fallbackClosing ? null : 'Structure your answer using Context, Action, Trade-offs, and Measurable Result.',
-      shouldEnd: fallbackClosing,
-      evaluation: fallbackEval,
-      providerUsed: 'fallback',
-    };
+    return buildFallbackChatTurn({
+      targetRole,
+      covered,
+      maxTopics,
+      skipRequested,
+      lastInterviewerMsg,
+      lastCandidateMsg,
+    });
   }
 
   const validTurnTypes = ['follow_up', 'next_question', 'clarification', 'closing'];
@@ -560,9 +579,7 @@ Rules:
       topic: lastInterviewerMsg.topic || 'General',
       category: lastInterviewerMsg.category || 'Technical',
       answer: skipRequested ? '(Skipped)' : lastCandidateMsg.content,
-      score: skipRequested
-        ? 0
-        : clampNumber(Math.round(parsed.evaluation.score), 1, 10, 7),
+      score: skipRequested ? 0 : clampRounded(parsed.evaluation.score, 1, 10, 7),
       strengths: cleanList(parsed.evaluation.strengths, 3),
       improvements: cleanList(parsed.evaluation.improvements, 3),
       feedback: String(parsed.evaluation.feedback || '').trim(),

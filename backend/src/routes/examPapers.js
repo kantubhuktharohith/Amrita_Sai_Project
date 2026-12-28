@@ -1,9 +1,5 @@
 import { Router } from 'express';
-import {
-  supabase,
-  getSupabaseAdminClient,
-  getSupabaseClient,
-} from '../services/supabase.js';
+import { supabase } from '../services/supabase.js';
 import { requireAuth, requireAdmin } from '../middleware/authMiddleware.js';
 import { isUserAdmin } from '../utils/collegeEmail.js';
 import { resolveAuthUserIdForInsert } from '../utils/adminAuth.js';
@@ -13,34 +9,17 @@ import {
   logPrivateError,
   sendGenericError,
 } from '../utils/errorHandler.js';
+import {
+  checkOwnerOrAdmin,
+  getWriteClient,
+  incrementResourceDownloads,
+  normalizeFileType,
+  resolveOptionalCaller,
+  sanitizeSearchTerm,
+} from './resourceHelpers.js';
 
 const router = Router();
 const EXAM_PAPERS_CACHE_TTL_MS = 60 * 1000;
-
-async function resolveOptionalCaller(req) {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-  const token = authHeader.slice(7).trim();
-  if (!token) return null;
-  try {
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (error || !user) return null;
-    return { id: user.id, email: user.email, authHeader };
-  } catch {
-    return null;
-  }
-}
-
-function getWriteClient(req) {
-  if (req.user?.isDbAdmin && req.user?.role === 'admin') {
-    const adminClient = getSupabaseAdminClient();
-    if (!adminClient) {
-      throw new Error('SUPABASE_SERVICE_ROLE_KEY is required for DB admin write operations.');
-    }
-    return adminClient;
-  }
-  return getSupabaseClient(req.headers.authorization);
-}
 
 async function invalidateExamPaperCaches() {
   appCache.invalidatePrefix('exam-papers:');
@@ -68,7 +47,7 @@ router.get('/', async (req, res) => {
       if (isOwnQuery || isAdmin) {
         effectiveStatus = requestedStatus;
         cacheBypass = true;
-      } else if (requestedStatus && requestedStatus !== 'approved') {
+      } else if (requestedStatus) {
         logPrivateError(
           'ExamPapersListForbiddenStatus',
           { requestedStatus, userId, callerId: caller?.id || null },
@@ -110,15 +89,9 @@ router.get('/', async (req, res) => {
       if (effectiveStatus) {
         query = query.eq('status', effectiveStatus);
       }
-      if (search && typeof search === 'string') {
-        const sanitizedSearch = search
-          .replace(/[,()"'\\*%_]/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim()
-          .slice(0, 100);
-        if (sanitizedSearch) {
-          query = query.or(`title.ilike.%${sanitizedSearch}%,subject.ilike.%${sanitizedSearch}%`);
-        }
+      const sanitizedSearch = sanitizeSearchTerm(search);
+      if (sanitizedSearch) {
+        query = query.or(`title.ilike.%${sanitizedSearch}%,subject.ilike.%${sanitizedSearch}%`);
       }
 
       const { data, error, count } = await query.range(safeOffset, safeOffset + safeLimit - 1);
@@ -228,12 +201,7 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
       return res.status(400).json({ success: false, error: 'Title, subject, and uploaded file are required.' });
     }
 
-    const rawType = String(file_type || 'pdf').toLowerCase();
-    const normalizedFileType = ['pdf', 'image', 'doc'].includes(rawType)
-      ? rawType
-      : ['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(rawType)
-        ? 'image'
-        : 'doc';
+    const normalizedFileType = normalizeFileType(file_type);
 
     const client = getWriteClient(req);
     const authorUserId = await resolveAuthUserIdForInsert(client, req);
@@ -290,18 +258,10 @@ router.put('/:id', requireAuth, async (req, res) => {
       return res.status(404).json({ success: false, error: 'Exam paper not found.' });
     }
 
-    let isAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === 'admin');
-    if (paper.user_id !== req.user.id && !isAdmin) {
-      isAdmin = await isUserAdmin(
-        req.user.id,
-        req.headers.authorization,
-        req.user.email
-      );
-
-      if (!isAdmin) {
-        logPrivateError('ExamPapersUpdateUnauthorized', { id, userId: req.user.id }, req);
-        return res.status(403).json({ success: false, error: 'You do not have permission to update this exam paper.' });
-      }
+    const { allowed, isAdmin } = await checkOwnerOrAdmin(req, paper.user_id);
+    if (!allowed) {
+      logPrivateError('ExamPapersUpdateUnauthorized', { id, userId: req.user.id }, req);
+      return res.status(403).json({ success: false, error: 'You do not have permission to update this exam paper.' });
     }
 
     const updates = {};
@@ -352,19 +312,10 @@ router.delete('/:id', requireAuth, async (req, res) => {
       return res.status(404).json({ success: false, error: 'Exam paper not found.' });
     }
 
-    const isDbAdmin = Boolean(req.user?.isDbAdmin && req.user?.role === 'admin');
-    let isAdmin = isDbAdmin;
-    if (paper.user_id !== req.user.id && !isDbAdmin) {
-      isAdmin = await isUserAdmin(
-        req.user.id,
-        req.headers.authorization,
-        req.user.email
-      );
-
-      if (!isAdmin) {
-        logPrivateError('ExamPapersDeleteUnauthorized', { id, userId: req.user.id }, req);
-        return res.status(403).json({ success: false, error: 'You do not have permission to delete this exam paper.' });
-      }
+    const { allowed, isAdmin, isDbAdmin } = await checkOwnerOrAdmin(req, paper.user_id);
+    if (!allowed) {
+      logPrivateError('ExamPapersDeleteUnauthorized', { id, userId: req.user.id }, req);
+      return res.status(403).json({ success: false, error: 'You do not have permission to delete this exam paper.' });
     }
 
     const { error } = await client.from('resources_exam_papers').delete().eq('id', id);
@@ -395,38 +346,14 @@ router.delete('/:id', requireAuth, async (req, res) => {
 router.post('/:id/download', async (req, res) => {
   try {
     const { id } = req.params;
-    const client = getSupabaseAdminClient() || supabase;
-
-    const { data: rpcCount, error: rpcErr } = await client.rpc(
-      'increment_resource_downloads',
-      { p_table: 'resources_exam_papers', p_id: id }
-    );
-
-    let newCount = null;
-    if (!rpcErr && typeof rpcCount === 'number') {
-      newCount = rpcCount;
-    } else if (!rpcErr && rpcCount === null) {
-      logPrivateError('ExamPapersDownloadNotFound', { id }, req);
+    const newCount = await incrementResourceDownloads({
+      table: 'resources_exam_papers',
+      id,
+      notFoundContext: 'ExamPapersDownloadNotFound',
+      req,
+    });
+    if (newCount === null) {
       return res.status(404).json({ success: false, error: 'Exam paper not found.' });
-    } else {
-      const { data: paper, error: fetchErr } = await client
-        .from('resources_exam_papers')
-        .select('downloads, status')
-        .eq('id', id)
-        .single();
-
-      if (fetchErr || !paper || paper.status !== 'approved') {
-        logPrivateError('ExamPapersDownloadNotFound', { id, fetchErr }, req);
-        return res.status(404).json({ success: false, error: 'Exam paper not found.' });
-      }
-
-      newCount = (paper.downloads || 0) + 1;
-      const { error: updateErr } = await client
-        .from('resources_exam_papers')
-        .update({ downloads: newCount })
-        .eq('id', id);
-
-      if (updateErr) throw updateErr;
     }
 
     appCache.delete(`exam-papers:id:${id}`);

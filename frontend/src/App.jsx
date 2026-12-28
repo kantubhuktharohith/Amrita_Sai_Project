@@ -21,6 +21,7 @@ import AppShell from "@/components/AppShell";
 import RequireAuth from "@/components/RequireAuth";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { Toaster } from "sonner";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 
 const RequireAdminRoute = ({ children }) => {
   const { isAdmin, isLoading } = useIsAdmin();
@@ -28,7 +29,6 @@ const RequireAdminRoute = ({ children }) => {
   if (!isAdmin) return <Navigate to="/" replace />;
   return children;
 };
-import { SpeedInsights } from "@vercel/speed-insights/react";
 
 // Eagerly loaded entry pages (keeps first paint fast)
 import HomePage from "@/pages/HomePage";

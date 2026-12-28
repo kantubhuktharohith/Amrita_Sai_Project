@@ -35,9 +35,8 @@ const authCache = new TTLCache({
 });
 
 function extractBearerToken(authHeader) {
-    return authHeader && authHeader.startsWith('Bearer ')
-        ? authHeader.split(' ')[1]
-        : null;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+    return authHeader.slice(7).trim() || null;
 }
 
 /**
@@ -60,9 +59,34 @@ function getTokenCacheTtlMs(token) {
     return AUTH_CACHE_MAX_TTL_MS;
 }
 
-// Middleware: requireAuth (any authenticated user: student, admin, or library_admin)
+const AUTH_FAILURE_MESSAGES = {
+    'Email domain not allowed': 'Please sign in using your official college email address.',
+    'Student account is no longer active': 'Your student account is inactive. Please contact an administrator.',
+};
+
+async function verifySupabaseUser(token) {
+    const { data: { user }, error } = await supabase.auth.getUser(token);
+    if (error || !user) {
+        return { status: 401, reason: error?.message || 'Invalid or expired token' };
+    }
+    if (!(await isAllowedEmailOrAdmin(user, token))) {
+        return { status: 403, reason: 'Email domain not allowed' };
+    }
+    const adminUser = await isUserAdmin(user.id, token, user.email);
+    if (!adminUser && !(await isStudentAllowedToLogin(user.email))) {
+        return { status: 403, reason: 'Student account is no longer active' };
+    }
+    return {
+        status: 200,
+        user: {
+            id: user.id,
+            email: user.email,
+        },
+    };
+}
+
 /**
- * Middleware that requires a valid Supabase JWT or scoped admin token.
+ * Requires a valid Supabase JWT or scoped admin token.
  * Attaches `req.user` on success, or returns 401/403 on failure.
  */
 export const requireAuth = async (req, res, next) => {
@@ -97,26 +121,7 @@ export const requireAuth = async (req, res, next) => {
         const tokenHash = crypto.createHash('sha256').update(token).digest('hex').slice(0, 24);
         const verifiedUser = await authCache.getOrSet(
             `auth:${tokenHash}`,
-            async () => {
-                const { data: { user }, error } = await supabase.auth.getUser(token);
-                if (error || !user) {
-                    return { status: 401, reason: error?.message || 'Invalid or expired token' };
-                }
-                if (!(await isAllowedEmailOrAdmin(user))) {
-                    return { status: 403, reason: 'Email domain not allowed' };
-                }
-                const adminUser = await isUserAdmin(user.id, token, user.email);
-                if (!adminUser && !(await isStudentAllowedToLogin(user.email))) {
-                    return { status: 403, reason: 'Student account is no longer active' };
-                }
-                return {
-                    status: 200,
-                    user: {
-                        id: user.id,
-                        email: user.email,
-                    },
-                };
-            },
+            () => verifySupabaseUser(token),
             ttlMs
         );
 
@@ -125,11 +130,8 @@ export const requireAuth = async (req, res, next) => {
             req.resume();
             logPrivateError('AuthVerificationFailed', { status: verifiedUser.status, reason: verifiedUser.reason }, req);
             const authErrorMessage =
-                verifiedUser.reason === 'Email domain not allowed'
-                    ? 'Please sign in using your official college email address.'
-                    : verifiedUser.reason === 'Student account is no longer active'
-                      ? 'Your student account is inactive. Please contact an administrator.'
-                      : 'Your session is invalid or has expired. Please sign in again.';
+                AUTH_FAILURE_MESSAGES[verifiedUser.reason] ||
+                'Your session is invalid or has expired. Please sign in again.';
             return res.status(verifiedUser.status).json({
                 success: false,
                 error: authErrorMessage,
@@ -145,10 +147,8 @@ export const requireAuth = async (req, res, next) => {
     }
 };
 
-// Middleware: requireAdmin (main admins only; library_admin is denied)
 /**
- * Middleware that checks if the authenticated user has an admin role.
- * Must be used after requireAuth.
+ * Allows main admins only (library_admin is denied). Must follow requireAuth.
  */
 export const requireAdmin = async (req, res, next) => {
     if (!req.user) {
@@ -178,10 +178,8 @@ export const requireAdmin = async (req, res, next) => {
     }
 };
 
-// Middleware: requireLibraryAdmin (library_admin OR main admin)
 /**
- * Middleware that allows dedicated Library Admins (library_admin)
- * and main Admins (admin) to manage library catalog & book requests.
+ * Allows dedicated Library Admins and main Admins to manage library catalog & book requests.
  * Library Admins CANNOT pass requireAdmin for main /admin routes.
  */
 export const requireLibraryAdmin = async (req, res, next) => {

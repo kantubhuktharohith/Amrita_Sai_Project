@@ -1,27 +1,15 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
-import {
-  Lightbulb,
-  Mic,
-  ChevronRight,
-  ChevronLeft,
-  Play,
-  RotateCcw,
-  CheckCircle2,
-  Loader2,
-  Shuffle,
-  Volume2,
-  VolumeX,
-  Square,
-  ShieldAlert,
-  Maximize2,
-  Lock,
-} from "lucide-react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { getUserProfile } from "@/lib/profileService";
-import { BRANCH_PILLS, YEARS, SEMESTERS } from "@/data/academicConstants";
+import { BRANCH_PILLS } from "@/data/academicConstants";
+import VivaSetupCard from "@/components/mock-viva/VivaSetupCard";
+import VivaActiveSession from "@/components/mock-viva/VivaActiveSession";
+import VivaResultsView from "@/components/mock-viva/VivaResultsView";
+
+const MAX_EXAM_VIOLATIONS = 3;
 
 function pickRandomLocal(items, count) {
   const pool = [...items];
@@ -45,33 +33,6 @@ function pickPreferredVoice() {
     null
   );
 }
-
-const MAX_EXAM_VIOLATIONS = 3;
-
-const SpeakButton = ({ active, onClick, label = "Speak", size = "md" }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className={`shrink-0 inline-flex items-center rounded-md border font-medium transition-colors ${
-      size === "sm" ? "gap-1 text-[11px] h-7 px-2.5" : "gap-1.5 text-xs h-8 px-3"
-    } ${
-      active
-        ? "border-primary bg-primary text-primary-foreground"
-        : "border-input bg-background hover:bg-accent text-foreground"
-    }`}
-    title={active ? "Stop reading" : "Read aloud"}
-  >
-    {active ? (
-      <>
-        <Square className="h-3 w-3 fill-current" /> Stop
-      </>
-    ) : (
-      <>
-        <Volume2 className="h-3.5 w-3.5" /> {label}
-      </>
-    )}
-  </button>
-);
 
 const MockVivaPage = () => {
   const { user } = useAuth();
@@ -111,7 +72,6 @@ const MockVivaPage = () => {
   const [sessionAnswers, setSessionAnswers] = useState({});
   const [sessionFinished, setSessionFinished] = useState(false);
 
-  // Secure exam lockdown state
   const [violations, setViolations] = useState(0);
   const [autoSubmitted, setAutoSubmitted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -175,7 +135,6 @@ const MockVivaPage = () => {
     [ttsSupported, stopSpeaking],
   );
 
-  // Auto-read active question when advancing
   const currentQuestion =
     sessionActive && !sessionFinished ? sessionQuestions[currentIdx] : null;
 
@@ -184,7 +143,6 @@ const MockVivaPage = () => {
     speakText(currentQuestion.question, `q-${currentQuestion.id}`);
   }, [ttsSupported, autoSpeak, currentQuestion?.id, currentQuestion?.question, speakText]);
 
-  // Stop speech when leaving the page
   useEffect(() => stopSpeaking, [stopSpeaking]);
 
   const enterFullscreen = useCallback(async () => {
@@ -242,7 +200,6 @@ const MockVivaPage = () => {
     [stopSpeaking, exitFullscreen],
   );
 
-  // Exam window lockdown listeners (active only while viva is in progress)
   useEffect(() => {
     if (!isExamLocked) return;
 
@@ -255,26 +212,15 @@ const MockVivaPage = () => {
         recordViolation("Exited fullscreen mode");
       }
     };
-
     const handleVisibilityChange = () => {
-      if (document.hidden) {
-        recordViolation("Switched tab or minimized browser");
-      }
+      if (document.hidden) recordViolation("Switched tab or minimized browser");
     };
-
-    const handleWindowBlur = () => {
-      recordViolation("Left the exam window");
-    };
-
+    const handleWindowBlur = () => recordViolation("Left the exam window");
     const handleBeforeUnload = (e) => {
       e.preventDefault();
       e.returnValue = "";
     };
-
-    const preventAction = (e) => {
-      e.preventDefault();
-    };
-
+    const preventAction = (e) => e.preventDefault();
     const handleKeyDown = (e) => {
       const key = e.key.toLowerCase();
       const ctrlOrMeta = e.ctrlKey || e.metaKey;
@@ -282,9 +228,7 @@ const MockVivaPage = () => {
         key === "f12" ||
         (ctrlOrMeta && e.shiftKey && ["i", "j", "c"].includes(key)) ||
         (ctrlOrMeta && ["u", "p", "s", "c", "v", "x"].includes(key));
-      if (blockedShortcut) {
-        e.preventDefault();
-      }
+      if (blockedShortcut) e.preventDefault();
     };
 
     setIsFullscreen(Boolean(document.fullscreenElement));
@@ -311,7 +255,6 @@ const MockVivaPage = () => {
     };
   }, [isExamLocked, recordViolation]);
 
-  // Exit fullscreen if component unmounts during an exam
   useEffect(() => {
     return () => {
       if (document.fullscreenElement && document.exitFullscreen) {
@@ -466,497 +409,90 @@ const MockVivaPage = () => {
     setAutoSubmitted(false);
   };
 
-  // Completed viva: show all questions & answers
+  const finishSession = () => {
+    stopSpeaking();
+    exitFullscreen();
+    setSessionFinished(true);
+  };
+
   if (sessionActive && sessionFinished && sessionQuestions.length > 0) {
-    const answeredCount = sessionQuestions.filter(
-      (q) => (sessionAnswers[q.id] || "").trim().length > 0,
-    ).length;
-
     return (
-      <div className="min-h-full py-8 px-4 md:px-8 max-w-4xl mx-auto space-y-6">
-        <div className="rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs text-center space-y-4">
-          <div className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mx-auto">
-            <CheckCircle2 className="h-8 w-8" />
-          </div>
-          <div className="space-y-1">
-            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-foreground">
-              Viva Complete
-            </h1>
-            {autoSubmitted && (
-              <div className="inline-flex items-center gap-1.5 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs font-medium text-destructive mt-2">
-                <ShieldAlert className="h-4 w-4 shrink-0" />
-                Auto-submitted after {violations}/{MAX_EXAM_VIOLATIONS} window or
-                tab violations.
-              </div>
-            )}
-            <p className="text-sm text-muted-foreground">
-              You answered {answeredCount} of {sessionQuestions.length} question
-              {sessionQuestions.length === 1 ? "" : "s"}. Review all questions
-              and their answers below.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={startSession}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-hero-gradient text-white text-sm font-semibold h-10 px-5 shadow-sm hover:opacity-95 transition-opacity"
-            >
-              <Shuffle className="h-4 w-4" />
-              Start New Viva
-            </button>
-            <button
-              type="button"
-              onClick={exitSession}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-input bg-background hover:bg-accent text-sm font-medium h-10 px-5"
-            >
-              Change Department / Settings
-            </button>
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          <h2 className="font-display text-lg font-semibold">
-            Questions &amp; Answers
-          </h2>
-          {sessionQuestions.map((item, idx) => (
-            <div
-              key={item.id}
-              className="rounded-xl border border-border/80 bg-card p-5 space-y-3"
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-mono font-bold text-muted-foreground">
-                  Q{idx + 1}
-                </span>
-                {item.subject && (
-                  <span className="text-xs text-muted-foreground">
-                    {item.subject}
-                  </span>
-                )}
-              </div>
-
-              <h3 className="text-sm sm:text-base font-semibold text-foreground leading-snug">
-                {item.question}
-              </h3>
-
-              {(sessionAnswers[item.id] || "").trim() && (
-                <div className="rounded-lg bg-muted/60 px-3.5 py-2.5 text-xs sm:text-sm text-muted-foreground">
-                  <strong className="text-foreground">Your Answer:</strong>{" "}
-                  {sessionAnswers[item.id]}
-                </div>
-              )}
-
-              <div className="pt-2 border-t border-border/60 space-y-2">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
-                    <strong>Answer:</strong> {item.answer}
-                  </p>
-                  {ttsSupported && item.answer && (
-                    <SpeakButton
-                      size="sm"
-                      label="Read"
-                      active={speakingKey === `a-${item.id}`}
-                      onClick={() =>
-                        speakingKey === `a-${item.id}`
-                          ? stopSpeaking()
-                          : speakText(item.answer, `a-${item.id}`)
-                      }
-                    />
-                  )}
-                </div>
-                {item.tip && (
-                  <div className="flex items-start gap-2 rounded-lg bg-amber-500/10 border border-amber-500/20 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
-                    <Lightbulb className="h-4 w-4 shrink-0 mt-0.5" />
-                    <span>
-                      <strong>Tip:</strong> {item.tip}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <VivaResultsView
+        sessionQuestions={sessionQuestions}
+        sessionAnswers={sessionAnswers}
+        autoSubmitted={autoSubmitted}
+        violations={violations}
+        maxViolations={MAX_EXAM_VIOLATIONS}
+        onRestart={startSession}
+        onChangeSettings={exitSession}
+        ttsSupported={ttsSupported}
+        speakingKey={speakingKey}
+        onSpeak={speakText}
+        onStopSpeaking={stopSpeaking}
+      />
     );
   }
 
-  // Active viva: one question at a time
   if (sessionActive && currentQuestion) {
-    const answeredCount = sessionQuestions.filter(
-      (q) => (sessionAnswers[q.id] || "").trim().length > 0,
-    ).length;
-    const progressPct = (answeredCount / sessionQuestions.length) * 100;
-
     return (
-      <div className="fixed inset-0 z-50 bg-background overflow-y-auto select-none">
-        {!isFullscreen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 backdrop-blur-sm p-4">
-            <div className="w-full max-w-md rounded-2xl border border-destructive/30 bg-card p-6 sm:p-8 shadow-xl text-center space-y-4">
-              <div className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10 text-destructive mx-auto">
-                <Lock className="h-7 w-7" />
-              </div>
-              <div className="space-y-1.5">
-                <h2 className="font-display text-xl font-semibold text-foreground">
-                  Exam Paused — Fullscreen Required
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                  Stay in fullscreen mode to continue your viva exam. Switching
-                  tabs, minimizing, or exiting fullscreen will auto-submit after{" "}
-                  <strong>{MAX_EXAM_VIOLATIONS}</strong> warnings.
-                </p>
-                {violations > 0 && (
-                  <p className="text-xs font-semibold text-destructive pt-1">
-                    Warnings used: {violations} / {MAX_EXAM_VIOLATIONS}
-                  </p>
-                )}
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={enterFullscreen}
-                  className="inline-flex items-center justify-center gap-2 rounded-md bg-hero-gradient text-white text-sm font-semibold h-10 px-5 shadow-sm hover:opacity-95"
-                >
-                  <Maximize2 className="h-4 w-4" />
-                  Re-enter Fullscreen
-                </button>
-                <button
-                  type="button"
-                  onClick={exitSession}
-                  className="inline-flex items-center justify-center rounded-md border border-input bg-background hover:bg-accent text-sm font-medium h-10 px-4"
-                >
-                  Exit Exam
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-      <div className="min-h-full py-8 px-4 md:px-8 max-w-3xl mx-auto space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-              <Mic className="h-4 w-4" />
-              <span>
-                Question {currentIdx + 1} of {sessionQuestions.length}
-              </span>
-            </div>
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
-              <Lock className="h-3 w-3" /> Locked Mode
-            </span>
-            {violations > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-destructive/30 bg-destructive/10 px-2.5 py-0.5 text-[11px] font-semibold text-destructive">
-                <ShieldAlert className="h-3 w-3" /> Warnings: {violations}/
-                {MAX_EXAM_VIOLATIONS}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            {ttsSupported && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (autoSpeak) stopSpeaking();
-                  setAutoSpeak((prev) => !prev);
-                }}
-                className={`inline-flex items-center gap-1.5 rounded-md border text-xs font-medium h-8 px-3 transition-colors ${
-                  autoSpeak
-                    ? "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15"
-                    : "border-input bg-background text-muted-foreground hover:bg-accent"
-                }`}
-                title="Toggle auto-read questions aloud"
-              >
-                {autoSpeak ? (
-                  <>
-                    <Volume2 className="h-3.5 w-3.5" /> Auto-read On
-                  </>
-                ) : (
-                  <>
-                    <VolumeX className="h-3.5 w-3.5" /> Auto-read Off
-                  </>
-                )}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={exitSession}
-              className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background hover:bg-accent text-xs font-medium h-8 px-3"
-            >
-              Exit
-            </button>
-          </div>
-        </div>
-
-        <div className="space-y-2.5">
-          <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-            <div
-              className="h-full rounded-full bg-hero-gradient transition-all duration-300"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {sessionQuestions.map((q, idx) => {
-              const hasAnswer = (sessionAnswers[q.id] || "").trim().length > 0;
-              return (
-                <button
-                  key={q.id}
-                  type="button"
-                  onClick={() => setCurrentIdx(idx)}
-                  className={`h-8 w-8 rounded-lg text-xs font-bold border transition-all ${
-                    idx === currentIdx
-                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                      : hasAnswer
-                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
-                        : "bg-card text-muted-foreground border-border hover:bg-accent"
-                  }`}
-                >
-                  {idx + 1}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs space-y-5">
-          {currentQuestion.subject && (
-            <span className="text-xs font-medium text-muted-foreground">
-              {currentQuestion.subject}
-            </span>
-          )}
-
-          <div className="flex items-start justify-between gap-3">
-            <h2 className="text-lg sm:text-xl font-semibold text-foreground leading-snug">
-              {currentQuestion.question}
-            </h2>
-            {ttsSupported && currentQuestion.question && (
-              <SpeakButton
-                active={speakingKey === `q-${currentQuestion.id}`}
-                onClick={() =>
-                  speakingKey === `q-${currentQuestion.id}`
-                    ? stopSpeaking()
-                    : speakText(currentQuestion.question, `q-${currentQuestion.id}`)
-                }
-              />
-            )}
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">
-              Your answer (optional)
-            </label>
-            <textarea
-              rows={4}
-              value={sessionAnswers[currentQuestion.id] || ""}
-              onChange={(e) =>
-                setSessionAnswers((prev) => ({
-                  ...prev,
-                  [currentQuestion.id]: e.target.value,
-                }))
-              }
-              placeholder="Write your answer here. All answers will be revealed after you finish the viva."
-              className="flex w-full rounded-lg border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            />
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between gap-3">
-          <button
-            type="button"
-            disabled={currentIdx === 0}
-            onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-            className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background hover:bg-accent disabled:opacity-50 text-sm font-medium h-10 px-4"
-          >
-            <ChevronLeft className="h-4 w-4" /> Previous
-          </button>
-
-          {currentIdx < sessionQuestions.length - 1 ? (
-            <button
-              type="button"
-              onClick={() =>
-                setCurrentIdx((i) => Math.min(sessionQuestions.length - 1, i + 1))
-              }
-              className="inline-flex items-center gap-1.5 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold h-10 px-5"
-            >
-              Next Question <ChevronRight className="h-4 w-4" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                stopSpeaking();
-                exitFullscreen();
-                setSessionFinished(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-md bg-hero-gradient text-white hover:opacity-95 text-sm font-semibold h-10 px-5"
-            >
-              <CheckCircle2 className="h-4 w-4" /> Finish Viva &amp; View Answers
-            </button>
-          )}
-        </div>
-      </div>
-      </div>
+      <VivaActiveSession
+        sessionQuestions={sessionQuestions}
+        currentIdx={currentIdx}
+        onSelectIndex={setCurrentIdx}
+        currentQuestion={currentQuestion}
+        sessionAnswers={sessionAnswers}
+        onAnswerChange={(id, value) =>
+          setSessionAnswers((prev) => ({ ...prev, [id]: value }))
+        }
+        isFullscreen={isFullscreen}
+        violations={violations}
+        maxViolations={MAX_EXAM_VIOLATIONS}
+        onEnterFullscreen={enterFullscreen}
+        onExitSession={exitSession}
+        onFinishSession={finishSession}
+        ttsSupported={ttsSupported}
+        autoSpeak={autoSpeak}
+        onToggleAutoSpeak={() => {
+          if (autoSpeak) stopSpeaking();
+          setAutoSpeak((prev) => !prev);
+        }}
+        speakingKey={speakingKey}
+        onSpeak={speakText}
+        onStopSpeaking={stopSpeaking}
+      />
     );
   }
-
-  // Setup page
-  const displayCount = Math.min(questionsPerStudent, matchingQuestions.length);
 
   return (
-    <div className="min-h-full py-10 px-4 md:px-8 max-w-2xl mx-auto">
-      <div className="rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs space-y-6">
-        <div className="space-y-1">
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-            Mock Lab Viva
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Select your department, year, semester, and subject to start the
-            viva. Answers are shown after you finish.
-          </p>
-        </div>
-
-        {loadingBank ? (
-          <div className="py-10 text-center space-y-2">
-            <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
-            <p className="text-xs text-muted-foreground">Loading viva setup...</p>
-          </div>
-        ) : bankQuestions.length === 0 ? (
-          <div className="py-10 text-center space-y-2 rounded-xl border border-dashed border-border bg-muted/20 px-4">
-            <Mic className="h-8 w-8 text-muted-foreground/70 mx-auto" />
-            <p className="text-sm font-medium text-foreground">
-              No viva labs available yet
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Once your admin creates a lab and uploads viva questions, its
-              subject will appear here.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-foreground">
-                Department
-              </label>
-              <select
-                value={selectedBranch}
-                onChange={(e) => {
-                  setSelectedBranch(e.target.value);
-                  setSelectedSubject("All");
-                }}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {branchOptions.map((b) => (
-                  <option key={b.value} value={b.value}>
-                    {b.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground flex items-center justify-between gap-2">
-                  <span>Year</span>
-                  {profileYear && (
-                    <span className="text-[11px] font-normal text-muted-foreground">
-                      From profile
-                    </span>
-                  )}
-                </label>
-                <select
-                  value={profileYear || selectedYear}
-                  disabled={Boolean(profileYear)}
-                  onChange={(e) => {
-                    setSelectedYear(e.target.value);
-                    setSelectedSubject("All");
-                  }}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-75 disabled:cursor-not-allowed"
-                >
-                  {!profileYear && <option value="All">Select Year</option>}
-                  {YEARS.map((y) => (
-                    <option key={y} value={String(y)}>
-                      Year {y}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground">
-                  Semester
-                </label>
-                <select
-                  value={selectedSemester}
-                  onChange={(e) => {
-                    setSelectedSemester(e.target.value);
-                    setSelectedSubject("All");
-                  }}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <option value="All">Select Semester</option>
-                  {SEMESTERS.map((s) => (
-                    <option key={s} value={String(s)}>
-                      Semester {s}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-foreground">
-                Subject
-              </label>
-              <select
-                value={selectedSubject}
-                onChange={(e) => setSelectedSubject(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {subjectNames.map((subj) => (
-                  <option key={subj} value={subj}>
-                    {subj === "All" ? "Select Subject" : subj}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <span className="text-xs text-muted-foreground">
-                {!isSelectionComplete ? (
-                  <>Select Department, Year, Semester, and Subject to start.</>
-                ) : matchingQuestions.length > 0 ? (
-                  <>
-                    <strong className="text-foreground">{displayCount}</strong>{" "}
-                    question{displayCount === 1 ? "" : "s"} per viva (
-                    {matchingQuestions.length} in pool)
-                  </>
-                ) : profileYear ? (
-                  <>No viva labs available for Year {profileYear} yet.</>
-                ) : (
-                  <>No matching viva questions found.</>
-                )}
-              </span>
-
-              <button
-                type="button"
-                disabled={
-                  sessionLoading ||
-                  !isSelectionComplete ||
-                  matchingQuestions.length === 0
-                }
-                onClick={startSession}
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-hero-gradient text-white text-sm font-semibold h-11 px-6 shadow-sm hover:opacity-95 disabled:opacity-50 transition-opacity"
-              >
-                {sessionLoading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Play className="h-4 w-4" />
-                )}
-                Start Viva
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+    <VivaSetupCard
+      loadingBank={loadingBank}
+      bankCount={bankQuestions.length}
+      branchOptions={branchOptions}
+      selectedBranch={selectedBranch}
+      onBranchChange={(value) => {
+        setSelectedBranch(value);
+        setSelectedSubject("All");
+      }}
+      profileYear={profileYear}
+      selectedYear={selectedYear}
+      onYearChange={(value) => {
+        setSelectedYear(value);
+        setSelectedSubject("All");
+      }}
+      selectedSemester={selectedSemester}
+      onSemesterChange={(value) => {
+        setSelectedSemester(value);
+        setSelectedSubject("All");
+      }}
+      subjectNames={subjectNames}
+      selectedSubject={selectedSubject}
+      onSubjectChange={setSelectedSubject}
+      isSelectionComplete={isSelectionComplete}
+      matchingCount={matchingQuestions.length}
+      displayCount={Math.min(questionsPerStudent, matchingQuestions.length)}
+      sessionLoading={sessionLoading}
+      onStartSession={startSession}
+    />
   );
 };
 

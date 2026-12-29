@@ -26,7 +26,7 @@ export default defineConfig(() => ({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      injectRegister: "script-defer",
+      injectRegister: false,
       includeAssets: [
         "favicon.ico",
         "robots.txt",

@@ -45,6 +45,15 @@
       ]
     },
     {
+      "source": "/(index\\.html|sw\\.js|registerSW\\.js|workbox-.*\\.js)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/((?!assets/|fonts/|images/|\\.well-known/|api/).*)",
       "headers": [
         {

@@ -5,10 +5,23 @@ import { BRANCH_PILLS } from "@/data/academicConstants";
 import { ArrowLeft, ExternalLink, HardDrive } from "lucide-react";
 
 const YEAR_META = {
-  year2: { title: "2nd Year", badge: "Year 2" },
-  year3: { title: "3rd Year", badge: "Year 3" },
-  year4: { title: "4th Year", badge: "Year 4" },
+  year2: { title: "2nd Year", badge: "Year 2", sem1Label: "Sem 3 (2-1)", sem2Label: "Sem 4 (2-2)" },
+  year3: { title: "3rd Year", badge: "Year 3", sem1Label: "Sem 5 (3-1)", sem2Label: "Sem 6 (3-2)" },
+  year4: { title: "4th Year", badge: "Year 4", sem1Label: "Sem 7 (4-1)", sem2Label: "Sem 8 (4-2)" },
 };
+
+function normalizeBranchEntry(val) {
+  if (typeof val === "string") {
+    return { sem1: val.trim(), sem2: "" };
+  }
+  if (val && typeof val === "object") {
+    return {
+      sem1: typeof val.sem1 === "string" ? val.sem1.trim() : "",
+      sem2: typeof val.sem2 === "string" ? val.sem2.trim() : "",
+    };
+  }
+  return { sem1: "", sem2: "" };
+}
 
 // S&H is 1st year only, so show the engineering branch cards for 2nd–4th year.
 const SUB_BRANCHES = BRANCH_PILLS.filter((b) => b.value !== "S&H");
@@ -69,7 +82,11 @@ const DriveYearBranchesPage = () => {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {SUB_BRANCHES.map((branch) => {
-          const link = (branchLinks[branch.label] || branchLinks[branch.value] || "").trim();
+          const entry = normalizeBranchEntry(branchLinks[branch.label] ?? branchLinks[branch.value]);
+          const semButtons = [
+            { key: "sem1", label: meta.sem1Label, link: entry.sem1 },
+            { key: "sem2", label: meta.sem2Label, link: entry.sem2 },
+          ];
           return (
             <div
               key={branch.label}
@@ -84,28 +101,32 @@ const DriveYearBranchesPage = () => {
                 </p>
               </div>
 
-              <div className="mt-5">
-                {link ? (
-                  <a
-                    href={link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-emerald-700"
-                  >
-                    <HardDrive className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Open Drive</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    disabled
-                    title={`Admin has not added a Drive link for ${meta.title} ${branch.label} yet`}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-600/45 px-3.5 py-2 text-sm font-medium text-white opacity-80 cursor-not-allowed"
-                  >
-                    <HardDrive className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{isLoading ? "Loading..." : "Link Not Added"}</span>
-                  </button>
+              <div className="mt-5 flex flex-col gap-2">
+                {semButtons.map((sem) =>
+                  sem.link ? (
+                    <a
+                      key={sem.key}
+                      href={sem.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-emerald-700"
+                    >
+                      <HardDrive className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{sem.label}</span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <button
+                      key={sem.key}
+                      type="button"
+                      disabled
+                      title={`Admin has not added a Drive link for ${meta.title} ${branch.label} (${sem.label}) yet`}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-600/45 px-3.5 py-2 text-sm font-medium text-white opacity-80 cursor-not-allowed"
+                    >
+                      <HardDrive className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{isLoading ? "Loading..." : `${sem.label} — Not Added`}</span>
+                    </button>
+                  ),
                 )}
               </div>
             </div>

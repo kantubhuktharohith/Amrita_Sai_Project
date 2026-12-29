@@ -56,9 +56,13 @@ const DriveLinksPage = () => {
         {YEAR_CARDS.map((card) => {
           const directLink = (yearLinks[card.key] || "").trim();
           const yearBranchMap = branchLinks[card.key] || {};
-          const configuredCount = Object.values(yearBranchMap).filter((v) =>
-            String(v || "").trim(),
-          ).length;
+          const configuredCount = Object.values(yearBranchMap).filter((v) => {
+            if (typeof v === "string") return Boolean(v.trim());
+            if (v && typeof v === "object") {
+              return Boolean((v.sem1 || "").trim() || (v.sem2 || "").trim());
+            }
+            return false;
+          }).length;
 
           return (
             <div

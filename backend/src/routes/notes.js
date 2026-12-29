@@ -1,7 +1,4 @@
 import { Router } from "express";
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
 import { supabase } from "../services/supabase.js";
 import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
 import { isUserAdmin } from "../utils/collegeEmail.js";
@@ -23,10 +20,7 @@ import {
 
 const router = Router();
 const NOTES_CACHE_TTL_MS = 60 * 1000;
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const DRIVE_SETTINGS_DIR = path.resolve(__dirname, "../../data");
-const DRIVE_SETTINGS_FILE = path.join(DRIVE_SETTINGS_DIR, "notes_drive_settings.json");
+const DRIVE_SETTINGS_CACHE_KEY = "notes:drive-link";
 
 const DEFAULT_YEAR_LINKS = {
   year1: "",
@@ -43,82 +37,108 @@ const DEFAULT_BRANCH_LINKS = {
 
 const BRANCH_YEARS = ["year2", "year3", "year4"];
 
-let driveSettingsCache = null;
+function normalizeBranchEntry(val) {
+  if (typeof val === "string") {
+    const clean = val.trim();
+    return { sem1: clean, sem2: "" };
+  }
+  if (val && typeof val === "object") {
+    const sem1 = typeof val.sem1 === "string" ? val.sem1.trim() : "";
+    const sem2 = typeof val.sem2 === "string" ? val.sem2.trim() : "";
+    return { sem1, sem2 };
+  }
+  return { sem1: "", sem2: "" };
+}
 
 function sanitizeBranchMap(raw) {
   const out = {};
   if (raw && typeof raw === "object") {
     for (const [branch, val] of Object.entries(raw)) {
       const cleanBranch = String(branch || "").trim();
-      const cleanVal = typeof val === "string" ? val.trim() : "";
-      if (cleanBranch && cleanVal) {
-        out[cleanBranch] = cleanVal;
+      if (!cleanBranch) continue;
+      const entry = normalizeBranchEntry(val);
+      if (entry.sem1 || entry.sem2) {
+        out[cleanBranch] = entry;
       }
     }
   }
   return out;
 }
 
-function readDriveSettings() {
-  if (driveSettingsCache !== null) return driveSettingsCache;
-  try {
-    if (fs.existsSync(DRIVE_SETTINGS_FILE)) {
-      const parsed = JSON.parse(fs.readFileSync(DRIVE_SETTINGS_FILE, "utf8"));
-      const rawYearLinks = parsed?.yearLinks || {};
-      const rawBranchLinks = parsed?.branchLinks || {};
-      driveSettingsCache = {
-        driveUrl: typeof parsed?.driveUrl === "string" ? parsed.driveUrl.trim() : "",
-        yearLinks: {
-          year1: typeof rawYearLinks.year1 === "string" ? rawYearLinks.year1.trim() : "",
-          year2: typeof rawYearLinks.year2 === "string" ? rawYearLinks.year2.trim() : "",
-          year3: typeof rawYearLinks.year3 === "string" ? rawYearLinks.year3.trim() : "",
-          year4: typeof rawYearLinks.year4 === "string" ? rawYearLinks.year4.trim() : "",
-        },
-        branchLinks: {
-          year2: sanitizeBranchMap(rawBranchLinks.year2),
-          year3: sanitizeBranchMap(rawBranchLinks.year3),
-          year4: sanitizeBranchMap(rawBranchLinks.year4),
-        },
-      };
-      return driveSettingsCache;
-    }
-  } catch {
-    // ignore corrupt settings file
-  }
-  driveSettingsCache = {
-    driveUrl: "",
-    yearLinks: { ...DEFAULT_YEAR_LINKS },
-    branchLinks: { ...DEFAULT_BRANCH_LINKS },
+function normalizeDriveRow(row) {
+  const rawYearLinks = row?.year_links || {};
+  const rawBranchLinks = row?.branch_links || {};
+  return {
+    driveUrl: typeof row?.drive_url === "string" ? row.drive_url.trim() : "",
+    yearLinks: {
+      year1: typeof rawYearLinks.year1 === "string" ? rawYearLinks.year1.trim() : "",
+      year2: typeof rawYearLinks.year2 === "string" ? rawYearLinks.year2.trim() : "",
+      year3: typeof rawYearLinks.year3 === "string" ? rawYearLinks.year3.trim() : "",
+      year4: typeof rawYearLinks.year4 === "string" ? rawYearLinks.year4.trim() : "",
+    },
+    branchLinks: {
+      year2: sanitizeBranchMap(rawBranchLinks.year2),
+      year3: sanitizeBranchMap(rawBranchLinks.year3),
+      year4: sanitizeBranchMap(rawBranchLinks.year4),
+    },
   };
-  return driveSettingsCache;
 }
 
-function writeDriveSettings({ driveUrl, yearLinks, branchLinks }) {
-  const current = readDriveSettings();
+async function readDriveSettings() {
+  return appCache.getOrSet(
+    DRIVE_SETTINGS_CACHE_KEY,
+    async () => {
+      const { data, error } = await supabase
+        .from("notes_drive_settings")
+        .select("drive_url, year_links, branch_links")
+        .eq("id", 1)
+        .maybeSingle();
+
+      if (error) throw error;
+      if (!data) {
+        return {
+          driveUrl: "",
+          yearLinks: { ...DEFAULT_YEAR_LINKS },
+          branchLinks: { ...DEFAULT_BRANCH_LINKS },
+        };
+      }
+      return normalizeDriveRow(data);
+    },
+    NOTES_CACHE_TTL_MS,
+  );
+}
+
+async function writeDriveSettings(client, { driveUrl, yearLinks, branchLinks }) {
+  const current = await readDriveSettings();
   const nextBranchLinks = {
     year2: branchLinks?.year2 !== undefined ? sanitizeBranchMap(branchLinks.year2) : current.branchLinks.year2,
     year3: branchLinks?.year3 !== undefined ? sanitizeBranchMap(branchLinks.year3) : current.branchLinks.year3,
     year4: branchLinks?.year4 !== undefined ? sanitizeBranchMap(branchLinks.year4) : current.branchLinks.year4,
   };
-  const next = {
-    driveUrl: driveUrl !== undefined ? String(driveUrl || "").trim() : current.driveUrl,
-    yearLinks: {
+  const payload = {
+    id: 1,
+    drive_url: driveUrl !== undefined ? String(driveUrl || "").trim() : current.driveUrl,
+    year_links: {
       year1: yearLinks?.year1 !== undefined ? String(yearLinks.year1 || "").trim() : current.yearLinks.year1,
       year2: yearLinks?.year2 !== undefined ? String(yearLinks.year2 || "").trim() : current.yearLinks.year2,
       year3: yearLinks?.year3 !== undefined ? String(yearLinks.year3 || "").trim() : current.yearLinks.year3,
       year4: yearLinks?.year4 !== undefined ? String(yearLinks.year4 || "").trim() : current.yearLinks.year4,
     },
-    branchLinks: nextBranchLinks,
-    updatedAt: new Date().toISOString(),
+    branch_links: nextBranchLinks,
+    updated_at: new Date().toISOString(),
   };
-  driveSettingsCache = {
-    driveUrl: next.driveUrl,
-    yearLinks: next.yearLinks,
-    branchLinks: next.branchLinks,
-  };
-  fs.mkdirSync(DRIVE_SETTINGS_DIR, { recursive: true });
-  fs.writeFileSync(DRIVE_SETTINGS_FILE, JSON.stringify(next, null, 2), "utf8");
-  return driveSettingsCache;
+
+  const { data, error } = await client
+    .from("notes_drive_settings")
+    .upsert(payload, { onConflict: "id" })
+    .select("drive_url, year_links, branch_links")
+    .single();
+
+  if (error) throw error;
+
+  const normalized = normalizeDriveRow(data);
+  appCache.set(DRIVE_SETTINGS_CACHE_KEY, normalized, NOTES_CACHE_TTL_MS);
+  return normalized;
 }
 
 function isValidHttpUrl(value) {
@@ -262,18 +282,28 @@ router.get("/", async (req, res) => {
 });
 
 // GET /api/notes/drive-link - Get shared Google Drive links (global + year-wise + branch-wise)
-router.get("/drive-link", (_req, res) => {
-  const settings = readDriveSettings();
-  res.json({
-    success: true,
-    driveUrl: settings.driveUrl,
-    yearLinks: settings.yearLinks,
-    branchLinks: settings.branchLinks,
-  });
+router.get("/drive-link", async (req, res) => {
+  try {
+    const settings = await readDriveSettings();
+    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+    return res.json({
+      success: true,
+      driveUrl: settings.driveUrl,
+      yearLinks: settings.yearLinks,
+      branchLinks: settings.branchLinks,
+    });
+  } catch (error) {
+    return sendGenericError(res, error, {
+      context: "NotesDriveLinkGetError",
+      status: 500,
+      req,
+      message: "Failed to load Drive links.",
+    });
+  }
 });
 
 // PUT /api/notes/drive-link - Save or clear Google Drive links (Admin only)
-router.put("/drive-link", requireAuth, requireAdmin, (req, res) => {
+router.put("/drive-link", requireAuth, requireAdmin, async (req, res) => {
   try {
     const rawUrl = req.body?.driveUrl !== undefined ? String(req.body.driveUrl || "").trim() : undefined;
     if (rawUrl && !isValidHttpUrl(rawUrl)) {
@@ -308,16 +338,23 @@ router.put("/drive-link", requireAuth, requireAdmin, (req, res) => {
       for (const yearKey of BRANCH_YEARS) {
         if (rawBranchLinks[yearKey] && typeof rawBranchLinks[yearKey] === "object") {
           const yearMap = {};
+          const yearLabel = yearKey.replace("year", "Year ");
           for (const [branch, rawVal] of Object.entries(rawBranchLinks[yearKey])) {
-            const val = String(rawVal || "").trim();
-            if (val && !isValidHttpUrl(val)) {
+            const entry = normalizeBranchEntry(rawVal);
+            if (entry.sem1 && !isValidHttpUrl(entry.sem1)) {
               return res.status(400).json({
                 success: false,
-                error: `Please enter a valid http:// or https:// Drive link for ${yearKey.replace("year", "Year ")} — ${branch}.`,
+                error: `Please enter a valid http:// or https:// Drive link for ${yearLabel} — ${branch} (Sem 1).`,
               });
             }
-            if (val) {
-              yearMap[branch] = val;
+            if (entry.sem2 && !isValidHttpUrl(entry.sem2)) {
+              return res.status(400).json({
+                success: false,
+                error: `Please enter a valid http:// or https:// Drive link for ${yearLabel} — ${branch} (Sem 2).`,
+              });
+            }
+            if (entry.sem1 || entry.sem2) {
+              yearMap[branch] = entry;
             }
           }
           sanitizedBranchLinks[yearKey] = yearMap;
@@ -325,7 +362,8 @@ router.put("/drive-link", requireAuth, requireAdmin, (req, res) => {
       }
     }
 
-    const saved = writeDriveSettings({
+    const client = getWriteClient(req);
+    const saved = await writeDriveSettings(client, {
       driveUrl: rawUrl,
       yearLinks: sanitizedYearLinks,
       branchLinks: sanitizedBranchLinks,

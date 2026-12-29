@@ -7,10 +7,38 @@ import { toast } from "sonner";
 
 const SUB_BRANCHES = BRANCH_PILLS.filter((b) => b.value !== "S&H");
 const BRANCH_YEARS = [
-  { key: "year2", label: "2nd Year" },
-  { key: "year3", label: "3rd Year" },
-  { key: "year4", label: "4th Year" },
+  { key: "year2", label: "2nd Year", sem1Label: "Sem 3 (2-1)", sem2Label: "Sem 4 (2-2)" },
+  { key: "year3", label: "3rd Year", sem1Label: "Sem 5 (3-1)", sem2Label: "Sem 6 (3-2)" },
+  { key: "year4", label: "4th Year", sem1Label: "Sem 7 (4-1)", sem2Label: "Sem 8 (4-2)" },
 ];
+
+function normalizeBranchEntry(val) {
+  if (typeof val === "string") {
+    return { sem1: val.trim(), sem2: "" };
+  }
+  if (val && typeof val === "object") {
+    return {
+      sem1: typeof val.sem1 === "string" ? val.sem1 : "",
+      sem2: typeof val.sem2 === "string" ? val.sem2 : "",
+    };
+  }
+  return { sem1: "", sem2: "" };
+}
+
+function normalizeYearMap(rawYearMap) {
+  const out = {};
+  if (rawYearMap && typeof rawYearMap === "object") {
+    for (const [branch, val] of Object.entries(rawYearMap)) {
+      out[branch] = normalizeBranchEntry(val);
+    }
+  }
+  return out;
+}
+
+function hasAnyLink(val) {
+  const entry = normalizeBranchEntry(val);
+  return Boolean(entry.sem1.trim() || entry.sem2.trim());
+}
 
 const AdminDriveLinksPage = () => {
   const queryClient = useQueryClient();
@@ -33,9 +61,9 @@ const AdminDriveLinksPage = () => {
   useEffect(() => {
     setYear1Input(savedYear1Url);
     setBranchInputs({
-      year2: { ...(savedBranchLinks.year2 || {}) },
-      year3: { ...(savedBranchLinks.year3 || {}) },
-      year4: { ...(savedBranchLinks.year4 || {}) },
+      year2: normalizeYearMap(savedBranchLinks.year2),
+      year3: normalizeYearMap(savedBranchLinks.year3),
+      year4: normalizeYearMap(savedBranchLinks.year4),
     });
   }, [driveData]);
 
@@ -51,14 +79,21 @@ const AdminDriveLinksPage = () => {
     },
   });
 
-  const handleBranchChange = (yearKey, branchLabel, value) => {
-    setBranchInputs((prev) => ({
-      ...prev,
-      [yearKey]: {
-        ...(prev[yearKey] || {}),
-        [branchLabel]: value,
-      },
-    }));
+  const handleBranchSemChange = (yearKey, branchLabel, semKey, value) => {
+    setBranchInputs((prev) => {
+      const yearMap = prev[yearKey] || {};
+      const existing = normalizeBranchEntry(yearMap[branchLabel]);
+      return {
+        ...prev,
+        [yearKey]: {
+          ...yearMap,
+          [branchLabel]: {
+            ...existing,
+            [semKey]: value,
+          },
+        },
+      };
+    });
   };
 
   const handleSaveAll = (e) => {
@@ -71,6 +106,8 @@ const AdminDriveLinksPage = () => {
     });
   };
 
+  const activeYearMeta =
+    BRANCH_YEARS.find((y) => y.key === selectedYear) || BRANCH_YEARS[0];
   const currentYearMap = branchInputs[selectedYear] || {};
   const savedCurrentYearMap = savedBranchLinks[selectedYear] || {};
 
@@ -85,7 +122,7 @@ const AdminDriveLinksPage = () => {
           <div>
             <h2 className="text-lg font-semibold text-foreground">Drive Links Manager</h2>
             <p className="text-xs text-muted-foreground">
-              Manage the 1st Year direct link and branch-wise links for 2nd–4th Year.
+              Manage the 1st Year direct link and semester-wise branch links for 2nd–4th Year.
             </p>
           </div>
         </div>
@@ -144,21 +181,19 @@ const AdminDriveLinksPage = () => {
         </div>
       </div>
 
-      {/* 2nd–4th Year Sub-Branch Links */}
+      {/* 2nd–4th Year Sub-Branch Semester Links */}
       <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <FolderOpen className="h-4 w-4 text-emerald-600" />
             <h3 className="text-sm font-semibold text-foreground">
-              Year-wise Sub-Branch Links
+              Year-wise Sub-Branch Links (2 Semesters per Branch)
             </h3>
           </div>
 
           <div className="inline-flex rounded-md bg-muted p-1 gap-1">
             {BRANCH_YEARS.map((y) => {
-              const count = Object.values(branchInputs[y.key] || {}).filter((v) =>
-                String(v || "").trim(),
-              ).length;
+              const count = Object.values(branchInputs[y.key] || {}).filter(hasAnyLink).length;
               const active = selectedYear === y.key;
               return (
                 <button
@@ -180,49 +215,65 @@ const AdminDriveLinksPage = () => {
 
         <div className="grid gap-4 sm:grid-cols-2">
           {SUB_BRANCHES.map((branch) => {
-            const val = currentYearMap[branch.label] || "";
-            const savedVal = savedCurrentYearMap[branch.label] || "";
+            const entry = normalizeBranchEntry(currentYearMap[branch.label]);
+            const savedEntry = normalizeBranchEntry(savedCurrentYearMap[branch.label]);
+            const semFields = [
+              { key: "sem1", label: activeYearMeta.sem1Label, val: entry.sem1, saved: savedEntry.sem1 },
+              { key: "sem2", label: activeYearMeta.sem2Label, val: entry.sem2, saved: savedEntry.sem2 },
+            ];
+
             return (
-              <div key={branch.label} className="space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-medium text-foreground">
-                    {branch.label}
-                  </label>
-                  {savedVal && (
-                    <a
-                      href={savedVal}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 hover:underline"
-                    >
-                      Open <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
+              <div
+                key={branch.label}
+                className="rounded-lg border border-border/80 bg-muted/20 p-3.5 space-y-3"
+              >
+                <div className="text-sm font-semibold text-foreground">
+                  {branch.label}
                 </div>
-                <div className="flex gap-2">
-                  <input
-                    type="url"
-                    value={val}
-                    onChange={(e) =>
-                      handleBranchChange(selectedYear, branch.label, e.target.value)
-                    }
-                    placeholder={`https://drive.google.com/drive/folders/... (${branch.label})`}
-                    disabled={isLoading || saveMutation.isPending}
-                    className="flex h-9 flex-1 rounded-md border border-input bg-background px-3 py-1 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-                  />
-                  {val && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleBranchChange(selectedYear, branch.label, "")
-                      }
-                      className="inline-flex items-center justify-center rounded-md border border-input bg-background hover:bg-accent h-9 px-2.5 text-muted-foreground"
-                      title="Clear"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
+
+                {semFields.map((sem) => (
+                  <div key={sem.key} className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-xs font-medium text-muted-foreground">
+                        {sem.label}
+                      </label>
+                      {sem.saved && (
+                        <a
+                          href={sem.saved}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 hover:underline"
+                        >
+                          Open <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        type="url"
+                        value={sem.val}
+                        onChange={(e) =>
+                          handleBranchSemChange(selectedYear, branch.label, sem.key, e.target.value)
+                        }
+                        placeholder={`https://drive.google.com/drive/folders/... (${sem.label})`}
+                        disabled={isLoading || saveMutation.isPending}
+                        className="flex h-9 flex-1 rounded-md border border-input bg-background px-3 py-1 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                      />
+                      {sem.val && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleBranchSemChange(selectedYear, branch.label, sem.key, "")
+                          }
+                          className="inline-flex items-center justify-center rounded-md border border-input bg-background hover:bg-accent h-9 px-2.5 text-muted-foreground"
+                          title="Clear"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
             );
           })}

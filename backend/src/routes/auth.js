@@ -27,7 +27,7 @@ import {
   verifyLibraryAdminToken,
 } from '../utils/adminAuth.js';
 import {
-  ALLOWED_COLLEGE_EMAIL_DOMAIN,
+  getAllowedCollegeEmailDomain,
   getCollegeEmailErrorMessage,
   isAllowedEmailOrAdmin,
   isCollegeEmail,
@@ -363,6 +363,7 @@ router.post('/logout', (_req, res) => {
 
 // GET /api/auth/session - Verify session token and refresh if expired
 router.get('/session', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
   try {
     const authHeader = req.headers.authorization;
     const token = authHeader && authHeader.startsWith('Bearer ')
@@ -371,8 +372,10 @@ router.get('/session', async (req, res) => {
     const refreshToken = req.headers['x-refresh-token'] || null;
 
     if (!token && !refreshToken) {
-      return res.json({ success: true, user: null, session: null });
+      return res.json({ success: true, user: null, session: null, reason: 'missing_token' });
     }
+
+    const authClient = createEphemeralSupabaseClient();
 
     if (token) {
       const adminPayload = verifyAdminToken(token);
@@ -395,10 +398,11 @@ router.get('/session', async (req, res) => {
         });
       }
 
-      const { data: { user }, error } = await supabase.auth.getUser(token);
+      const { data: { user }, error } = await authClient.auth.getUser(token);
       if (!error && user) {
         if (!(await isAuthorizedSupabaseUser(user, token))) {
-          return res.json({ success: true, user: null, session: null });
+          logPrivateError('AuthSessionUnauthorized', { email: user.email }, req);
+          return res.json({ success: true, user: null, session: null, reason: 'unauthorized_user' });
         }
         return res.json({
           success: true,
@@ -410,15 +414,19 @@ router.get('/session', async (req, res) => {
           },
         });
       }
+      if (error) {
+        logPrivateError('AuthSessionGetUserFailed', { message: error.message, status: error.status }, req);
+      }
     }
 
     if (refreshToken) {
-      const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession({
+      const { data: refreshed, error: refreshErr } = await authClient.auth.refreshSession({
         refresh_token: refreshToken,
       });
       if (!refreshErr && refreshed?.session && refreshed?.user) {
         if (!(await isAuthorizedSupabaseUser(refreshed.user, refreshed.session.access_token))) {
-          return res.json({ success: true, user: null, session: null });
+          logPrivateError('AuthSessionRefreshUnauthorized', { email: refreshed.user.email }, req);
+          return res.json({ success: true, user: null, session: null, reason: 'unauthorized_user' });
         }
         return res.json({
           success: true,
@@ -426,9 +434,12 @@ router.get('/session', async (req, res) => {
           session: refreshed.session,
         });
       }
+      if (refreshErr) {
+        logPrivateError('AuthSessionRefreshFailed', { message: refreshErr.message, status: refreshErr.status }, req);
+      }
     }
 
-    return res.json({ success: true, user: null, session: null });
+    return res.json({ success: true, user: null, session: null, reason: 'invalid_token' });
   } catch (error) {
     return sendGenericError(res, error, { context: 'AuthSessionError', status: 500, req });
   }
@@ -593,7 +604,7 @@ router.get('/google', async (req, res) => {
         redirectTo: safeRedirectTo,
         skipBrowserRedirect: true,
         queryParams: {
-          hd: ALLOWED_COLLEGE_EMAIL_DOMAIN,
+          hd: getAllowedCollegeEmailDomain(),
           prompt: 'select_account',
         },
       },

@@ -51,26 +51,38 @@ app.disable("x-powered-by");
 app.set("trust proxy", 1);
 
 const PORT = process.env.PORT || 5000;
-const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:8080";
 const isProduction = process.env.NODE_ENV === "production";
 
-const allowedOrigins = isProduction
-  ? [CLIENT_URL].filter(Boolean)
-  : [
-      CLIENT_URL,
-      "http://localhost:8080",
-      "http://127.0.0.1:8080",
-      "http://localhost:8081",
-      "http://127.0.0.1:8081",
-      "http://localhost:5173",
-    ];
+function getAllowedOrigins() {
+  const clientUrl = (process.env.CLIENT_URL || "http://localhost:8080")
+    .trim()
+    .replace(/\/$/, "");
+  const prod = process.env.NODE_ENV === "production";
+  return prod
+    ? [clientUrl].filter(Boolean)
+    : [
+        clientUrl,
+        "http://localhost:8080",
+        "http://127.0.0.1:8080",
+        "http://localhost:8081",
+        "http://127.0.0.1:8081",
+        "http://localhost:5173",
+      ];
+}
 
 app.use(securityHeaders);
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      const normalized = origin.trim().replace(/\/$/, "");
+      if (getAllowedOrigins().includes(normalized)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
     methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Refresh-Token"],
     credentials: true,
   }),
 );

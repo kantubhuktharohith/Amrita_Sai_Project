@@ -280,12 +280,6 @@ router.post('/login', async (req, res) => {
           error: 'Unable to reach the authentication server. Please check your internet connection and try again.',
         });
       }
-      if (/email not confirmed/i.test(String(error.message || ''))) {
-        return res.status(401).json({
-          success: false,
-          error: 'Please verify your college email address before signing in.',
-        });
-      }
       const adminClient = getSupabaseAdminClient();
       if (adminClient) {
         try {

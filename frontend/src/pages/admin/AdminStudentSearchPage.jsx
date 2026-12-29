@@ -2,16 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { api, getGenericErrorMessage } from "@/lib/api";
-import { AddUserDialog } from "@/components/admin/AddUserDialog";
-import { ImportStudentsDialog } from "@/components/admin/ImportStudentsDialog";
 import { DEPARTMENTS } from "@/data/academicConstants";
 import {
-  FileSpreadsheet,
   Loader2,
   Search,
   Trash2,
   TrendingUp,
-  UserPlus,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -24,8 +20,6 @@ const AdminStudentSearchPage = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [isAddUserOpen, setIsAddUserOpen] = useState(false);
-  const [isImportStudentsOpen, setIsImportStudentsOpen] = useState(false);
   const [studentSearch, setStudentSearch] = useState("");
   const [studentDeptFilter, setStudentDeptFilter] = useState("all");
   const [studentYearFilter, setStudentYearFilter] = useState("all");
@@ -112,22 +106,9 @@ const AdminStudentSearchPage = () => {
           <h2 className="text-lg font-semibold">
             Student Search &amp; Tracking
           </h2>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={() => setIsAddUserOpen(true)}
-            className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-          >
-            <UserPlus className="h-4 w-4" /> Create User
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsImportStudentsOpen(true)}
-            className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 gap-1.5"
-          >
-            <FileSpreadsheet className="h-4 w-4 text-emerald-600" /> Import Excel
-          </button>
+          <p className="text-xs text-muted-foreground">
+            Students appear here automatically after signing up with Google or college email.
+          </p>
         </div>
       </div>
 
@@ -246,7 +227,7 @@ const AdminStudentSearchPage = () => {
                     <td colSpan={6} className="p-4 align-middle text-center py-8 text-muted-foreground">
                       {hasStudentFilters
                         ? "No students match your search criteria."
-                        : 'No student profiles or records found yet. Students appear here as they register or when you click "Import Excel".'}
+                        : "No student profiles found yet. Students appear here automatically when they sign up with Google or college email."}
                     </td>
                   </tr>
                 ) : (
@@ -430,29 +411,6 @@ const AdminStudentSearchPage = () => {
           )}
         </div>
       )}
-
-      <ImportStudentsDialog
-        open={isImportStudentsOpen}
-        onOpenChange={setIsImportStudentsOpen}
-        onSuccess={() => {
-          queryClient.invalidateQueries({ queryKey: ["admin-all-students"] });
-          queryClient.invalidateQueries({
-            queryKey: ["admin-student-tracking"],
-          });
-        }}
-      />
-
-      <AddUserDialog
-        open={isAddUserOpen}
-        onOpenChange={setIsAddUserOpen}
-        onSuccess={() => {
-          queryClient.invalidateQueries({ queryKey: ["admin-all-profiles"] });
-          queryClient.invalidateQueries({ queryKey: ["admin-all-students"] });
-          queryClient.invalidateQueries({
-            queryKey: ["admin-student-tracking"],
-          });
-        }}
-      />
     </div>
   );
 };

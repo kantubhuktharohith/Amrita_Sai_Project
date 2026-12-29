@@ -2,18 +2,20 @@
  * Authentication Routes (`/api/auth`)
  *
  * Handles:
- * - Student email/password login (via Supabase Auth)
+ * - Student email/password login & signup (via Supabase Auth)
+ * - Google OAuth sign-in / sign-up restricted to college domain (`GET /google`, `POST /callback`)
  * - Dedicated Main Admin login (via `verify_admin_login` RPC + HMAC JWT)
  * - Dedicated Library Admin login (via `verify_library_admin_login` RPC + HMAC JWT)
  * - Session verification & token refresh
  * - Role checks (`is-admin`, `is-library-admin`) & password resets
- *
- * Note: Public signup and Google OAuth are intentionally disabled.
- * Student accounts are created/imported by administrators.
  */
 
 import { Router } from 'express';
-import { getSupabaseAdminClient, supabase } from '../services/supabase.js';
+import {
+  createEphemeralSupabaseClient,
+  getSupabaseAdminClient,
+  supabase,
+} from '../services/supabase.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 import {
   buildAdminUserObject,
@@ -24,7 +26,10 @@ import {
   verifyLibraryAdminToken,
 } from '../utils/adminAuth.js';
 import {
+  ALLOWED_COLLEGE_EMAIL_DOMAIN,
+  getCollegeEmailErrorMessage,
   isAllowedEmailOrAdmin,
+  isCollegeEmail,
   isUserAdmin,
 } from '../utils/collegeEmail.js';
 import { isStudentAllowedToLogin } from '../services/dbStore.js';
@@ -66,6 +71,69 @@ async function isAuthorizedSupabaseUser(user, accessToken) {
   }
   const adminUser = await isUserAdmin(user.id, accessToken, user.email);
   return adminUser || (await isStudentAllowedToLogin(user.email));
+}
+
+/**
+ * Ensures a row exists in `public.profiles` for a newly signed-in/signed-up student.
+ * Acts as a safety net alongside the `on_auth_user_created` database trigger.
+ */
+async function ensureStudentProfile(user, extra = {}) {
+  if (!user?.id || !user?.email) return;
+  const adminClient = getSupabaseAdminClient();
+  if (!adminClient) return;
+
+  const meta = user.user_metadata || {};
+  const fullName =
+    String(extra.fullName || meta.full_name || meta.name || user.email.split('@')[0] || 'Student').trim();
+  const avatarUrl = String(meta.avatar_url || meta.picture || '').trim();
+  const department = extra.department || meta.department || null;
+  const parsedYear = extra.year ?? meta.year;
+  const year = parsedYear !== undefined && parsedYear !== null && parsedYear !== '' && Number.isFinite(Number(parsedYear))
+    ? Number(parsedYear)
+    : null;
+
+  try {
+    const { data: existing } = await adminClient
+      .from('profiles')
+      .select('id, full_name, avatar_url, department, year')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (!existing) {
+      await adminClient.from('profiles').insert({
+        user_id: user.id,
+        email: user.email.trim().toLowerCase(),
+        full_name: fullName,
+        avatar_url: avatarUrl,
+        department,
+        year,
+      });
+    } else if (!existing.full_name || (!existing.avatar_url && avatarUrl)) {
+      await adminClient
+        .from('profiles')
+        .update({
+          full_name: existing.full_name || fullName,
+          avatar_url: existing.avatar_url || avatarUrl,
+        })
+        .eq('user_id', user.id);
+    }
+
+    // Best-effort tracking of auth provider & last login time (requires updated schema columns)
+    const provider = String(extra.authProvider || user.app_metadata?.provider || 'email').trim();
+    try {
+      await adminClient
+        .from('profiles')
+        .update({
+          auth_provider: provider,
+          last_login_at: new Date().toISOString(),
+        })
+        .eq('user_id', user.id);
+    } catch {
+      // Ignore if optional columns have not been migrated yet
+    }
+  } catch (err) {
+    console.warn('[auth] ensureStudentProfile warning:', err.message);
+  }
 }
 
 /**
@@ -404,33 +472,213 @@ router.post('/reset-password', async (req, res) => {
   }
 });
 
-// Intentionally Disabled Endpoints
+// Public Signup & Google OAuth (College Domain Restricted)
 
-// POST /api/auth/signup - Disabled (admin creates student accounts)
-router.post('/signup', (req, res) => {
-  logPrivateError('AuthSignupDisabled', { reason: 'Public signup attempted' }, req);
-  return res.status(403).json({
-    success: false,
-    error: 'Public signup is disabled. Please contact your college administrator to create an account.',
-  });
+// POST /api/auth/signup - Create a new student account with @amritasai.org.in email
+router.post('/signup', async (req, res) => {
+  try {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const fullName = String(req.body?.fullName || '').trim();
+    const department = req.body?.department ? String(req.body.department).trim() : null;
+    const rawYear = req.body?.year;
+    const year = rawYear !== undefined && rawYear !== null && rawYear !== '' && Number.isFinite(Number(rawYear))
+      ? Number(rawYear)
+      : null;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        error: 'Please enter both your college email and password.',
+      });
+    }
+
+    if (!isCollegeEmail(email)) {
+      return res.status(403).json({
+        success: false,
+        error: getCollegeEmailErrorMessage(),
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        error: 'Password must be at least 6 characters long.',
+      });
+    }
+
+    const client = createEphemeralSupabaseClient();
+    const { data, error } = await client.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName || email.split('@')[0],
+          ...(department ? { department } : {}),
+          ...(year ? { year } : {}),
+        },
+      },
+    });
+
+    if (error) {
+      logPrivateError('AuthSignupFailed', error, req);
+      if (isNetworkOrServiceError(error)) {
+        return res.status(503).json({
+          success: false,
+          error: 'Unable to reach the authentication server. Please try again.',
+        });
+      }
+      return res.status(400).json({
+        success: false,
+        error: error.message || 'Unable to create account. Please try again.',
+      });
+    }
+
+    if (data?.user) {
+      await ensureStudentProfile(data.user, { fullName, department, year });
+    }
+
+    return res.json({
+      success: true,
+      user: data?.user || null,
+      session: data?.session || null,
+      message: data?.session
+        ? 'Account created successfully!'
+        : 'Account created! Please check your college email to verify your account before signing in.',
+    });
+  } catch (error) {
+    return sendGenericError(res, error, {
+      context: 'AuthSignupException',
+      status: 500,
+      req,
+      message: 'Unable to create account right now. Please try again.',
+    });
+  }
 });
 
-// GET /api/auth/google - Disabled
-router.get('/google', (req, res) => {
-  logPrivateError('AuthGoogleDisabled', { reason: 'Google OAuth disabled' }, req);
-  return res.status(403).json({
-    success: false,
-    error: 'Google sign-in is disabled. Please sign in with your college email and password.',
-  });
+// GET /api/auth/google - Start Google OAuth flow (restricted to college domain)
+router.get('/google', async (req, res) => {
+  try {
+    const clientUrl = (process.env.CLIENT_URL || 'http://localhost:8080').trim().replace(/\/$/, '');
+    const requestedRedirect = typeof req.query.redirectTo === 'string' ? req.query.redirectTo : '';
+    const safeRedirectTo = getSafeRedirectUrl(requestedRedirect) || `${clientUrl}/auth/callback`;
+
+    const client = createEphemeralSupabaseClient();
+    const { data, error } = await client.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: safeRedirectTo,
+        skipBrowserRedirect: true,
+        queryParams: {
+          hd: ALLOWED_COLLEGE_EMAIL_DOMAIN,
+          prompt: 'select_account',
+        },
+      },
+    });
+
+    if (error || !data?.url) {
+      logPrivateError('AuthGoogleUrlFailed', error || { reason: 'No OAuth URL returned' }, req);
+      return res.status(500).json({
+        success: false,
+        error: 'Google sign-in is currently unavailable. Please check Supabase Google provider settings.',
+      });
+    }
+
+    return res.json({
+      success: true,
+      url: data.url,
+    });
+  } catch (error) {
+    return sendGenericError(res, error, {
+      context: 'AuthGoogleException',
+      status: 500,
+      req,
+      message: 'Unable to start Google sign-in right now.',
+    });
+  }
 });
 
-// POST /api/auth/callback - Disabled
-router.post('/callback', (req, res) => {
-  logPrivateError('AuthCallbackDisabled', { reason: 'Google OAuth callback disabled' }, req);
-  return res.status(403).json({
-    success: false,
-    error: 'OAuth callback is disabled. Please sign in with your college email and password.',
-  });
+// POST /api/auth/callback - Finalize Google OAuth session & enforce college domain
+router.post('/callback', async (req, res) => {
+  try {
+    const { code, access_token: rawAccessToken, refresh_token: rawRefreshToken, expires_in } = req.body || {};
+    const client = createEphemeralSupabaseClient();
+
+    let user = null;
+    let session = null;
+
+    if (typeof code === 'string' && code.trim()) {
+      const { data, error } = await client.auth.exchangeCodeForSession(code.trim());
+      if (error || !data?.session || !data?.user) {
+        logPrivateError('AuthCallbackCodeFailed', error || { reason: 'Missing session from code exchange' }, req);
+        return res.status(401).json({
+          success: false,
+          error: 'Google sign-in failed or expired. Please try again.',
+        });
+      }
+      user = data.user;
+      session = data.session;
+    } else if (typeof rawAccessToken === 'string' && rawAccessToken.trim()) {
+      const accessToken = rawAccessToken.trim();
+      const { data, error } = await client.auth.getUser(accessToken);
+      if (error || !data?.user) {
+        logPrivateError('AuthCallbackTokenFailed', error || { reason: 'Invalid OAuth access token' }, req);
+        return res.status(401).json({
+          success: false,
+          error: 'Google sign-in token is invalid or expired. Please try again.',
+        });
+      }
+      user = data.user;
+      session = {
+        access_token: accessToken,
+        ...(typeof rawRefreshToken === 'string' && rawRefreshToken.trim()
+          ? { refresh_token: rawRefreshToken.trim() }
+          : {}),
+        ...(expires_in ? { expires_in: Number(expires_in) } : {}),
+        user,
+      };
+    } else {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing OAuth credentials. Please try signing in with Google again.',
+      });
+    }
+
+    const allowed = await isAllowedEmailOrAdmin(user, session.access_token);
+    if (!allowed) {
+      logPrivateError('AuthCallbackDisallowedEmail', { email: user?.email }, req);
+      const adminClient = getSupabaseAdminClient();
+      if (adminClient && user?.id) {
+        try {
+          await adminClient.auth.admin.deleteUser(user.id);
+        } catch (delErr) {
+          logPrivateError('AuthCallbackDeleteDisallowedWarning', delErr, req);
+        }
+      }
+      return res.status(403).json({
+        success: false,
+        error: getCollegeEmailErrorMessage(),
+      });
+    }
+
+    const adminUser = await isUserAdmin(user.id, session.access_token, user.email);
+    if (!adminUser) {
+      await ensureStudentProfile(user);
+    }
+
+    return res.json({
+      success: true,
+      user,
+      session,
+    });
+  } catch (error) {
+    return sendGenericError(res, error, {
+      context: 'AuthCallbackException',
+      status: 500,
+      req,
+      message: 'Unable to complete Google sign-in right now.',
+    });
+  }
 });
 
 export default router;

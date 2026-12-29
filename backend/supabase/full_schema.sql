@@ -38,9 +38,16 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   twitter_url TEXT,
   website_url TEXT,
   skills TEXT[],
+  auth_provider TEXT NOT NULL DEFAULT 'email',
+  last_login_at TIMESTAMP WITH TIME ZONE,
   created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
   updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
 );
+
+-- Safe migration for existing databases
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS auth_provider TEXT NOT NULL DEFAULT 'email',
+  ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMP WITH TIME ZONE;
 
 CREATE INDEX IF NOT EXISTS idx_profiles_email_lower
   ON public.profiles (lower(email));
@@ -78,7 +85,16 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  INSERT INTO public.profiles (user_id, full_name, email, avatar_url, department, year)
+  INSERT INTO public.profiles (
+    user_id,
+    full_name,
+    email,
+    avatar_url,
+    department,
+    year,
+    auth_provider,
+    last_login_at
+  )
   VALUES (
     NEW.id,
     COALESCE(
@@ -93,7 +109,9 @@ BEGIN
       ''
     ),
     NULLIF(NEW.raw_user_meta_data->>'department', ''),
-    NULLIF(NEW.raw_user_meta_data->>'year', '')::integer
+    NULLIF(NEW.raw_user_meta_data->>'year', '')::integer,
+    COALESCE(NEW.raw_app_meta_data->>'provider', 'email'),
+    now()
   )
   ON CONFLICT (user_id) DO UPDATE SET
     email = COALESCE(EXCLUDED.email, public.profiles.email),
@@ -108,7 +126,9 @@ BEGIN
       WHEN public.profiles.avatar_url = '' OR public.profiles.avatar_url IS NULL
       THEN EXCLUDED.avatar_url
       ELSE public.profiles.avatar_url
-    END;
+    END,
+    auth_provider = COALESCE(EXCLUDED.auth_provider, public.profiles.auth_provider),
+    last_login_at = now();
   RETURN NEW;
 END;
 $$;
@@ -972,48 +992,6 @@ CREATE INDEX IF NOT EXISTS idx_viva_rotation_lab_served
 ALTER TABLE public.viva_rotation ENABLE ROW LEVEL SECURITY;
 
 -- Notes Google Drive links settings (singleton row id = 1)
-CREATE TABLE IF NOT EXISTS public.notes_drive_settings (
-  id integer PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  drive_url text NOT NULL DEFAULT '',
-  year_links jsonb NOT NULL DEFAULT '{"year1":"","year2":"","year3":"","year4":""}'::jsonb,
-  branch_links jsonb NOT NULL DEFAULT '{"year2":{},"year3":{},"year4":{}}'::jsonb,
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-
-INSERT INTO public.notes_drive_settings (id, drive_url, year_links, branch_links)
-VALUES (
-  1,
-  '',
-  '{"year1":"https://drive.google.com/drive/folders/1SLVOP0oWNNNaU50hbBhfWO6mBziRDh3M","year2":"","year3":"","year4":""}'::jsonb,
-  '{"year2":{},"year3":{},"year4":{}}'::jsonb
-)
-ON CONFLICT (id) DO NOTHING;
-
-ALTER TABLE public.notes_drive_settings ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS "Anyone can view drive settings" ON public.notes_drive_settings;
-CREATE POLICY "Anyone can view drive settings"
-  ON public.notes_drive_settings FOR SELECT
-  USING (true);
-
-DROP POLICY IF EXISTS "Admins can insert drive settings" ON public.notes_drive_settings;
-CREATE POLICY "Admins can insert drive settings"
-  ON public.notes_drive_settings FOR INSERT
-  TO authenticated
-  WITH CHECK (public.has_role(auth.uid(), 'admin'));
-
-DROP POLICY IF EXISTS "Admins can update drive settings" ON public.notes_drive_settings;
-CREATE POLICY "Admins can update drive settings"
-  ON public.notes_drive_settings FOR UPDATE
-  TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'))
-  WITH CHECK (public.has_role(auth.uid(), 'admin'));
-
-DROP TRIGGER IF EXISTS update_notes_drive_settings_updated_at ON public.notes_drive_settings;
-CREATE TRIGGER update_notes_drive_settings_updated_at
-  BEFORE UPDATE ON public.notes_drive_settings
-  FOR EACH ROW
-  EXECUTE FUNCTION public.update_updated_at_column();
 
 -- 17. Supabase Storage Buckets & RLS Policies
 INSERT INTO storage.buckets (id, name, public, file_size_limit)

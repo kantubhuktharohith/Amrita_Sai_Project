@@ -33,6 +33,8 @@ const RequireAdminRoute = ({ children }) => {
 // Eagerly loaded entry pages (keeps first paint fast)
 import HomePage from "@/pages/HomePage";
 import LoginPage from "@/pages/LoginPage";
+import SignupPage from "@/pages/SignupPage";
+import AuthCallbackPage from "@/pages/AuthCallbackPage";
 
 // Lazy-loaded Pages (code-split per route)
 
@@ -133,10 +135,10 @@ const queryClient = new QueryClient({
 
 const AppRoutes = () => (
   <Routes>
-    {/* Public & legacy auth redirects */}
+    {/* Public auth routes */}
     <Route path="/login" element={<LoginPage />} />
-    <Route path="/signup" element={<Navigate to="/login" replace />} />
-    <Route path="/auth/callback" element={<Navigate to="/login" replace />} />
+    <Route path="/signup" element={<SignupPage />} />
+    <Route path="/auth/callback" element={<AuthCallbackPage />} />
 
     {/* Dedicated Library Admin portal (separate login & permissions) */}
     <Route

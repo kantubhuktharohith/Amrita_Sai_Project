@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { toast } from "sonner";
 import collegeLogo from "@/assets/college-logo.webp";
 import { useAuth } from "@/contexts/AuthContext";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import {
   ALLOWED_COLLEGE_EMAIL_DOMAIN,
   getCollegeEmailErrorMessage,
@@ -75,6 +76,16 @@ const LoginPage = () => {
         </div>
 
         <div className="space-y-4 rounded-lg border bg-card p-6 shadow-card">
+          <GoogleSignInButton label="Continue with Google" disabled={loading} />
+
+          <div className="relative flex items-center py-1">
+            <div className="flex-grow border-t border-border" />
+            <span className="mx-3 shrink-0 text-xs uppercase tracking-wider text-muted-foreground">
+              or sign in with email
+            </span>
+            <div className="flex-grow border-t border-border" />
+          </div>
+
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
               <label htmlFor="email" className="text-sm font-medium leading-none">College Email</label>
@@ -131,7 +142,10 @@ const LoginPage = () => {
         </div>
 
         <p className="text-center text-sm text-muted-foreground">
-          Need an account? Contact your college administrator.
+          Don&apos;t have an account?{" "}
+          <Link to="/signup" className="font-medium text-primary hover:underline">
+            Sign up with Google
+          </Link>
         </p>
       </div>
     </div>

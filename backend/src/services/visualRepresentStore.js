@@ -12,7 +12,11 @@ function getClient() {
   return getSupabaseAdminClient() || supabase;
 }
 
+const isCloudflareWorker =
+  typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+
 function readLocalItems() {
+  if (isCloudflareWorker) return [];
   try {
     if (!fs.existsSync(DATA_FILE)) return [];
     const raw = fs.readFileSync(DATA_FILE, "utf8");
@@ -24,6 +28,7 @@ function readLocalItems() {
 }
 
 function writeLocalItems(items) {
+  if (isCloudflareWorker) return;
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });

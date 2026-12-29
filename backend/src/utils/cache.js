@@ -8,23 +8,13 @@ export class TTLCache {
     this.defaultTtlMs = defaultTtlMs;
     this.store = new Map();
     this.inFlight = new Map();
+  }
 
-    // Periodically prune expired entries to prevent unbounded memory retention
-    // Cap interval below Node's 32-bit signed setInterval limit (~24.8 days)
-    const pruneIntervalMs = Math.min(
-      Math.max(30_000, defaultTtlMs),
-      24 * 60 * 60 * 1000
-    );
-    const timer = setInterval(() => {
-      const now = Date.now();
-      for (const [key, entry] of this.store.entries()) {
-        if (now >= entry.expiresAt) {
-          this.store.delete(key);
-        }
+  _pruneExpired(now = Date.now()) {
+    for (const [key, entry] of this.store.entries()) {
+      if (now >= entry.expiresAt) {
+        this.store.delete(key);
       }
-    }, pruneIntervalMs);
-    if (typeof timer.unref === 'function') {
-      timer.unref();
     }
   }
 
@@ -42,10 +32,13 @@ export class TTLCache {
     if (this.store.has(key)) {
       this.store.delete(key);
     } else if (this.store.size >= this.maxEntries) {
-      // Evict oldest entry
-      const oldestKey = this.store.keys().next().value;
-      if (oldestKey !== undefined) {
-        this.store.delete(oldestKey);
+      this._pruneExpired();
+      if (this.store.size >= this.maxEntries) {
+        // Evict oldest entry
+        const oldestKey = this.store.keys().next().value;
+        if (oldestKey !== undefined) {
+          this.store.delete(oldestKey);
+        }
       }
     }
     this.store.set(key, {

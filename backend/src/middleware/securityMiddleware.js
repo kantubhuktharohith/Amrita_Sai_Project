@@ -74,19 +74,19 @@ export const createRateLimiter = ({
   skip,
 } = {}) => {
   const hits = new Map();
+  let lastPruneAt = Date.now();
 
-  // Periodically prune expired entries to prevent unbounded memory growth
-  const cleanupTimer = setInterval(() => {
-    const now = Date.now();
+  const pruneExpired = (now) => {
+    if (now - lastPruneAt < Math.min(windowMs, 60_000) && hits.size < maxKeys) {
+      return;
+    }
+    lastPruneAt = now;
     for (const [key, entry] of hits.entries()) {
       if (now >= entry.resetAt) {
         hits.delete(key);
       }
     }
-  }, windowMs);
-  if (typeof cleanupTimer.unref === 'function') {
-    cleanupTimer.unref();
-  }
+  };
 
   return (req, res, next) => {
     if (typeof skip === 'function' && skip(req)) {
@@ -98,6 +98,7 @@ export const createRateLimiter = ({
         : req.ip || req.socket?.remoteAddress || 'unknown';
     const limit = typeof max === 'function' ? max(req, key) : max;
     const now = Date.now();
+    pruneExpired(now);
     let entry = hits.get(key);
 
     if (!entry || now >= entry.resetAt) {

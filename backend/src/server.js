@@ -38,7 +38,12 @@ import visualRepresentRouter from "./routes/visualRepresent.js";
 import vivaRouter from "./routes/viva.js";
 import campusUpdatesRouter from "./routes/campusUpdates.js";
 
-dotenv.config();
+const isCloudflareWorker =
+  typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+
+if (!isCloudflareWorker) {
+  dotenv.config();
+}
 
 // App Configuration & CORS
 const app = express();
@@ -238,21 +243,23 @@ app.use((err, req, res, _next) => {
   });
 });
 
-// Server Startup & Graceful Shutdown
-const server = app.listen(PORT, () => {
-  console.log(`Server listening on http://localhost:${PORT}`);
-  if (isProduction && !process.env.ALLOWED_ADMIN_EMAILS?.trim()) {
-    console.warn(
-      "[security] ALLOWED_ADMIN_EMAILS is not set in production; using default fallback.",
-    );
-  }
-});
+// Server Startup & Graceful Shutdown (skipped when running inside Cloudflare Workers)
+if (!isCloudflareWorker) {
+  const server = app.listen(PORT, () => {
+    console.log(`Server listening on http://localhost:${PORT}`);
+    if (isProduction && !process.env.ALLOWED_ADMIN_EMAILS?.trim()) {
+      console.warn(
+        "[security] ALLOWED_ADMIN_EMAILS is not set in production; using default fallback.",
+      );
+    }
+  });
 
-const shutdown = () => {
-  server.close(() => process.exit(0));
-};
+  const shutdown = () => {
+    server.close(() => process.exit(0));
+  };
 
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
+}
 
 export default app;

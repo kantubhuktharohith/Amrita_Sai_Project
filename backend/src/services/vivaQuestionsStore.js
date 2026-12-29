@@ -3,6 +3,9 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { getSupabaseAdminClient, supabase } from "./supabase.js";
 
+const isCloudflareWorker =
+  typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DATA_DIR = path.resolve(__dirname, "../../data");
@@ -93,17 +96,19 @@ export async function getVivaSettings() {
     console.warn("[vivaQuestionsStore] Settings read exception:", err.message);
   }
 
-  try {
-    if (fs.existsSync(SETTINGS_FILE)) {
-      const parsed = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
-      const value = {
-        questionsPerStudent: clampSessionCount(parsed?.questionsPerStudent),
-      };
-      settingsCache = { value, expiresAt: Date.now() + 60_000 };
-      return value;
+  if (!isCloudflareWorker) {
+    try {
+      if (fs.existsSync(SETTINGS_FILE)) {
+        const parsed = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
+        const value = {
+          questionsPerStudent: clampSessionCount(parsed?.questionsPerStudent),
+        };
+        settingsCache = { value, expiresAt: Date.now() + 60_000 };
+        return value;
+      }
+    } catch {
+      // ignore corrupt settings file
     }
-  } catch {
-    // ignore corrupt settings file
   }
   const value = { questionsPerStudent: DEFAULT_SESSION_COUNT };
   settingsCache = { value, expiresAt: Date.now() + 60_000 };
@@ -189,22 +194,24 @@ function groupQuestionsByLab(items) {
 
 function loadRotationState() {
   if (rotationState) return rotationState;
-  try {
-    if (fs.existsSync(ROTATION_FILE)) {
-      const parsed = JSON.parse(fs.readFileSync(ROTATION_FILE, "utf8"));
-      if (parsed && typeof parsed === "object") {
-        rotationState = {
-          seq: Number(parsed.seq) || 0,
-          lastServed:
-            parsed.lastServed && typeof parsed.lastServed === "object"
-              ? parsed.lastServed
-              : {},
-        };
-        return rotationState;
+  if (!isCloudflareWorker) {
+    try {
+      if (fs.existsSync(ROTATION_FILE)) {
+        const parsed = JSON.parse(fs.readFileSync(ROTATION_FILE, "utf8"));
+        if (parsed && typeof parsed === "object") {
+          rotationState = {
+            seq: Number(parsed.seq) || 0,
+            lastServed:
+              parsed.lastServed && typeof parsed.lastServed === "object"
+                ? parsed.lastServed
+                : {},
+          };
+          return rotationState;
+        }
       }
+    } catch {
+      // ignore corrupt cache file
     }
-  } catch {
-    // ignore corrupt cache file
   }
   rotationState = { seq: 0, lastServed: {} };
   return rotationState;
@@ -325,6 +332,7 @@ export function getVivaLabSummaries(items = []) {
 }
 
 function readLocalItems() {
+  if (isCloudflareWorker) return [];
   try {
     if (!fs.existsSync(DATA_FILE)) return [];
     const raw = fs.readFileSync(DATA_FILE, "utf8");
@@ -336,6 +344,7 @@ function readLocalItems() {
 }
 
 function writeLocalItems(items) {
+  if (isCloudflareWorker) return;
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });

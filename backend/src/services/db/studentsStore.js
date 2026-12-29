@@ -1,4 +1,4 @@
-import { getSupabaseAdminClient, supabase } from "../supabase.js";
+import { getSupabaseAdminClient, getSupabaseClient, supabase } from "../supabase.js";
 import { memoryStore, saveLocalStore } from "./storeCore.js";
 
 export async function getStudentsFromDB() {
@@ -121,14 +121,16 @@ async function deleteAuthUserByEmail(email) {
   }
 }
 
-export async function isStudentAllowedToLogin(email) {
+export async function isStudentAllowedToLogin(email, accessToken = null) {
   const cleanEmail = String(email || "")
     .trim()
     .toLowerCase();
   if (!cleanEmail) return false;
 
   try {
-    const client = getSupabaseAdminClient() || supabase;
+    const client =
+      getSupabaseAdminClient() ||
+      (accessToken ? getSupabaseClient(accessToken) : supabase);
     const { data: profileData, error: profileError } = await client
       .from("profiles")
       .select("id")

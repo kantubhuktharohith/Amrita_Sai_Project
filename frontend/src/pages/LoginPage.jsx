@@ -54,7 +54,11 @@ const LoginPage = () => {
         navigate("/admin", { replace: true });
         return;
       }
-      await refreshSession();
+      const activeSession = await refreshSession();
+      if (!activeSession?.user) {
+        toast.error("Login succeeded, but your session could not be verified. Please try again.");
+        return;
+      }
       toast.success("Logged in successfully!");
       navigate("/");
     } catch (err) {

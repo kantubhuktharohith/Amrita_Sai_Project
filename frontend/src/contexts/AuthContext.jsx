@@ -39,10 +39,14 @@ export const AuthProvider = ({ children }) => {
   const refreshSession = async () => {
     try {
       const res = await api.auth.getSession();
-      setSession(res.session || null);
+      const nextSession = res.session || null;
+      setSession(nextSession);
+      return nextSession;
     } catch {
       const cached = getStoredSession();
-      setSession(cached || null);
+      const nextSession = cached || null;
+      setSession(nextSession);
+      return nextSession;
     } finally {
       setLoading(false);
     }

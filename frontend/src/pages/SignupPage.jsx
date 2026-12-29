@@ -55,7 +55,12 @@ const SignupPage = () => {
       });
 
       if (res?.session) {
-        await refreshSession();
+        const activeSession = await refreshSession();
+        if (!activeSession?.user) {
+          toast.error("Account created, but your session could not be verified. Please sign in.");
+          navigate("/login", { replace: true });
+          return;
+        }
         toast.success("Account created! Welcome to CampusOrbit.");
         navigate("/", { replace: true });
       } else {

@@ -14,6 +14,7 @@ import { Router } from 'express';
 import {
   createEphemeralSupabaseClient,
   getSupabaseAdminClient,
+  getSupabaseClient,
   supabase,
 } from '../services/supabase.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
@@ -66,11 +67,11 @@ function isNetworkOrServiceError(error) {
  * Verifies allowed email domain and ensures non-admin students are still active.
  */
 async function isAuthorizedSupabaseUser(user, accessToken) {
-  if (!(await isAllowedEmailOrAdmin(user))) {
+  if (!(await isAllowedEmailOrAdmin(user, accessToken))) {
     return false;
   }
   const adminUser = await isUserAdmin(user.id, accessToken, user.email);
-  return adminUser || (await isStudentAllowedToLogin(user.email));
+  return adminUser || (await isStudentAllowedToLogin(user.email, accessToken));
 }
 
 /**
@@ -80,7 +81,9 @@ async function isAuthorizedSupabaseUser(user, accessToken) {
 async function ensureStudentProfile(user, extra = {}) {
   if (!user?.id || !user?.email) return;
   const adminClient = getSupabaseAdminClient();
-  if (!adminClient) return;
+  const profileClient =
+    adminClient || (extra.accessToken ? getSupabaseClient(extra.accessToken) : null);
+  if (!profileClient) return;
 
   const meta = user.user_metadata || {};
   const fullName =
@@ -93,35 +96,48 @@ async function ensureStudentProfile(user, extra = {}) {
     : null;
 
   try {
-    const { data: existing } = await adminClient
+    const { data: existing, error: selectError } = await profileClient
       .from('profiles')
       .select('id, full_name, avatar_url, department, year')
       .eq('user_id', user.id)
       .maybeSingle();
 
+    if (selectError) {
+      console.warn('[auth] ensureStudentProfile select warning:', selectError.message);
+    }
+
     if (!existing) {
-      await adminClient.from('profiles').insert({
-        user_id: user.id,
-        email: user.email.trim().toLowerCase(),
-        full_name: fullName,
-        avatar_url: avatarUrl,
-        department,
-        year,
-      });
+      const { error: upsertError } = await profileClient.from('profiles').upsert(
+        {
+          user_id: user.id,
+          email: user.email.trim().toLowerCase(),
+          full_name: fullName,
+          avatar_url: avatarUrl,
+          department,
+          year,
+        },
+        { onConflict: 'user_id' }
+      );
+      if (upsertError) {
+        console.warn('[auth] ensureStudentProfile upsert warning:', upsertError.message);
+      }
     } else if (!existing.full_name || (!existing.avatar_url && avatarUrl)) {
-      await adminClient
+      const { error: updateError } = await profileClient
         .from('profiles')
         .update({
           full_name: existing.full_name || fullName,
           avatar_url: existing.avatar_url || avatarUrl,
         })
         .eq('user_id', user.id);
+      if (updateError) {
+        console.warn('[auth] ensureStudentProfile update warning:', updateError.message);
+      }
     }
 
     // Best-effort tracking of auth provider & last login time (requires updated schema columns)
     const provider = String(extra.authProvider || user.app_metadata?.provider || 'email').trim();
     try {
-      await adminClient
+      await profileClient
         .from('profiles')
         .update({
           auth_provider: provider,
@@ -282,7 +298,10 @@ router.post('/login', async (req, res) => {
       data.user.email,
     );
     if (!adminUser) {
-      const activeStudent = await isStudentAllowedToLogin(data.user.email);
+      const activeStudent = await isStudentAllowedToLogin(
+        data.user.email,
+        data.session?.access_token,
+      );
       if (!activeStudent) {
         logPrivateError('AuthLoginRemovedStudent', { email: data.user?.email }, req);
         return res.status(403).json({
@@ -290,7 +309,10 @@ router.post('/login', async (req, res) => {
           error: 'Your student account is inactive or not registered. Please contact an administrator.',
         });
       }
-      await ensureStudentProfile(data.user, { authProvider: 'email' });
+      await ensureStudentProfile(data.user, {
+        authProvider: 'email',
+        accessToken: data.session?.access_token,
+      });
     }
 
     res.json({
@@ -664,7 +686,21 @@ router.post('/callback', async (req, res) => {
 
     const adminUser = await isUserAdmin(user.id, session.access_token, user.email);
     if (!adminUser) {
-      await ensureStudentProfile(user);
+      await ensureStudentProfile(user, {
+        authProvider: user.app_metadata?.provider || 'google',
+        accessToken: session.access_token,
+      });
+      const activeStudent = await isStudentAllowedToLogin(
+        user.email,
+        session.access_token,
+      );
+      if (!activeStudent) {
+        logPrivateError('AuthCallbackProfileUnavailable', { email: user?.email }, req);
+        return res.status(403).json({
+          success: false,
+          error: 'Unable to activate your student profile. Please contact an administrator.',
+        });
+      }
     }
 
     return res.json({

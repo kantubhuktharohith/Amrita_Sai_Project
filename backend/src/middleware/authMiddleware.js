@@ -73,7 +73,7 @@ async function verifySupabaseUser(token) {
         return { status: 403, reason: 'Email domain not allowed' };
     }
     const adminUser = await isUserAdmin(user.id, token, user.email);
-    if (!adminUser && !(await isStudentAllowedToLogin(user.email))) {
+    if (!adminUser && !(await isStudentAllowedToLogin(user.email, token))) {
         return { status: 403, reason: 'Student account is no longer active' };
     }
     return {

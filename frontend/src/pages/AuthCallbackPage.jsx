@@ -65,7 +65,12 @@ const AuthCallbackPage = () => {
           return;
         }
 
-        await refreshSession();
+        const activeSession = await refreshSession();
+        if (!activeSession?.user) {
+          toast.error("Sign-in succeeded, but your session could not be verified. Please try again.");
+          navigate("/login", { replace: true });
+          return;
+        }
         toast.success("Signed in with Google successfully!");
         navigate("/", { replace: true });
       } catch (err) {

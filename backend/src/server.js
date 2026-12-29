@@ -89,7 +89,11 @@ app.use(
 
 // Parse request bodies before auth rate limiters inspect req.body.email
 // Keep global JSON limit tight (1mb) to protect server memory under concurrency.
-app.use(compression());
+// Skip Express compression() on Cloudflare Workers — Cloudflare's edge handles
+// gzip/brotli automatically and running Node compression() corrupts >1KB JSON bodies.
+if (!isCloudflareWorker) {
+  app.use(compression());
+}
 app.use("/api/career/roadmaps/analyze-image", express.json({ limit: "10mb" }));
 app.use("/api/career/resume/analyze", express.json({ limit: "4mb" }));
 app.use("/api/career/mock-interview", express.json({ limit: "4mb" }));

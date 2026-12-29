@@ -15,7 +15,7 @@ import {
 
 const LoginPage = () => {
   const navigate = useNavigate();
-  const { user, refreshSession } = useAuth();
+  const { user, setSession, refreshSession } = useAuth();
 
   useEffect(() => {
     if (user) navigate("/", { replace: true });
@@ -43,7 +43,7 @@ const LoginPage = () => {
 
     setLoading(true);
     try {
-      await api.auth.login({
+      const loginRes = await api.auth.login({
         email: cleanEmail,
         password: cleanPassword,
       });
@@ -54,11 +54,12 @@ const LoginPage = () => {
         navigate("/admin", { replace: true });
         return;
       }
-      const activeSession = await refreshSession();
+      const activeSession = loginRes?.session || (await refreshSession());
       if (!activeSession?.user) {
         toast.error("Login succeeded, but your session could not be verified. Please try again.");
         return;
       }
+      setSession(activeSession);
       toast.success("Logged in successfully!");
       navigate("/");
     } catch (err) {

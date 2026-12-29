@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 const AuthCallbackPage = () => {
   const navigate = useNavigate();
-  const { refreshSession } = useAuth();
+  const { setSession, refreshSession } = useAuth();
   const handledRef = useRef(false);
   const [statusMessage, setStatusMessage] = useState("Completing Google sign-in...");
 
@@ -47,10 +47,11 @@ const AuthCallbackPage = () => {
 
       try {
         setStatusMessage("Verifying your college Google account...");
+        let callbackRes;
         if (code) {
-          await api.auth.exchangeOAuthCode(code);
+          callbackRes = await api.auth.exchangeOAuthCode(code);
         } else {
-          await api.auth.syncOAuthSession({
+          callbackRes = await api.auth.syncOAuthSession({
             access_token: accessToken,
             refresh_token: refreshToken || undefined,
             expires_in: expiresIn || undefined,
@@ -65,12 +66,13 @@ const AuthCallbackPage = () => {
           return;
         }
 
-        const activeSession = await refreshSession();
-        if (!activeSession?.user) {
+        const verifiedSession = callbackRes?.session || (await refreshSession());
+        if (!verifiedSession?.user) {
           toast.error("Sign-in succeeded, but your session could not be verified. Please try again.");
           navigate("/login", { replace: true });
           return;
         }
+        setSession(verifiedSession);
         toast.success("Signed in with Google successfully!");
         navigate("/", { replace: true });
       } catch (err) {
@@ -80,7 +82,7 @@ const AuthCallbackPage = () => {
     };
 
     finalizeOAuth();
-  }, [navigate, refreshSession]);
+  }, [navigate, refreshSession, setSession]);
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4">

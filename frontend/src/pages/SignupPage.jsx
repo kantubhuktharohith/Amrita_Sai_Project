@@ -14,7 +14,7 @@ import {
 
 const SignupPage = () => {
   const navigate = useNavigate();
-  const { user, refreshSession } = useAuth();
+  const { user, setSession } = useAuth();
 
   useEffect(() => {
     if (user) navigate("/", { replace: true });
@@ -55,12 +55,7 @@ const SignupPage = () => {
       });
 
       if (res?.session) {
-        const activeSession = await refreshSession();
-        if (!activeSession?.user) {
-          toast.error("Account created, but your session could not be verified. Please sign in.");
-          navigate("/login", { replace: true });
-          return;
-        }
+        setSession(res.session);
         toast.success("Account created! Welcome to CampusOrbit.");
         navigate("/", { replace: true });
       } else {

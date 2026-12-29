@@ -280,6 +280,30 @@ router.post('/login', async (req, res) => {
           error: 'Unable to reach the authentication server. Please check your internet connection and try again.',
         });
       }
+      if (/email not confirmed/i.test(String(error.message || ''))) {
+        return res.status(401).json({
+          success: false,
+          error: 'Please verify your college email address before signing in.',
+        });
+      }
+      const adminClient = getSupabaseAdminClient();
+      if (adminClient) {
+        try {
+          const { data: profile } = await adminClient
+            .from('profiles')
+            .select('auth_provider')
+            .ilike('email', email.trim().toLowerCase())
+            .maybeSingle();
+          if (profile?.auth_provider === 'google') {
+            return res.status(401).json({
+              success: false,
+              error: "This account was created with Google. Please click 'Continue with Google' to sign in.",
+            });
+          }
+        } catch {
+          // Ignore lookup errors and return standard invalid credentials message
+        }
+      }
       return res.status(401).json({ success: false, error: 'Invalid email or password. Please check your credentials and try again.' });
     }
 
@@ -298,6 +322,10 @@ router.post('/login', async (req, res) => {
       data.user.email,
     );
     if (!adminUser) {
+      await ensureStudentProfile(data.user, {
+        authProvider: 'email',
+        accessToken: data.session?.access_token,
+      });
       const activeStudent = await isStudentAllowedToLogin(
         data.user.email,
         data.session?.access_token,
@@ -309,10 +337,6 @@ router.post('/login', async (req, res) => {
           error: 'Your student account is inactive or not registered. Please contact an administrator.',
         });
       }
-      await ensureStudentProfile(data.user, {
-        authProvider: 'email',
-        accessToken: data.session?.access_token,
-      });
     }
 
     res.json({

@@ -30,7 +30,10 @@ async function testDatabase() {
     'question_banks',
     'student_perks',
     'student_activity',
-    'comments',
+    'campus_updates',
+    'college_books',
+    'book_requests',
+    'notes_drive_settings',
   ];
   let allOk = true;
 

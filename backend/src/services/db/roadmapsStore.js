@@ -90,6 +90,7 @@ export async function getRoadmapsFromDB({ department, category } = {}) {
             memoryStore.roadmaps.map((r) => ({
               id: r.id,
               title: r.title,
+              department: r.department || "All Departments",
               category: r.category,
               summary: r.summary || "",
               file_url: r.file_url || r.fileUrl || null,
@@ -154,6 +155,7 @@ export async function addRoadmapToDB(roadmapData) {
       roadmapData.id ||
       `roadmap-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
     title: roadmapData.title?.trim(),
+    department: roadmapData.department || "All Departments",
     category: roadmapData.category || "Software & IT",
     summary: roadmapData.summary || "",
     primary_skills: primarySkills,
@@ -176,6 +178,7 @@ export async function addRoadmapToDB(roadmapData) {
   const basePayload = {
     id: newRoadmap.id,
     title: newRoadmap.title,
+    department: newRoadmap.department,
     category: newRoadmap.category,
     summary: newRoadmap.summary,
     file_url: newRoadmap.file_url,
@@ -245,6 +248,7 @@ export async function updateRoadmapInDB(id, updates = {}) {
 
   const baseUpdate = {
     ...(updates.title && { title: updates.title }),
+    ...(updates.department && { department: updates.department }),
     ...(updates.category && { category: updates.category }),
     ...(updates.summary !== undefined && { summary: updates.summary }),
     ...(updates.file_url !== undefined && { file_url: updates.file_url }),

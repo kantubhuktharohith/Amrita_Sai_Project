@@ -108,19 +108,6 @@ router.post("/requests", requireAuth, async (req, res) => {
       studentDept = profile.department || "";
     }
 
-    if (studentEmail) {
-      const { data: studentDir } = await adminClient
-        .from("students")
-        .select("full_name, department, roll_number")
-        .ilike("email_id", studentEmail)
-        .maybeSingle();
-      if (studentDir) {
-        studentName = studentName || studentDir.full_name || "";
-        studentDept = studentDept || studentDir.department || "";
-        rollNumber = studentDir.roll_number || "";
-      }
-    }
-
     let created = null;
     let lastInsertErr = null;
     let usedAtomicRpc = false;

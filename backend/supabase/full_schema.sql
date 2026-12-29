@@ -1,4 +1,3 @@
-
 CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
 
 -- 1. Helper Functions
@@ -54,28 +53,12 @@ CREATE INDEX IF NOT EXISTS idx_profiles_email_lower
 
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "Profiles are viewable by everyone" ON public.profiles;
-CREATE POLICY "Profiles are viewable by everyone"
-  ON public.profiles FOR SELECT USING (true);
-
-DROP POLICY IF EXISTS "Users can insert their own profile" ON public.profiles;
-CREATE POLICY "Users can insert their own profile"
-  ON public.profiles FOR INSERT
-  TO authenticated
-  WITH CHECK (auth.uid() = user_id);
-
 DROP POLICY IF EXISTS "Users can update their own profile" ON public.profiles;
 CREATE POLICY "Users can update their own profile"
   ON public.profiles FOR UPDATE
   TO authenticated
   USING (auth.uid() = user_id)
   WITH CHECK (auth.uid() = user_id);
-
-DROP TRIGGER IF EXISTS update_profiles_updated_at ON public.profiles;
-CREATE TRIGGER update_profiles_updated_at
-  BEFORE UPDATE ON public.profiles
-  FOR EACH ROW
-  EXECUTE FUNCTION public.update_updated_at_column();
 
 -- Auto create or update profile on user signup
 CREATE OR REPLACE FUNCTION public.handle_new_user()
@@ -199,36 +182,6 @@ CREATE INDEX IF NOT EXISTS idx_academics_notes_status_created
 
 ALTER TABLE public.academics_notes ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "Anyone can view approved notes" ON public.academics_notes;
-CREATE POLICY "Anyone can view approved notes"
-  ON public.academics_notes FOR SELECT
-  USING (status = 'approved' OR auth.uid() = user_id);
-
-DROP POLICY IF EXISTS "Users can insert their own notes" ON public.academics_notes;
-CREATE POLICY "Users can insert their own notes"
-  ON public.academics_notes FOR INSERT
-  TO authenticated
-  WITH CHECK (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS "Users can update own notes or admins" ON public.academics_notes;
-CREATE POLICY "Users can update own notes or admins"
-  ON public.academics_notes FOR UPDATE
-  TO authenticated
-  USING (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin'))
-  WITH CHECK (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin'));
-
-DROP POLICY IF EXISTS "Users can delete own notes or admins" ON public.academics_notes;
-CREATE POLICY "Users can delete own notes or admins"
-  ON public.academics_notes FOR DELETE
-  TO authenticated
-  USING (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin'));
-
-DROP TRIGGER IF EXISTS update_notes_updated_at ON public.academics_notes;
-CREATE TRIGGER update_notes_updated_at
-  BEFORE UPDATE ON public.academics_notes
-  FOR EACH ROW
-  EXECUTE FUNCTION public.update_updated_at_column();
-
 -- 5. Resources Exam Papers Table (formerly public.exam_papers)
 CREATE TABLE IF NOT EXISTS public.resources_exam_papers (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -254,36 +207,6 @@ CREATE INDEX IF NOT EXISTS idx_resources_exam_papers_status_created
   ON public.resources_exam_papers (status, created_at desc);
 
 ALTER TABLE public.resources_exam_papers ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS "Anyone can view approved exam papers" ON public.resources_exam_papers;
-CREATE POLICY "Anyone can view approved exam papers"
-  ON public.resources_exam_papers FOR SELECT
-  USING (status = 'approved' OR auth.uid() = user_id);
-
-DROP POLICY IF EXISTS "Users can insert their own exam papers" ON public.resources_exam_papers;
-CREATE POLICY "Users can insert their own exam papers"
-  ON public.resources_exam_papers FOR INSERT
-  TO authenticated
-  WITH CHECK (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS "Users can update own papers or admins" ON public.resources_exam_papers;
-CREATE POLICY "Users can update own papers or admins"
-  ON public.resources_exam_papers FOR UPDATE
-  TO authenticated
-  USING (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin'))
-  WITH CHECK (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin'));
-
-DROP POLICY IF EXISTS "Users can delete own papers or admins" ON public.resources_exam_papers;
-CREATE POLICY "Users can delete own papers or admins"
-  ON public.resources_exam_papers FOR DELETE
-  TO authenticated
-  USING (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin'));
-
-DROP TRIGGER IF EXISTS update_exam_papers_updated_at ON public.resources_exam_papers;
-CREATE TRIGGER update_exam_papers_updated_at
-  BEFORE UPDATE ON public.resources_exam_papers
-  FOR EACH ROW
-  EXECUTE FUNCTION public.update_updated_at_column();
 
 -- 6. Question Banks Table
 CREATE TABLE IF NOT EXISTS public.question_banks (
@@ -315,36 +238,6 @@ CREATE INDEX IF NOT EXISTS idx_question_banks_status
 
 ALTER TABLE public.question_banks ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "Anyone can view approved question banks" ON public.question_banks;
-CREATE POLICY "Anyone can view approved question banks"
-  ON public.question_banks FOR SELECT
-  USING (status = 'approved' OR auth.uid() = user_id);
-
-DROP POLICY IF EXISTS "Users can insert their own question banks" ON public.question_banks;
-CREATE POLICY "Users can insert their own question banks"
-  ON public.question_banks FOR INSERT
-  TO authenticated
-  WITH CHECK (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS "Users can update own question banks or admins" ON public.question_banks;
-CREATE POLICY "Users can update own question banks or admins"
-  ON public.question_banks FOR UPDATE
-  TO authenticated
-  USING (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin'))
-  WITH CHECK (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin'));
-
-DROP POLICY IF EXISTS "Users can delete own question banks or admins" ON public.question_banks;
-CREATE POLICY "Users can delete own question banks or admins"
-  ON public.question_banks FOR DELETE
-  TO authenticated
-  USING (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin'));
-
-DROP TRIGGER IF EXISTS update_question_banks_updated_at ON public.question_banks;
-CREATE TRIGGER update_question_banks_updated_at
-  BEFORE UPDATE ON public.question_banks
-  FOR EACH ROW
-  EXECUTE FUNCTION public.update_updated_at_column();
-
 -- 7. Student Activity Table (courses, study time, interviews, downloads)
 CREATE TABLE IF NOT EXISTS public.student_activity (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -372,22 +265,11 @@ CREATE POLICY "Users can view own activity or admins"
   TO authenticated
   USING (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin'));
 
-DROP POLICY IF EXISTS "Users can insert their own activity" ON public.student_activity;
-CREATE POLICY "Users can insert their own activity"
-  ON public.student_activity FOR INSERT TO authenticated
-  WITH CHECK (auth.uid() = user_id);
-
 DROP POLICY IF EXISTS "Users can update their own activity" ON public.student_activity;
 CREATE POLICY "Users can update their own activity"
   ON public.student_activity FOR UPDATE TO authenticated
   USING (auth.uid() = user_id)
   WITH CHECK (auth.uid() = user_id);
-
-DROP TRIGGER IF EXISTS update_student_activity_updated_at ON public.student_activity;
-CREATE TRIGGER update_student_activity_updated_at
-  BEFORE UPDATE ON public.student_activity
-  FOR EACH ROW
-  EXECUTE FUNCTION public.update_updated_at_column();
 
 -- 8. Free Courses, Course Roadmaps & Technical Bodies
 CREATE TABLE IF NOT EXISTS public.free_courses (
@@ -400,28 +282,24 @@ CREATE TABLE IF NOT EXISTS public.free_courses (
   modules INTEGER DEFAULT 5,
   topics TEXT[] DEFAULT '{}',
   description TEXT,
+  youtube_url TEXT DEFAULT '',
   user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+ALTER TABLE public.free_courses
+  ADD COLUMN IF NOT EXISTS youtube_url TEXT DEFAULT '';
+
 ALTER TABLE public.free_courses ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Anyone can view courses" ON public.free_courses;
-CREATE POLICY "Anyone can view courses" ON public.free_courses FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Authenticated users or admins can insert courses" ON public.free_courses;
-DROP POLICY IF EXISTS "Admins can insert courses" ON public.free_courses;
-CREATE POLICY "Admins can insert courses" ON public.free_courses FOR INSERT TO authenticated WITH CHECK (public.has_role(auth.uid(), 'admin'));
 DROP POLICY IF EXISTS "Authenticated users or admins can update courses" ON public.free_courses;
-DROP POLICY IF EXISTS "Admins can update courses" ON public.free_courses;
-CREATE POLICY "Admins can update courses" ON public.free_courses FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin')) WITH CHECK (public.has_role(auth.uid(), 'admin'));
 DROP POLICY IF EXISTS "Authenticated users or admins can delete courses" ON public.free_courses;
-DROP POLICY IF EXISTS "Admins can delete courses" ON public.free_courses;
-CREATE POLICY "Admins can delete courses" ON public.free_courses FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
 CREATE TABLE IF NOT EXISTS public.course_roadmaps (
   id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
   title TEXT NOT NULL,
-  department TEXT NOT NULL,
+  department TEXT NOT NULL DEFAULT 'All Departments',
   category TEXT NOT NULL,
   demand_level TEXT DEFAULT 'High',
   avg_salary TEXT DEFAULT '₹6 - ₹18 LPA',
@@ -432,23 +310,35 @@ CREATE TABLE IF NOT EXISTS public.course_roadmaps (
   top_recruiters TEXT[] DEFAULT '{}',
   certifications JSONB DEFAULT '[]'::jsonb,
   project_ideas JSONB DEFAULT '[]'::jsonb,
+  roadmap_steps JSONB DEFAULT '[]'::jsonb,
+  recommended_courses JSONB DEFAULT '[]'::jsonb,
+  file_url TEXT,
+  file_name TEXT,
+  file_type TEXT,
+  file_size INTEGER,
   user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+ALTER TABLE public.course_roadmaps
+  ADD COLUMN IF NOT EXISTS department TEXT NOT NULL DEFAULT 'All Departments';
+
+ALTER TABLE public.course_roadmaps
+  ALTER COLUMN department SET DEFAULT 'All Departments';
+
+ALTER TABLE public.course_roadmaps
+  ADD COLUMN IF NOT EXISTS roadmap_steps JSONB DEFAULT '[]'::jsonb,
+  ADD COLUMN IF NOT EXISTS recommended_courses JSONB DEFAULT '[]'::jsonb,
+  ADD COLUMN IF NOT EXISTS file_url TEXT,
+  ADD COLUMN IF NOT EXISTS file_name TEXT,
+  ADD COLUMN IF NOT EXISTS file_type TEXT,
+  ADD COLUMN IF NOT EXISTS file_size INTEGER;
+
 ALTER TABLE public.course_roadmaps ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Anyone can view roadmaps" ON public.course_roadmaps;
-CREATE POLICY "Anyone can view roadmaps" ON public.course_roadmaps FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Authenticated users or admins can insert roadmaps" ON public.course_roadmaps;
-DROP POLICY IF EXISTS "Admins can insert roadmaps" ON public.course_roadmaps;
-CREATE POLICY "Admins can insert roadmaps" ON public.course_roadmaps FOR INSERT TO authenticated WITH CHECK (public.has_role(auth.uid(), 'admin'));
 DROP POLICY IF EXISTS "Authenticated users or admins can update roadmaps" ON public.course_roadmaps;
-DROP POLICY IF EXISTS "Admins can update roadmaps" ON public.course_roadmaps;
-CREATE POLICY "Admins can update roadmaps" ON public.course_roadmaps FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin')) WITH CHECK (public.has_role(auth.uid(), 'admin'));
 DROP POLICY IF EXISTS "Authenticated users or admins can delete roadmaps" ON public.course_roadmaps;
-DROP POLICY IF EXISTS "Admins can delete roadmaps" ON public.course_roadmaps;
-CREATE POLICY "Admins can delete roadmaps" ON public.course_roadmaps FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
 CREATE TABLE IF NOT EXISTS public.technical_bodies (
   id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
@@ -467,17 +357,9 @@ CREATE TABLE IF NOT EXISTS public.technical_bodies (
 );
 
 ALTER TABLE public.technical_bodies ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Anyone can view library items" ON public.technical_bodies;
-CREATE POLICY "Anyone can view library items" ON public.technical_bodies FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Authenticated users or admins can insert library items" ON public.technical_bodies;
-DROP POLICY IF EXISTS "Admins can insert library items" ON public.technical_bodies;
-CREATE POLICY "Admins can insert library items" ON public.technical_bodies FOR INSERT TO authenticated WITH CHECK (public.has_role(auth.uid(), 'admin'));
 DROP POLICY IF EXISTS "Authenticated users or admins can update library items" ON public.technical_bodies;
-DROP POLICY IF EXISTS "Admins can update library items" ON public.technical_bodies;
-CREATE POLICY "Admins can update library items" ON public.technical_bodies FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin')) WITH CHECK (public.has_role(auth.uid(), 'admin'));
 DROP POLICY IF EXISTS "Authenticated users or admins can delete library items" ON public.technical_bodies;
-DROP POLICY IF EXISTS "Admins can delete library items" ON public.technical_bodies;
-CREATE POLICY "Admins can delete library items" ON public.technical_bodies FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
 -- 9. Campus Updates Table
 CREATE TABLE IF NOT EXISTS public.campus_updates (
@@ -507,31 +389,6 @@ DROP POLICY IF EXISTS "Anyone can view active campus updates" ON public.campus_u
 CREATE POLICY "Anyone can view active campus updates"
   ON public.campus_updates FOR SELECT
   USING (is_active = true OR public.has_role(auth.uid(), 'admin'));
-
-DROP POLICY IF EXISTS "Admins can insert campus updates" ON public.campus_updates;
-CREATE POLICY "Admins can insert campus updates"
-  ON public.campus_updates FOR INSERT
-  TO authenticated
-  WITH CHECK (public.has_role(auth.uid(), 'admin'));
-
-DROP POLICY IF EXISTS "Admins can update campus updates" ON public.campus_updates;
-CREATE POLICY "Admins can update campus updates"
-  ON public.campus_updates FOR UPDATE
-  TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'))
-  WITH CHECK (public.has_role(auth.uid(), 'admin'));
-
-DROP POLICY IF EXISTS "Admins can delete campus updates" ON public.campus_updates;
-CREATE POLICY "Admins can delete campus updates"
-  ON public.campus_updates FOR DELETE
-  TO authenticated
-  USING (public.has_role(auth.uid(), 'admin'));
-
-DROP TRIGGER IF EXISTS update_campus_updates_updated_at ON public.campus_updates;
-CREATE TRIGGER update_campus_updates_updated_at
-  BEFORE UPDATE ON public.campus_updates
-  FOR EACH ROW
-  EXECUTE FUNCTION public.update_updated_at_column();
 
 -- Sample seed data (only inserted if table is empty)
 INSERT INTO public.campus_updates (category, title, details, display_date, is_active)
@@ -597,17 +454,9 @@ CREATE TABLE IF NOT EXISTS public.student_perks (
 );
 
 ALTER TABLE public.student_perks ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Anyone can view student perks" ON public.student_perks;
-CREATE POLICY "Anyone can view student perks" ON public.student_perks FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Authenticated users or admins can insert student perks" ON public.student_perks;
-DROP POLICY IF EXISTS "Admins can insert student perks" ON public.student_perks;
-CREATE POLICY "Admins can insert student perks" ON public.student_perks FOR INSERT TO authenticated WITH CHECK (public.has_role(auth.uid(), 'admin'));
 DROP POLICY IF EXISTS "Authenticated users or admins can update student perks" ON public.student_perks;
-DROP POLICY IF EXISTS "Admins can update student perks" ON public.student_perks;
-CREATE POLICY "Admins can update student perks" ON public.student_perks FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin')) WITH CHECK (public.has_role(auth.uid(), 'admin'));
 DROP POLICY IF EXISTS "Authenticated users or admins can delete student perks" ON public.student_perks;
-DROP POLICY IF EXISTS "Admins can delete student perks" ON public.student_perks;
-CREATE POLICY "Admins can delete student perks" ON public.student_perks FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
 -- 11. Visual Represent Table (formerly public.visual_representations)
 CREATE TABLE IF NOT EXISTS public.visual_represent (
@@ -619,51 +468,8 @@ CREATE TABLE IF NOT EXISTS public.visual_represent (
 
 ALTER TABLE public.visual_represent ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "Visual representations are viewable by everyone" ON public.visual_represent;
-CREATE POLICY "Visual representations are viewable by everyone"
-  ON public.visual_represent FOR SELECT
-  USING (true);
-
-DROP POLICY IF EXISTS "Admins can manage visual representations" ON public.visual_represent;
-CREATE POLICY "Admins can manage visual representations"
-  ON public.visual_represent FOR ALL
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.user_roles ur
-      WHERE ur.user_id = auth.uid() AND ur.role = 'admin'
-    )
-  )
-  WITH CHECK (
-    EXISTS (
-      SELECT 1 FROM public.user_roles ur
-      WHERE ur.user_id = auth.uid() AND ur.role = 'admin'
-    )
-  );
-
--- 12. Students Directory Table (email_id & password only)
-CREATE TABLE IF NOT EXISTS public.students (
-  email_id TEXT PRIMARY KEY,
-  password TEXT NOT NULL
-);
-
-ALTER TABLE public.students ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS "Students directory viewable by everyone" ON public.students;
-DROP POLICY IF EXISTS "Admins can manage students directory" ON public.students;
-CREATE POLICY "Admins can manage students directory"
-  ON public.students FOR ALL
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.user_roles ur
-      WHERE ur.user_id = auth.uid() AND ur.role = 'admin'
-    )
-  )
-  WITH CHECK (
-    EXISTS (
-      SELECT 1 FROM public.user_roles ur
-      WHERE ur.user_id = auth.uid() AND ur.role = 'admin'
-    )
-  );
+-- 12. Removed unused Students Directory table
+DROP TABLE IF EXISTS public.students;
 
 -- 13. Mock Viva Question Bank (formerly public.viva_questions)
 CREATE TABLE IF NOT EXISTS public.mock_viva (
@@ -672,7 +478,6 @@ CREATE TABLE IF NOT EXISTS public.mock_viva (
   subject TEXT NOT NULL DEFAULT 'General Lab Viva',
   year TEXT NOT NULL DEFAULT 'All',
   semester TEXT NOT NULL DEFAULT 'All',
-  difficulty TEXT NOT NULL DEFAULT 'Basic',
   question TEXT NOT NULL,
   answer TEXT NOT NULL,
   tip TEXT DEFAULT '',
@@ -680,30 +485,13 @@ CREATE TABLE IF NOT EXISTS public.mock_viva (
 );
 
 ALTER TABLE public.mock_viva
+  DROP COLUMN IF EXISTS difficulty;
+
+ALTER TABLE public.mock_viva
   ADD COLUMN IF NOT EXISTS year TEXT NOT NULL DEFAULT 'All',
   ADD COLUMN IF NOT EXISTS semester TEXT NOT NULL DEFAULT 'All';
 
 ALTER TABLE public.mock_viva ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS "Viva questions are viewable by everyone" ON public.mock_viva;
-CREATE POLICY "Viva questions are viewable by everyone"
-  ON public.mock_viva FOR SELECT USING (true);
-
-DROP POLICY IF EXISTS "Admins can manage viva questions" ON public.mock_viva;
-CREATE POLICY "Admins can manage viva questions"
-  ON public.mock_viva FOR ALL
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.user_roles ur
-      WHERE ur.user_id = auth.uid() AND ur.role = 'admin'
-    )
-  )
-  WITH CHECK (
-    EXISTS (
-      SELECT 1 FROM public.user_roles ur
-      WHERE ur.user_id = auth.uid() AND ur.role = 'admin'
-    )
-  );
 
 -- 14. Admin Accounts & verify_admin_login RPC
 CREATE TABLE IF NOT EXISTS public.admin_accounts (
@@ -815,12 +603,6 @@ CREATE INDEX IF NOT EXISTS idx_college_books_accession
   ON public.college_books (accession_number);
 
 ALTER TABLE public.college_books ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS "Allow read access to college_books" ON public.college_books;
-CREATE POLICY "Allow read access to college_books"
-  ON public.college_books
-  FOR SELECT
-  USING (true);
 
 -- Library Admin accounts table (separate from main admin_accounts)
 CREATE TABLE IF NOT EXISTS public.library_admin_accounts (
@@ -1011,17 +793,140 @@ ON CONFLICT (id) DO NOTHING;
 
 ALTER TABLE public.notes_drive_settings ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "Drive settings viewable by everyone" ON public.notes_drive_settings;
-CREATE POLICY "Drive settings viewable by everyone"
-  ON public.notes_drive_settings FOR SELECT
-  USING (true);
-
 DROP POLICY IF EXISTS "Admins can manage drive settings" ON public.notes_drive_settings;
 CREATE POLICY "Admins can manage drive settings"
   ON public.notes_drive_settings FOR ALL
   TO authenticated
   USING (public.has_role(auth.uid(), 'admin'))
   WITH CHECK (public.has_role(auth.uid(), 'admin'));
+
+-- 16B. Atomic Library & Portal Stats RPCs
+
+CREATE OR REPLACE FUNCTION public.create_book_request_atomic(
+  p_pickup_code TEXT,
+  p_book_id UUID,
+  p_user_id TEXT,
+  p_student_name TEXT,
+  p_student_email TEXT,
+  p_student_department TEXT,
+  p_roll_number TEXT,
+  p_pickup_date DATE,
+  p_student_note TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_book public.college_books%ROWTYPE;
+  v_existing_code TEXT;
+  v_created public.book_requests%ROWTYPE;
+BEGIN
+  SELECT *
+  INTO v_book
+  FROM public.college_books
+  WHERE id = p_book_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('error_code', 'NOT_FOUND');
+  END IF;
+
+  SELECT pickup_code
+  INTO v_existing_code
+  FROM public.book_requests
+  WHERE book_id = p_book_id
+    AND user_id = p_user_id
+    AND status IN ('pending', 'ready', 'collected')
+  LIMIT 1;
+
+  IF FOUND THEN
+    RETURN jsonb_build_object('error_code', 'DUPLICATE', 'pickup_code', v_existing_code);
+  END IF;
+
+  IF COALESCE(v_book.available_copies, 0) <= 0 THEN
+    RETURN jsonb_build_object('error_code', 'OUT_OF_STOCK');
+  END IF;
+
+  UPDATE public.college_books
+  SET available_copies = GREATEST(COALESCE(available_copies, 1) - 1, 0)
+  WHERE id = p_book_id;
+
+  INSERT INTO public.book_requests (
+    pickup_code,
+    book_id,
+    accession_number,
+    book_title,
+    book_author,
+    book_department,
+    user_id,
+    student_name,
+    student_email,
+    student_department,
+    roll_number,
+    status,
+    pickup_date,
+    student_note
+  )
+  VALUES (
+    p_pickup_code,
+    v_book.id,
+    v_book.accession_number,
+    v_book.title,
+    v_book.author,
+    v_book.department,
+    p_user_id,
+    p_student_name,
+    p_student_email,
+    p_student_department,
+    p_roll_number,
+    'pending',
+    p_pickup_date,
+    p_student_note
+  )
+  RETURNING * INTO v_created;
+
+  RETURN jsonb_build_object('data', to_jsonb(v_created));
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.create_book_request_atomic(TEXT, UUID, TEXT, TEXT, TEXT, TEXT, TEXT, DATE, TEXT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.create_book_request_atomic(TEXT, UUID, TEXT, TEXT, TEXT, TEXT, TEXT, DATE, TEXT) TO service_role;
+
+CREATE OR REPLACE FUNCTION public.restore_book_copy_atomic(p_book_id UUID)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  UPDATE public.college_books
+  SET available_copies = LEAST(COALESCE(available_copies, 0) + 1, GREATEST(COALESCE(total_copies, 1), 1))
+  WHERE id = p_book_id;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.restore_book_copy_atomic(UUID) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.restore_book_copy_atomic(UUID) TO service_role;
+
+CREATE OR REPLACE FUNCTION public.get_portal_stats()
+RETURNS JSONB
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT jsonb_build_object(
+    'totalNotes', (SELECT COUNT(*) FROM public.academics_notes WHERE status = 'approved'),
+    'totalExamPapers', (SELECT COUNT(*) FROM public.resources_exam_papers WHERE status = 'approved'),
+    'totalDownloads',
+      COALESCE((SELECT SUM(downloads) FROM public.academics_notes WHERE status = 'approved'), 0)
+      + COALESCE((SELECT SUM(downloads) FROM public.resources_exam_papers WHERE status = 'approved'), 0)
+  );
+$$;
+
+GRANT EXECUTE ON FUNCTION public.get_portal_stats() TO anon, authenticated, service_role;
 
 -- 17. Supabase Storage Buckets & RLS Policies
 INSERT INTO storage.buckets (id, name, public, file_size_limit)
@@ -1071,3 +976,160 @@ CREATE POLICY "Users can delete own storage objects"
 
 -- 18. Reload PostgREST Schema Cache
 NOTIFY pgrst, 'reload schema';
+
+-- Shared policies and triggers (generated in loops)
+DO $do$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT * FROM (VALUES
+    ('public.profiles', 'Profiles are viewable by everyone'),
+    ('public.free_courses', 'Anyone can view courses'),
+    ('public.course_roadmaps', 'Anyone can view roadmaps'),
+    ('public.technical_bodies', 'Anyone can view library items'),
+    ('public.student_perks', 'Anyone can view student perks'),
+    ('public.visual_represent', 'Visual representations are viewable by everyone'),
+    ('public.mock_viva', 'Viva questions are viewable by everyone'),
+    ('public.college_books', 'Allow read access to college_books'),
+    ('public.notes_drive_settings', 'Drive settings viewable by everyone')
+  ) AS v(tbl, obj)
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %s', r.obj, r.tbl);
+    EXECUTE format($q$CREATE POLICY %I ON %s FOR SELECT USING (true)$q$, r.obj, r.tbl);
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT * FROM (VALUES
+    ('public.profiles', 'Users can insert their own profile'),
+    ('public.academics_notes', 'Users can insert their own notes'),
+    ('public.resources_exam_papers', 'Users can insert their own exam papers'),
+    ('public.question_banks', 'Users can insert their own question banks'),
+    ('public.student_activity', 'Users can insert their own activity')
+  ) AS v(tbl, obj)
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %s', r.obj, r.tbl);
+    EXECUTE format($q$CREATE POLICY %I ON %s FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id)$q$, r.obj, r.tbl);
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT * FROM (VALUES
+    ('public.profiles', 'update_profiles_updated_at'),
+    ('public.academics_notes', 'update_notes_updated_at'),
+    ('public.resources_exam_papers', 'update_exam_papers_updated_at'),
+    ('public.question_banks', 'update_question_banks_updated_at'),
+    ('public.student_activity', 'update_student_activity_updated_at'),
+    ('public.campus_updates', 'update_campus_updates_updated_at')
+  ) AS v(tbl, obj)
+  LOOP
+    EXECUTE format('DROP TRIGGER IF EXISTS %I ON %s', r.obj, r.tbl);
+    EXECUTE format($q$CREATE TRIGGER %I BEFORE UPDATE ON %s FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column()$q$, r.obj, r.tbl);
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT * FROM (VALUES
+    ('public.academics_notes', 'Anyone can view approved notes'),
+    ('public.resources_exam_papers', 'Anyone can view approved exam papers'),
+    ('public.question_banks', 'Anyone can view approved question banks')
+  ) AS v(tbl, obj)
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %s', r.obj, r.tbl);
+    EXECUTE format($q$CREATE POLICY %I ON %s FOR SELECT USING (status = 'approved' OR auth.uid() = user_id)$q$, r.obj, r.tbl);
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT * FROM (VALUES
+    ('public.academics_notes', 'Users can update own notes or admins'),
+    ('public.resources_exam_papers', 'Users can update own papers or admins'),
+    ('public.question_banks', 'Users can update own question banks or admins')
+  ) AS v(tbl, obj)
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %s', r.obj, r.tbl);
+    EXECUTE format($q$CREATE POLICY %I ON %s FOR UPDATE TO authenticated USING (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin')) WITH CHECK (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin'))$q$, r.obj, r.tbl);
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT * FROM (VALUES
+    ('public.academics_notes', 'Users can delete own notes or admins'),
+    ('public.resources_exam_papers', 'Users can delete own papers or admins'),
+    ('public.question_banks', 'Users can delete own question banks or admins')
+  ) AS v(tbl, obj)
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %s', r.obj, r.tbl);
+    EXECUTE format($q$CREATE POLICY %I ON %s FOR DELETE TO authenticated USING (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin'))$q$, r.obj, r.tbl);
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT * FROM (VALUES
+    ('public.free_courses', 'Admins can insert courses'),
+    ('public.course_roadmaps', 'Admins can insert roadmaps'),
+    ('public.technical_bodies', 'Admins can insert library items'),
+    ('public.campus_updates', 'Admins can insert campus updates'),
+    ('public.student_perks', 'Admins can insert student perks')
+  ) AS v(tbl, obj)
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %s', r.obj, r.tbl);
+    EXECUTE format($q$CREATE POLICY %I ON %s FOR INSERT TO authenticated WITH CHECK (public.has_role(auth.uid(), 'admin'))$q$, r.obj, r.tbl);
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT * FROM (VALUES
+    ('public.free_courses', 'Admins can update courses'),
+    ('public.course_roadmaps', 'Admins can update roadmaps'),
+    ('public.technical_bodies', 'Admins can update library items'),
+    ('public.campus_updates', 'Admins can update campus updates'),
+    ('public.student_perks', 'Admins can update student perks')
+  ) AS v(tbl, obj)
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %s', r.obj, r.tbl);
+    EXECUTE format($q$CREATE POLICY %I ON %s FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin')) WITH CHECK (public.has_role(auth.uid(), 'admin'))$q$, r.obj, r.tbl);
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT * FROM (VALUES
+    ('public.free_courses', 'Admins can delete courses'),
+    ('public.course_roadmaps', 'Admins can delete roadmaps'),
+    ('public.technical_bodies', 'Admins can delete library items'),
+    ('public.campus_updates', 'Admins can delete campus updates'),
+    ('public.student_perks', 'Admins can delete student perks')
+  ) AS v(tbl, obj)
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %s', r.obj, r.tbl);
+    EXECUTE format($q$CREATE POLICY %I ON %s FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'admin'))$q$, r.obj, r.tbl);
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT * FROM (VALUES
+    ('public.visual_represent', 'Admins can manage visual representations'),
+    ('public.mock_viva', 'Admins can manage viva questions')
+  ) AS v(tbl, obj)
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %s', r.obj, r.tbl);
+    EXECUTE format($q$CREATE POLICY %I ON %s FOR ALL USING ( EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = auth.uid() AND ur.role = 'admin' ) ) WITH CHECK ( EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = auth.uid() AND ur.role = 'admin' ) )$q$, r.obj, r.tbl);
+  END LOOP;
+END $do$;

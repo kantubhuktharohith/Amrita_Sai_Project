@@ -33,6 +33,32 @@ export function getUserNoteDownloads(userId) {
   return store.read(userId);
 }
 
+export function setUserNoteDownloads(userId, value) {
+  return store.write(
+    userId,
+    {
+      totalDownloads: Number(value?.totalDownloads) || 0,
+      noteIds: Array.isArray(value?.noteIds) ? value.noteIds : [],
+    },
+    { sync: false },
+  );
+}
+
+export function mergeNoteDownloads(localVal = {}, remoteVal = {}) {
+  const noteIds = Array.from(
+    new Set([
+      ...(Array.isArray(remoteVal?.noteIds) ? remoteVal.noteIds : []),
+      ...(Array.isArray(localVal?.noteIds) ? localVal.noteIds : []),
+    ]),
+  );
+  const totalDownloads = Math.max(
+    Number(remoteVal?.totalDownloads) || 0,
+    Number(localVal?.totalDownloads) || 0,
+    noteIds.length,
+  );
+  return { totalDownloads, noteIds };
+}
+
 export function recordNoteDownload(noteId, userId) {
   const uid = userId || getUserIdFromToken();
   const current = getUserNoteDownloads(uid);

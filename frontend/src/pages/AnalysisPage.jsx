@@ -4,9 +4,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { coursesStore } from "@/lib/coursesStore";
-import { getAllCourseProgress, getCourseProgress, enrollInCourse, dropCourse, getTotalStudySeconds, formatStudyHours, formatStudyMinutesLabel } from "@/lib/courseProgress";
-import { getInterviewHistory } from "@/lib/mockInterviewHistory";
-import { getUserNoteDownloads } from "@/lib/noteDownloadHistory";
+import { getAllCourseProgress, setAllCourseProgress, mergeCourseProgressMaps, getCourseProgress, enrollInCourse, dropCourse, getTotalStudySeconds, formatStudyHours, formatStudyMinutesLabel } from "@/lib/courseProgress";
+import { getInterviewHistory, setInterviewHistory, mergeInterviewHistories } from "@/lib/mockInterviewHistory";
+import { getUserNoteDownloads, setUserNoteDownloads, mergeNoteDownloads } from "@/lib/noteDownloadHistory";
 import DailyStreakCard from "@/components/DailyStreakCard";
 import { getDailyActivityMap, setDailyActivityMap, mergeDailyActivityMaps } from "@/lib/dailyStreak";
 import { toast } from "sonner";
@@ -36,39 +36,61 @@ const AnalysisPage = () => {
 
   const [progressMap, setProgressMap] = useState(() => getAllCourseProgress(user?.id));
   const [interviewHistory, setInterviewHistory] = useState(() => getInterviewHistory(user?.id));
-  const [noteDownloads, setNoteDownloads] = useState(() => getUserNoteDownloads());
+  const [noteDownloads, setNoteDownloads] = useState(() => getUserNoteDownloads(user?.id));
   const [dailyActivity, setDailyActivity] = useState(() => getDailyActivityMap(user?.id));
 
   useEffect(() => {
-    const progress = getAllCourseProgress(user?.id);
-    const interviews = getInterviewHistory(user?.id);
-    const downloads = getUserNoteDownloads();
+    const localProgress = getAllCourseProgress(user?.id);
+    const localInterviews = getInterviewHistory(user?.id);
+    const localDownloads = getUserNoteDownloads(user?.id);
     const localDaily = getDailyActivityMap(user?.id);
-    setProgressMap(progress);
-    setInterviewHistory(interviews);
-    setNoteDownloads(downloads);
+    setProgressMap(localProgress);
+    setInterviewHistory(localInterviews);
+    setNoteDownloads(localDownloads);
     setDailyActivity(localDaily);
 
     if (!user?.id) return;
     let cancelled = false;
-    const sync = (daily) =>
+    const sync = (merged) =>
       api.profiles.syncActivity(user.id, {
-        courseProgress: progress,
-        interviewHistory: interviews,
-        noteDownloads: downloads,
-        dailyActivity: daily,
+        courseProgress: merged.courseProgress,
+        interviewHistory: merged.interviewHistory,
+        noteDownloads: merged.noteDownloads,
+        dailyActivity: merged.dailyActivity,
       });
 
     api.profiles
       .getActivity(user.id)
       .then((res) => {
         if (cancelled) return;
-        const merged = mergeDailyActivityMaps(localDaily, res?.data?.dailyActivity || {});
-        setDailyActivityMap(user.id, merged);
-        setDailyActivity(merged);
-        return sync(merged);
+        const remote = res?.data || {};
+        const mergedProgress = mergeCourseProgressMaps(localProgress, remote.courseProgress);
+        const mergedInterviews = mergeInterviewHistories(localInterviews, remote.interviewHistory);
+        const mergedDownloads = mergeNoteDownloads(localDownloads, remote.noteDownloads);
+        const mergedDaily = mergeDailyActivityMaps(localDaily, remote.dailyActivity || {});
+
+        setAllCourseProgress(user.id, mergedProgress);
+        setInterviewHistory(user.id, mergedInterviews);
+        setUserNoteDownloads(user.id, mergedDownloads);
+        setDailyActivityMap(user.id, mergedDaily);
+
+        setProgressMap(mergedProgress);
+        setInterviewHistory(mergedInterviews);
+        setNoteDownloads(mergedDownloads);
+        setDailyActivity(mergedDaily);
+
+        return sync({
+          courseProgress: mergedProgress,
+          interviewHistory: mergedInterviews,
+          noteDownloads: mergedDownloads,
+          dailyActivity: mergedDaily,
+        });
       })
-      .catch(() => !cancelled && sync(localDaily).catch(() => {}));
+      .catch(() => {
+        if (cancelled) return;
+        // Only avoid overwriting remote data when we couldn't read it first
+        console.warn("[AnalysisPage] Could not fetch remote activity before sync; skipping overwrite.");
+      });
 
     return () => {
       cancelled = true;

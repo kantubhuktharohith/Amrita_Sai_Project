@@ -192,7 +192,7 @@ export const api = {
   checkHealth: () => request("/health"),
   getStats: () => request("/stats"),
 
-  // Auth API (Note: public signup & Google OAuth are disabled on the backend)
+  // Auth API (student signup & Google OAuth restricted to @amritasai.org.in)
   auth: {
     async signup({ email, password, fullName, department, year }) {
       const res = await request("/auth/signup", {

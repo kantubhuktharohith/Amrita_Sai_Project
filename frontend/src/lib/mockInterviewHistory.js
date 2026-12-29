@@ -11,6 +11,24 @@ export function getInterviewHistory(userId) {
   return store.read(userId);
 }
 
+export function setInterviewHistory(userId, list = []) {
+  return store.write(userId, Array.isArray(list) ? list : [], { sync: false });
+}
+
+export function mergeInterviewHistories(localList = [], remoteList = []) {
+  const byId = new Map();
+  for (const item of [...(Array.isArray(remoteList) ? remoteList : []), ...(Array.isArray(localList) ? localList : [])]) {
+    if (!item || typeof item !== "object") continue;
+    const key = item.id || `${item.createdAt || ""}_${item.targetRole || ""}`;
+    if (!byId.has(key)) {
+      byId.set(key, item);
+    }
+  }
+  return Array.from(byId.values())
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+    .slice(0, 25);
+}
+
 export function saveInterviewSession(userId, session) {
   const existing = getInterviewHistory(userId);
   const entry = {

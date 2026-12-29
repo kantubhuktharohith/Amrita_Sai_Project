@@ -221,6 +221,8 @@ export function computeStudentTracking(
     latestReadiness,
     performanceScore,
     performanceTier,
+    authProvider: profile?.auth_provider || "email",
+    lastLoginAt: profile?.last_login_at || null,
     recentActivity,
   };
 }

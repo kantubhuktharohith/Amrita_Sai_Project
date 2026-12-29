@@ -992,6 +992,36 @@ CREATE INDEX IF NOT EXISTS idx_viva_rotation_lab_served
 ALTER TABLE public.viva_rotation ENABLE ROW LEVEL SECURITY;
 
 -- Notes Google Drive links settings (singleton row id = 1)
+CREATE TABLE IF NOT EXISTS public.notes_drive_settings (
+  id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  drive_url TEXT NOT NULL DEFAULT '',
+  year_links JSONB NOT NULL DEFAULT '{"year1":"","year2":"","year3":"","year4":""}'::jsonb,
+  branch_links JSONB NOT NULL DEFAULT '{"year2":{},"year3":{},"year4":{}}'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+INSERT INTO public.notes_drive_settings (id, drive_url, year_links, branch_links)
+VALUES (
+  1,
+  '',
+  '{"year1":"","year2":"","year3":"","year4":""}'::jsonb,
+  '{"year2":{},"year3":{},"year4":{}}'::jsonb
+)
+ON CONFLICT (id) DO NOTHING;
+
+ALTER TABLE public.notes_drive_settings ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Drive settings viewable by everyone" ON public.notes_drive_settings;
+CREATE POLICY "Drive settings viewable by everyone"
+  ON public.notes_drive_settings FOR SELECT
+  USING (true);
+
+DROP POLICY IF EXISTS "Admins can manage drive settings" ON public.notes_drive_settings;
+CREATE POLICY "Admins can manage drive settings"
+  ON public.notes_drive_settings FOR ALL
+  TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'))
+  WITH CHECK (public.has_role(auth.uid(), 'admin'));
 
 -- 17. Supabase Storage Buckets & RLS Policies
 INSERT INTO storage.buckets (id, name, public, file_size_limit)

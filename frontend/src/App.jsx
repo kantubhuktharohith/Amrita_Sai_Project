@@ -2,7 +2,7 @@
  * Application root: global providers, React Query cache defaults, and route table.
  *
  * Route groups:
- * - Public routes: `/login` (signup & OAuth callback redirect back to `/login`)
+ * - Public routes: `/login`, `/signup`, `/auth/callback`
  * - Admin portals: `/admin/*` (main admin) and `/library-admin` (librarian only)
  * - Student routes: wrapped in `<RequireAuth />` (redirects to `/login` when signed out)
  *

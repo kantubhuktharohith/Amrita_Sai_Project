@@ -13,6 +13,42 @@ export function getAllCourseProgress(userId) {
   return readMap(userId);
 }
 
+export function setAllCourseProgress(userId, map = {}) {
+  return store.write(userId, map || {}, { sync: false });
+}
+
+export function mergeCourseProgressMaps(localMap = {}, remoteMap = {}) {
+  const merged = { ...(remoteMap && typeof remoteMap === "object" ? remoteMap : {}) };
+  if (localMap && typeof localMap === "object") {
+    for (const [courseId, localEntry] of Object.entries(localMap)) {
+      if (!localEntry || typeof localEntry !== "object") continue;
+      const remoteEntry = merged[courseId];
+      if (!remoteEntry || typeof remoteEntry !== "object") {
+        merged[courseId] = localEntry;
+        continue;
+      }
+      const topicSet = new Set([
+        ...(Array.isArray(remoteEntry.completedTopics) ? remoteEntry.completedTopics : []),
+        ...(Array.isArray(localEntry.completedTopics) ? localEntry.completedTopics : []),
+      ]);
+      merged[courseId] = {
+        ...remoteEntry,
+        ...localEntry,
+        enrolled: Boolean(remoteEntry.enrolled || localEntry.enrolled),
+        completed: Boolean(remoteEntry.completed || localEntry.completed),
+        completedTopics: Array.from(topicSet),
+        studySeconds: Math.max(
+          Number(remoteEntry.studySeconds) || 0,
+          Number(localEntry.studySeconds) || 0,
+        ),
+        enrolledAt: remoteEntry.enrolledAt || localEntry.enrolledAt || null,
+        completedAt: remoteEntry.completedAt || localEntry.completedAt || null,
+      };
+    }
+  }
+  return merged;
+}
+
 export function getCourseProgress(userId, courseId, topics = []) {
   const map = readMap(userId);
   const entry = map[courseId];

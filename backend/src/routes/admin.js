@@ -416,36 +416,65 @@ router.get("/student-tracking", requireAuth, requireAdmin, async (req, res) => {
     const notesByUser = groupByUser(notesRows);
     const papersByUser = groupByUser(papersRows);
 
-    const trackedProfiles = profiles.map((p) => ({
-      id: p.user_id || p.id,
-      profile_id: p.id,
-      user_id: p.user_id,
-      student_id: p.email || null,
-      source: "profile",
-      roll_number: "",
-      full_name: p.full_name || "Student Member",
-      email: p.email || "",
-      phone_number: "",
-      department: p.department || "",
-      year: p.year || null,
-      avatar_url: p.avatar_url || null,
-      bio: p.bio || "",
-      skills: Array.isArray(p.skills) ? p.skills : [],
-      github_url: p.github_url || "",
-      linkedin_url: p.linkedin_url || "",
-      twitter_url: p.twitter_url || "",
-      website_url: p.website_url || "",
-      enrolled_courses: [],
-      created_at: p.created_at,
-      updated_at: p.updated_at,
-      tracking: computeStudentTracking(
-        p,
-        null,
-        notesByUser.get(p.user_id) || [],
-        papersByUser.get(p.user_id) || [],
-        p.user_id ? activitiesByUser[p.user_id] || null : null,
-      ),
-    }));
+    // Build course title lookup so enrolled_courses shows readable names instead of raw IDs
+    const courseTitlesById = new Map();
+    const hasEnrolledActivities = Object.values(activitiesByUser).some((act) =>
+      Object.values(act?.courseProgress || {}).some((entry) => entry?.enrolled),
+    );
+    if (hasEnrolledActivities) {
+      try {
+        const { data: coursesData } = await client
+          .from("free_courses")
+          .select("id, title");
+        for (const c of coursesData || []) {
+          if (c?.id && c?.title) {
+            courseTitlesById.set(String(c.id), c.title);
+          }
+        }
+      } catch {
+        // Non-fatal: fall back to course IDs if free_courses cannot be read
+      }
+    }
+
+    const trackedProfiles = profiles.map((p) => {
+      const userActivity = p.user_id ? activitiesByUser[p.user_id] || null : null;
+      const enrolledCourses = Object.entries(userActivity?.courseProgress || {})
+        .filter(([, entry]) => Boolean(entry?.enrolled))
+        .map(([courseId]) => courseTitlesById.get(String(courseId)) || courseId);
+
+      return {
+        id: p.user_id || p.id,
+        profile_id: p.id,
+        user_id: p.user_id,
+        student_id: p.email || null,
+        source: "profile",
+        roll_number: "",
+        full_name: p.full_name || "Student Member",
+        email: p.email || "",
+        phone_number: "",
+        department: p.department || "",
+        year: p.year || null,
+        avatar_url: p.avatar_url || null,
+        bio: p.bio || "",
+        skills: Array.isArray(p.skills) ? p.skills : [],
+        github_url: p.github_url || "",
+        linkedin_url: p.linkedin_url || "",
+        twitter_url: p.twitter_url || "",
+        website_url: p.website_url || "",
+        auth_provider: p.auth_provider || "email",
+        last_login_at: p.last_login_at || null,
+        enrolled_courses: enrolledCourses,
+        created_at: p.created_at,
+        updated_at: p.updated_at,
+        tracking: computeStudentTracking(
+          p,
+          { enrolled_courses: enrolledCourses },
+          notesByUser.get(p.user_id) || [],
+          papersByUser.get(p.user_id) || [],
+          userActivity,
+        ),
+      };
+    });
 
     const total = totalProfiles ?? trackedProfiles.length;
     res.json({

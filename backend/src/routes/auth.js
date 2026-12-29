@@ -290,6 +290,7 @@ router.post('/login', async (req, res) => {
           error: 'Your student account is inactive or not registered. Please contact an administrator.',
         });
       }
+      await ensureStudentProfile(data.user, { authProvider: 'email' });
     }
 
     res.json({

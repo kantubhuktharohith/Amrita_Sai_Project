@@ -344,16 +344,18 @@ const AdminStudentSearchPage = () => {
                                 type="button"
                                 onClick={() =>
                                   setDeleteConfirm({
-                                    title: `Delete "${s.full_name}" (${s.roll_number})?`,
+                                    title: s.roll_number
+                                      ? `Delete "${s.full_name}" (${s.roll_number})?`
+                                      : `Delete "${s.full_name || s.email}"?`,
                                     description:
-                                      "This will remove this student directory record from Student Search.",
+                                      "This will remove this student account and profile from Student Search.",
                                     destructive: true,
                                     onConfirm: () =>
                                       handleDeleteStudent(s.student_id),
                                   })
                                 }
                                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 w-8 text-destructive hover:bg-destructive/10"
-                                title="Delete Directory Record"
+                                title="Delete Student"
                               >
                                 <Trash2 className="h-4 w-4" />
                               </button>

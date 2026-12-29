@@ -83,7 +83,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://amrita-sai-interactive.onrender.com/api/:path*"
+      "destination": "https://amrita-sai-project.rohith-1a7.workers.dev/api/:path*"
     },
     {
       "source": "/((?!api/|assets/|fonts/|images/|\\.well-known/|llms\\.txt|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|sw\\.js|workbox-.*|registerSW\\.js|favicon\\.ico|og-image\\.jpg|pwa-.*).*)",

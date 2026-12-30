@@ -3,12 +3,25 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { ArrowRight, ExternalLink, FolderOpen, HardDrive } from "lucide-react";
 
+function normalizeYear1Entry(val) {
+  if (typeof val === "string") {
+    return { sem1: val.trim(), sem2: "" };
+  }
+  if (val && typeof val === "object") {
+    return {
+      sem1: typeof val.sem1 === "string" ? val.sem1.trim() : "",
+      sem2: typeof val.sem2 === "string" ? val.sem2.trim() : "",
+    };
+  }
+  return { sem1: "", sem2: "" };
+}
+
 const YEAR_CARDS = [
   {
     key: "year1",
     title: "1st Year",
     subtitle: "Common first year notes, lab manuals & study materials",
-    badge: "Direct Drive",
+    badge: "2 Semesters",
     hasBranches: false,
   },
   {
@@ -54,7 +67,11 @@ const DriveLinksPage = () => {
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {YEAR_CARDS.map((card) => {
-          const directLink = (yearLinks[card.key] || "").trim();
+          const year1Entry = !card.hasBranches ? normalizeYear1Entry(yearLinks[card.key]) : { sem1: "", sem2: "" };
+          const year1SemButtons = [
+            { key: "sem1", label: "Sem 1 (1-1)", link: year1Entry.sem1 },
+            { key: "sem2", label: "Sem 2 (1-2)", link: year1Entry.sem2 },
+          ];
           const yearBranchMap = branchLinks[card.key] || {};
           const configuredCount = Object.values(yearBranchMap).filter((v) => {
             if (typeof v === "string") return Boolean(v.trim());
@@ -96,27 +113,35 @@ const DriveLinksPage = () => {
                     <span>View Branches</span>
                     <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </Link>
-                ) : directLink ? (
-                  <a
-                    href={directLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-emerald-700"
-                  >
-                    <HardDrive className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Open Drive</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
                 ) : (
-                  <button
-                    type="button"
-                    disabled
-                    title="Admin has not added a Drive link for 1st Year yet"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-600/50 px-4 py-2.5 text-sm font-medium text-white opacity-80 cursor-not-allowed"
-                  >
-                    <HardDrive className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{isLoading ? "Loading..." : "Link Not Added"}</span>
-                  </button>
+                  <div className="flex flex-col gap-2">
+                    {year1SemButtons.map((sem) =>
+                      sem.link ? (
+                        <a
+                          key={sem.key}
+                          href={sem.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-emerald-700"
+                        >
+                          <HardDrive className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>{sem.label}</span>
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <button
+                          key={sem.key}
+                          type="button"
+                          disabled
+                          title={`Admin has not added a Drive link for 1st Year (${sem.label}) yet`}
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-600/45 px-3.5 py-2 text-sm font-medium text-white opacity-80 cursor-not-allowed"
+                        >
+                          <HardDrive className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>{isLoading ? "Loading..." : `${sem.label} — Not Added`}</span>
+                        </button>
+                      ),
+                    )}
+                  </div>
                 )}
               </div>
             </div>

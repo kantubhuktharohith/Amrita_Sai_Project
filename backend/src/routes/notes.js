@@ -23,7 +23,7 @@ const NOTES_CACHE_TTL_MS = 60 * 1000;
 const DRIVE_SETTINGS_CACHE_KEY = "notes:drive-link";
 
 const DEFAULT_YEAR_LINKS = {
-  year1: "",
+  year1: { sem1: "", sem2: "" },
   year2: "",
   year3: "",
   year4: "",
@@ -71,7 +71,7 @@ function normalizeDriveRow(row) {
   return {
     driveUrl: typeof row?.drive_url === "string" ? row.drive_url.trim() : "",
     yearLinks: {
-      year1: typeof rawYearLinks.year1 === "string" ? rawYearLinks.year1.trim() : "",
+      year1: normalizeBranchEntry(rawYearLinks.year1),
       year2: typeof rawYearLinks.year2 === "string" ? rawYearLinks.year2.trim() : "",
       year3: typeof rawYearLinks.year3 === "string" ? rawYearLinks.year3.trim() : "",
       year4: typeof rawYearLinks.year4 === "string" ? rawYearLinks.year4.trim() : "",
@@ -119,7 +119,7 @@ async function writeDriveSettings(client, { driveUrl, yearLinks, branchLinks }) 
     id: 1,
     drive_url: driveUrl !== undefined ? String(driveUrl || "").trim() : current.driveUrl,
     year_links: {
-      year1: yearLinks?.year1 !== undefined ? String(yearLinks.year1 || "").trim() : current.yearLinks.year1,
+      year1: yearLinks?.year1 !== undefined ? normalizeBranchEntry(yearLinks.year1) : current.yearLinks.year1,
       year2: yearLinks?.year2 !== undefined ? String(yearLinks.year2 || "").trim() : current.yearLinks.year2,
       year3: yearLinks?.year3 !== undefined ? String(yearLinks.year3 || "").trim() : current.yearLinks.year3,
       year4: yearLinks?.year4 !== undefined ? String(yearLinks.year4 || "").trim() : current.yearLinks.year4,
@@ -317,7 +317,23 @@ router.put("/drive-link", requireAuth, requireAdmin, async (req, res) => {
     let sanitizedYearLinks;
     if (rawYearLinks && typeof rawYearLinks === "object") {
       sanitizedYearLinks = {};
-      for (const key of ["year1", "year2", "year3", "year4"]) {
+      if (rawYearLinks.year1 !== undefined) {
+        const entry = normalizeBranchEntry(rawYearLinks.year1);
+        if (entry.sem1 && !isValidHttpUrl(entry.sem1)) {
+          return res.status(400).json({
+            success: false,
+            error: "Please enter a valid http:// or https:// Drive link for Year 1 (Sem 1).",
+          });
+        }
+        if (entry.sem2 && !isValidHttpUrl(entry.sem2)) {
+          return res.status(400).json({
+            success: false,
+            error: "Please enter a valid http:// or https:// Drive link for Year 1 (Sem 2).",
+          });
+        }
+        sanitizedYearLinks.year1 = entry;
+      }
+      for (const key of ["year2", "year3", "year4"]) {
         if (rawYearLinks[key] !== undefined) {
           const val = String(rawYearLinks[key] || "").trim();
           if (val && !isValidHttpUrl(val)) {

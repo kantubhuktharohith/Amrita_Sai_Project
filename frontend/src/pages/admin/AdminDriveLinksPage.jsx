@@ -43,7 +43,7 @@ function hasAnyLink(val) {
 const AdminDriveLinksPage = () => {
   const queryClient = useQueryClient();
   const [selectedYear, setSelectedYear] = useState("year2");
-  const [year1Input, setYear1Input] = useState("");
+  const [year1Inputs, setYear1Inputs] = useState({ sem1: "", sem2: "" });
   const [branchInputs, setBranchInputs] = useState({
     year2: {},
     year3: {},
@@ -55,11 +55,11 @@ const AdminDriveLinksPage = () => {
     queryFn: () => api.notes.getDriveLink(),
   });
 
-  const savedYear1Url = driveData?.yearLinks?.year1 || "";
+  const savedYear1Entry = normalizeBranchEntry(driveData?.yearLinks?.year1);
   const savedBranchLinks = driveData?.branchLinks || {};
 
   useEffect(() => {
-    setYear1Input(savedYear1Url);
+    setYear1Inputs(normalizeBranchEntry(driveData?.yearLinks?.year1));
     setBranchInputs({
       year2: normalizeYearMap(savedBranchLinks.year2),
       year3: normalizeYearMap(savedBranchLinks.year3),
@@ -100,7 +100,10 @@ const AdminDriveLinksPage = () => {
     e.preventDefault();
     saveMutation.mutate({
       yearLinks: {
-        year1: year1Input.trim(),
+        year1: {
+          sem1: year1Inputs.sem1.trim(),
+          sem2: year1Inputs.sem2.trim(),
+        },
       },
       branchLinks: branchInputs,
     });
@@ -140,44 +143,63 @@ const AdminDriveLinksPage = () => {
         </button>
       </div>
 
-      {/* 1st Year Direct Link */}
-      <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-3">
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <label className="text-sm font-semibold text-foreground">
-              1st Year Drive Link (Direct — no sub-branches)
-            </label>
-            {savedYear1Url && (
-              <a
-                href={savedYear1Url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 hover:underline"
-              >
-                Open <ExternalLink className="h-3 w-3" />
-              </a>
-            )}
-          </div>
-          <div className="flex gap-2">
-            <input
-              type="url"
-              value={year1Input}
-              onChange={(e) => setYear1Input(e.target.value)}
-              placeholder="https://drive.google.com/drive/folders/..."
-              disabled={isLoading || saveMutation.isPending}
-              className="flex h-9 flex-1 rounded-md border border-input bg-background px-3 py-1 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-            />
-            {year1Input && (
-              <button
-                type="button"
-                onClick={() => setYear1Input("")}
-                className="inline-flex items-center justify-center rounded-md border border-input bg-background hover:bg-accent h-9 px-2.5 text-muted-foreground"
-                title="Clear"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
+      {/* 1st Year Semester Links */}
+      <div className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
+        <div>
+          <h3 className="text-sm font-semibold text-foreground">
+            1st Year Drive Links (Common — 2 Semesters)
+          </h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Add separate Google Drive folders for Semester 1 and Semester 2.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {[
+            { key: "sem1", label: "Sem 1 (1-1)", val: year1Inputs.sem1, saved: savedYear1Entry.sem1 },
+            { key: "sem2", label: "Sem 2 (1-2)", val: year1Inputs.sem2, saved: savedYear1Entry.sem2 },
+          ].map((sem) => (
+            <div key={sem.key} className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-medium text-muted-foreground">
+                  {sem.label}
+                </label>
+                {sem.saved && (
+                  <a
+                    href={sem.saved}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 hover:underline"
+                  >
+                    Open <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  value={sem.val}
+                  onChange={(e) =>
+                    setYear1Inputs((prev) => ({ ...prev, [sem.key]: e.target.value }))
+                  }
+                  placeholder={`https://drive.google.com/drive/folders/... (${sem.label})`}
+                  disabled={isLoading || saveMutation.isPending}
+                  className="flex h-9 flex-1 rounded-md border border-input bg-background px-3 py-1 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                />
+                {sem.val && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setYear1Inputs((prev) => ({ ...prev, [sem.key]: "" }))
+                    }
+                    className="inline-flex items-center justify-center rounded-md border border-input bg-background hover:bg-accent h-9 px-2.5 text-muted-foreground"
+                    title="Clear"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 

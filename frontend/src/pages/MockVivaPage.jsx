@@ -102,6 +102,13 @@ const MockVivaPage = () => {
         toast.error("Text-to-speech is not supported in this browser.");
         return;
       }
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.userActivation &&
+        !navigator.userActivation.hasBeenActive
+      ) {
+        return;
+      }
       const clean = String(text || "").trim();
       if (!clean) return;
 

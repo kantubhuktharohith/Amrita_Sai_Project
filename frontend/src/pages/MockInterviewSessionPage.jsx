@@ -182,6 +182,13 @@ const MockInterviewSessionPage = () => {
   const speakQuestion = useCallback(
     (text) => {
       if (!ttsSupported || !text) return;
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.userActivation &&
+        !navigator.userActivation.hasBeenActive
+      ) {
+        return;
+      }
       stopVoiceInput();
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);

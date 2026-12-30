@@ -22,8 +22,9 @@ export function AddNoteDialog({ open, onOpenChange, onSuccess }) {
       return;
     }
     setLoading(true);
+    let uploadRes = null;
     try {
-      const uploadRes = await api.upload.uploadFile(file, "notes");
+      uploadRes = await api.upload.uploadFile(file, "notes");
       await api.notes.create({
         title: title.trim(),
         subject: subject.trim(),
@@ -42,6 +43,9 @@ export function AddNoteDialog({ open, onOpenChange, onSuccess }) {
       setFile(null);
       onSuccess?.();
     } catch (error) {
+      if (uploadRes?.path) {
+        api.upload.deleteFile(uploadRes.path, uploadRes.bucket || "notes").catch(() => {});
+      }
       toast.error(getErrorMessage(error));
     } finally {
       setLoading(false);

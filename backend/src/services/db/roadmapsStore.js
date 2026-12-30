@@ -1,4 +1,5 @@
 import { getSupabaseAdminClient, supabase } from "../supabase.js";
+import { deleteStorageFileByUrl } from "../supabaseStorage.js";
 import {
   memoryStore,
   saveLocalStore,
@@ -289,9 +290,25 @@ export async function updateRoadmapInDB(id, updates = {}) {
 
 export async function deleteRoadmapFromDB(id) {
   const writeClient = getSupabaseAdminClient() || supabase;
+  const { data: existing } = await writeClient
+    .from("course_roadmaps")
+    .select("file_url")
+    .eq("id", id)
+    .maybeSingle();
+
   const { error } = await writeClient.from("course_roadmaps").delete().eq("id", id);
   if (error) {
     throw new Error(error.message || "Failed to delete roadmap from database");
+  }
+
+  if (existing?.file_url) {
+    try {
+      await deleteStorageFileByUrl(existing.file_url, {
+        useAdminClient: Boolean(getSupabaseAdminClient()),
+      });
+    } catch (storageErr) {
+      console.warn("[RoadmapsStorageDeleteWarning]", storageErr?.message || storageErr);
+    }
   }
 
   memoryStore.roadmaps = (memoryStore.roadmaps || []).filter(

@@ -3,6 +3,7 @@ import { supabase, getSupabaseClient, getSupabaseAdminClient } from '../services
 import { requireAuth, requireAdmin } from '../middleware/authMiddleware.js';
 import { isUserAdmin } from '../utils/collegeEmail.js';
 import { getUserActivity, saveUserActivity } from '../services/activityStore.js';
+import { deleteStorageFileByUrl } from '../services/supabaseStorage.js';
 import {
   logPrivateError,
   sendGenericError,
@@ -106,6 +107,11 @@ router.put('/:userId', requireAuth, async (req, res) => {
             updatePayload.skills = skills || [];
         // Use authenticated client so RLS (auth.uid() = user_id) is satisfied
         const client = getSupabaseClient(req.headers.authorization);
+        const { data: existingProfile } = await client
+            .from('profiles')
+            .select('avatar_url')
+            .eq('user_id', userId)
+            .maybeSingle();
 
         let { data: result, error } = await client
             .from('profiles')
@@ -132,6 +138,19 @@ router.put('/:userId', requireAuth, async (req, res) => {
         }
 
         if (error) throw error;
+
+        const oldAvatarUrl = existingProfile?.avatar_url;
+        const newAvatarUrl = updatePayload.avatar_url;
+        if (oldAvatarUrl && oldAvatarUrl !== newAvatarUrl) {
+            try {
+                await deleteStorageFileByUrl(oldAvatarUrl, {
+                    authToken: req.headers.authorization,
+                });
+            } catch (storageErr) {
+                logPrivateError('ProfileAvatarCleanupWarning', storageErr, req);
+            }
+        }
+
         res.json({ success: true, data: result });
     }
     catch (error) {

@@ -1,4 +1,5 @@
 import { getSupabaseAdminClient, supabase } from "../supabase.js";
+import { deleteStorageFileByUrl } from "../supabaseStorage.js";
 import {
   memoryStore,
   saveLocalStore,
@@ -145,11 +146,27 @@ export async function addLibraryItemToDB(itemData) {
 
 export async function deleteLibraryItemFromDB(id) {
   const writeClient = getSupabaseAdminClient() || supabase;
+  const { data: existing } = await writeClient
+    .from("technical_bodies")
+    .select("url, cover_url")
+    .eq("id", id)
+    .maybeSingle();
+
   const { error } = await writeClient.from("technical_bodies").delete().eq("id", id);
   if (error) {
     throw new Error(
       error.message || "Failed to delete library item from database",
     );
+  }
+
+  const useAdminClient = Boolean(getSupabaseAdminClient());
+  for (const fileUrl of [existing?.url, existing?.cover_url]) {
+    if (!fileUrl) continue;
+    try {
+      await deleteStorageFileByUrl(fileUrl, { useAdminClient });
+    } catch (storageErr) {
+      console.warn("[LibraryStorageDeleteWarning]", storageErr?.message || storageErr);
+    }
   }
 
   memoryStore.library_items = (memoryStore.library_items || []).filter(

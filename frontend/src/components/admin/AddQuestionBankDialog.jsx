@@ -22,8 +22,9 @@ export function AddQuestionBankDialog({ open, onOpenChange, onSuccess }) {
       return;
     }
     setLoading(true);
+    let uploadRes = null;
     try {
-      const uploadRes = await api.upload.uploadFile(file, "exam-papers");
+      uploadRes = await api.upload.uploadFile(file, "exam-papers");
       await api.questionBanks.create({
         title: title.trim(),
         subject: subject.trim(),
@@ -41,6 +42,9 @@ export function AddQuestionBankDialog({ open, onOpenChange, onSuccess }) {
       setFile(null);
       onSuccess?.();
     } catch (error) {
+      if (uploadRes?.path) {
+        api.upload.deleteFile(uploadRes.path, uploadRes.bucket || "exam-papers").catch(() => {});
+      }
       toast.error(getErrorMessage(error));
     } finally {
       setLoading(false);

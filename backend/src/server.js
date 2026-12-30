@@ -243,7 +243,7 @@ app.use((err, req, res, _next) => {
       context: "UploadFileTooLarge",
       status: 413,
       req,
-      message: "The uploaded file is too large. Please choose a smaller file.",
+      message: "The uploaded file is too large (max 50 MB). Please choose a smaller file.",
     });
   }
   if (err?.type === "entity.parse.failed") {

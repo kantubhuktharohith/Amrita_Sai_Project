@@ -322,9 +322,56 @@ export const api = {
     },
   },
 
-  // Upload API (Multipart)
+  // Upload API (Multipart for small files, direct signed URL for large files up to 50MB)
   upload: {
     async uploadFile(file, bucket = "notes") {
+      const MAX_BYTES = 50 * 1024 * 1024; // 50MB
+      const DIRECT_UPLOAD_THRESHOLD = 10 * 1024 * 1024; // 10MB
+
+      if (file?.size > MAX_BYTES) {
+        throw new ApiError(
+          "The uploaded file is too large (max 50 MB). Please choose a smaller file.",
+          { status: 413 },
+        );
+      }
+
+      if (file?.size > DIRECT_UPLOAD_THRESHOLD) {
+        const signed = await request("/upload/signed-url", {
+          method: "POST",
+          body: JSON.stringify({ fileName: file.name, bucket }),
+        });
+
+        let putRes;
+        try {
+          putRes = await fetch(signed.signedUrl, {
+            method: "PUT",
+            headers: {
+              "Content-Type": file.type || "application/octet-stream",
+            },
+            body: file,
+          });
+        } catch {
+          throw new ApiError(NETWORK_ERROR, { status: 0 });
+        }
+
+        if (!putRes.ok) {
+          throw new ApiError(
+            "Failed to upload the file to storage. Please try again.",
+            { status: putRes.status },
+          );
+        }
+
+        return {
+          success: true,
+          url: signed.url,
+          path: signed.path,
+          bucket: signed.bucket,
+          fileName: signed.fileName || file.name,
+          fileSize: file.size,
+          fileType: signed.fileType,
+        };
+      }
+
       const formData = new FormData();
       formData.append("file", file);
       formData.append("bucket", bucket);

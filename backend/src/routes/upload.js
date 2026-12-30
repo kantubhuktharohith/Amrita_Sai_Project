@@ -106,12 +106,15 @@ function buildSafeObjectKey(userId, ext) {
   return `${userId}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
 }
 
-// Keep multipart in-memory upload limit conservative to protect server RAM.
-// Larger files should use POST /api/upload/signed-url to upload directly to Supabase Storage.
+// Allow up to 50MB for admin uploads (matches Supabase bucket file_size_limit).
+// Note: Clients uploading large files (>10MB) should prefer POST /api/upload/signed-url
+// to avoid buffering the file in Worker/Node RAM.
+const MAX_UPLOAD_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 15 * 1024 * 1024, // 15MB max for proxied multipart uploads
+    fileSize: MAX_UPLOAD_SIZE_BYTES,
   },
 });
 

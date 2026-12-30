@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api } from "@/lib/api";
+import { api, getErrorMessage } from "@/lib/api";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { DEPARTMENTS } from "@/data/academicConstants";
@@ -42,7 +42,7 @@ export function AddNoteDialog({ open, onOpenChange, onSuccess }) {
       setFile(null);
       onSuccess?.();
     } catch (error) {
-      toast.error("Something went wrong. Please try again.");
+      toast.error(getErrorMessage(error));
     } finally {
       setLoading(false);
     }

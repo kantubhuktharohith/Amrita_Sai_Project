@@ -47,7 +47,7 @@ const BrowseExamPapersPage = () => {
             <SlidersHorizontal className="h-3.5 w-3.5"/> Filters
             {hasActiveFilters && <span className="ml-1 h-2 w-2 rounded-full bg-primary"/>}
           </button>
-          {hasActiveFilters && (<button type="button" onClick={clearFilters} className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 text-muted-foreground">
+          {hasActiveFilters && (<button type="button" onClick={clearFilters} aria-label="Clear filters" className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 text-muted-foreground">
               <X className="h-3.5 w-3.5"/>
             </button>)}
         </div>

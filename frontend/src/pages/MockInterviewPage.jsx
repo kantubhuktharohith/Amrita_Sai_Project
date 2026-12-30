@@ -269,7 +269,7 @@ const MockInterviewPage = () => {
                   {resume.fileName && (
                     <span className="inline-flex items-center rounded-full bg-secondary text-secondary-foreground px-2.5 py-0.5 text-xs font-semibold gap-1">
                       {resume.fileName}
-                      <button type="button" onClick={clearResume} className="ml-1 hover:text-destructive">
+                      <button type="button" onClick={clearResume} aria-label="Remove uploaded resume" className="ml-1 hover:text-destructive">
                         <X className="h-3 w-3" />
                       </button>
                     </span>

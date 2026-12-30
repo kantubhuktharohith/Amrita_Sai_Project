@@ -3,6 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { getUserProfile } from "@/lib/profileService";
 import { coursesStore } from "@/lib/coursesStore";
 import { getAllCourseProgress, setAllCourseProgress, mergeCourseProgressMaps, getCourseProgress, enrollInCourse, dropCourse, getTotalStudySeconds, formatStudyHours, formatStudyMinutesLabel } from "@/lib/courseProgress";
 import { getInterviewHistory, setInterviewHistory, mergeInterviewHistories } from "@/lib/mockInterviewHistory";
@@ -19,7 +20,18 @@ const BTN_OUTLINE_CLS =
 const AnalysisPage = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const studentName = user?.name || user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Student";
+  const { data: userProfile } = useQuery({
+    queryKey: ["user-profile", user?.id],
+    queryFn: () => getUserProfile(user.id),
+    enabled: Boolean(user?.id),
+    staleTime: 5 * 60_000,
+  });
+  const studentName =
+    userProfile?.full_name?.trim() ||
+    user?.name ||
+    user?.user_metadata?.full_name ||
+    user?.email?.split("@")[0] ||
+    "Student";
 
   const { data: statsData, isLoading: isStatsLoading } = useQuery({
     queryKey: ["app-stats"],

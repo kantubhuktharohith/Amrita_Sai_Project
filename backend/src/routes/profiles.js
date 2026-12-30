@@ -12,7 +12,7 @@ const router = Router();
 // GET /api/profiles - List user profiles (Admin only, paginated)
 router.get('/', requireAuth, requireAdmin, async (req, res) => {
     try {
-        const limit = Math.max(1, Math.min(Number(req.query.limit) || 100, 500));
+        const limit = Math.max(1, Math.min(Number(req.query.limit) || 50, 100));
         const offset = Math.max(0, Number(req.query.offset) || 0);
         const client = getSupabaseAdminClient() || supabase;
         const { data, error, count } = await client

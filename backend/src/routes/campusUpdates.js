@@ -6,12 +6,18 @@ import {
   getSupabaseClient,
   getSupabaseAdminClient,
 } from "../services/supabase.js";
+import { appCache } from "../utils/cache.js";
 import { logPrivateError, sendGenericError } from "../utils/errorHandler.js";
 import { isUserAdmin } from "../utils/collegeEmail.js";
 import { verifyAdminToken } from "../utils/adminAuth.js";
 
 const router = Router();
 const VALID_CATEGORIES = new Set(["exam_schedule", "upcoming_event"]);
+const CAMPUS_UPDATES_CACHE_TTL_MS = 60 * 1000;
+
+function invalidateCampusUpdatesCache() {
+  appCache.invalidatePrefix("campus_updates:");
+}
 
 // Sample fallback data used until public.campus_updates SQL migration is executed in Supabase
 let memoryUpdates = [
@@ -118,7 +124,9 @@ const normalizeLink = (val) => {
 // GET /api/campus-updates - List exam schedules & upcoming events
 router.get("/", async (req, res) => {
   try {
-    const { category, all } = req.query;
+    const { category, all, limit = 50, offset = 0 } = req.query;
+    const safeLimit = Math.max(1, Math.min(Number(limit) || 50, 100));
+    const safeOffset = Math.max(0, Number(offset) || 0);
     let includeInactive = false;
     if (all === "true") {
       const authHeader = req.headers.authorization;
@@ -144,43 +152,75 @@ router.get("/", async (req, res) => {
       }
     }
 
-    const db = getDbClient(req);
-    let query = db
-      .from("campus_updates")
-      .select("*")
-      .order("created_at", { ascending: false });
+    const validCategory = category && VALID_CATEGORIES.has(category) ? category : null;
 
-    if (!includeInactive) {
-      query = query.eq("is_active", true);
-    }
-    if (category && VALID_CATEGORIES.has(category)) {
-      query = query.eq("category", category);
-    }
+    const fetchUpdates = async () => {
+      const db = getDbClient(req);
+      let query = db
+        .from("campus_updates")
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(safeOffset, safeOffset + safeLimit - 1);
 
-    const { data, error } = await query;
-    if (error) {
-      if (isMissingTableError(error)) {
-        warnOnce();
-        let filtered = [...memoryUpdates];
-        if (!includeInactive) filtered = filtered.filter((i) => i.is_active);
-        if (category && VALID_CATEGORIES.has(category)) {
-          filtered = filtered.filter((i) => i.category === category);
-        }
-        return res.json({
-          success: true,
-          source: "memory",
-          count: filtered.length,
-          data: filtered,
-        });
+      if (!includeInactive) {
+        query = query.eq("is_active", true);
       }
-      throw error;
-    }
+      if (validCategory) {
+        query = query.eq("category", validCategory);
+      }
+
+      const { data, error, count } = await query;
+      if (error) {
+        if (isMissingTableError(error)) {
+          warnOnce();
+          let filtered = [...memoryUpdates];
+          if (!includeInactive) filtered = filtered.filter((i) => i.is_active);
+          if (validCategory) {
+            filtered = filtered.filter((i) => i.category === validCategory);
+          }
+          const paged = filtered.slice(safeOffset, safeOffset + safeLimit);
+          return {
+            source: "memory",
+            total: filtered.length,
+            data: paged,
+          };
+        }
+        throw error;
+      }
+
+      const rows = data || [];
+      return {
+        source: "database",
+        total: count ?? rows.length,
+        data: rows,
+      };
+    };
+
+    const result = includeInactive
+      ? await fetchUpdates()
+      : await appCache.getOrSet(
+          `campus_updates:active:${validCategory || "all"}:${safeLimit}:${safeOffset}`,
+          fetchUpdates,
+          CAMPUS_UPDATES_CACHE_TTL_MS,
+        );
+
+    res.set(
+      "Cache-Control",
+      includeInactive ? "private, no-store" : "public, max-age=30, stale-while-revalidate=60",
+    );
 
     return res.json({
       success: true,
-      source: "database",
-      count: data?.length || 0,
-      data: data || [],
+      source: result.source,
+      count: result.data.length,
+      total: result.total,
+      data: result.data,
+      pagination: {
+        total: result.total,
+        limit: safeLimit,
+        offset: safeOffset,
+        hasMore: safeOffset + result.data.length < result.total,
+      },
     });
   } catch (error) {
     return sendGenericError(res, error, {
@@ -254,6 +294,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
           updated_at: now,
         };
         memoryUpdates = [created, ...memoryUpdates];
+        invalidateCampusUpdatesCache();
         return res.status(201).json({
           success: true,
           source: "memory",
@@ -264,6 +305,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       throw error;
     }
 
+    invalidateCampusUpdatesCache();
     return res.status(201).json({
       success: true,
       source: "database",
@@ -341,6 +383,7 @@ router.put("/:id", requireAuth, requireAdmin, async (req, res) => {
           return res.status(404).json({ success: false, error: "Update not found." });
         }
         memoryUpdates[idx] = { ...memoryUpdates[idx], ...patch };
+        invalidateCampusUpdatesCache();
         return res.json({
           success: true,
           source: "memory",
@@ -351,6 +394,7 @@ router.put("/:id", requireAuth, requireAdmin, async (req, res) => {
       throw error;
     }
 
+    invalidateCampusUpdatesCache();
     return res.json({
       success: true,
       source: "database",
@@ -378,6 +422,7 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
       if (isMissingTableError(error)) {
         warnOnce();
         memoryUpdates = memoryUpdates.filter((item) => String(item.id) !== String(id));
+        invalidateCampusUpdatesCache();
         return res.json({
           success: true,
           source: "memory",
@@ -388,6 +433,7 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
       throw error;
     }
 
+    invalidateCampusUpdatesCache();
     return res.json({
       success: true,
       source: "database",

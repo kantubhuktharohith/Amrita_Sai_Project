@@ -244,19 +244,31 @@ router.post("/requests", requireAuth, async (req, res) => {
 
 router.get("/requests/mine", requireAuth, async (req, res) => {
   try {
+    const limit = Math.max(1, Math.min(Number(req.query.limit) || 50, 100));
+    const offset = Math.max(0, Number(req.query.offset) || 0);
     const adminClient = getBooksAdminClient();
-    const { data, error } = await adminClient
+    const { data, error, count } = await adminClient
       .from("book_requests")
-      .select("*")
+      .select("*", { count: "exact" })
       .eq("user_id", req.user.id)
-      .order("requested_at", { ascending: false });
+      .order("requested_at", { ascending: false })
+      .range(offset, offset + limit - 1);
 
     if (error) throw error;
 
+    const rows = data || [];
+    const total = count ?? rows.length;
     res.json({
       success: true,
-      count: data?.length || 0,
-      data: data || [],
+      count: rows.length,
+      total,
+      data: rows,
+      pagination: {
+        total,
+        limit,
+        offset,
+        hasMore: offset + rows.length < total,
+      },
     });
   } catch (error) {
     return sendGenericError(res, error, {
@@ -387,7 +399,7 @@ router.get("/admin/requests", requireAuth, requireLibraryAdmin, async (req, res)
   try {
     const status = String(req.query.status || "all").trim().toLowerCase();
     const q = String(req.query.q || "").trim();
-    const limit = Math.max(1, Math.min(Number(req.query.limit) || 100, 500));
+    const limit = Math.max(1, Math.min(Number(req.query.limit) || 50, 100));
     const offset = Math.max(0, Number(req.query.offset) || 0);
     const todayStr = addDaysISO(0);
 

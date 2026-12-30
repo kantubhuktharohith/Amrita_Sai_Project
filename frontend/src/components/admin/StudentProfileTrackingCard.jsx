@@ -135,6 +135,10 @@ export const StudentProfileTrackingCard = ({ student }) => {
                   <img
                     src={student.avatar_url}
                     alt={student.full_name || "Student Member"}
+                    width={64}
+                    height={64}
+                    loading="lazy"
+                    decoding="async"
                     className="aspect-square h-full w-full object-cover"
                   />
                 ) : (

@@ -252,6 +252,10 @@ const AdminStudentSearchPage = () => {
                                 <img
                                   src={s.avatar_url}
                                   alt={s.full_name || "Student"}
+                                  width={36}
+                                  height={36}
+                                  loading="lazy"
+                                  decoding="async"
                                   className="aspect-square h-full w-full object-cover"
                                 />
                               ) : (

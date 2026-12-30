@@ -66,6 +66,10 @@ export const RealBooksIllustration = () => (
   <img
     src={collegeLogo}
     alt="Amrita Sai Library"
+    width={64}
+    height={64}
+    loading="lazy"
+    decoding="async"
     className="h-16 w-16 object-contain"
   />
 );

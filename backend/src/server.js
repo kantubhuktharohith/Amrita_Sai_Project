@@ -149,10 +149,21 @@ app.use("/api/auth", (req, res, next) => {
   return authLimiter(req, res, next);
 });
 
-// Public Cache Headers & Development Logging
+// Public Cache Headers & Private No-Store Headers
 const PUBLIC_CACHE_PREFIXES = ["/api/career/categories", "/api/news"];
+const PRIVATE_NO_STORE_PREFIXES = [
+  "/api/auth",
+  "/api/profiles",
+  "/api/admin",
+  "/api/library/requests",
+  "/api/library/admin",
+  "/api/career/mock-interview",
+  "/api/career/resume",
+];
 app.use((req, res, next) => {
-  if (
+  if (PRIVATE_NO_STORE_PREFIXES.some((prefix) => req.path.startsWith(prefix))) {
+    res.set("Cache-Control", "private, no-store");
+  } else if (
     req.method === "GET" &&
     PUBLIC_CACHE_PREFIXES.some((prefix) => req.path.startsWith(prefix))
   ) {

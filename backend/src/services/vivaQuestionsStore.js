@@ -2,6 +2,11 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { getSupabaseAdminClient, supabase } from "./supabase.js";
+import { appCache } from "../utils/cache.js";
+
+const VIVA_SETTINGS_CACHE_KEY = "viva:settings";
+const VIVA_QUESTIONS_CACHE_KEY = "viva:questions";
+const VIVA_CACHE_TTL_MS = 60 * 1000;
 
 const isCloudflareWorker =
   typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
@@ -17,7 +22,6 @@ export const MAX_VIVA_BANK_SIZE = 100; // Per Department + Lab (branch + subject
 export const DEFAULT_SESSION_COUNT = 5;
 
 let rotationState = null;
-let settingsCache = null;
 let warnedMissingVivaRuntimeTables = false;
 let warnedMissingVivaYearSemCols = false;
 
@@ -68,58 +72,54 @@ function clampSessionCount(value) {
 }
 
 export async function getVivaSettings() {
-  if (settingsCache && Date.now() < settingsCache.expiresAt) {
-    return settingsCache.value;
-  }
+  return appCache.getOrSet(
+    VIVA_SETTINGS_CACHE_KEY,
+    async () => {
+      try {
+        const { data, error } = await getClient()
+          .from("viva_settings")
+          .select("questions_per_student")
+          .eq("id", 1)
+          .maybeSingle();
 
-  try {
-    const { data, error } = await getClient()
-      .from("viva_settings")
-      .select("questions_per_student")
-      .eq("id", 1)
-      .maybeSingle();
-
-    if (error) {
-      if (isMissingRuntimeTable(error)) {
-        warnMissingVivaTablesOnce();
-      } else {
-        console.warn("[vivaQuestionsStore] Settings read error:", error.message);
+        if (error) {
+          if (isMissingRuntimeTable(error)) {
+            warnMissingVivaTablesOnce();
+          } else {
+            console.warn("[vivaQuestionsStore] Settings read error:", error.message);
+          }
+        } else if (data) {
+          return {
+            questionsPerStudent: clampSessionCount(data.questions_per_student),
+          };
+        }
+      } catch (err) {
+        console.warn("[vivaQuestionsStore] Settings read exception:", err.message);
       }
-    } else if (data) {
-      const value = {
-        questionsPerStudent: clampSessionCount(data.questions_per_student),
-      };
-      settingsCache = { value, expiresAt: Date.now() + 60_000 };
-      return value;
-    }
-  } catch (err) {
-    console.warn("[vivaQuestionsStore] Settings read exception:", err.message);
-  }
 
-  if (!isCloudflareWorker) {
-    try {
-      if (fs.existsSync(SETTINGS_FILE)) {
-        const parsed = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
-        const value = {
-          questionsPerStudent: clampSessionCount(parsed?.questionsPerStudent),
-        };
-        settingsCache = { value, expiresAt: Date.now() + 60_000 };
-        return value;
+      if (!isCloudflareWorker) {
+        try {
+          if (fs.existsSync(SETTINGS_FILE)) {
+            const parsed = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
+            return {
+              questionsPerStudent: clampSessionCount(parsed?.questionsPerStudent),
+            };
+          }
+        } catch {
+          // ignore corrupt settings file
+        }
       }
-    } catch {
-      // ignore corrupt settings file
-    }
-  }
-  const value = { questionsPerStudent: DEFAULT_SESSION_COUNT };
-  settingsCache = { value, expiresAt: Date.now() + 60_000 };
-  return value;
+      return { questionsPerStudent: DEFAULT_SESSION_COUNT };
+    },
+    VIVA_CACHE_TTL_MS,
+  );
 }
 
 export async function updateVivaSettings({ questionsPerStudent } = {}) {
   const next = {
     questionsPerStudent: clampSessionCount(questionsPerStudent),
   };
-  settingsCache = { value: next, expiresAt: Date.now() + 60_000 };
+  appCache.set(VIVA_SETTINGS_CACHE_KEY, next, VIVA_CACHE_TTL_MS);
 
   try {
     const { error } = await getClient().from("viva_settings").upsert(
@@ -475,19 +475,25 @@ export async function pickNonRepeatingQuestions(
 }
 
 export async function getVivaQuestionsFromDB() {
-  try {
-    const { data, error } = await getClient()
-      .from("mock_viva")
-      .select("*")
-      .order("created_at", { ascending: false });
+  return appCache.getOrSet(
+    VIVA_QUESTIONS_CACHE_KEY,
+    async () => {
+      try {
+        const { data, error } = await getClient()
+          .from("mock_viva")
+          .select("*")
+          .order("created_at", { ascending: false });
 
-    if (!error && Array.isArray(data)) {
-      return data.map(normalizeVivaQuestion);
-    }
-  } catch {
-    // Fallback to local JSON store
-  }
-  return readLocalItems().map(normalizeVivaQuestion);
+        if (!error && Array.isArray(data)) {
+          return data.map(normalizeVivaQuestion);
+        }
+      } catch {
+        // Fallback to local JSON store
+      }
+      return readLocalItems().map(normalizeVivaQuestion);
+    },
+    VIVA_CACHE_TTL_MS,
+  );
 }
 
 export async function addVivaQuestionToDB(item) {
@@ -511,6 +517,7 @@ export async function addVivaQuestionToDB(item) {
     }
 
     if (!error && data) {
+      appCache.delete(VIVA_QUESTIONS_CACHE_KEY);
       return normalizeVivaQuestion({ ...data, year: data.year ?? normalized.year, semester: data.semester ?? normalized.semester });
     }
     if (error) {
@@ -529,6 +536,7 @@ export async function addVivaQuestionToDB(item) {
   const existing = readLocalItems();
   const updated = [normalized, ...existing];
   writeLocalItems(updated);
+  appCache.delete(VIVA_QUESTIONS_CACHE_KEY);
   return normalized;
 }
 
@@ -619,6 +627,7 @@ export async function bulkDumpVivaQuestionsToDB(items, { replace = false } = {})
     }
 
     if (!error && Array.isArray(data)) {
+      appCache.delete(VIVA_QUESTIONS_CACHE_KEY);
       const all = await getVivaQuestionsFromDB();
       return {
         inserted: data.map(normalizeVivaQuestion),
@@ -644,6 +653,7 @@ export async function bulkDumpVivaQuestionsToDB(items, { replace = false } = {})
   const kept = readLocalItems().filter((item) => !deleteSet.has(item.id));
   const updated = [...toInsert, ...kept];
   writeLocalItems(updated);
+  appCache.delete(VIVA_QUESTIONS_CACHE_KEY);
   return {
     inserted: toInsert,
     skippedByCap,
@@ -661,6 +671,7 @@ export async function deleteVivaQuestionFromDB(id) {
 
     if (!error) {
       removeLocalItemsByIds([id]);
+      appCache.delete(VIVA_QUESTIONS_CACHE_KEY);
       return true;
     }
   } catch {
@@ -668,6 +679,7 @@ export async function deleteVivaQuestionFromDB(id) {
   }
 
   removeLocalItemsByIds([id]);
+  appCache.delete(VIVA_QUESTIONS_CACHE_KEY);
   return true;
 }
 
@@ -694,6 +706,7 @@ export async function clearVivaLabQuestionsFromDB(branch, subject, year = "All",
 
     if (!error) {
       removeLocalItemsByIds(idsToDelete);
+      appCache.delete(VIVA_QUESTIONS_CACHE_KEY);
       return { deletedCount: idsToDelete.length };
     }
   } catch {
@@ -701,6 +714,7 @@ export async function clearVivaLabQuestionsFromDB(branch, subject, year = "All",
   }
 
   removeLocalItemsByIds(idsToDelete);
+  appCache.delete(VIVA_QUESTIONS_CACHE_KEY);
   return { deletedCount: idsToDelete.length };
 }
 
@@ -725,6 +739,7 @@ export async function clearVivaQuestionsFromDB() {
 
     if (!error) {
       writeLocalItems([]);
+      appCache.delete(VIVA_QUESTIONS_CACHE_KEY);
       return { deletedCount: all.length };
     }
   } catch {
@@ -732,5 +747,6 @@ export async function clearVivaQuestionsFromDB() {
   }
 
   writeLocalItems([]);
+  appCache.delete(VIVA_QUESTIONS_CACHE_KEY);
   return { deletedCount: all.length };
 }

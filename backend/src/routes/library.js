@@ -77,6 +77,7 @@ router.get("/", async (req, res) => {
       department,
       search,
     });
+    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
     res.json({
       success: true,
       count: items.length,

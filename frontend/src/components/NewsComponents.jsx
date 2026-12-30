@@ -132,7 +132,7 @@ export const TechNewsCard = ({ news, isBookmarked: initialBookmarked, onBookmark
       <a href={news.url} target="_blank" rel="noopener noreferrer" className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         {news.imageUrl && !imgError ? (
           <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted">
-            <img src={news.imageUrl} alt={news.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" onError={() => setImgError(true)} />
+            <img src={news.imageUrl} alt={news.title} width={640} height={360} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" decoding="async" onError={() => setImgError(true)} />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
             <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap z-10">
               <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] sm:text-xs font-semibold backdrop-blur-md bg-card/90 shadow-sm ${catStyle.text} ${catStyle.border}`}>
@@ -233,7 +233,7 @@ export const TechNewsDetailModal = ({ news, isOpen, onClose, isBookmarked, onBoo
 
         <div className="relative w-full aspect-[16/9] max-h-72 sm:max-h-84 overflow-hidden bg-muted">
           {!imgError ? (
-            <img src={news.imageUrl} alt={news.title} className="w-full h-full object-cover" onError={() => setImgError(true)} />
+            <img src={news.imageUrl} alt={news.title} width={768} height={432} loading="lazy" decoding="async" className="w-full h-full object-cover" onError={() => setImgError(true)} />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 via-background to-secondary/30">
               <Newspaper className="h-10 w-10 text-primary/60" />

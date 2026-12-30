@@ -60,6 +60,7 @@ router.get("/", async (req, res) => {
 router.get("/settings", async (req, res) => {
   try {
     const data = await getVivaSettings();
+    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
     res.json({
       success: true,
       data,
@@ -117,6 +118,7 @@ router.get("/session", async (req, res) => {
     const requestedCount = settings.questionsPerStudent || DEFAULT_SESSION_COUNT;
     const picked = await pickNonRepeatingQuestions(filtered, requestedCount);
 
+    res.set("Cache-Control", "private, no-store");
     res.json({
       success: true,
       count: picked.length,

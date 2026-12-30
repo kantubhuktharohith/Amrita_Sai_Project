@@ -2,6 +2,10 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { getSupabaseAdminClient, supabase } from "./supabase.js";
+import { appCache } from "../utils/cache.js";
+
+const VISUAL_CACHE_KEY = "visual_represent:all";
+const VISUAL_CACHE_TTL_MS = 60 * 1000;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -40,19 +44,25 @@ function writeLocalItems(items) {
 }
 
 export async function getVisualRepresentationsFromDB() {
-  try {
-    const { data, error } = await getClient()
-      .from("visual_represent")
-      .select("*")
-      .order("created_at", { ascending: false });
+  return appCache.getOrSet(
+    VISUAL_CACHE_KEY,
+    async () => {
+      try {
+        const { data, error } = await getClient()
+          .from("visual_represent")
+          .select("*")
+          .order("created_at", { ascending: false });
 
-    if (!error && Array.isArray(data)) {
-      return data;
-    }
-  } catch {
-    // Fallback to local JSON store
-  }
-  return readLocalItems();
+        if (!error && Array.isArray(data)) {
+          return data;
+        }
+      } catch {
+        // Fallback to local JSON store
+      }
+      return readLocalItems();
+    },
+    VISUAL_CACHE_TTL_MS,
+  );
 }
 
 export async function addVisualRepresentationToDB(item) {
@@ -74,6 +84,7 @@ export async function addVisualRepresentationToDB(item) {
       .single();
 
     if (!error && data) {
+      appCache.delete(VISUAL_CACHE_KEY);
       return data;
     }
     if (error) {
@@ -92,6 +103,7 @@ export async function addVisualRepresentationToDB(item) {
   const existing = readLocalItems();
   const updated = [newItem, ...existing];
   writeLocalItems(updated);
+  appCache.delete(VISUAL_CACHE_KEY);
   return newItem;
 }
 
@@ -107,6 +119,7 @@ export async function deleteVisualRepresentationFromDB(id) {
       if (local.some((x) => x.id === id)) {
         writeLocalItems(local.filter((x) => x.id !== id));
       }
+      appCache.delete(VISUAL_CACHE_KEY);
       return true;
     }
   } catch {
@@ -115,5 +128,6 @@ export async function deleteVisualRepresentationFromDB(id) {
 
   const local = readLocalItems();
   writeLocalItems(local.filter((x) => x.id !== id));
+  appCache.delete(VISUAL_CACHE_KEY);
   return true;
 }

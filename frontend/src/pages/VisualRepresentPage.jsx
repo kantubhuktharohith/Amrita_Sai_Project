@@ -68,8 +68,11 @@ const VisualCard = ({ item }) => {
           <img
             src={screenshotUrl}
             alt={item.title}
+            width={800}
+            height={450}
             className="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.02]"
             loading="lazy"
+            decoding="async"
             onError={() => setImgStage(faviconUrl ? "favicon" : "icon")}
           />
         ) : imgStage === "favicon" && faviconUrl ? (
@@ -77,6 +80,10 @@ const VisualCard = ({ item }) => {
             <img
               src={faviconUrl}
               alt={item.title}
+              width={48}
+              height={48}
+              loading="lazy"
+              decoding="async"
               className="h-12 w-12 rounded-xl shadow-xs bg-white p-1.5"
               onError={() => setImgStage("icon")}
             />

@@ -46,6 +46,7 @@ roadmapsRouter.get("/", async (req, res) => {
   try {
     const { department, category } = req.query;
     const roadmaps = await getRoadmapsFromDB({ department, category });
+    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
     res.json({
       success: true,
       count: roadmaps.length,
@@ -142,6 +143,7 @@ roadmapsRouter.get("/:id", async (req, res) => {
         .status(404)
         .json({ success: false, error: "Roadmap not found." });
     }
+    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
     res.json({ success: true, data: found });
   } catch (error) {
     return sendGenericError(res, error, {

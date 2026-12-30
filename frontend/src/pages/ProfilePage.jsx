@@ -155,7 +155,7 @@ const ProfilePage = () => {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 sm:-mt-14 mb-4">
             <div className="relative flex shrink-0 overflow-hidden rounded-full h-24 w-24 sm:h-28 sm:w-28 border-4 border-background shadow-md">
               {data.avatar_url ? (
-                <img src={data.avatar_url} alt={data.full_name || "Avatar"} className="aspect-square h-full w-full object-cover" />
+                <img src={data.avatar_url} alt={data.full_name || "Avatar"} width={112} height={112} loading="lazy" decoding="async" className="aspect-square h-full w-full object-cover" />
               ) : (
                 <span className="flex h-full w-full items-center justify-center rounded-full bg-primary/10 text-2xl font-bold text-primary">
                   {initials}
@@ -300,7 +300,7 @@ const ProfilePage = () => {
             <div className="relative group">
               <div className="relative flex shrink-0 overflow-hidden rounded-full h-20 w-20 border-2 border-primary/20">
                 {profile?.avatar_url ? (
-                  <img src={profile.avatar_url} alt={form.full_name || "Avatar"} className="aspect-square h-full w-full object-cover" />
+                  <img src={profile.avatar_url} alt={form.full_name || "Avatar"} width={80} height={80} loading="lazy" decoding="async" className="aspect-square h-full w-full object-cover" />
                 ) : (
                   <span className="flex h-full w-full items-center justify-center rounded-full bg-primary/10 text-xl font-bold text-primary">
                     {form.full_name.charAt(0).toUpperCase() || "U"}

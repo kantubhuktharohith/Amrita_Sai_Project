@@ -55,7 +55,7 @@ router.get("/college-books", async (req, res) => {
   try {
     const q = String(req.query.q || "").trim();
     const department = String(req.query.department || "").trim();
-    const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 500);
+    const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);
     const offset = Math.max(Number(req.query.offset) || 0, 0);
 
     const cacheKey = `${BOOKS_LIST_CACHE_PREFIX}${JSON.stringify({

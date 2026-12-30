@@ -2,10 +2,14 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import LiveUpdatesTicker from "@/components/LiveUpdatesTicker";
 import collegeLogo from "@/assets/college-logo.webp";
-import academicsImg from "@/assets/home-cards/academics.jpg";
-import libraryImg from "@/assets/home-cards/technical-bodies.jpg";
-import studentServicesImg from "@/assets/home-cards/student-services.jpg";
-import aiMockInterviewsImg from "@/assets/home-cards/ai-mock-interviews.jpg";
+import academics400 from "@/assets/home-cards/academics-400.webp";
+import academics640 from "@/assets/home-cards/academics-640.webp";
+import library400 from "@/assets/home-cards/technical-bodies-400.webp";
+import library640 from "@/assets/home-cards/technical-bodies-640.webp";
+import studentServices400 from "@/assets/home-cards/student-services-400.webp";
+import studentServices640 from "@/assets/home-cards/student-services-640.webp";
+import aiMockInterviews400 from "@/assets/home-cards/ai-mock-interviews-400.webp";
+import aiMockInterviews640 from "@/assets/home-cards/ai-mock-interviews-640.webp";
 
 const cards = [
   {
@@ -15,7 +19,8 @@ const cards = [
     action: "Access academics",
     to: "/browse",
     alt: "Students reviewing academic notes and classroom materials",
-    fallbackSrc: academicsImg,
+    webpSrcSet: `${academics400} 400w, ${academics640} 640w`,
+    fallbackSrc: academics640,
   },
   {
     
@@ -24,7 +29,8 @@ const cards = [
     action: "Explore Library",
     to: "/library",
     alt: "Modern digital library and research hub with study tables and laptops",
-    fallbackSrc: libraryImg,
+    webpSrcSet: `${library400} 400w, ${library640} 640w`,
+    fallbackSrc: library640,
   },
   {
     
@@ -33,7 +39,8 @@ const cards = [
     action: "Access student course studies",
     to: "/roadmaps",
     alt: "Mentor guiding college students on career roadmaps and services",
-    fallbackSrc: studentServicesImg,
+    webpSrcSet: `${studentServices400} 400w, ${studentServices640} 640w`,
+    fallbackSrc: studentServices640,
   },
   {
     
@@ -42,7 +49,8 @@ const cards = [
     action: "Start mock interview",
     to: "/mock-interview",
     alt: "Student practicing an AI mock interview on a laptop with headphones",
-    fallbackSrc: aiMockInterviewsImg,
+    webpSrcSet: `${aiMockInterviews400} 400w, ${aiMockInterviews640} 640w`,
+    fallbackSrc: aiMockInterviews640,
   },
 ];
 
@@ -142,10 +150,10 @@ const HomePage = () => {
                         src={card.fallbackSrc}
                         alt={card.alt}
                         width={640}
-                        height={384}
+                        height={360}
                         className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
                         loading={idx < 2 ? "eager" : "lazy"}
-                        fetchpriority={idx === 0 ? "high" : "auto"}
+                        fetchPriority={idx === 0 ? "high" : "auto"}
                         decoding={idx < 2 ? "sync" : "async"}
                       />
                     </picture>

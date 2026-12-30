@@ -161,7 +161,7 @@ CREATE POLICY "Users can view their own roles"
 -- 4. Academics Notes Table (formerly public.notes)
 CREATE TABLE IF NOT EXISTS public.academics_notes (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
-  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   title TEXT NOT NULL,
   subject TEXT NOT NULL,
   department TEXT NOT NULL,
@@ -185,7 +185,7 @@ ALTER TABLE public.academics_notes ENABLE ROW LEVEL SECURITY;
 -- 5. Resources Exam Papers Table (formerly public.exam_papers)
 CREATE TABLE IF NOT EXISTS public.resources_exam_papers (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
-  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   title TEXT NOT NULL,
   subject TEXT NOT NULL,
   department TEXT NOT NULL,
@@ -211,7 +211,7 @@ ALTER TABLE public.resources_exam_papers ENABLE ROW LEVEL SECURITY;
 -- 6. Question Banks Table
 CREATE TABLE IF NOT EXISTS public.question_banks (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
-  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   title TEXT NOT NULL,
   subject TEXT NOT NULL,
   department TEXT NOT NULL,
@@ -1133,3 +1133,151 @@ BEGIN
     EXECUTE format($q$CREATE POLICY %I ON %s FOR ALL USING ( EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = auth.uid() AND ur.role = 'admin' ) ) WITH CHECK ( EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = auth.uid() AND ur.role = 'admin' ) )$q$, r.obj, r.tbl);
   END LOOP;
 END $do$;
+
+
+-- 19. Performance Indexes (filtered, joined, and sorted columns)
+CREATE INDEX IF NOT EXISTS idx_profiles_department
+  ON public.profiles (department);
+CREATE INDEX IF NOT EXISTS idx_profiles_year
+  ON public.profiles (year);
+CREATE INDEX IF NOT EXISTS idx_profiles_updated_at
+  ON public.profiles (updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_profiles_created_at
+  ON public.profiles (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_academics_notes_user_id
+  ON public.academics_notes (user_id);
+CREATE INDEX IF NOT EXISTS idx_academics_notes_status_downloads
+  ON public.academics_notes (status, downloads DESC);
+CREATE INDEX IF NOT EXISTS idx_academics_notes_status_dept_sem
+  ON public.academics_notes (status, department, semester);
+
+CREATE INDEX IF NOT EXISTS idx_resources_exam_papers_user_id
+  ON public.resources_exam_papers (user_id);
+CREATE INDEX IF NOT EXISTS idx_resources_exam_papers_status_year
+  ON public.resources_exam_papers (status, year DESC);
+CREATE INDEX IF NOT EXISTS idx_resources_exam_papers_status_downloads
+  ON public.resources_exam_papers (status, downloads DESC);
+CREATE INDEX IF NOT EXISTS idx_resources_exam_papers_status_dept_sem_type
+  ON public.resources_exam_papers (status, department, semester, exam_type);
+
+CREATE INDEX IF NOT EXISTS idx_question_banks_status_created
+  ON public.question_banks (status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_question_banks_year
+  ON public.question_banks (year);
+CREATE INDEX IF NOT EXISTS idx_question_banks_user_id
+  ON public.question_banks (user_id);
+
+CREATE INDEX IF NOT EXISTS idx_free_courses_created_at
+  ON public.free_courses (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_free_courses_dept
+  ON public.free_courses (dept);
+
+CREATE INDEX IF NOT EXISTS idx_course_roadmaps_created_at
+  ON public.course_roadmaps (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_course_roadmaps_category
+  ON public.course_roadmaps (category);
+CREATE INDEX IF NOT EXISTS idx_course_roadmaps_department
+  ON public.course_roadmaps (department);
+
+CREATE INDEX IF NOT EXISTS idx_technical_bodies_created_at
+  ON public.technical_bodies (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_technical_bodies_resource_type
+  ON public.technical_bodies (resource_type);
+CREATE INDEX IF NOT EXISTS idx_technical_bodies_department
+  ON public.technical_bodies (department);
+
+CREATE INDEX IF NOT EXISTS idx_student_perks_created_at
+  ON public.student_perks (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_visual_represent_created_at
+  ON public.visual_represent (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_mock_viva_branch_subject
+  ON public.mock_viva (branch, subject);
+CREATE INDEX IF NOT EXISTS idx_mock_viva_created_at
+  ON public.mock_viva (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_campus_updates_active_created
+  ON public.campus_updates (is_active, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_college_books_sno_accession
+  ON public.college_books (s_no ASC NULLS LAST, accession_number ASC);
+
+CREATE INDEX IF NOT EXISTS idx_book_requests_requested_at
+  ON public.book_requests (requested_at DESC);
+CREATE INDEX IF NOT EXISTS idx_book_requests_status_due_date
+  ON public.book_requests (status, due_date);
+
+
+-- 19. Performance Indexes (filtered, joined, and sorted columns)
+CREATE INDEX IF NOT EXISTS idx_profiles_department
+  ON public.profiles (department);
+CREATE INDEX IF NOT EXISTS idx_profiles_year
+  ON public.profiles (year);
+CREATE INDEX IF NOT EXISTS idx_profiles_updated_at
+  ON public.profiles (updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_profiles_created_at
+  ON public.profiles (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_academics_notes_user_id
+  ON public.academics_notes (user_id);
+CREATE INDEX IF NOT EXISTS idx_academics_notes_status_downloads
+  ON public.academics_notes (status, downloads DESC);
+CREATE INDEX IF NOT EXISTS idx_academics_notes_status_dept_sem
+  ON public.academics_notes (status, department, semester);
+
+CREATE INDEX IF NOT EXISTS idx_resources_exam_papers_user_id
+  ON public.resources_exam_papers (user_id);
+CREATE INDEX IF NOT EXISTS idx_resources_exam_papers_status_year
+  ON public.resources_exam_papers (status, year DESC);
+CREATE INDEX IF NOT EXISTS idx_resources_exam_papers_status_downloads
+  ON public.resources_exam_papers (status, downloads DESC);
+CREATE INDEX IF NOT EXISTS idx_resources_exam_papers_status_dept_sem_type
+  ON public.resources_exam_papers (status, department, semester, exam_type);
+
+CREATE INDEX IF NOT EXISTS idx_question_banks_status_created
+  ON public.question_banks (status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_question_banks_year
+  ON public.question_banks (year);
+CREATE INDEX IF NOT EXISTS idx_question_banks_user_id
+  ON public.question_banks (user_id);
+
+CREATE INDEX IF NOT EXISTS idx_free_courses_created_at
+  ON public.free_courses (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_free_courses_dept
+  ON public.free_courses (dept);
+
+CREATE INDEX IF NOT EXISTS idx_course_roadmaps_created_at
+  ON public.course_roadmaps (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_course_roadmaps_category
+  ON public.course_roadmaps (category);
+CREATE INDEX IF NOT EXISTS idx_course_roadmaps_department
+  ON public.course_roadmaps (department);
+
+CREATE INDEX IF NOT EXISTS idx_technical_bodies_created_at
+  ON public.technical_bodies (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_technical_bodies_resource_type
+  ON public.technical_bodies (resource_type);
+CREATE INDEX IF NOT EXISTS idx_technical_bodies_department
+  ON public.technical_bodies (department);
+
+CREATE INDEX IF NOT EXISTS idx_student_perks_created_at
+  ON public.student_perks (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_visual_represent_created_at
+  ON public.visual_represent (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_mock_viva_branch_subject
+  ON public.mock_viva (branch, subject);
+CREATE INDEX IF NOT EXISTS idx_mock_viva_created_at
+  ON public.mock_viva (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_campus_updates_active_created
+  ON public.campus_updates (is_active, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_college_books_sno_accession
+  ON public.college_books (s_no ASC NULLS LAST, accession_number ASC);
+
+CREATE INDEX IF NOT EXISTS idx_book_requests_requested_at
+  ON public.book_requests (requested_at DESC);
+CREATE INDEX IF NOT EXISTS idx_book_requests_status_due_date
+  ON public.book_requests (status, due_date);

@@ -251,6 +251,9 @@ const RoadmapDetailPage = () => {
                 <img
                   src={validImageUrl}
                   alt={`${career.title} Roadmap`}
+                  width={1200}
+                  height={800}
+                  decoding="async"
                   onError={() => setImageError(true)}
                   className="w-full h-auto object-contain max-h-[85vh] mx-auto block rounded-xl select-none"
                   loading="eager"

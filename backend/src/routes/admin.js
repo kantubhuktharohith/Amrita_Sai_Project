@@ -16,20 +16,6 @@ const VALID_STATUSES = new Set(["approved", "rejected", "pending"]);
 const getClient = () => getSupabaseAdminClient() || supabase;
 const norm = (v) => String(v || "").trim().toLowerCase();
 
-const fetchAllRows = async (buildQuery, pageSize = 1000) => {
-  const rows = [];
-  let offset = 0;
-  while (true) {
-    const { data, error } = await buildQuery().range(offset, offset + pageSize - 1);
-    if (error) throw error;
-    const batch = data || [];
-    rows.push(...batch);
-    if (batch.length < pageSize) break;
-    offset += pageSize;
-  }
-  return rows;
-};
-
 const groupByUser = (items) => {
   const map = new Map();
   for (const item of items) {
@@ -70,36 +56,11 @@ const updateItemStatus = ({ table, cachePrefix, label, validationCtx, errorCtx }
   }
 };
 
-// GET /api/admin/all-uploads
+// GET /api/admin/all-uploads (always paginated server-side, 50 rows default)
 router.get("/all-uploads", requireAuth, requireAdmin, async (req, res) => {
   try {
-    const hasPagination = req.query.limit !== undefined || req.query.offset !== undefined;
     const client = getClient();
-
-    if (!hasPagination) {
-      const [notes, examPapers] = await Promise.all([
-        fetchAllRows(() =>
-          client.from("academics_notes").select("*").order("created_at", { ascending: false }),
-        ),
-        fetchAllRows(() =>
-          client.from("resources_exam_papers").select("*").order("created_at", { ascending: false }),
-        ),
-      ]);
-      return res.json({
-        success: true,
-        data: { notes, examPapers },
-        pagination: {
-          limit: Math.max(notes.length, examPapers.length),
-          offset: 0,
-          notesTotal: notes.length,
-          examPapersTotal: examPapers.length,
-          hasMoreNotes: false,
-          hasMoreExamPapers: false,
-        },
-      });
-    }
-
-    const limit = Math.max(1, Number(req.query.limit) || 100);
+    const limit = Math.max(1, Math.min(Number(req.query.limit) || 50, 100));
     const offset = Math.max(0, Number(req.query.offset) || 0);
 
     const [notesRes, papersRes] = await Promise.all([
@@ -145,19 +106,11 @@ router.put(
   updateItemStatus({ table: "resources_exam_papers", cachePrefix: "exam-papers:", label: "exam paper", validationCtx: "AdminExamPaperStatusValidation", errorCtx: "AdminExamPaperStatusError" }),
 );
 
-// GET /api/admin/students
+// GET /api/admin/students (always paginated server-side, 50 rows default)
 router.get("/students", requireAuth, requireAdmin, async (req, res) => {
   try {
     const all = await getStudentsFromDB();
-    const hasPagination = req.query.limit !== undefined || req.query.offset !== undefined;
-    if (!hasPagination) {
-      return res.json({
-        success: true,
-        data: all,
-        pagination: { total: all.length, limit: all.length, offset: 0, hasMore: false },
-      });
-    }
-    const limit = Math.max(1, Math.min(Number(req.query.limit) || 100, 500));
+    const limit = Math.max(1, Math.min(Number(req.query.limit) || 50, 100));
     const offset = Math.max(0, Number(req.query.offset) || 0);
     const paged = all.slice(offset, offset + limit);
     res.json({
@@ -324,13 +277,12 @@ router.delete("/students/:id", requireAuth, requireAdmin, async (req, res) => {
   }
 });
 
-// GET /api/admin/student-tracking (returns all students by default; supports optional ?limit=&offset=)
+// GET /api/admin/student-tracking (always paginated server-side, 50 rows default)
 router.get("/student-tracking", requireAuth, requireAdmin, async (req, res) => {
   try {
     const client = getClient();
-    const hasPagination = req.query.limit !== undefined || req.query.offset !== undefined;
-    const limit = hasPagination ? Math.max(1, Number(req.query.limit) || 100) : null;
-    const offset = hasPagination ? Math.max(0, Number(req.query.offset) || 0) : 0;
+    const limit = Math.max(1, Math.min(Number(req.query.limit) || 50, 100));
+    const offset = Math.max(0, Number(req.query.offset) || 0);
     const search = String(req.query.search || "")
       .replace(/[,()"'\\*%_]/g, " ")
       .replace(/\s+/g, " ")
@@ -361,55 +313,36 @@ router.get("/student-tracking", requireAuth, requireAdmin, async (req, res) => {
       return q;
     };
 
-    let profiles = [];
-    let totalProfiles = 0;
-    if (hasPagination) {
-      const { data: profileRows, error: profilesErr, count } = await buildProfilesQuery(true).range(
-        offset,
-        offset + limit - 1,
-      );
-      if (profilesErr) throw profilesErr;
-      profiles = profileRows || [];
-      totalProfiles = count ?? profiles.length;
-    } else {
-      profiles = await fetchAllRows(() => buildProfilesQuery(false));
-      totalProfiles = profiles.length;
-    }
+    const { data: profileRows, error: profilesErr, count } = await buildProfilesQuery(true).range(
+      offset,
+      offset + limit - 1,
+    );
+    if (profilesErr) throw profilesErr;
+    const profiles = profileRows || [];
+    const totalProfiles = count ?? profiles.length;
 
     const userIds = profiles.map((p) => p.user_id).filter(Boolean);
 
     const [notesRows, papersRows, activitiesByUser] =
       userIds.length > 0
         ? await Promise.all([
-            hasPagination
-              ? client
-                  .from("academics_notes")
-                  .select("id, user_id, title, subject, status, downloads, created_at")
-                  .in("user_id", userIds)
-                  .then((r) => {
-                    if (r.error) throw r.error;
-                    return r.data || [];
-                  })
-              : fetchAllRows(() =>
-                  client
-                    .from("academics_notes")
-                    .select("id, user_id, title, subject, status, downloads, created_at"),
-                ),
-            hasPagination
-              ? client
-                  .from("resources_exam_papers")
-                  .select("id, user_id, title, subject, status, downloads, created_at")
-                  .in("user_id", userIds)
-                  .then((r) => {
-                    if (r.error) throw r.error;
-                    return r.data || [];
-                  })
-              : fetchAllRows(() =>
-                  client
-                    .from("resources_exam_papers")
-                    .select("id, user_id, title, subject, status, downloads, created_at"),
-                ),
-            hasPagination ? getAllStudentActivities({ userIds }) : getAllStudentActivities(),
+            client
+              .from("academics_notes")
+              .select("id, user_id, title, subject, status, downloads, created_at")
+              .in("user_id", userIds)
+              .then((r) => {
+                if (r.error) throw r.error;
+                return r.data || [];
+              }),
+            client
+              .from("resources_exam_papers")
+              .select("id, user_id, title, subject, status, downloads, created_at")
+              .in("user_id", userIds)
+              .then((r) => {
+                if (r.error) throw r.error;
+                return r.data || [];
+              }),
+            getAllStudentActivities({ userIds }),
           ])
         : [[], [], {}];
 

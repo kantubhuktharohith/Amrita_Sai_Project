@@ -777,7 +777,7 @@ ALTER TABLE public.viva_rotation ENABLE ROW LEVEL SECURITY;
 CREATE TABLE IF NOT EXISTS public.notes_drive_settings (
   id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
   drive_url TEXT NOT NULL DEFAULT '',
-  year_links JSONB NOT NULL DEFAULT '{"year1":"","year2":"","year3":"","year4":""}'::jsonb,
+  year_links JSONB NOT NULL DEFAULT '{"year1":{"sem1":"","sem2":""},"year2":"","year3":"","year4":""}'::jsonb,
   branch_links JSONB NOT NULL DEFAULT '{"year2":{},"year3":{},"year4":{}}'::jsonb,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -786,10 +786,29 @@ INSERT INTO public.notes_drive_settings (id, drive_url, year_links, branch_links
 VALUES (
   1,
   '',
-  '{"year1":"","year2":"","year3":"","year4":""}'::jsonb,
+  '{"year1":{"sem1":"","sem2":""},"year2":"","year3":"","year4":""}'::jsonb,
   '{"year2":{},"year3":{},"year4":{}}'::jsonb
 )
 ON CONFLICT (id) DO NOTHING;
+
+-- Ensure column default and migrate legacy string year1 to { sem1, sem2 }
+ALTER TABLE public.notes_drive_settings
+  ALTER COLUMN year_links
+  SET DEFAULT '{"year1":{"sem1":"","sem2":""},"year2":"","year3":"","year4":""}'::jsonb;
+
+UPDATE public.notes_drive_settings
+SET
+  year_links = jsonb_set(
+    year_links,
+    '{year1}',
+    jsonb_build_object(
+      'sem1', COALESCE(year_links->>'year1', ''),
+      'sem2', ''
+    )
+  ),
+  updated_at = now()
+WHERE id = 1
+  AND jsonb_typeof(year_links->'year1') = 'string';
 
 ALTER TABLE public.notes_drive_settings ENABLE ROW LEVEL SECURITY;
 
@@ -1209,75 +1228,43 @@ CREATE INDEX IF NOT EXISTS idx_book_requests_status_due_date
   ON public.book_requests (status, due_date);
 
 
--- 19. Performance Indexes (filtered, joined, and sorted columns)
-CREATE INDEX IF NOT EXISTS idx_profiles_department
-  ON public.profiles (department);
-CREATE INDEX IF NOT EXISTS idx_profiles_year
-  ON public.profiles (year);
-CREATE INDEX IF NOT EXISTS idx_profiles_updated_at
-  ON public.profiles (updated_at DESC);
-CREATE INDEX IF NOT EXISTS idx_profiles_created_at
-  ON public.profiles (created_at DESC);
+-- 20. Ensure resource user_id FKs use ON DELETE SET NULL (idempotent migration)
+DO $$
+DECLARE
+  v_table TEXT;
+  v_constraint TEXT;
+BEGIN
+  FOREACH v_table IN ARRAY ARRAY[
+    'academics_notes',
+    'resources_exam_papers',
+    'question_banks'
+  ]
+  LOOP
+    IF to_regclass(format('public.%I', v_table)) IS NULL THEN
+      CONTINUE;
+    END IF;
 
-CREATE INDEX IF NOT EXISTS idx_academics_notes_user_id
-  ON public.academics_notes (user_id);
-CREATE INDEX IF NOT EXISTS idx_academics_notes_status_downloads
-  ON public.academics_notes (status, downloads DESC);
-CREATE INDEX IF NOT EXISTS idx_academics_notes_status_dept_sem
-  ON public.academics_notes (status, department, semester);
+    EXECUTE format('ALTER TABLE public.%I ALTER COLUMN user_id DROP NOT NULL', v_table);
 
-CREATE INDEX IF NOT EXISTS idx_resources_exam_papers_user_id
-  ON public.resources_exam_papers (user_id);
-CREATE INDEX IF NOT EXISTS idx_resources_exam_papers_status_year
-  ON public.resources_exam_papers (status, year DESC);
-CREATE INDEX IF NOT EXISTS idx_resources_exam_papers_status_downloads
-  ON public.resources_exam_papers (status, downloads DESC);
-CREATE INDEX IF NOT EXISTS idx_resources_exam_papers_status_dept_sem_type
-  ON public.resources_exam_papers (status, department, semester, exam_type);
+    FOR v_constraint IN
+      SELECT c.conname
+      FROM pg_constraint c
+      JOIN pg_attribute a
+        ON a.attrelid = c.conrelid
+       AND a.attnum = ANY(c.conkey)
+      WHERE c.conrelid = to_regclass(format('public.%I', v_table))
+        AND c.contype = 'f'
+        AND a.attname = 'user_id'
+    LOOP
+      EXECUTE format('ALTER TABLE public.%I DROP CONSTRAINT IF EXISTS %I', v_table, v_constraint);
+    END LOOP;
 
-CREATE INDEX IF NOT EXISTS idx_question_banks_status_created
-  ON public.question_banks (status, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_question_banks_year
-  ON public.question_banks (year);
-CREATE INDEX IF NOT EXISTS idx_question_banks_user_id
-  ON public.question_banks (user_id);
+    EXECUTE format(
+      'ALTER TABLE public.%I ADD CONSTRAINT %I FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL',
+      v_table,
+      v_table || '_user_id_fkey'
+    );
+  END LOOP;
+END $$;
 
-CREATE INDEX IF NOT EXISTS idx_free_courses_created_at
-  ON public.free_courses (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_free_courses_dept
-  ON public.free_courses (dept);
-
-CREATE INDEX IF NOT EXISTS idx_course_roadmaps_created_at
-  ON public.course_roadmaps (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_course_roadmaps_category
-  ON public.course_roadmaps (category);
-CREATE INDEX IF NOT EXISTS idx_course_roadmaps_department
-  ON public.course_roadmaps (department);
-
-CREATE INDEX IF NOT EXISTS idx_technical_bodies_created_at
-  ON public.technical_bodies (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_technical_bodies_resource_type
-  ON public.technical_bodies (resource_type);
-CREATE INDEX IF NOT EXISTS idx_technical_bodies_department
-  ON public.technical_bodies (department);
-
-CREATE INDEX IF NOT EXISTS idx_student_perks_created_at
-  ON public.student_perks (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_visual_represent_created_at
-  ON public.visual_represent (created_at DESC);
-
-CREATE INDEX IF NOT EXISTS idx_mock_viva_branch_subject
-  ON public.mock_viva (branch, subject);
-CREATE INDEX IF NOT EXISTS idx_mock_viva_created_at
-  ON public.mock_viva (created_at DESC);
-
-CREATE INDEX IF NOT EXISTS idx_campus_updates_active_created
-  ON public.campus_updates (is_active, created_at DESC);
-
-CREATE INDEX IF NOT EXISTS idx_college_books_sno_accession
-  ON public.college_books (s_no ASC NULLS LAST, accession_number ASC);
-
-CREATE INDEX IF NOT EXISTS idx_book_requests_requested_at
-  ON public.book_requests (requested_at DESC);
-CREATE INDEX IF NOT EXISTS idx_book_requests_status_due_date
-  ON public.book_requests (status, due_date);
+NOTIFY pgrst, 'reload schema';

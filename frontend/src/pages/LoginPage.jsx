@@ -149,7 +149,7 @@ const LoginPage = () => {
         <p className="text-center text-sm text-muted-foreground">
           Don&apos;t have an account?{" "}
           <Link to="/signup" className="font-medium text-primary hover:underline">
-            Sign up with Google
+            Create account
           </Link>
         </p>
       </div>

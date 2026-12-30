@@ -87,7 +87,7 @@ const SignupPage = () => {
           </div>
           <h1 className="font-display text-2xl font-semibold">Create your account</h1>
           <p className="text-sm text-muted-foreground">
-            Sign up with your @{ALLOWED_COLLEGE_EMAIL_DOMAIN} Google account
+            Use your @{ALLOWED_COLLEGE_EMAIL_DOMAIN} email or Google account
           </p>
         </div>
 

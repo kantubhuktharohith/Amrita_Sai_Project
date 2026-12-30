@@ -280,6 +280,12 @@ router.post('/login', async (req, res) => {
           error: 'Unable to reach the authentication server. Please check your internet connection and try again.',
         });
       }
+      if (/email not confirmed/i.test(String(error.message || ''))) {
+        return res.status(401).json({
+          success: false,
+          error: 'Please verify your email address before signing in. Check your college inbox for the confirmation link.',
+        });
+      }
       const adminClient = getSupabaseAdminClient();
       if (adminClient) {
         try {
@@ -583,6 +589,14 @@ router.post('/signup', async (req, res) => {
       return res.status(400).json({
         success: false,
         error: error.message || 'Unable to create account. Please try again.',
+      });
+    }
+
+    // Supabase returns a fake user with empty identities when the email is already registered
+    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      return res.status(409).json({
+        success: false,
+        error: 'An account with this email already exists. Please sign in instead.',
       });
     }
 

@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { DEPARTMENTS } from "@/data/academicConstants";
 import {
+  Bot,
   Loader2,
   Search,
   Trash2,
@@ -15,10 +16,16 @@ import { toast } from "sonner";
 const STUDENTS_PER_PAGE = 100;
 
 const AdminStudentSearchPage = () => {
-  const { trackedStudents, studentsLoading, setDeleteConfirm } =
-    useOutletContext();
+  const {
+    trackedStudents,
+    studentsLoading,
+    globalAiEnabled = true,
+    yearAiEnabled = { 1: true, 2: true, 3: true, 4: true },
+    setDeleteConfirm,
+  } = useOutletContext();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [togglingAiUserId, setTogglingAiUserId] = useState(null);
 
   const [studentSearch, setStudentSearch] = useState("");
   const [studentDeptFilter, setStudentDeptFilter] = useState("all");
@@ -96,6 +103,37 @@ const AdminStudentSearchPage = () => {
       toast.success("Student deleted successfully.");
     } catch (err) {
       toast.error(getGenericErrorMessage(err));
+    }
+  };
+
+  const handleToggleStudentAi = async (student) => {
+    if (!student?.user_id) return;
+    const currentEnabled = student.ai_enabled !== false;
+    const nextEnabled = !currentEnabled;
+    setTogglingAiUserId(student.user_id);
+    try {
+      const res = await api.admin.updateStudentAiAccess(
+        student.user_id,
+        nextEnabled,
+      );
+      const updatedValue = res?.data?.aiEnabled ?? nextEnabled;
+      queryClient.setQueryData(["admin-student-tracking"], (old = []) =>
+        Array.isArray(old)
+          ? old.map((row) =>
+              row.user_id === student.user_id
+                ? { ...row, ai_enabled: updatedValue }
+                : row,
+            )
+          : old,
+      );
+      toast.success(
+        res?.message ||
+          `AI access turned ${updatedValue ? "ON" : "OFF"} for ${student.full_name || student.email || "student"}.`,
+      );
+    } catch (err) {
+      toast.error(getGenericErrorMessage(err));
+    } finally {
+      setTogglingAiUserId(null);
     }
   };
 
@@ -216,6 +254,9 @@ const AdminStudentSearchPage = () => {
                   <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
                     Performance
                   </th>
+                  <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                    AI Access
+                  </th>
                   <th className="h-12 px-4 align-middle font-medium text-muted-foreground text-right">
                     Actions
                   </th>
@@ -224,7 +265,7 @@ const AdminStudentSearchPage = () => {
               <tbody>
                 {filteredStudents.length === 0 ? (
                   <tr className="border-b transition-colors hover:bg-muted/50">
-                    <td colSpan={6} className="p-4 align-middle text-center py-8 text-muted-foreground">
+                    <td colSpan={7} className="p-4 align-middle text-center py-8 text-muted-foreground">
                       {hasStudentFilters
                         ? "No students match your search criteria."
                         : "No student profiles found yet. Students appear here automatically when they sign up with Google or college email."}
@@ -330,6 +371,39 @@ const AdminStudentSearchPage = () => {
                               {s.tracking?.performanceTier || "Needs Attention"}
                             </span>
                           </div>
+                        </td>
+                        <td
+                          className="p-4 align-middle whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {s.user_id ? (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleStudentAi(s)}
+                              disabled={togglingAiUserId === s.user_id}
+                              title={
+                                !globalAiEnabled
+                                  ? "Global AI is currently OFF. Individual setting is saved for when Global AI is turned back ON."
+                                  : s.year && yearAiEnabled[s.year] === false
+                                    ? `Year ${s.year} AI is currently OFF. Individual setting is saved for when Year ${s.year} is turned back ON.`
+                                    : `Click to turn AI access ${s.ai_enabled !== false ? "OFF" : "ON"} for this student`
+                              }
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50 ${
+                                s.ai_enabled !== false
+                                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
+                                  : "border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20"
+                              }`}
+                            >
+                              {togglingAiUserId === s.user_id ? (
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                              ) : (
+                                <Bot className="h-3 w-3" />
+                              )}
+                              <span>{s.ai_enabled !== false ? "ON" : "OFF"}</span>
+                            </button>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">—</span>
+                          )}
                         </td>
                         <td
                           className="p-4 align-middle text-right whitespace-nowrap"

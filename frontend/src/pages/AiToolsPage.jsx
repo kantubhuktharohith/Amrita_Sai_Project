@@ -1,6 +1,9 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Mic, Bot, ScrollText, FileSearch, LayoutGrid, ArrowRight, ArrowLeft } from "lucide-react";
+import { Mic, Bot, ScrollText, FileSearch, LayoutGrid, ArrowRight, ArrowLeft, ShieldAlert } from "lucide-react";
+import { api, getStoredToken } from "@/lib/api";
+
+const AI_GATED_TABS = new Set(["mock-interview", "resume-analyzer"]);
 
 const MockVivaPage = lazy(() => import("@/pages/MockVivaPage"));
 const MockInterviewPage = lazy(() => import("@/pages/MockInterviewPage"));
@@ -108,6 +111,33 @@ const AiToolsPage = () => {
   const [activeTab, setActiveTab] = useState(
     TABS.some((t) => t.id === initialTab) ? initialTab : "overview"
   );
+  const [aiAccess, setAiAccess] = useState({
+    enabled: true,
+    reason: "ok",
+    userYear: null,
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!getStoredToken()) return undefined;
+    api.career
+      .getAiAccess()
+      .then((res) => {
+        if (!cancelled && res?.data) {
+          setAiAccess({
+            enabled: res.data.enabled !== false,
+            reason: res.data.reason || "ok",
+            userYear: res.data.userYear || null,
+          });
+        }
+      })
+      .catch(() => {
+        // Leave default enabled on transient error; backend enforces authoritatively.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const urlTab = searchParams.get("tab") || "overview";
@@ -125,6 +155,14 @@ const AiToolsPage = () => {
     }
   };
 
+  const isAiBlocked = !aiAccess.enabled;
+  const aiBlockedMessage =
+    aiAccess.reason === "global_disabled"
+      ? "AI features are temporarily paused for all students by an administrator."
+      : aiAccess.reason === "year_disabled"
+        ? `AI features are currently disabled for Year ${aiAccess.userYear || ""} students by an administrator.`
+        : "AI features are currently disabled for your account by an administrator.";
+
   return (
     <div className="bg-background">
       {activeTab === "overview" ? (
@@ -139,30 +177,60 @@ const AiToolsPage = () => {
             </p>
           </div>
 
+          {isAiBlocked && (
+            <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-200">
+              <ShieldAlert className="h-5 w-5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+              <div>
+                <p className="font-semibold">AI Access Disabled</p>
+                <p className="mt-0.5 opacity-90">{aiBlockedMessage}</p>
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {AI_TOOL_ITEMS.map(({ id, tag, title, desc, Illustration, tileClass }) => (
-              <button key={id} type="button" onClick={() => handleTabChange(id)} className={`group flex items-center gap-3 sm:gap-5 rounded-2xl border p-4 sm:p-6 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tileClass}`}>
-                <div className="flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 flex-col items-center justify-center gap-1 sm:gap-1.5 rounded-xl bg-white dark:bg-card/90 p-2 shadow-xs">
-                  <Illustration />
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                    {tag}
-                  </span>
-                </div>
+            {AI_TOOL_ITEMS.map(({ id, tag, title, desc, Illustration, tileClass }) => {
+              const disabledByAdmin = isAiBlocked && AI_GATED_TABS.has(id);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  disabled={disabledByAdmin}
+                  onClick={() => handleTabChange(id)}
+                  className={`group flex items-center gap-3 sm:gap-5 rounded-2xl border p-4 sm:p-6 text-left shadow-xs transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tileClass} ${
+                    disabledByAdmin
+                      ? "opacity-60 cursor-not-allowed"
+                      : "hover:-translate-y-0.5 hover:shadow-md"
+                  }`}
+                >
+                  <div className="flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 flex-col items-center justify-center gap-1 sm:gap-1.5 rounded-xl bg-white dark:bg-card/90 p-2 shadow-xs">
+                    <Illustration />
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                      {tag}
+                    </span>
+                  </div>
 
-                <div className="min-w-0 flex-1">
-                  <h2 className="font-display text-lg sm:text-xl font-semibold text-slate-900 dark:text-foreground leading-snug">
-                    {title}
-                  </h2>
-                  <p className="mt-1.5 text-sm text-slate-600 dark:text-muted-foreground leading-relaxed">
-                    {desc}
-                  </p>
-                </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="font-display text-lg sm:text-xl font-semibold text-slate-900 dark:text-foreground leading-snug">
+                        {title}
+                      </h2>
+                      {disabledByAdmin && (
+                        <span className="inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-destructive">
+                          Off
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1.5 text-sm text-slate-600 dark:text-muted-foreground leading-relaxed">
+                      {desc}
+                    </p>
+                  </div>
 
-                <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-card/90 text-slate-700 dark:text-foreground shadow-xs transition-transform duration-200 group-hover:translate-x-1">
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </div>
-              </button>
-            ))}
+                  <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-card/90 text-slate-700 dark:text-foreground shadow-xs transition-transform duration-200 group-hover:translate-x-1">
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       ) : (
@@ -179,17 +247,29 @@ const AiToolsPage = () => {
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Back to AI Tools
             </button>
-            <Suspense
-              fallback={
-                <div className="flex min-h-[40vh] items-center justify-center">
-                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                </div>
-              }>
-              {activeTab === "mock-viva" && <MockVivaPage />}
-              {activeTab === "mock-interview" && <MockInterviewPage />}
-              {activeTab === "resume-builder" && <ResumeBuilderPage />}
-              {activeTab === "resume-analyzer" && <ResumeAnalyzerPage />}
-            </Suspense>
+            {isAiBlocked && AI_GATED_TABS.has(activeTab) ? (
+              <div className="my-8 flex flex-col items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/10 p-8 text-center">
+                <ShieldAlert className="h-10 w-10 text-amber-600 dark:text-amber-400 mb-3" />
+                <h2 className="text-lg font-semibold text-foreground">
+                  AI Access Disabled
+                </h2>
+                <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                  {aiBlockedMessage}
+                </p>
+              </div>
+            ) : (
+              <Suspense
+                fallback={
+                  <div className="flex min-h-[40vh] items-center justify-center">
+                    <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                  </div>
+                }>
+                {activeTab === "mock-viva" && <MockVivaPage />}
+                {activeTab === "mock-interview" && <MockInterviewPage />}
+                {activeTab === "resume-builder" && <ResumeBuilderPage />}
+                {activeTab === "resume-analyzer" && <ResumeAnalyzerPage />}
+              </Suspense>
+            )}
           </div>
         </>
       )}

@@ -5,8 +5,8 @@ import {
   useNavigate,
   useSearchParams,
 } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { api, getStoredToken } from "@/lib/api";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, getStoredToken, getGenericErrorMessage } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { fetchNotesWithProfiles, fetchExamPapersWithProfiles } from "@/lib/noteQueries";
 import { coursesStore } from "@/lib/coursesStore";
@@ -14,7 +14,8 @@ import { roadmapsStore } from "@/lib/roadmapsStore";
 import { studentPerksStore } from "@/lib/studentPerksStore";
 import { AdminLoginGate } from "@/components/admin/AdminLoginGate";
 import { AdminDeleteDialog } from "@/components/admin/AdminDeleteDialog";
-import { Shield, FileText, BookOpen, Compass, Library, Award } from "lucide-react";
+import { Shield, FileText, BookOpen, Compass, Library, Award, Bot, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
 const ADMIN_TABS = new Set([
   "notes",
@@ -36,6 +37,9 @@ const AdminPanelPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
+  const queryClient = useQueryClient();
+  const [isTogglingGlobalAi, setIsTogglingGlobalAi] = useState(false);
+  const [togglingYearAi, setTogglingYearAi] = useState(null);
 
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     return (
@@ -225,6 +229,70 @@ const AdminPanelPage = () => {
     enabled: isAuthenticated,
   });
 
+  const { data: aiSettingsData } = useQuery({
+    queryKey: ["admin-ai-settings"],
+    queryFn: async () => {
+      const res = await api.admin.getAiSettings();
+      return (
+        res?.data || {
+          globalAiEnabled: true,
+          yearAiEnabled: { 1: true, 2: true, 3: true, 4: true },
+        }
+      );
+    },
+    enabled: isAuthenticated,
+  });
+  const globalAiEnabled = aiSettingsData?.globalAiEnabled !== false;
+  const yearAiEnabled = {
+    1: aiSettingsData?.yearAiEnabled?.[1] ?? aiSettingsData?.yearAiEnabled?.["1"] ?? true,
+    2: aiSettingsData?.yearAiEnabled?.[2] ?? aiSettingsData?.yearAiEnabled?.["2"] ?? true,
+    3: aiSettingsData?.yearAiEnabled?.[3] ?? aiSettingsData?.yearAiEnabled?.["3"] ?? true,
+    4: aiSettingsData?.yearAiEnabled?.[4] ?? aiSettingsData?.yearAiEnabled?.["4"] ?? true,
+  };
+
+  const handleToggleGlobalAi = async () => {
+    const nextValue = !globalAiEnabled;
+    setIsTogglingGlobalAi(true);
+    try {
+      const res = await api.admin.updateAiSettings({ globalAiEnabled: nextValue });
+      queryClient.setQueryData(["admin-ai-settings"], (old) => ({
+        globalAiEnabled: res?.data?.globalAiEnabled ?? nextValue,
+        yearAiEnabled: res?.data?.yearAiEnabled || old?.yearAiEnabled || yearAiEnabled,
+      }));
+      toast.success(
+        res?.message ||
+          (nextValue
+            ? "AI features turned ON for all eligible users."
+            : "AI features turned OFF globally for all users."),
+      );
+    } catch (err) {
+      toast.error(getGenericErrorMessage(err));
+    } finally {
+      setIsTogglingGlobalAi(false);
+    }
+  };
+
+  const handleToggleYearAi = async (year) => {
+    const current = yearAiEnabled[year] !== false;
+    const nextValue = !current;
+    setTogglingYearAi(year);
+    try {
+      const res = await api.admin.updateAiSettings({ year, enabled: nextValue });
+      queryClient.setQueryData(["admin-ai-settings"], (old) => ({
+        globalAiEnabled: res?.data?.globalAiEnabled ?? old?.globalAiEnabled ?? globalAiEnabled,
+        yearAiEnabled: res?.data?.yearAiEnabled || { ...yearAiEnabled, [year]: nextValue },
+      }));
+      toast.success(
+        res?.message ||
+          `AI features turned ${nextValue ? "ON" : "OFF"} for Year ${year} students.`,
+      );
+    } catch (err) {
+      toast.error(getGenericErrorMessage(err));
+    } finally {
+      setTogglingYearAi(null);
+    }
+  };
+
   const handleAdminLogout = async () => {
     setIsAuthenticated(false);
     sessionStorage.removeItem("campusorbit_admin_auth");
@@ -253,12 +321,70 @@ const AdminPanelPage = () => {
         <div className="flex items-center gap-2">
           <button
             type="button"
+            onClick={handleToggleGlobalAi}
+            disabled={isTogglingGlobalAi}
+            title="Master switch to enable or disable AI features for all users"
+            className={`inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border h-9 rounded-md px-3 ${
+              globalAiEnabled
+                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
+                : "border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20"
+            }`}
+          >
+            {isTogglingGlobalAi ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Bot className="h-4 w-4" />
+            )}
+            <span>Global AI: {globalAiEnabled ? "ON" : "OFF"}</span>
+          </button>
+          <button
+            type="button"
             onClick={handleAdminLogout}
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3"
           >
             Logout
           </button>
         </div>
+      </div>
+
+      {/* Year-wise AI Access Controls */}
+      <div className="mb-6 flex flex-wrap items-center gap-2 rounded-lg border bg-card px-4 py-3">
+        <div className="mr-2 flex items-center gap-2 text-sm font-medium text-foreground">
+          <Bot className="h-4 w-4 text-primary" />
+          <span>Year-wise AI Access:</span>
+        </div>
+        {[1, 2, 3, 4].map((yr) => {
+          const isOn = yearAiEnabled[yr] !== false;
+          const isLoading = togglingYearAi === yr;
+          return (
+            <button
+              key={yr}
+              type="button"
+              onClick={() => handleToggleYearAi(yr)}
+              disabled={isLoading}
+              title={
+                !globalAiEnabled
+                  ? `Global AI is OFF. Turning Year ${yr} ${isOn ? "OFF" : "ON"} will apply once Global AI is turned back ON.`
+                  : `Click to turn AI features ${isOn ? "OFF" : "ON"} for Year ${yr} students`
+              }
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors disabled:opacity-50 ${
+                isOn
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
+                  : "border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20"
+              }`}
+            >
+              {isLoading ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : null}
+              <span>Year {yr}: {isOn ? "ON" : "OFF"}</span>
+            </button>
+          );
+        })}
+        {!globalAiEnabled && (
+          <span className="ml-auto text-xs font-medium text-destructive">
+            Global AI is OFF — paused for all years
+          </span>
+        )}
       </div>
 
       {/* Stats Cards */}
@@ -426,6 +552,8 @@ const AdminPanelPage = () => {
             vivaSessionSize,
             trackedStudents,
             studentsLoading,
+            globalAiEnabled,
+            yearAiEnabled,
             setDeleteConfirm,
           }}
         />

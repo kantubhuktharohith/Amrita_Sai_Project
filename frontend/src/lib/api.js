@@ -498,6 +498,19 @@ export const api = {
         method: "POST",
         body: JSON.stringify(data),
       }),
+    getAiSettings: () => request("/admin/ai-settings"),
+    updateAiSettings: (payload) =>
+      request("/admin/ai-settings", {
+        method: "PATCH",
+        body: JSON.stringify(
+          typeof payload === "boolean" ? { globalAiEnabled: payload } : payload,
+        ),
+      }),
+    updateStudentAiAccess: (userId, aiEnabled) =>
+      request(`/admin/students/${encodeURIComponent(userId)}/ai-access`, {
+        method: "PATCH",
+        body: JSON.stringify({ aiEnabled }),
+      }),
   },
 
   // Visual Represent API
@@ -597,6 +610,7 @@ export const api = {
       });
     },
     getInterviewPrep: () => request("/career/interview-prep"),
+    getAiAccess: () => request("/career/ai-access"),
     getResumeAnalyzeUsage: () => request("/career/resume/usage"),
     analyzeResume: (resume, fileName = "") =>
       request("/career/resume/analyze", {

@@ -747,6 +747,35 @@ CREATE INDEX IF NOT EXISTS idx_ai_feature_usage_reset_at
 ALTER TABLE public.ai_feature_usage ENABLE ROW LEVEL SECURITY;
 -- Service-role backend only: no anon/authenticated policies added intentionally.
 
+-- Global & year-wise AI access settings (singleton row id = 1, service-role backend only)
+CREATE TABLE IF NOT EXISTS public.ai_settings (
+  id integer primary key default 1 check (id = 1),
+  global_ai_enabled boolean not null default true,
+  year_ai_enabled jsonb not null default '{"1":true,"2":true,"3":true,"4":true}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+-- Safe migration for existing databases
+ALTER TABLE public.ai_settings
+  ADD COLUMN IF NOT EXISTS year_ai_enabled jsonb not null default '{"1":true,"2":true,"3":true,"4":true}'::jsonb;
+
+INSERT INTO public.ai_settings (id, global_ai_enabled, year_ai_enabled)
+VALUES (1, true, '{"1":true,"2":true,"3":true,"4":true}'::jsonb)
+ON CONFLICT (id) DO NOTHING;
+
+ALTER TABLE public.ai_settings ENABLE ROW LEVEL SECURITY;
+-- Service-role backend only: no anon/authenticated policies added intentionally.
+
+-- Per-user AI access override (service-role backend only)
+CREATE TABLE IF NOT EXISTS public.user_ai_access (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  ai_enabled boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+
+ALTER TABLE public.user_ai_access ENABLE ROW LEVEL SECURITY;
+-- Service-role backend only: no anon/authenticated policies added intentionally.
+
 -- Viva session settings
 CREATE TABLE IF NOT EXISTS public.viva_settings (
   id integer primary key default 1 check (id = 1),

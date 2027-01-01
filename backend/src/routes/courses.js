@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
+import { requireAiAccess } from "../middleware/aiAccessMiddleware.js";
 import { getCoursesFromDB, addCourseToDB, deleteCourseFromDB } from "../services/dbStore.js";
 import { generateCourseModulesFromVideo } from "../services/courseModuleGenerator.js";
 import {
@@ -10,7 +11,7 @@ import {
 const router = Router();
 
 // POST /api/courses/generate-modules - AI-generate course modules from a YouTube link/title
-router.post("/generate-modules", requireAuth, async (req, res) => {
+router.post("/generate-modules", requireAuth, requireAiAccess, async (req, res) => {
   try {
     const { youtube_url, title, description, level } = req.body || {};
     const generated = await generateCourseModulesFromVideo({

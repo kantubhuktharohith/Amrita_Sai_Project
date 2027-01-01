@@ -2,6 +2,10 @@ import { Router } from "express";
 import multer from "multer";
 import { requireAuth, requireAdmin } from "../middleware/authMiddleware.js";
 import {
+  getEffectiveAiAccess,
+  requireAiAccess,
+} from "../middleware/aiAccessMiddleware.js";
+import {
   getMockInterviewUsage,
   limitMockInterviewStart,
   limitMockInterviewAiCall,
@@ -15,15 +19,31 @@ import {
   createRateLimiter,
   getTokenOrIpKey,
 } from "../middleware/securityMiddleware.js";
-import { getRoadmapsFromDB, addRoadmapToDB, updateRoadmapInDB, deleteRoadmapFromDB } from "../services/dbStore.js";
-import { analyzeRoadmapImage, generateRealtimeRoadmap, getAiStatus, VALID_CATEGORIES } from "../services/roadmapAnalyzer.js";
-import { startMockInterview, evaluateMockAnswer, generateInterviewSummary, suggestTargetRolesFromResume,conductInterviewChatTurn } from "../services/mockInterviewService.js";
-import { matchJobsFromResume, fetchLiveTechJobs } from "../services/jobMatcherService.js";
-import { analyzeResumeWithGemini } from "../services/resumeAnalyzerService.js";
 import {
-  logPrivateError,
-  sendGenericError,
-} from "../utils/errorHandler.js";
+  getRoadmapsFromDB,
+  addRoadmapToDB,
+  updateRoadmapInDB,
+  deleteRoadmapFromDB,
+} from "../services/dbStore.js";
+import {
+  analyzeRoadmapImage,
+  generateRealtimeRoadmap,
+  getAiStatus,
+  VALID_CATEGORIES,
+} from "../services/roadmapAnalyzer.js";
+import {
+  startMockInterview,
+  evaluateMockAnswer,
+  generateInterviewSummary,
+  suggestTargetRolesFromResume,
+  conductInterviewChatTurn,
+} from "../services/mockInterviewService.js";
+import {
+  matchJobsFromResume,
+  fetchLiveTechJobs,
+} from "../services/jobMatcherService.js";
+import { analyzeResumeWithGemini } from "../services/resumeAnalyzerService.js";
+import { logPrivateError, sendGenericError } from "../utils/errorHandler.js";
 
 const router = Router();
 const roadmapsRouter = Router();
@@ -63,36 +83,43 @@ roadmapsRouter.get("/", async (req, res) => {
 });
 
 // POST /generate - Generate a real-time skills roadmap using configured AI model API
-roadmapsRouter.post("/generate", requireAuth, async (req, res) => {
-  try {
-    const { topic, category, experienceLevel, focusArea } = req.body || {};
-    const generated = await generateRealtimeRoadmap({
-      topic,
-      category,
-      experienceLevel,
-      focusArea,
-    });
+roadmapsRouter.post(
+  "/generate",
+  requireAuth,
+  requireAiAccess,
+  async (req, res) => {
+    try {
+      const { topic, category, experienceLevel, focusArea } = req.body || {};
+      const generated = await generateRealtimeRoadmap({
+        topic,
+        category,
+        experienceLevel,
+        focusArea,
+      });
 
-    res.json({
-      success: true,
-      data: generated,
-    });
-  } catch (error) {
-    return sendGenericError(res, error, {
-      context: "CareerGenerateRoadmapError",
-      status: 400,
-      req,
-      message: error?.message && !String(error.message).includes("\n")
-        ? error.message
-        : "Failed to generate roadmap. Please check the topic and try again.",
-    });
-  }
-});
+      res.json({
+        success: true,
+        data: generated,
+      });
+    } catch (error) {
+      return sendGenericError(res, error, {
+        context: "CareerGenerateRoadmapError",
+        status: 400,
+        req,
+        message:
+          error?.message && !String(error.message).includes("\n")
+            ? error.message
+            : "Failed to generate roadmap. Please check the topic and try again.",
+      });
+    }
+  },
+);
 
 // POST /analyze-image - Analyze uploaded roadmap image with AI/OCR to generate roadmap structure
 roadmapsRouter.post(
   "/analyze-image",
   requireAuth,
+  requireAiAccess,
   imageUpload.single("file"),
   async (req, res) => {
     try {
@@ -123,9 +150,10 @@ roadmapsRouter.post(
         context: "CareerAnalyzeImageError",
         status: 400,
         req,
-        message: error?.message && !String(error.message).includes("\n")
-          ? error.message
-          : "Failed to analyze the roadmap image. Please try another image.",
+        message:
+          error?.message && !String(error.message).includes("\n")
+            ? error.message
+            : "Failed to analyze the roadmap image. Please try another image.",
       });
     }
   },
@@ -177,7 +205,11 @@ roadmapsRouter.post("/", requireAuth, requireAdmin, async (req, res) => {
       file_size,
     } = req.body;
     if (!title) {
-      logPrivateError("CareerCreateRoadmapValidation", { reason: "Title required" }, req);
+      logPrivateError(
+        "CareerCreateRoadmapValidation",
+        { reason: "Title required" },
+        req,
+      );
       return res
         .status(400)
         .json({ success: false, error: "Roadmap title is required." });
@@ -264,6 +296,24 @@ router.get("/ai-status", (_req, res) => {
   });
 });
 
+// GET /api/career/ai-access - Check if AI features are enabled for the current user
+router.get("/ai-access", requireAuth, async (req, res) => {
+  try {
+    const data = await getEffectiveAiAccess(req.user?.id);
+    res.json({
+      success: true,
+      data,
+    });
+  } catch (error) {
+    return sendGenericError(res, error, {
+      context: "CareerAiAccessError",
+      status: 500,
+      req,
+      message: "Could not check AI access status right now.",
+    });
+  }
+});
+
 // GET /api/career/mock-interview/usage - Check remaining yearly mock interview quota
 router.get("/mock-interview/usage", requireAuth, async (req, res) => {
   try {
@@ -283,89 +333,124 @@ router.get("/mock-interview/usage", requireAuth, async (req, res) => {
 });
 
 // POST /api/career/mock-interview/suggest-roles - Suggest target roles based on resume
-router.post("/mock-interview/suggest-roles", requireAuth, limitMockInterviewAiCall, async (req, res) => {
-  try {
-    const data = await suggestTargetRolesFromResume(req.body || {});
-    res.json({ success: true, data });
-  } catch (error) {
-    return sendGenericError(res, error, {
-      context: "CareerSuggestRolesError",
-      status: 400,
-      req,
-      message: error?.message && !String(error.message).includes("\n")
-        ? error.message
-        : "Could not suggest roles from your resume. Please try again.",
-    });
-  }
-});
+router.post(
+  "/mock-interview/suggest-roles",
+  requireAuth,
+  requireAiAccess,
+  limitMockInterviewAiCall,
+  async (req, res) => {
+    try {
+      const data = await suggestTargetRolesFromResume(req.body || {});
+      res.json({ success: true, data });
+    } catch (error) {
+      return sendGenericError(res, error, {
+        context: "CareerSuggestRolesError",
+        status: 400,
+        req,
+        message:
+          error?.message && !String(error.message).includes("\n")
+            ? error.message
+            : "Could not suggest roles from your resume. Please try again.",
+      });
+    }
+  },
+);
 
 // POST /api/career/mock-interview/start - Analyze resume & generate tailored interview questions
-router.post("/mock-interview/start", requireAuth, limitMockInterviewStart, async (req, res) => {
-  try {
-    const data = await startMockInterview(req.body || {});
-    res.json({ success: true, data });
-  } catch (error) {
-    return sendGenericError(res, error, {
-      context: "CareerMockInterviewStartError",
-      status: 400,
-      req,
-      message: error?.message && !String(error.message).includes("\n")
-        ? error.message
-        : "Could not start the mock interview session. Please try again.",
-    });
-  }
-});
+router.post(
+  "/mock-interview/start",
+  requireAuth,
+  requireAiAccess,
+  limitMockInterviewStart,
+  async (req, res) => {
+    try {
+      const data = await startMockInterview(req.body || {});
+      res.json({ success: true, data });
+    } catch (error) {
+      return sendGenericError(res, error, {
+        context: "CareerMockInterviewStartError",
+        status: 400,
+        req,
+        message:
+          error?.message && !String(error.message).includes("\n")
+            ? error.message
+            : "Could not start the mock interview session. Please try again.",
+      });
+    }
+  },
+);
 
 // POST /api/career/mock-interview/evaluate - Evaluate a candidate's answer
-router.post("/mock-interview/evaluate", requireAuth, limitMockInterviewAiCall, async (req, res) => {
-  try {
-    const data = await evaluateMockAnswer(req.body || {});
-    res.json({ success: true, data });
-  } catch (error) {
-    return sendGenericError(res, error, {
-      context: "CareerMockInterviewEvaluateError",
-      status: 400,
-      req,
-      message: error?.message && !String(error.message).includes("\n")
-        ? error.message
-        : "Could not evaluate your answer. Please try again.",
-    });
-  }
-});
+router.post(
+  "/mock-interview/evaluate",
+  requireAuth,
+  requireAiAccess,
+  limitMockInterviewAiCall,
+  async (req, res) => {
+    try {
+      const data = await evaluateMockAnswer(req.body || {});
+      res.json({ success: true, data });
+    } catch (error) {
+      return sendGenericError(res, error, {
+        context: "CareerMockInterviewEvaluateError",
+        status: 400,
+        req,
+        message:
+          error?.message && !String(error.message).includes("\n")
+            ? error.message
+            : "Could not evaluate your answer. Please try again.",
+      });
+    }
+  },
+);
 
 // POST /api/career/mock-interview/chat - Conversational AI interviewer turn
-router.post("/mock-interview/chat", requireAuth, limitMockInterviewAiCall, async (req, res) => {
-  try {
-    const data = await conductInterviewChatTurn(req.body || {});
-    res.json({ success: true, data });
-  } catch (error) {
-    return sendGenericError(res, error, {
-      context: "CareerMockInterviewChatError",
-      status: 400,
-      req,
-      message: error?.message && !String(error.message).includes("\n")
-        ? error.message
-        : "Could not get a response from the AI interviewer. Please try again.",
-    });
-  }
-});
+router.post(
+  "/mock-interview/chat",
+  requireAuth,
+  requireAiAccess,
+  limitMockInterviewAiCall,
+  async (req, res) => {
+    try {
+      const data = await conductInterviewChatTurn(req.body || {});
+      res.json({ success: true, data });
+    } catch (error) {
+      return sendGenericError(res, error, {
+        context: "CareerMockInterviewChatError",
+        status: 400,
+        req,
+        message:
+          error?.message && !String(error.message).includes("\n")
+            ? error.message
+            : "Could not get a response from the AI interviewer. Please try again.",
+      });
+    }
+  },
+);
 
 // POST /api/career/mock-interview/summary - Generate overall interview report
-router.post("/mock-interview/summary", requireAuth, limitMockInterviewAiCall, async (req, res) => {
-  try {
-    const data = await generateInterviewSummary(req.body || {});
-    res.json({ success: true, data });
-  } catch (error) {
-    return sendGenericError(res, error, {
-      context: "CareerMockInterviewSummaryError",
-      status: 400,
-      req,
-      message: error?.message && !String(error.message).includes("\n")
-        ? error.message
-        : "Could not generate the interview summary. Please try again.",
-    });
-  }
-});
+router.post(
+  "/mock-interview/summary",
+  requireAuth,
+  requireAiAccess,
+  limitMockInterviewAiCall,
+  async (req, res) => {
+    try {
+      const data = await generateInterviewSummary(req.body || {});
+      res.json({ success: true, data });
+    } catch (error) {
+      return sendGenericError(res, error, {
+        context: "CareerMockInterviewSummaryError",
+        status: 400,
+        req,
+        message:
+          error?.message && !String(error.message).includes("\n")
+            ? error.message
+            : "Could not generate the interview summary. Please try again.",
+      });
+    }
+  },
+);
 
 const jobMatchesLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
@@ -374,21 +459,28 @@ const jobMatchesLimiter = createRateLimiter({
 });
 
 // POST /api/career/job-matches - Match resume to tech job roles & skills
-router.post("/job-matches", requireAuth, jobMatchesLimiter, async (req, res) => {
-  try {
-    const data = await matchJobsFromResume(req.body || {});
-    res.json({ success: true, data });
-  } catch (error) {
-    return sendGenericError(res, error, {
-      context: "CareerJobMatchesError",
-      status: 400,
-      req,
-      message: error?.message && !String(error.message).includes("\n")
-        ? error.message
-        : "Could not match jobs to your resume. Please try again.",
-    });
-  }
-});
+router.post(
+  "/job-matches",
+  requireAuth,
+  requireAiAccess,
+  jobMatchesLimiter,
+  async (req, res) => {
+    try {
+      const data = await matchJobsFromResume(req.body || {});
+      res.json({ success: true, data });
+    } catch (error) {
+      return sendGenericError(res, error, {
+        context: "CareerJobMatchesError",
+        status: 400,
+        req,
+        message:
+          error?.message && !String(error.message).includes("\n")
+            ? error.message
+            : "Could not match jobs to your resume. Please try again.",
+      });
+    }
+  },
+);
 
 // GET /api/career/live-jobs - Fetch & rank live remote tech jobs from Remotive
 router.get("/live-jobs", async (req, res) => {
@@ -401,7 +493,8 @@ router.get("/live-jobs", async (req, res) => {
       context: "CareerLiveJobsError",
       status: 502,
       req,
-      message: "Could not fetch live job openings right now. Please try again shortly.",
+      message:
+        "Could not fetch live job openings right now. Please try again shortly.",
     });
   }
 });
@@ -434,6 +527,7 @@ router.get("/resume/usage", requireAuth, async (req, res) => {
 router.post(
   "/resume/analyze",
   requireAuth,
+  requireAiAccess,
   checkResumeAnalyzerLimit,
   resumeAnalyzeLimiter,
   async (req, res) => {
@@ -450,12 +544,13 @@ router.post(
         context: "CareerResumeAnalyzeError",
         status: error?.message?.includes("not configured") ? 503 : 400,
         req,
-        message: error?.message && !String(error.message).includes("\n")
-          ? error.message
-          : "Failed to analyze resume with Gemini AI. Please try again.",
+        message:
+          error?.message && !String(error.message).includes("\n")
+            ? error.message
+            : "Failed to analyze resume with Gemini AI. Please try again.",
       });
     }
-  }
+  },
 );
 
 // Mount roadmaps sub-router under /api/career/roadmaps

@@ -4,7 +4,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { toast } from "sonner";
 import collegeLogo from "@/assets/college-logo.webp";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import {
   ALLOWED_COLLEGE_EMAIL_DOMAIN,

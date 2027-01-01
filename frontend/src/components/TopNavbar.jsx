@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { Menu } from "lucide-react";
 import collegeLogo from "@/assets/college-logo.webp";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 const UserAccountMenu = lazy(() => import("@/components/UserAccountMenu"));

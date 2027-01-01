@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { Navigate } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 import { useResumeDraft } from "@/hooks/useResumeDraft";
 import ResumePreview from "@/components/ResumePreview";
 import { RESUME_TEMPLATES, ACCENT_COLORS } from "@/data/resumeBuilderData";

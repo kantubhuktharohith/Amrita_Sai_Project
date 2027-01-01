@@ -1,6 +1,6 @@
 import { useState, Suspense } from "react";
 import { Navigate, useLocation, matchPath } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import TopNavbar from "@/components/TopNavbar";
 import Sidebar from "@/components/Sidebar";

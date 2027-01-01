@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate, Navigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 import { getUserProfile, saveUserProfile } from "@/lib/profileService";
 import { Loader2, User, Mail, Building, GraduationCap, Save, Camera, LogOut, Github, Linkedin, Twitter, Globe, ArrowLeft, Settings, ShieldCheck, Share2 } from "lucide-react";
 import { toast } from "sonner";

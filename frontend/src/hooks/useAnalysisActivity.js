@@ -1,25 +1,9 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import {
-  getAllCourseProgress,
-  setAllCourseProgress,
-  mergeCourseProgressMaps,
-} from "@/lib/courseProgress";
-import {
-  getInterviewHistory,
-  setInterviewHistory,
-  mergeInterviewHistories,
-} from "@/lib/mockInterviewHistory";
-import {
-  getUserNoteDownloads,
-  setUserNoteDownloads,
-  mergeNoteDownloads,
-} from "@/lib/noteDownloadHistory";
-import {
-  getDailyActivityMap,
-  setDailyActivityMap,
-  mergeDailyActivityMaps,
-} from "@/lib/dailyStreak";
+import { getAllCourseProgress, setAllCourseProgress, mergeCourseProgressMaps } from "@/lib/courseProgress";
+import { getInterviewHistory, setInterviewHistory, mergeInterviewHistories } from "@/lib/mockInterviewHistory";
+import { getUserNoteDownloads, setUserNoteDownloads, mergeNoteDownloads } from "@/lib/noteDownloadHistory";
+import { getDailyActivityMap, setDailyActivityMap, mergeDailyActivityMaps } from "@/lib/dailyStreak";
 
 export function useAnalysisActivity(userId) {
   const [progressMap, setProgressMap] = useState(() =>

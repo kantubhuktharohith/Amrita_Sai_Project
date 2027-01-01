@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Upload, FileText, Loader2 } from "lucide-react";
 import { SEMESTERS } from "@/data/academicConstants";
 import { toast } from "sonner";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { api, getGenericErrorMessage } from "@/lib/api";
 const UploadPage = () => {

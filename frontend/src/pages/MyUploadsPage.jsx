@@ -3,7 +3,7 @@ import { Navigate, Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import NoteCard from "@/components/NoteCard";
 import ExamPaperCard from "@/components/ExamPaperCard";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 import { fetchNotesWithProfiles, fetchExamPapersWithProfiles, } from "@/lib/noteQueries";
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { Loader2, Trash2 } from "lucide-react";

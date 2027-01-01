@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Navigate } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 import { api, getErrorMessage } from "@/lib/api";
 import ResumeAnalyzerPanel from "@/components/ResumeAnalyzerPanel";
 import { parseResumeFile } from "@/lib/resumeParser";

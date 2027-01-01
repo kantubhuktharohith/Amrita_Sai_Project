@@ -1,28 +1,8 @@
 import { FileText, BookOpen, Compass, Library, Award } from "lucide-react";
 
-export const ADMIN_TABS = new Set([
-  "notes",
-  "drive-links",
-  "papers",
-  "question-bank",
-  "courses",
-  "roadmaps",
-  "college-books",
-  "student-perks",
-  "visual-represent",
-  "mock-viva",
-  "live-updates",
-  "student-search",
-]);
+export const ADMIN_TABS = new Set([ "notes", "drive-links", "papers", "question-bank", "courses", "roadmaps", "college-books", "student-perks", "visual-represent", "mock-viva", "live-updates", "student-search" ]);
 
-export const getAdminStatsCards = ({
-  allNotesCount,
-  examPapersCount,
-  coursesCount,
-  roadmapsCount,
-  collegeBooksTotal,
-  perksCount,
-}) => [
+export const getAdminStatsCards = ({ allNotesCount, examPapersCount, coursesCount, roadmapsCount, collegeBooksTotal,perksCount }) => [
   { key: "notes", label: "Academics", count: allNotesCount, icon: FileText },
   {
     key: "papers",
@@ -61,18 +41,7 @@ export const getAdminStatsCards = ({
   },
 ];
 
-export const getAdminTabItems = ({
-  allNotesCount,
-  examPapersCount,
-  questionBanksCount,
-  coursesCount,
-  roadmapsCount,
-  collegeBooksTotal,
-  perksCount,
-  visualRepresentCount,
-  vivaQuestionsCount,
-  trackedStudentsCount,
-}) => [
+export const getAdminTabItems = ({ allNotesCount, examPapersCount, questionBanksCount, coursesCount, roadmapsCount, collegeBooksTotal, perksCount, visualRepresentCount, vivaQuestionsCount, trackedStudentsCount }) => [
   { value: "notes", label: `Academics (${allNotesCount})` },
   { value: "drive-links", label: "Drive Links" },
   { value: "papers", label: `Resources (${examPapersCount})` },

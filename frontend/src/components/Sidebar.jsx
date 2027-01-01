@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Home, BookOpen, Newspaper, Compass, Upload, FileText, FolderUp, User, Shield, LogOut, LogIn, X, FlaskConical, MonitorPlay, Presentation, BarChart3, Library, FolderKanban, Cpu, Award, Briefcase, GraduationCap, Globe } from "lucide-react";
 import collegeLogo from "@/assets/college-logo.webp";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 const Sidebar = ({ isCollapsed, mobileOpen, setMobileOpen }) => {

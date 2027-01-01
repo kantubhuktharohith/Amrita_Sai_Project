@@ -7,7 +7,7 @@ import { fetchExamPaperById } from "@/lib/noteQueries";
 import { EXAM_TYPES } from "@/data/academicConstants";
 import { InAppDocumentReader } from "@/components/InAppDocumentReader";
 import { toast } from "sonner";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 
 const ExamPaperDetailPage = () => {
   const { id } = useParams();

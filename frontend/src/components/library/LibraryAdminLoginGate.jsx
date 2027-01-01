@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, getGenericErrorMessage } from "@/lib/api";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 import { Library, Eye, EyeOff, Loader2, LogIn } from "lucide-react";
 import { toast } from "sonner";
 

@@ -1,9 +1,3 @@
-/**
- * Unified Client API module for CampusOrbit (Amrita Sai Study Hub).
- * Domain implementations live under `./api/` and are composed here so
- * all existing imports from `@/lib/api` remain unchanged.
- */
-
 import { request } from "./api/core";
 import { authApi, uploadApi } from "./api/authApi";
 import { academicApi } from "./api/academicApi";

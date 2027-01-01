@@ -3,11 +3,7 @@ import { toast } from "sonner";
 
 export const MAX_EXAM_VIOLATIONS = 3;
 
-export function useVivaProctoring({
-  isExamLocked,
-  stopSpeaking,
-  onAutoSubmit,
-}) {
+export function useVivaProctoring({ isExamLocked, stopSpeaking, onAutoSubmit }) {
   const [violations, setViolations] = useState(0);
   const [autoSubmitted, setAutoSubmitted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);

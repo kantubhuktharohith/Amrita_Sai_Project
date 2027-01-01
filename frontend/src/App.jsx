@@ -1,19 +1,7 @@
-/**
- * Application root: global providers, React Query cache defaults, and route table.
- *
- * Route groups:
- * - Public routes: `/login`, `/signup`, `/auth/callback`
- * - Admin portals: `/admin/*` (main admin) and `/library-admin` (librarian only)
- * - Student routes: wrapped in `<RequireAuth />` (redirects to `/login` when signed out)
- *
- * Note: When adding a new student page, also add its path to `KNOWN_ROUTES`
- * in `src/routes/routeMeta.js` so `AppShell` renders the navbar and sidebar.
- */
-
 import { lazy } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider } from "@/contexts/AuthContext";
+import { AuthProvider } from "@/components/AuthContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import RouteMetadataUpdater from "@/components/RouteMetadataUpdater";

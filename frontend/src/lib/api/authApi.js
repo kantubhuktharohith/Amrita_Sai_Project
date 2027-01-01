@@ -1,11 +1,4 @@
-import {
-  ApiError,
-  NETWORK_ERROR,
-  getStoredSession,
-  getStoredToken,
-  request,
-  setStoredSession,
-} from "./core";
+import { ApiError, NETWORK_ERROR, getStoredSession, getStoredToken, request, setStoredSession } from "./core";
 
 export const authApi = {
   async signup({ email, password, fullName, department, year }) {

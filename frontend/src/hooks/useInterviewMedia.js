@@ -6,13 +6,7 @@ export const getSpeechRecognition = () =>
     ? window.SpeechRecognition || window.webkitSpeechRecognition
     : null;
 
-export function useInterviewMedia({
-  stateRef,
-  handleSendRef,
-  setAnswer,
-  ttsSupported,
-  speechSupported,
-}) {
+export function useInterviewMedia({  stateRef,  handleSendRef,  setAnswer,  ttsSupported,  speechSupported}) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const recognitionRef = useRef(null);

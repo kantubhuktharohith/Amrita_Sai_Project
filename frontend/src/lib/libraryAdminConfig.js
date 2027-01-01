@@ -1,10 +1,4 @@
-import {
-  Clock,
-  CheckCircle2,
-  BookCheck,
-  AlertTriangle,
-  BookOpen,
-} from "lucide-react";
+import { Clock, CheckCircle2, BookCheck, AlertTriangle, BookOpen } from "lucide-react";
 
 export const AUTH_KEY = "campusorbit_library_admin_auth";
 

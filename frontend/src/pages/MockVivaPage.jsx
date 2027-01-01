@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 import { getUserProfile } from "@/lib/profileService";
 import { BRANCH_PILLS } from "@/data/academicConstants";
 import { useVivaSpeech } from "@/hooks/useVivaSpeech";

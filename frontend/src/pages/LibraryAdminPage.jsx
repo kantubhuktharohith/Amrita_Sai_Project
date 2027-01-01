@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Library, LogOut, BookOpen, ClipboardList } from "lucide-react";
 import { toast } from "sonner";
 import { api, getStoredToken, getGenericErrorMessage } from "@/lib/api";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 import { LibraryAdminLoginGate } from "@/components/library/LibraryAdminLoginGate";
 import { ImportBooksDialog } from "@/components/admin/ImportBooksDialog";
 import { LibraryRequestsTab } from "@/components/library/LibraryRequestsTab";

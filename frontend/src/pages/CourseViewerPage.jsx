@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { coursesStore } from "@/lib/coursesStore";
 import { getYouTubeInfo } from "@/data/youtubeCourses";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 import {
   getCourseProgress,
   enrollInCourse,
@@ -21,7 +21,7 @@ import {
   addCourseStudyTime,
 } from "@/lib/courseProgress";
 import { useYouTubeCoursePlayer } from "@/hooks/useYouTubeCoursePlayer";
-import { CourseTrackerSidebar } from "@/components/courses/CourseTrackerSidebar";
+import { CourseTrackerSidebar } from "@/components/CourseTrackerSidebar";
 import { toast } from "sonner";
 
 const CourseViewerPage = () => {

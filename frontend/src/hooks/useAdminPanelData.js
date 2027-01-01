@@ -3,10 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { fetchTrackedStudents } from "@/lib/adminQueries";
-import {
-  fetchNotesWithProfiles,
-  fetchExamPapersWithProfiles,
-} from "@/lib/noteQueries";
+import { fetchNotesWithProfiles, fetchExamPapersWithProfiles } from "@/lib/noteQueries";
 import { coursesStore } from "@/lib/coursesStore";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import { studentPerksStore } from "@/lib/studentPerksStore";

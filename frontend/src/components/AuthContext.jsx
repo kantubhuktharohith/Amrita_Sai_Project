@@ -1,41 +1,11 @@
-/**
- * Global authentication context for the React app.
- *
- * Strategy:
- * 1. Hydrate immediately from `sessionStorage` so closing the tab logs the
- *    user out on shared/lab computers without flickering on reload.
- * 2. If a cached token/session exists, verify & refresh it in the background
- *    via `/api/auth/session` without blocking the initial render.
- * 3. Automatically sign out after 20 minutes of inactivity.
- */
-
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import {
-  api,
-  getStoredSession,
-  getStoredToken,
-  setStoredSession,
-} from "@/lib/api";
+import { api, getStoredSession, getStoredToken, setStoredSession } from "@/lib/api";
 
 const IDLE_TIMEOUT_MS = 20 * 60 * 1000; // 20 minutes
 const LAST_ACTIVITY_KEY = "amrita_last_activity_at";
 const ACTIVITY_THROTTLE_MS = 5 * 1000;
-const ACTIVITY_EVENTS = [
-  "mousemove",
-  "mousedown",
-  "keydown",
-  "scroll",
-  "touchstart",
-  "pointerdown",
-];
+const ACTIVITY_EVENTS = [ "mousemove", "mousedown", "keydown", "scroll", "touchstart", "pointerdown" ];
 
 const AuthContext = createContext({
   session: null,

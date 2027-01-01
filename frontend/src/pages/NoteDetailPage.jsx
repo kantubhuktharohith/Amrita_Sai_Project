@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { fetchNoteById } from "@/lib/noteQueries";
 import { InAppDocumentReader } from "@/components/InAppDocumentReader";
 import { toast } from "sonner";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 
 const NoteDetailPage = () => {
   const { id } = useParams();

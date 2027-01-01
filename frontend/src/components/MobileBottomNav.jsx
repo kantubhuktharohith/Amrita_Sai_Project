@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Home, Compass, Activity, BookOpen } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 const tabs = [
     { to: "/", icon: Home, label: "Home" },
     { to: "/courses", icon: BookOpen, label: "Courses" },

@@ -1,21 +1,8 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
-import {
-  getCourseProgress,
-  enrollInCourse,
-  markTopicsCompleted,
-  setCourseCompleted,
-} from "@/lib/courseProgress";
+import { getCourseProgress, enrollInCourse, markTopicsCompleted, setCourseCompleted } from "@/lib/courseProgress";
 
-export function useYouTubeCoursePlayer({
-  embedUrl,
-  courseId,
-  userId,
-  topics,
-  playerDomId,
-  setActiveTopicIndex,
-  onProgressChange,
-}) {
+export function useYouTubeCoursePlayer({ embedUrl, courseId, userId, topics, playerDomId, setActiveTopicIndex, onProgressChange }) {
   useEffect(() => {
     if (!embedUrl || !courseId) return;
 

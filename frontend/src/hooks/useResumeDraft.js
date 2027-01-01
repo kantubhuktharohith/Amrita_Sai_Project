@@ -1,11 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { parseResumeFile } from "@/lib/resumeParser";
-import {
-  RESUME_STORAGE_KEY,
-  createEmptyResume,
-  calculateAtsScore,
-} from "@/data/resumeBuilderData";
+import { RESUME_STORAGE_KEY, createEmptyResume, calculateAtsScore } from "@/data/resumeBuilderData";
 import { toast } from "sonner";
 
 const EMPTY_SKILL_INPUTS = {

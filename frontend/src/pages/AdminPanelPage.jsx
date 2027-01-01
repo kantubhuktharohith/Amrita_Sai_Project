@@ -7,7 +7,7 @@ import {
 } from "react-router-dom";
 import { Shield } from "lucide-react";
 import { getStoredToken } from "@/lib/api";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 import { useAdminPanelData } from "@/hooks/useAdminPanelData";
 import { AdminLoginGate } from "@/components/admin/AdminLoginGate";
 import { AdminDeleteDialog } from "@/components/admin/AdminDeleteDialog";

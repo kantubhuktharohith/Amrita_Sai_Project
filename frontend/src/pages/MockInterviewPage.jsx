@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { api, getGenericErrorMessage } from "@/lib/api";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 import {
   getInterviewHistory,
   deleteInterviewSession,

@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BookOpen, Search, Loader2, Play, Youtube, Clock, Check } from "lucide-react";
 import { coursesStore } from "@/lib/coursesStore";
 import { getYouTubeInfo } from "@/data/youtubeCourses";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 import { getAllCourseProgress, getCourseProgress, enrollInCourse } from "@/lib/courseProgress";
 import { toast } from "sonner";
 

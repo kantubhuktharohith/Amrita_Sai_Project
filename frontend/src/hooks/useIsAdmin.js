@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, getStoredToken } from "@/lib/api";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/components/AuthContext";
 
 export const useIsAdmin = () => {
   const { user } = useAuth();

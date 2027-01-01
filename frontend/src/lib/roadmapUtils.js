@@ -1,7 +1,3 @@
-/**
- * Converts legacy mind-map / skills fields into ordered roadmapSteps
- * when a roadmap doesn't already have generated roadmapSteps.
- */
 export function resolveRoadmapSteps(career, mindMapData = null) {
   const existing =
     (Array.isArray(career?.roadmapSteps) && career.roadmapSteps.length > 0 && career.roadmapSteps) ||

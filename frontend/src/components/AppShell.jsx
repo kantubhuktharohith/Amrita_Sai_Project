@@ -63,10 +63,7 @@ const AppShell = ({ children }) => {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-primary-foreground focus:shadow-lg"
-      >
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-primary-foreground focus:shadow-lg">
         Skip to main content
       </a>
       {!hideShell && (
@@ -74,28 +71,17 @@ const AppShell = ({ children }) => {
       )}
       <div className="flex flex-1 min-h-0">
         {!hideShell && (
-          <Sidebar
-            isCollapsed={collapsed}
-            mobileOpen={mobileOpen}
-            setMobileOpen={setMobileOpen}
-          />
+          <Sidebar isCollapsed={collapsed} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen}/>
         )}
-        <div
-          className={`flex flex-1 flex-col min-w-0 ${hideShell ? "" : "pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] md:pb-0"}`}
-        >
+        <div className={`flex flex-1 flex-col min-w-0 ${hideShell ? "" : "pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] md:pb-0"}`}>
           <main id="main-content" className="flex-1">
             <ErrorBoundary key={location.pathname}>
               <Suspense
                 fallback={
-                  <div
-                    className="flex min-h-[80vh] items-center justify-center"
-                    role="status"
-                    aria-label="Loading page"
-                  >
+                  <div className="flex min-h-[80vh] items-center justify-center" role="status" aria-label="Loading page">
                     <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
                   </div>
-                }
-              >
+                }>
                 {children}
               </Suspense>
             </ErrorBoundary>

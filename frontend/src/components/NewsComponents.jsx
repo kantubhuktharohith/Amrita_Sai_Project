@@ -59,11 +59,7 @@ export const BreakingNewsTicker = ({ news }) => {
   };
 
   return (
-    <div
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      className="relative mb-6 overflow-hidden rounded-xl border border-primary/30 bg-gradient-to-r from-primary/10 via-background to-primary/5 p-2 sm:p-2.5 shadow-sm transition-all hover:border-primary/50"
-    >
+    <div onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)} className="relative mb-6 overflow-hidden rounded-xl border border-primary/30 bg-gradient-to-r from-primary/10 via-background to-primary/5 p-2 sm:p-2.5 shadow-sm transition-all hover:border-primary/50">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 shrink-0">
           <span className="relative flex h-2.5 w-2.5">
@@ -180,24 +176,14 @@ export const TechNewsCard = ({ news, isBookmarked: initialBookmarked, onBookmark
         </div>
 
         <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
-          <button
-            type="button"
-            onClick={handleLike}
-            className={`h-7 px-1.5 rounded-full flex items-center gap-1 text-xs transition-colors hover:bg-muted ${liked ? "text-red-500 font-semibold" : "text-muted-foreground hover:text-foreground"}`}
-            title="Like story"
-          >
+          <button type="button" onClick={handleLike} className={`h-7 px-1.5 rounded-full flex items-center gap-1 text-xs transition-colors hover:bg-muted ${liked ? "text-red-500 font-semibold" : "text-muted-foreground hover:text-foreground"}`} title="Like story">
             <Heart className={`h-4 w-4 ${liked ? "fill-red-500" : ""}`} />
             <span className="text-[10px] hidden sm:inline">{likesCount}</span>
           </button>
           <button type="button" onClick={handleShare} className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" title="Share story">
             <Share2 className="h-4 w-4" />
           </button>
-          <button
-            type="button"
-            onClick={handleBookmark}
-            className={`h-7 w-7 rounded-full flex items-center justify-center transition-colors hover:bg-muted ${bookmarked ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
-            title="Save to Reading List"
-          >
+          <button type="button" onClick={handleBookmark} className={`h-7 w-7 rounded-full flex items-center justify-center transition-colors hover:bg-muted ${bookmarked ? "text-primary" : "text-muted-foreground hover:text-foreground"}`} title="Save to Reading List">
             <Bookmark className={`h-4 w-4 ${bookmarked ? "fill-primary" : ""}`} />
           </button>
         </div>
@@ -225,10 +211,7 @@ export const TechNewsDetailModal = ({ news, isOpen, onClose, isBookmarked, onBoo
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur p-4" onClick={onClose}>
-      <div
-        className="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto p-0 rounded-2xl border bg-card text-foreground shadow-2xl focus:outline-none"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto p-0 rounded-2xl border bg-card text-foreground shadow-2xl focus:outline-none" onClick={(e) => e.stopPropagation()}>
         <div className="sr-only"><h2>{news.title}</h2></div>
 
         <div className="relative w-full aspect-[16/9] max-h-72 sm:max-h-84 overflow-hidden bg-muted">
@@ -273,36 +256,27 @@ export const TechNewsDetailModal = ({ news, isOpen, onClose, isBookmarked, onBoo
             </div>
 
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
+              <button type="button"onClick={() => {
                   onLikeToggle(news.id);
                   toast.success(isLiked ? "Removed like" : "Liked article!");
                 }}
                 className={`${ACTION_BTN} ${isLiked ? "bg-red-500 hover:bg-red-600 text-white" : "border border-input bg-background hover:bg-accent"}`}
-                title="Like article"
-              >
+                title="Like article">
                 <Heart className={`h-3.5 w-3.5 ${isLiked ? "fill-current" : ""}`} />
                 <span>{currentLikes}</span>
               </button>
-              <button
-                type="button"
-                onClick={() => {
+              <button type="button" onClick={() => {
                   onBookmarkToggle(news.id);
                   toast.success(isBookmarked ? "Removed from reading list" : "Saved to Reading List!");
                 }}
                 className={`${ACTION_BTN} ${isBookmarked ? "bg-secondary hover:bg-secondary/80 text-primary font-semibold" : "border border-input bg-background hover:bg-accent"}`}
-                title="Save article"
-              >
+                title="Save article">
                 <Bookmark className={`h-3.5 w-3.5 ${isBookmarked ? "fill-primary" : ""}`} />
                 <span className="hidden sm:inline">{isBookmarked ? "Saved" : "Save"}</span>
               </button>
-              <button
-                type="button"
-                onClick={() => shareArticle(news, `${news.title} - Full coverage on Amrita Sai Study Hub`, `${news.title}\n\nRead more at: ${news.url}`)}
+              <button type="button" onClick={() => shareArticle(news, `${news.title} - Full coverage on Amrita Sai Study Hub`, `${news.title}\n\nRead more at: ${news.url}`)}
                 className={`${ACTION_BTN} border border-input bg-background hover:bg-accent`}
-                title="Share article"
-              >
+                title="Share article">
                 <Share2 className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Share</span>
               </button>

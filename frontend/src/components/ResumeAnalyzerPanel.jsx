@@ -1,30 +1,8 @@
 import React, { useState } from "react";
-import {
-  CheckCircle2,
-  AlertTriangle,
-  FileSearch,
-  Upload,
-  TrendingUp,
-  Loader2,
-  FileText,
-  Lock,
-} from "lucide-react";
+import { CheckCircle2, AlertTriangle, FileSearch, Upload, TrendingUp, Loader2, FileText, Lock } from "lucide-react";
 
-const ResumeAnalyzerPanel = ({
-  fileName = "",
-  analysis = null,
-  usage = null,
-  isLoadingUsage = false,
-  isImporting = false,
-  isAnalyzing = false,
-  error = "",
-  canRetry = false,
-  onRetry,
-  onTriggerUpload,
-  onFileDrop,
-}) => {
-  const [isDragging, setIsDragging] = useState(false);
-
+const ResumeAnalyzerPanel = ({ fileName = "", analysis = null, usage = null, isLoadingUsage = false, isImporting = false, isAnalyzing = false, error = "", canRetry = false, onRetry, onTriggerUpload, onFileDrop }) => {
+  const [isDragging, setIsDragging] = useState(false)
   const isBusy = isImporting || isAnalyzing;
   const limitReached = usage ? usage.remaining <= 0 : false;
   const uploadDisabled = isBusy || isLoadingUsage || limitReached;
@@ -90,13 +68,11 @@ const ResumeAnalyzerPanel = ({
               </span>
             )}
             {usage && (
-              <span
-                className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${
+              <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${
                   limitReached
                     ? "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
                     : "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                }`}
-              >
+                }`}>
                 {limitReached
                   ? `Weekly limit used (${usage.used}/${usage.limit})`
                   : `${usage.remaining} upload left this week`}
@@ -105,14 +81,7 @@ const ResumeAnalyzerPanel = ({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onTriggerUpload}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-          disabled={uploadDisabled}
-          className={`group flex w-full min-h-[260px] sm:min-h-[320px] flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed p-8 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 ${
+        <button type="button" onClick={onTriggerUpload} onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} disabled={uploadDisabled} className={`group flex w-full min-h-[260px] sm:min-h-[320px] flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed p-8 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 ${
             limitReached
               ? "cursor-not-allowed border-muted-foreground/25 bg-muted/20"
               : isBusy
@@ -120,15 +89,12 @@ const ResumeAnalyzerPanel = ({
                 : isDragging
                   ? "border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/20"
                   : "border-emerald-500/25 bg-background hover:border-emerald-500/50 hover:bg-emerald-50/30 dark:hover:bg-emerald-950/10"
-          }`}
-        >
-          <span
-            className={`flex h-14 w-14 items-center justify-center rounded-full transition-transform duration-200 ${
+          }`}>
+          <span className={`flex h-14 w-14 items-center justify-center rounded-full transition-transform duration-200 ${
               limitReached
                 ? "bg-muted text-muted-foreground"
                 : "bg-emerald-50 text-emerald-600 group-hover:scale-105 dark:bg-emerald-500/15 dark:text-emerald-400"
-            }`}
-          >
+            }`}>
             {isBusy ? (
               <Loader2 className="h-6 w-6 animate-spin" />
             ) : limitReached ? (
@@ -165,12 +131,7 @@ const ResumeAnalyzerPanel = ({
             <span>{error}</span>
           </div>
           {canRetry && onRetry && (
-            <button
-              type="button"
-              onClick={onRetry}
-              disabled={isBusy}
-              className="shrink-0 rounded-md border border-rose-500/30 bg-background px-2.5 py-1 text-xs font-medium text-foreground hover:bg-accent"
-            >
+            <button type="button" onClick={onRetry} disabled={isBusy} className="shrink-0 rounded-md border border-rose-500/30 bg-background px-2.5 py-1 text-xs font-medium text-foreground hover:bg-accent">
               Retry
             </button>
           )}
@@ -187,9 +148,7 @@ const ResumeAnalyzerPanel = ({
                 <FileSearch className="h-4 w-4 text-primary" />
                 <span>Resume Health Score</span>
               </div>
-              <span
-                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors text-xs font-semibold ${scoreBadgeClass}`}
-              >
+              <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors text-xs font-semibold ${scoreBadgeClass}`}>
                 {analysis.grade}
               </span>
             </div>
@@ -286,10 +245,7 @@ const ResumeAnalyzerPanel = ({
               ) : (
                 <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                   {analysis.recommendations.map((rec, index) => (
-                    <div
-                      key={`${rec.priority}-${index}`}
-                      className="flex items-start gap-2.5 rounded-xl border bg-background p-2.5 text-xs"
-                    >
+                    <div key={`${rec.priority}-${index}`} className="flex items-start gap-2.5 rounded-xl border bg-background p-2.5 text-xs">
                       <AlertTriangle
                         className={`h-4 w-4 shrink-0 mt-0.5 ${
                           rec.priority === "high"

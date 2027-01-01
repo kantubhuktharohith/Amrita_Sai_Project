@@ -13,10 +13,7 @@ export const CareerPathCard = ({ career, onSelect }) => {
   };
 
   return (
-    <div
-      onClick={handleCardClick}
-      className="group rounded-xl border border-border/80 bg-card p-5 hover:border-primary/60 transition-all duration-200 cursor-pointer shadow-xs hover:shadow-md flex flex-col justify-between"
-    >
+    <div onClick={handleCardClick} className="group rounded-xl border border-border/80 bg-card p-5 hover:border-primary/60 transition-all duration-200 cursor-pointer shadow-xs hover:shadow-md flex flex-col justify-between">
       <div>
         <div className="flex items-center justify-between gap-2 mb-2.5">
           <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-primary bg-primary/10 px-2.5 py-1 rounded">

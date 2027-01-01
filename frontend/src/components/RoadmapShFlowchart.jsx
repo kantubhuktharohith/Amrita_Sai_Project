@@ -2,29 +2,14 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { coursesStore } from "@/lib/coursesStore";
-import {
-  CheckCircle2,
-  RotateCcw,
-  BookOpen,
-  HelpCircle,
-  Image as ImageIcon,
-  ChevronDown,
-} from "lucide-react";
-import {
-  resolveRoadmapSteps,
-  buildConnectorPath,
-} from "@/lib/roadmapUtils";
+import { CheckCircle2, RotateCcw, BookOpen, HelpCircle, Image as ImageIcon, ChevronDown} from "lucide-react";
+import { resolveRoadmapSteps, buildConnectorPath } from "@/lib/roadmapUtils";
 import { MilestoneCard } from "./roadmap/MilestoneCard";
 import { TopicDetailModal } from "./roadmap/TopicDetailModal";
 
 export { resolveRoadmapSteps };
 
-export const RoadmapShFlowchart = ({
-  career,
-  steps,
-  imageUrl,
-  onToggleViewImage,
-}) => {
+export const RoadmapShFlowchart = ({ career, steps, imageUrl, onToggleViewImage }) => {
   const navigate = useNavigate();
   const storageKey = `amrita_roadmap_progress_${career?.id}`;
   const [completedMap, setCompletedMap] = useState(() => {
@@ -203,11 +188,7 @@ export const RoadmapShFlowchart = ({
             Click box for course • Tick when done
           </span>
           {doneCount > 0 && (
-            <button
-              type="button"
-              onClick={resetProgress}
-              className="inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors hover:bg-accent h-7 px-2 text-xs text-muted-foreground hover:text-foreground gap-1"
-            >
+            <button type="button" onClick={resetProgress} className="inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors hover:bg-accent h-7 px-2 text-xs text-muted-foreground hover:text-foreground gap-1">
               <RotateCcw className="h-3 w-3" /> Reset
             </button>
           )}
@@ -239,19 +220,12 @@ export const RoadmapShFlowchart = ({
 
           <div className="flex flex-wrap items-center gap-2">
             {imageUrl && (
-              <button
-                type="button"
-                onClick={onToggleViewImage}
-                className="inline-flex items-center justify-center whitespace-nowrap rounded-lg font-medium transition-colors px-3 h-8 text-xs bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-white gap-1.5"
-              >
+              <button type="button" onClick={onToggleViewImage} className="inline-flex items-center justify-center whitespace-nowrap rounded-lg font-medium transition-colors px-3 h-8 text-xs bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-white gap-1.5">
                 <ImageIcon className="h-3.5 w-3.5" /> View Uploaded Image
               </button>
             )}
             <Link to="/browse">
-              <button
-                type="button"
-                className="inline-flex items-center justify-center whitespace-nowrap rounded-lg font-medium transition-colors border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 px-3 h-8 text-xs text-slate-800 dark:text-slate-200 gap-1.5"
-              >
+              <button type="button" className="inline-flex items-center justify-center whitespace-nowrap rounded-lg font-medium transition-colors border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 px-3 h-8 text-xs text-slate-800 dark:text-slate-200 gap-1.5">
                 <BookOpen className="h-3.5 w-3.5" /> Study Notes
               </button>
             </Link>
@@ -259,18 +233,10 @@ export const RoadmapShFlowchart = ({
         </div>
 
         {/* Desktop Staggered 2-Column Alternating Layout with Gradient Connectors */}
-        <div
-          ref={canvasRef}
-          className="hidden md:grid md:grid-cols-[minmax(0,1fr)_84px_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_104px_minmax(0,1fr)] relative max-w-[1040px] mx-auto"
-        >
+        <div ref={canvasRef} className="hidden md:grid md:grid-cols-[minmax(0,1fr)_84px_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_104px_minmax(0,1fr)] relative max-w-[1040px] mx-auto">
           {/* Dynamic Gradient Pipe SVG Layer */}
           {svgData.width > 0 && svgData.connectors.length > 0 && (
-            <svg
-              width={svgData.width}
-              height={svgData.height}
-              className="absolute inset-0 pointer-events-none z-0 overflow-visible"
-              aria-hidden="true"
-            >
+            <svg width={svgData.width} height={svgData.height} className="absolute inset-0 pointer-events-none z-0 overflow-visible" aria-hidden="true">
               <defs>
                 {svgData.connectors.map((c) => {
                   const isEmeraldFirst = c.index % 2 === 0;
@@ -303,22 +269,10 @@ export const RoadmapShFlowchart = ({
 
               {svgData.connectors.map((c) => (
                 <g key={c.id}>
-                  <path
-                    d={c.d}
-                    fill="none"
-                    stroke={`url(#roadmap-pipe-grad-${c.id})`}
-                    strokeWidth="7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
+                  <path d={c.d} fill="none" stroke={`url(#roadmap-pipe-grad-${c.id})`} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
                   {c.chevron && (
-                    <g
-                      transform={`translate(${c.chevron.x}, ${c.chevron.y}) ${
-                        c.chevron.dir < 0 ? "rotate(180)" : ""
-                      }`}
-                    >
-                      <circle
-                        r="9"
+                    <g transform={`translate(${c.chevron.x}, ${c.chevron.y}) ${c.chevron.dir < 0 ? "rotate(180)" : ""}`}>
+                      <circle r="9"
                         className="fill-[#f1f5f9] dark:fill-slate-950"
                         opacity="0.92"
                       />

@@ -41,10 +41,7 @@ const QUICK_TIPS = [
 
 const StudentShowcaseCarousel = () => {
   return (
-    <section
-      aria-label="Student quick start resources"
-      className="rounded-2xl border border-border/70 bg-card p-5 sm:p-6 shadow-xs space-y-5"
-    >
+    <section aria-label="Student quick start resources" className="rounded-2xl border border-border/70 bg-card p-5 sm:p-6 shadow-xs space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <h2 className="font-display text-lg sm:text-xl font-semibold text-foreground tracking-tight">
@@ -59,11 +56,7 @@ const StudentShowcaseCarousel = () => {
       {/* Static 4-column Student Resource Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {STUDENT_HIGHLIGHTS.map((item) => (
-          <Link
-            key={item.to}
-            to={item.to}
-            className="group flex flex-col justify-between rounded-xl border border-border/70 bg-background p-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
+          <Link key={item.to} to={item.to} className="group flex flex-col justify-between rounded-xl border border-border/70 bg-background p-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-300/80 dark:hover:border-emerald-600/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <div>
               <span className="text-[10px] font-bold tracking-wider uppercase text-emerald-700 dark:text-emerald-400">
                 {item.tag}
@@ -94,10 +87,7 @@ const StudentShowcaseCarousel = () => {
         </h3>
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {QUICK_TIPS.map((tip) => (
-            <li
-              key={tip}
-              className="flex items-start gap-2 text-xs sm:text-sm text-muted-foreground leading-relaxed"
-            >
+            <li key={tip} className="flex items-start gap-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
               <CheckCircle2
                 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5"
                 aria-hidden="true"

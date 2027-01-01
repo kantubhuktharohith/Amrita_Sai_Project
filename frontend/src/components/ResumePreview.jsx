@@ -4,10 +4,7 @@ const SectionHeading = ({ title, template, accentColor }) => {
   if (template === "modern") {
     return (
       <div className="mb-2 flex items-center gap-2">
-        <span
-          className="inline-block h-3.5 w-1 rounded-full"
-          style={{ backgroundColor: accentColor }}
-        />
+        <span className="inline-block h-3.5 w-1 rounded-full" style={{ backgroundColor: accentColor }}/>
         <h2
           className="text-[11.5px] font-semibold uppercase tracking-wider"
           style={{ color: accentColor }}

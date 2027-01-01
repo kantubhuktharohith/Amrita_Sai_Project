@@ -36,26 +36,18 @@ export const BranchInterviewPrepView = () => {
         {/* Branch Buttons */}
         <div className="flex flex-wrap gap-1.5 sm:gap-2">
           {BRANCHES.map((b) => (
-            <button
-              key={b.value}
-              type="button"
-              onClick={() => setSelectedBranch(b.value)}
-              className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 px-3 text-xs ${
+            <button key={b.value} type="button" onClick={() => setSelectedBranch(b.value)} className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 px-3 text-xs ${
                 selectedBranch === b.value
                   ? "bg-primary text-primary-foreground hover:bg-primary/90 bg-hero-gradient text-white border-transparent shadow-sm"
                   : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
-              }`}
-            >
+              }`}>
               {b.label}
             </button>
           ))}
         </div>
       </div>
 
-      <div
-        key={selectedBranch}
-        className="space-y-8"
-      >
+      <div key={selectedBranch} className="space-y-8">
           {/* Top Info Banner */}
           <div className="rounded-xl border bg-card p-5 sm:p-6 shadow-card">
             {/* Top Recruiters */}
@@ -65,10 +57,7 @@ export const BranchInterviewPrepView = () => {
               </div>
               <div className="flex flex-wrap gap-2">
                 {prep.topRecruiters.map((company) => (
-                  <span
-                    key={company}
-                    className="inline-flex items-center rounded-full border transition-colors border-transparent text-secondary-foreground text-xs py-1 px-3 bg-muted/60 hover:bg-muted font-medium"
-                  >
+                  <span key={company} className="inline-flex items-center rounded-full border transition-colors border-transparent text-secondary-foreground text-xs py-1 px-3 bg-muted/60 hover:bg-muted font-medium">
                     {company}
                   </span>
                 ))}
@@ -83,10 +72,7 @@ export const BranchInterviewPrepView = () => {
             </h4>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {prep.selectionRounds.map((r, idx) => (
-                <div
-                  key={r.round}
-                  className="rounded-xl border bg-card p-4 shadow-card hover:border-primary/40 transition-all flex flex-col justify-between"
-                >
+                <div key={r.round} className="rounded-xl border bg-card p-4 shadow-card hover:border-primary/40 transition-all flex flex-col justify-between">
                   <div>
                     <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors mb-2 bg-primary/15 text-primary border-primary/20 text-[11px] font-semibold">
                       Stage {idx + 1}
@@ -110,10 +96,7 @@ export const BranchInterviewPrepView = () => {
             </h4>
             <div className="grid gap-4 md:grid-cols-2">
               {prep.technicalTopics.map((sec) => (
-                <div
-                  key={sec.title}
-                  className="rounded-xl border bg-card p-5 shadow-card space-y-3"
-                >
+                <div key={sec.title} className="rounded-xl border bg-card p-5 shadow-card space-y-3">
                   <h5 className="font-semibold text-sm text-foreground flex items-center gap-2 border-b pb-2">
                     {sec.title}
                   </h5>
@@ -137,10 +120,7 @@ export const BranchInterviewPrepView = () => {
             </h4>
             <div className="space-y-3">
               {prep.frequentQuestions.map((q, idx) => (
-                <div
-                  key={q.question}
-                  className="rounded-xl border bg-card p-4 sm:p-5 shadow-card hover:border-primary/40 transition-all"
-                >
+                <div key={q.question} className="rounded-xl border bg-card p-4 sm:p-5 shadow-card hover:border-primary/40 transition-all">
                   <div className="flex items-start gap-3">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary mt-0.5">
                       Q{idx + 1}

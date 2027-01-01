@@ -4,10 +4,7 @@ import { Link } from "react-router-dom";
 
 const NoteCard = ({ note }) => {
   return (
-    <Link
-      to={`/note/${note.id}`}
-      className="group block rounded-lg border bg-card p-4 shadow-card transition-all duration-200 hover:shadow-card-hover hover:-translate-y-0.5"
-    >
+    <Link to={`/note/${note.id}`}  className="group block rounded-lg border bg-card p-4 shadow-card transition-all duration-200 hover:shadow-card-hover hover:-translate-y-0.5">
       <div className="mb-3 flex items-center justify-start">
         <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors border-transparent bg-secondary text-secondary-foreground text-xs">
           {note.file_type.toUpperCase()}
@@ -25,9 +22,7 @@ const NoteCard = ({ note }) => {
             Sem {note.semester}
           </span>
         ) : (
-          <span
-            className="inline-flex items-center rounded-full border transition-colors border-transparent bg-primary/10 text-primary text-[10px] px-1.5 py-0 font-medium"
-          >
+          <span className="inline-flex items-center rounded-full border transition-colors border-transparent bg-primary/10 text-primary text-[10px] px-1.5 py-0 font-medium">
             Skill / Tech
           </span>
         )}

@@ -15,14 +15,7 @@ const DAY_LABELS = [
 ];
 
 const DailyStreakCard = ({ userId, interviewHistory = [], dailyActivity = null }) => {
-  const {
-    year,
-    weeks,
-    monthLabels,
-    totalActivities,
-    currentStreak,
-    longestStreak,
-  } = useMemo(
+  const { year, weeks, monthLabels, totalActivities, currentStreak, longestStreak } = useMemo(
     () => buildStreakHeatmapData(userId, interviewHistory, dailyActivity),
     [userId, interviewHistory, dailyActivity]
   );
@@ -59,11 +52,7 @@ const DailyStreakCard = ({ userId, interviewHistory = [], dailyActivity = null }
           {/* Month Labels */}
           <div className="flex items-center mb-1.5 pl-8 relative h-4 text-[10px] text-muted-foreground">
             {monthLabels.map((m) => (
-              <span
-                key={`${m.label}-${m.weekIndex}`}
-                className="absolute"
-                style={{ left: `${32 + m.weekIndex * 14}px` }}
-              >
+              <span key={`${m.label}-${m.weekIndex}`} className="absolute" style={{ left: `${32 + m.weekIndex * 14}px` }} >
                 {m.label}
               </span>
             ))}
@@ -86,9 +75,7 @@ const DailyStreakCard = ({ userId, interviewHistory = [], dailyActivity = null }
               {weeks.map((week, wIdx) => (
                 <div key={wIdx} className="grid grid-rows-7 gap-[3px]">
                   {week.map((day) => (
-                    <div
-                      key={day.key}
-                      title={
+                    <div key={day.key} title={
                         day.isOutsideYear
                           ? ""
                           : `${day.count} ${day.count === 1 ? "activity" : "activities"} on ${day.date.toLocaleDateString("en-US", {

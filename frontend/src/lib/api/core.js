@@ -70,22 +70,26 @@ export function getGenericErrorMessage(error, fallback = GENERIC_USER_ERROR) {
 }
 
 export function getStoredToken() {
-  return localStorage.getItem(TOKEN_KEY) || null;
+  return sessionStorage.getItem(TOKEN_KEY) || null;
 }
 
 export function setStoredSession(session) {
+  // Remove any legacy tokens left in localStorage from older sessions.
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(SESSION_KEY);
+
   if (session?.access_token) {
-    localStorage.setItem(TOKEN_KEY, session.access_token);
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    sessionStorage.setItem(TOKEN_KEY, session.access_token);
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
   } else {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(SESSION_KEY);
   }
 }
 
 export function getStoredSession() {
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
+    const raw = sessionStorage.getItem(SESSION_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;

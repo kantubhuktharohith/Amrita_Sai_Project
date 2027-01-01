@@ -1,34 +1,13 @@
 import { useState, useRef } from "react";
 import { getGenericErrorMessage } from "@/lib/api";
-import {
-  Loader2,
-  FileSpreadsheet,
-  Upload,
-  Download,
-} from "lucide-react";
+import { Loader2, FileSpreadsheet, Upload, Download } from "lucide-react";
 import { toast } from "sonner";
 
 /**
  * Reusable Excel/CSV import modal shared across admin import dialogs.
  * Preserves per-dialog copy, template CSV, upload API, and result display.
  */
-export function CsvImportDialog({
-  open,
-  onOpenChange,
-  onSuccess,
-  title,
-  description,
-  sampleCsv,
-  templateFilename,
-  maxSizeMb = 10,
-  onImport,
-  successFallbackMessage,
-  closeOnFullSuccess = false,
-  renderResult,
-  submitLabel = "Upload & Import",
-  submittingLabel,
-  getCancelLabel = () => "Close",
-}) {
+export function CsvImportDialog({ open, onOpenChange, onSuccess, title, description, sampleCsv, templateFilename, maxSizeMb = 10, onImport, successFallbackMessage, closeOnFullSuccess = false, renderResult, submitLabel = "Upload & Import", submittingLabel, getCancelLabel = () => "Close" }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [importResult, setImportResult] = useState(null);
@@ -97,17 +76,10 @@ export function CsvImportDialog({
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur p-4"
-      onClick={() => !uploading && handleClose(false)}
-    >
-      <div
-        className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border bg-card p-6 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur p-4" onClick={() => !uploading && handleClose(false)}>
+      <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border bg-card p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex flex-col space-y-1.5 text-center sm:text-left mb-4">
           <h2 className="text-lg font-semibold leading-none tracking-tight flex items-center gap-2">
-            <FileSpreadsheet className="h-5 w-5 text-emerald-600" />
             {title}
           </h2>
           <p className="text-sm text-muted-foreground">{description}</p>
@@ -115,26 +87,13 @@ export function CsvImportDialog({
 
         <form onSubmit={handleUpload} className="space-y-4 py-1">
           <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={handleDownloadTemplate}
-              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3"
-            >
+            <button type="button" onClick={handleDownloadTemplate} className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3">
               <Download className="h-3.5 w-3.5" /> Download Sample Template
             </button>
           </div>
 
-          <div
-            onClick={() => fileInputRef.current?.click()}
-            className="cursor-pointer rounded-xl border-2 border-dashed border-muted-foreground/30 hover:border-primary/60 bg-muted/20 p-6 text-center transition-colors"
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".xlsx,.xls,.csv"
-              onChange={handleFileChange}
-              className="hidden"
-            />
+          <div onClick={() => fileInputRef.current?.click()} className="cursor-pointer rounded-xl border-2 border-dashed border-muted-foreground/30 hover:border-primary/60 bg-muted/20 p-6 text-center transition-colors">
+            <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" onChange={handleFileChange} className="hidden" />
             <Upload className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
             {selectedFile ? (
               <div className="space-y-1">
@@ -160,19 +119,10 @@ export function CsvImportDialog({
           {importResult && renderResult?.(importResult)}
 
           <div className="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 pt-2">
-            <button
-              type="button"
-              onClick={() => handleClose(false)}
-              disabled={uploading}
-              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 mt-2 sm:mt-0"
-            >
+            <button type="button" onClick={() => handleClose(false)} disabled={uploading} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 mt-2 sm:mt-0">
               {getCancelLabel(importResult)}
             </button>
-            <button
-              type="submit"
-              disabled={uploading || !selectedFile}
-              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2"
-            >
+            <button type="submit" disabled={uploading || !selectedFile} className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2">
               {uploading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />

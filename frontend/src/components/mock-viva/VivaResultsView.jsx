@@ -1,19 +1,7 @@
 import { Lightbulb, CheckCircle2, Shuffle, ShieldAlert } from "lucide-react";
 import SpeakButton from "./SpeakButton";
 
-const VivaResultsView = ({
-  sessionQuestions,
-  sessionAnswers,
-  autoSubmitted,
-  violations,
-  maxViolations,
-  onRestart,
-  onChangeSettings,
-  ttsSupported,
-  speakingKey,
-  onSpeak,
-  onStopSpeaking,
-}) => {
+const VivaResultsView = ({ sessionQuestions, sessionAnswers, autoSubmitted, violations, maxViolations, onRestart, onChangeSettings, ttsSupported, speakingKey, onSpeak, onStopSpeaking }) => {
   const answeredCount = sessionQuestions.filter(
     (q) => (sessionAnswers[q.id] || "").trim().length > 0,
   ).length;
@@ -43,19 +31,11 @@ const VivaResultsView = ({
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <button
-            type="button"
-            onClick={onRestart}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md bg-hero-gradient text-white text-sm font-semibold h-10 px-5 shadow-sm hover:opacity-95 transition-opacity"
-          >
+          <button type="button" onClick={onRestart} className="inline-flex items-center justify-center gap-1.5 rounded-md bg-hero-gradient text-white text-sm font-semibold h-10 px-5 shadow-sm hover:opacity-95 transition-opacity">
             <Shuffle className="h-4 w-4" />
             Start New Viva
           </button>
-          <button
-            type="button"
-            onClick={onChangeSettings}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-input bg-background hover:bg-accent text-sm font-medium h-10 px-5"
-          >
+          <button type="button" onClick={onChangeSettings} className="inline-flex items-center justify-center gap-1.5 rounded-md border border-input bg-background hover:bg-accent text-sm font-medium h-10 px-5" >
             Change Department / Settings
           </button>
         </div>
@@ -66,10 +46,7 @@ const VivaResultsView = ({
           Questions &amp; Answers
         </h2>
         {sessionQuestions.map((item, idx) => (
-          <div
-            key={item.id}
-            className="rounded-xl border border-border/80 bg-card p-5 space-y-3"
-          >
+          <div key={item.id} className="rounded-xl border border-border/80 bg-card p-5 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-mono font-bold text-muted-foreground">
                 Q{idx + 1}
@@ -98,16 +75,11 @@ const VivaResultsView = ({
                   <strong>Answer:</strong> {item.answer}
                 </p>
                 {ttsSupported && item.answer && (
-                  <SpeakButton
-                    size="sm"
-                    label="Read"
-                    active={speakingKey === `a-${item.id}`}
-                    onClick={() =>
+                  <SpeakButton size="sm" label="Read" active={speakingKey === `a-${item.id}`} onClick={() =>
                       speakingKey === `a-${item.id}`
                         ? onStopSpeaking()
                         : onSpeak(item.answer, `a-${item.id}`)
-                    }
-                  />
+                    }/>
                 )}
               </div>
               {item.tip && (

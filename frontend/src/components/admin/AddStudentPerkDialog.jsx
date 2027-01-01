@@ -55,14 +55,8 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur p-4"
-      onClick={() => onOpenChange(false)}
-    >
-      <div
-        className="relative w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border bg-card p-6 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur p-4" onClick={() => onOpenChange(false)}>
+      <div className="relative w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border bg-card p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex flex-col space-y-1.5 text-center sm:text-left">
           <h2 className="text-lg font-semibold leading-none tracking-tight">
             Add Student Email Perk
@@ -77,13 +71,7 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
             <label className="leading-none text-xs font-medium">
               Tool / Offer Name *
             </label>
-            <input
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="e.g. Windsurf Student Pro"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
+            <input className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" placeholder="e.g. Windsurf Student Pro" value={name} onChange={(e) => setName(e.target.value)} required/>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -91,22 +79,13 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
               <label className="leading-none text-xs font-medium">
                 Provider
               </label>
-              <input
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                placeholder="e.g. Codeium / Google"
-                value={provider}
-                onChange={(e) => setProvider(e.target.value)}
-              />
+              <input className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" placeholder="e.g. Codeium / Google" value={provider} onChange={(e) => setProvider(e.target.value)} />
             </div>
             <div className="space-y-1">
               <label className="leading-none text-xs font-medium">
                 Category
               </label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              >
+              <select value={category} onChange={(e) => setCategory(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50">
                 <option value="ai">AI Tools</option>
                 <option value="dev">Developer &amp; Coding</option>
                 <option value="cloud">Cloud &amp; Hosting</option>
@@ -120,25 +99,13 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
               <label className="leading-none text-xs font-medium">
                 Badge Label
               </label>
-              <input
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                placeholder="e.g. Free 1 Year"
-                value={badge}
-                onChange={(e) => setBadge(e.target.value)}
-              />
+              <input className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" placeholder="e.g. Free 1 Year" value={badge} onChange={(e) => setBadge(e.target.value)}/>
             </div>
             <div className="space-y-1">
               <label className="leading-none text-xs font-medium">
                 Official Offer URL *
               </label>
-              <input
-                type="url"
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                placeholder="https://..."
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                required
-              />
+              <input type="url" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" placeholder="https://..." value={url} onChange={(e) => setUrl(e.target.value)} required/>
             </div>
           </div>
 
@@ -146,40 +113,19 @@ export function AddStudentPerkDialog({ open, onOpenChange, onSuccess }) {
             <label className="leading-none text-xs font-medium">
               What Students Get
             </label>
-            <textarea
-              rows={2}
-              className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="Short description of the free benefit..."
-              value={benefit}
-              onChange={(e) => setBenefit(e.target.value)}
-            />
+            <textarea rows={2} className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" placeholder="Short description of the free benefit..." value={benefit} onChange={(e) => setBenefit(e.target.value)}/>
           </div>
 
           <div className="space-y-1">
             <label className="leading-none text-xs font-medium">
               How to Claim
             </label>
-            <input
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="e.g. Verify your college email on the official student page"
-              value={howToClaim}
-              onChange={(e) => setHowToClaim(e.target.value)}
-            />
+            <input className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" placeholder="e.g. Verify your college email on the official student page" value={howToClaim} onChange={(e) => setHowToClaim(e.target.value)}/>
           </div>
 
           <div className="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 pt-2">
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2"
-            >
+            <button type="button" onClick={() => onOpenChange(false)} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2">Cancel</button>
+            <button type="submit" disabled={submitting} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2">
               {submitting ? "Saving..." : "Add Perk"}
             </button>
           </div>

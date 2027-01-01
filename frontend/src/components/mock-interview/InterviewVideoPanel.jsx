@@ -1,31 +1,13 @@
 import { Bot, Mic, MicOff, User, Volume2 } from "lucide-react";
 
-export const InterviewVideoPanel = ({
-  ttsSupported,
-  latestBotMsg,
-  onSpeakQuestion,
-  isSpeaking,
-  isBotTyping,
-  isLatestHintOpen,
-  cameraEnabled,
-  videoRef,
-  isListening,
-  candidateName,
-  interimTranscript,
-  answer,
-  cameraError,
-}) => (
+export const InterviewVideoPanel = ({ ttsSupported, latestBotMsg, onSpeakQuestion,isSpeaking, isBotTyping, isLatestHintOpen, cameraEnabled, videoRef, isListening, candidateName,interimTranscript, answer, cameraError }) => (
+
   <div className="lg:col-span-5 min-h-0 border-b lg:border-b-0 lg:border-r p-3.5 flex flex-col gap-3 bg-muted/15">
     {/* AI Interviewer Tile */}
     <div className="relative flex-1 min-h-[180px] rounded-xl border bg-card shadow-sm overflow-hidden flex flex-col items-center justify-center p-4">
       <div className="absolute top-3 right-3 flex items-center gap-1">
         {ttsSupported && latestBotMsg && (
-          <button
-            type="button"
-            onClick={() => onSpeakQuestion(latestBotMsg.content)}
-            className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-6 px-2 text-[10px]"
-            title="Replay interviewer voice"
-          >
+          <button type="button" onClick={() => onSpeakQuestion(latestBotMsg.content)} title="Replay interviewer voice" className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-6 px-2 text-[10px]">
             <Volume2 className="h-3 w-3" /> Speak
           </button>
         )}
@@ -64,13 +46,7 @@ export const InterviewVideoPanel = ({
     {/* Candidate Self-View Tile */}
     <div className="relative h-40 shrink-0 rounded-xl border bg-card overflow-hidden flex items-center justify-center">
       {cameraEnabled ? (
-        <video
-          ref={videoRef}
-          autoPlay
-          muted
-          playsInline
-          className="h-full w-full object-cover -scale-x-100"
-        />
+        <video ref={videoRef} autoPlay muted playsInline className="h-full w-full object-cover -scale-x-100"/>
       ) : (
         <div className="flex flex-col items-center gap-2 text-muted-foreground">
           <div className="h-12 w-12 rounded-full bg-muted border flex items-center justify-center">

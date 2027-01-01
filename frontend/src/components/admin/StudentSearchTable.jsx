@@ -10,23 +10,7 @@ const TABLE_HEADERS = [
   { label: "Actions", align: "text-right" },
 ];
 
-export function StudentSearchTable({
-  paginatedStudents,
-  filteredCount,
-  totalCount,
-  hasStudentFilters,
-  studentStartIndex,
-  studentsPerPage,
-  safeStudentPage,
-  totalStudentPages,
-  setStudentPage,
-  globalAiEnabled,
-  yearAiEnabled,
-  togglingAiUserId,
-  onToggleStudentAi,
-  onOpenDetail,
-  onDeleteStudent,
-}) {
+export function StudentSearchTable({ paginatedStudents, filteredCount, totalCount, hasStudentFilters, studentStartIndex, studentsPerPage, safeStudentPage, totalStudentPages, setStudentPage, globalAiEnabled, yearAiEnabled, togglingAiUserId, onToggleStudentAi, onOpenDetail, onDeleteStudent }) {
   return (
     <div className="space-y-6">
       <div className="overflow-x-auto rounded-lg border">
@@ -34,10 +18,7 @@ export function StudentSearchTable({
           <thead>
             <tr className="border-b transition-colors hover:bg-muted/50">
               {TABLE_HEADERS.map((h) => (
-                <th
-                  key={h.label}
-                  className={`h-12 px-4 align-middle font-medium text-muted-foreground ${h.align}`}
-                >
+                <th key={h.label} className={`h-12 px-4 align-middle font-medium text-muted-foreground ${h.align}`}>
                   {h.label}
                 </th>
               ))}
@@ -46,10 +27,7 @@ export function StudentSearchTable({
           <tbody>
             {filteredCount === 0 ? (
               <tr className="border-b transition-colors hover:bg-muted/50">
-                <td
-                  colSpan={7}
-                  className="p-4 align-middle text-center py-8 text-muted-foreground"
-                >
+                <td colSpan={7} className="p-4 align-middle text-center py-8 text-muted-foreground">
                   {hasStudentFilters
                     ? "No students match your search criteria."
                     : "No student profiles found yet. Students appear here automatically when they sign up with Google or college email."}
@@ -65,24 +43,12 @@ export function StudentSearchTable({
                   .toUpperCase()
                   .slice(0, 2);
                 return (
-                  <tr
-                    key={s.id}
-                    onClick={() => onOpenDetail(studentDetailUrl)}
-                    className="border-b cursor-pointer transition-colors hover:bg-muted/40"
-                  >
+                  <tr key={s.id} onClick={() => onOpenDetail(studentDetailUrl)} className="border-b cursor-pointer transition-colors hover:bg-muted/40">
                     <td className="p-4 align-middle">
                       <div className="flex items-center gap-3 min-w-[200px]">
                         <div className="relative flex shrink-0 overflow-hidden rounded-full h-9 w-9 border">
                           {s.avatar_url ? (
-                            <img
-                              src={s.avatar_url}
-                              alt={s.full_name || "Student"}
-                              width={36}
-                              height={36}
-                              loading="lazy"
-                              decoding="async"
-                              className="aspect-square h-full w-full object-cover"
-                            />
+                            <img src={s.avatar_url} alt={s.full_name || "Student"} width={36} height={36} loading="lazy" decoding="async" className="aspect-square h-full w-full object-cover"/>
                           ) : (
                             <span className="flex h-full w-full items-center justify-center rounded-full text-xs font-semibold bg-primary/10 text-primary">
                               {initials}
@@ -117,10 +83,7 @@ export function StudentSearchTable({
                       {Array.isArray(s.skills) && s.skills.length > 0 ? (
                         <div className="flex flex-wrap gap-1">
                           {s.skills.slice(0, 3).map((skill) => (
-                            <span
-                              key={skill}
-                              className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium"
-                            >
+                            <span key={skill} className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium">
                               {skill}
                             </span>
                           ))}
@@ -154,16 +117,9 @@ export function StudentSearchTable({
                         </span>
                       </div>
                     </td>
-                    <td
-                      className="p-4 align-middle whitespace-nowrap"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <td className="p-4 align-middle whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                       {s.user_id ? (
-                        <button
-                          type="button"
-                          onClick={() => onToggleStudentAi(s)}
-                          disabled={togglingAiUserId === s.user_id}
-                          title={
+                        <button type="button" onClick={() => onToggleStudentAi(s)} disabled={togglingAiUserId === s.user_id} title={
                             !globalAiEnabled
                               ? "Global AI is currently OFF. Individual setting is saved for when Global AI is turned back ON."
                               : s.year && yearAiEnabled[s.year] === false
@@ -174,8 +130,7 @@ export function StudentSearchTable({
                             s.ai_enabled !== false
                               ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
                               : "border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20"
-                          }`}
-                        >
+                          }`}>
                           {togglingAiUserId === s.user_id ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
                           ) : (
@@ -187,25 +142,13 @@ export function StudentSearchTable({
                         <span className="text-xs text-muted-foreground">—</span>
                       )}
                     </td>
-                    <td
-                      className="p-4 align-middle text-right whitespace-nowrap"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <td className="p-4 align-middle text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                       <div className="inline-flex items-center gap-1">
-                        <button
-                          type="button"
-                          className="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md h-7 text-xs px-2.5"
-                          onClick={() => onOpenDetail(studentDetailUrl)}
-                        >
+                        <button type="button" className="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md h-7 text-xs px-2.5" onClick={() => onOpenDetail(studentDetailUrl)}>
                           Profile &amp; Track
                         </button>
                         {s.student_id && (
-                          <button
-                            type="button"
-                            onClick={() => onDeleteStudent(s)}
-                            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 w-8 text-destructive hover:bg-destructive/10"
-                            title="Delete Student"
-                          >
+                          <button type="button" onClick={() => onDeleteStudent(s)} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 w-8 text-destructive hover:bg-destructive/10" title="Delete Student">
                             <Trash2 className="h-4 w-4" />
                           </button>
                         )}
@@ -229,25 +172,14 @@ export function StudentSearchTable({
           </span>
           {totalStudentPages > 1 && (
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setStudentPage((p) => Math.max(1, p - 1))}
-                disabled={safeStudentPage <= 1}
-                className="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 h-8 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50"
-              >
+              <button type="button" onClick={() => setStudentPage((p) => Math.max(1, p - 1))} disabled={safeStudentPage <= 1} className="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 h-8 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50">
                 Previous
               </button>
               <span className="font-medium text-foreground tabular-nums">
                 Page {safeStudentPage} of {totalStudentPages}
               </span>
-              <button
-                type="button"
-                onClick={() =>
-                  setStudentPage((p) => Math.min(totalStudentPages, p + 1))
-                }
-                disabled={safeStudentPage >= totalStudentPages}
-                className="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 h-8 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50"
-              >
+              <button type="button" onClick={() => setStudentPage((p) => Math.min(totalStudentPages, p + 1))}
+                disabled={safeStudentPage >= totalStudentPages} className="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 h-8 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50">
                 Next
               </button>
             </div>

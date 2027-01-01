@@ -61,9 +61,7 @@ export function PdfPageCanvas({ pdfDoc, pageNumber, scale, maxWidth, maxHeight, 
 
   if (pageError) {
     return (
-      <div
-        className={`flex flex-col items-center justify-center bg-white text-neutral-500 p-6 min-h-[320px] min-w-[240px] gap-2 ${className}`}
-      >
+      <div className={`flex flex-col items-center justify-center bg-white text-neutral-500 p-6 min-h-[320px] min-w-[240px] gap-2 ${className}`}>
         <AlertCircle className="h-6 w-6" />
         <span className="text-xs text-center">Unable to render page {pageNumber}.</span>
       </div>
@@ -72,15 +70,7 @@ export function PdfPageCanvas({ pdfDoc, pageNumber, scale, maxWidth, maxHeight, 
   return <canvas ref={canvasRef} className={`block bg-white shadow-sm ${className}`} />;
 }
 
-export function DocxPageFrame({
-  pageNode,
-  pageWidth,
-  pageHeight,
-  offsetY = 0,
-  scale,
-  maxWidth,
-  maxHeight,
-}) {
+export function DocxPageFrame({ pageNode, pageWidth, pageHeight, offsetY = 0, scale, maxWidth, maxHeight }) {
   const hostRef = useRef(null);
 
   useEffect(() => {
@@ -98,27 +88,19 @@ export function DocxPageFrame({
   const fitScale = Math.min(maxWidth / safeW, maxHeight / safeH) * scale;
 
   return (
-    <div
-      className="bg-white overflow-hidden shrink-0"
+    <div className="bg-white overflow-hidden shrink-0" 
       style={{
         width: Math.max(1, Math.floor(safeW * fitScale)),
         height: Math.max(1, Math.floor(safeH * fitScale)),
-      }}
-    >
-      <div
-        className="overflow-hidden"
+      }}>
+      <div className="overflow-hidden"
         style={{
           width: safeW,
           height: safeH,
           transform: `scale(${fitScale})`,
           transformOrigin: "top left",
-        }}
-      >
-        <div
-          ref={hostRef}
-          className="docx-book-frame text-black"
-          style={{ width: safeW, transform: offsetY ? `translateY(-${offsetY}px)` : undefined }}
-        />
+        }}>
+        <div ref={hostRef} className="docx-book-frame text-black" style={{ width: safeW, transform: offsetY ? `translateY(-${offsetY}px)` : undefined }}/>
       </div>
     </div>
   );

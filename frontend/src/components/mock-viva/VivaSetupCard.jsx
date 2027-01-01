@@ -1,26 +1,7 @@
 import { Mic, Loader2, Play } from "lucide-react";
 import { YEARS, SEMESTERS } from "@/data/academicConstants";
 
-const VivaSetupCard = ({
-  loadingBank,
-  bankCount,
-  branchOptions,
-  selectedBranch,
-  onBranchChange,
-  profileYear,
-  selectedYear,
-  onYearChange,
-  selectedSemester,
-  onSemesterChange,
-  subjectNames,
-  selectedSubject,
-  onSubjectChange,
-  isSelectionComplete,
-  matchingCount,
-  displayCount,
-  sessionLoading,
-  onStartSession,
-}) => (
+const VivaSetupCard = ({ loadingBank, bankCount, branchOptions, selectedBranch, onBranchChange, profileYear, selectedYear, onYearChange, selectedSemester, onSemesterChange, subjectNames, selectedSubject, onSubjectChange, isSelectionComplete, matchingCount, displayCount, sessionLoading, onStartSession }) => (
   <div className="min-h-full py-10 px-4 md:px-8 max-w-2xl mx-auto">
     <div className="rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs space-y-6">
       <div className="space-y-1">
@@ -55,11 +36,7 @@ const VivaSetupCard = ({
             <label className="text-xs font-medium text-foreground">
               Department
             </label>
-            <select
-              value={selectedBranch}
-              onChange={(e) => onBranchChange(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
+            <select value={selectedBranch} onChange={(e) => onBranchChange(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               {branchOptions.map((b) => (
                 <option key={b.value} value={b.value}>
                   {b.label}
@@ -78,12 +55,7 @@ const VivaSetupCard = ({
                   </span>
                 )}
               </label>
-              <select
-                value={profileYear || selectedYear}
-                disabled={Boolean(profileYear)}
-                onChange={(e) => onYearChange(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-75 disabled:cursor-not-allowed"
-              >
+              <select value={profileYear || selectedYear} disabled={Boolean(profileYear)} onChange={(e) => onYearChange(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-75 disabled:cursor-not-allowed">
                 {!profileYear && <option value="All">Select Year</option>}
                 {YEARS.map((y) => (
                   <option key={y} value={String(y)}>
@@ -97,11 +69,7 @@ const VivaSetupCard = ({
               <label className="text-xs font-medium text-foreground">
                 Semester
               </label>
-              <select
-                value={selectedSemester}
-                onChange={(e) => onSemesterChange(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
+              <select value={selectedSemester} onChange={(e) => onSemesterChange(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <option value="All">Select Semester</option>
                 {SEMESTERS.map((s) => (
                   <option key={s} value={String(s)}>
@@ -116,11 +84,7 @@ const VivaSetupCard = ({
             <label className="text-xs font-medium text-foreground">
               Subject
             </label>
-            <select
-              value={selectedSubject}
-              onChange={(e) => onSubjectChange(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
+            <select value={selectedSubject} onChange={(e) => onSubjectChange(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               {subjectNames.map((subj) => (
                 <option key={subj} value={subj}>
                   {subj === "All" ? "Select Subject" : subj}
@@ -146,12 +110,7 @@ const VivaSetupCard = ({
               )}
             </span>
 
-            <button
-              type="button"
-              disabled={sessionLoading || !isSelectionComplete || matchingCount === 0}
-              onClick={onStartSession}
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-hero-gradient text-white text-sm font-semibold h-11 px-6 shadow-sm hover:opacity-95 disabled:opacity-50 transition-opacity"
-            >
+            <button type="button" disabled={sessionLoading || !isSelectionComplete || matchingCount === 0} onClick={onStartSession} className="inline-flex items-center justify-center gap-2 rounded-md bg-hero-gradient text-white text-sm font-semibold h-11 px-6 shadow-sm hover:opacity-95 disabled:opacity-50 transition-opacity">
               {sessionLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (

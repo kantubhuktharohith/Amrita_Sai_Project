@@ -1,36 +1,8 @@
-import {
-  Mic,
-  ChevronRight,
-  ChevronLeft,
-  CheckCircle2,
-  Volume2,
-  VolumeX,
-  ShieldAlert,
-  Maximize2,
-  Lock,
-} from "lucide-react";
+import { Mic, ChevronRight, ChevronLeft, CheckCircle2, Volume2, VolumeX, ShieldAlert, Maximize2, Lock } from "lucide-react";
 import SpeakButton from "./SpeakButton";
 
-const VivaActiveSession = ({
-  sessionQuestions,
-  currentIdx,
-  onSelectIndex,
-  currentQuestion,
-  sessionAnswers,
-  onAnswerChange,
-  isFullscreen,
-  violations,
-  maxViolations,
-  onEnterFullscreen,
-  onExitSession,
-  onFinishSession,
-  ttsSupported,
-  autoSpeak,
-  onToggleAutoSpeak,
-  speakingKey,
-  onSpeak,
-  onStopSpeaking,
-}) => {
+const VivaActiveSession = ({ sessionQuestions, currentIdx, onSelectIndex, currentQuestion, sessionAnswers,
+onAnswerChange, isFullscreen, violations, maxViolations, onEnterFullscreen, onExitSession, onFinishSession, ttsSupported, autoSpeak, onToggleAutoSpeak, speakingKey, onSpeak, onStopSpeaking }) => {
   const answeredCount = sessionQuestions.filter(
     (q) => (sessionAnswers[q.id] || "").trim().length > 0,
   ).length;
@@ -60,19 +32,11 @@ const VivaActiveSession = ({
               )}
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-              <button
-                type="button"
-                onClick={onEnterFullscreen}
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-hero-gradient text-white text-sm font-semibold h-10 px-5 shadow-sm hover:opacity-95"
-              >
+              <button type="button" onClick={onEnterFullscreen} className="inline-flex items-center justify-center gap-2 rounded-md bg-hero-gradient text-white text-sm font-semibold h-10 px-5 shadow-sm hover:opacity-95">
                 <Maximize2 className="h-4 w-4" />
                 Re-enter Fullscreen
               </button>
-              <button
-                type="button"
-                onClick={onExitSession}
-                className="inline-flex items-center justify-center rounded-md border border-input bg-background hover:bg-accent text-sm font-medium h-10 px-4"
-              >
+              <button type="button" onClick={onExitSession} className="inline-flex items-center justify-center rounded-md border border-input bg-background hover:bg-accent text-sm font-medium h-10 px-4">
                 Exit Exam
               </button>
             </div>
@@ -101,16 +65,12 @@ const VivaActiveSession = ({
           </div>
           <div className="flex items-center gap-2">
             {ttsSupported && (
-              <button
-                type="button"
-                onClick={onToggleAutoSpeak}
-                className={`inline-flex items-center gap-1.5 rounded-md border text-xs font-medium h-8 px-3 transition-colors ${
+              <button type="button" onClick={onToggleAutoSpeak} className={`inline-flex items-center gap-1.5 rounded-md border text-xs font-medium h-8 px-3 transition-colors ${
                   autoSpeak
                     ? "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15"
                     : "border-input bg-background text-muted-foreground hover:bg-accent"
                 }`}
-                title="Toggle auto-read questions aloud"
-              >
+                title="Toggle auto-read questions aloud">
                 {autoSpeak ? (
                   <>
                     <Volume2 className="h-3.5 w-3.5" /> Auto-read On
@@ -122,11 +82,7 @@ const VivaActiveSession = ({
                 )}
               </button>
             )}
-            <button
-              type="button"
-              onClick={onExitSession}
-              className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background hover:bg-accent text-xs font-medium h-8 px-3"
-            >
+            <button type="button" onClick={onExitSession} className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background hover:bg-accent text-xs font-medium h-8 px-3">
               Exit
             </button>
           </div>
@@ -134,27 +90,19 @@ const VivaActiveSession = ({
 
         <div className="space-y-2.5">
           <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-            <div
-              className="h-full rounded-full bg-hero-gradient transition-all duration-300"
-              style={{ width: `${progressPct}%` }}
-            />
+            <div className="h-full rounded-full bg-hero-gradient transition-all duration-300" style={{ width: `${progressPct}%` }}/>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             {sessionQuestions.map((q, idx) => {
               const hasAnswer = (sessionAnswers[q.id] || "").trim().length > 0;
               return (
-                <button
-                  key={q.id}
-                  type="button"
-                  onClick={() => onSelectIndex(idx)}
-                  className={`h-8 w-8 rounded-lg text-xs font-bold border transition-all ${
+                <button key={q.id} type="button" onClick={() => onSelectIndex(idx)} className={`h-8 w-8 rounded-lg text-xs font-bold border transition-all ${
                     idx === currentIdx
                       ? "bg-primary text-primary-foreground border-primary shadow-sm"
                       : hasAnswer
                         ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
                         : "bg-card text-muted-foreground border-border hover:bg-accent"
-                  }`}
-                >
+                  }`}>
                   {idx + 1}
                 </button>
               );
@@ -189,42 +137,24 @@ const VivaActiveSession = ({
             <label className="text-xs font-medium text-muted-foreground">
               Your answer (optional)
             </label>
-            <textarea
-              rows={4}
-              value={sessionAnswers[currentQuestion.id] || ""}
-              onChange={(e) => onAnswerChange(currentQuestion.id, e.target.value)}
-              placeholder="Write your answer here. All answers will be revealed after you finish the viva."
-              className="flex w-full rounded-lg border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            />
+            <textarea rows={4} value={sessionAnswers[currentQuestion.id] || ""} onChange={(e) => onAnswerChange(currentQuestion.id, e.target.value)} placeholder="Write your answer here. All answers will be revealed after you finish the viva." className="flex w-full rounded-lg border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"/>
           </div>
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <button
-            type="button"
-            disabled={currentIdx === 0}
-            onClick={() => onSelectIndex(Math.max(0, currentIdx - 1))}
-            className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background hover:bg-accent disabled:opacity-50 text-sm font-medium h-10 px-4"
-          >
+          <button type="button" disabled={currentIdx === 0} onClick={() => onSelectIndex(Math.max(0, currentIdx - 1))} className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background hover:bg-accent disabled:opacity-50 text-sm font-medium h-10 px-4" >
             <ChevronLeft className="h-4 w-4" /> Previous
           </button>
 
           {currentIdx < sessionQuestions.length - 1 ? (
-            <button
-              type="button"
-              onClick={() =>
+            <button type="button" onClick={() =>
                 onSelectIndex(Math.min(sessionQuestions.length - 1, currentIdx + 1))
               }
-              className="inline-flex items-center gap-1.5 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold h-10 px-5"
-            >
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold h-10 px-5">
               Next Question <ChevronRight className="h-4 w-4" />
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={onFinishSession}
-              className="inline-flex items-center gap-1.5 rounded-md bg-hero-gradient text-white hover:opacity-95 text-sm font-semibold h-10 px-5"
-            >
+            <button type="button" onClick={onFinishSession} className="inline-flex items-center gap-1.5 rounded-md bg-hero-gradient text-white hover:opacity-95 text-sm font-semibold h-10 px-5">
               <CheckCircle2 className="h-4 w-4" /> Finish Viva &amp; View Answers
             </button>
           )}

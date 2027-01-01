@@ -18,12 +18,7 @@ export const LibraryResourceDetail = ({ resource, overviewItem }) => {
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">{resource.scope}</p>
           {resource.primaryUrl && (
-            <a
-              href={resource.primaryUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline break-all"
-            >
+            <a href={resource.primaryUrl} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline break-all">
               <span>{resource.primaryUrl}</span>
             </a>
           )}
@@ -37,10 +32,7 @@ export const LibraryResourceDetail = ({ resource, overviewItem }) => {
           </h3>
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
             {resource.benefits.map((benefit) => (
-              <li
-                key={benefit}
-                className="flex items-start gap-2.5 text-sm text-muted-foreground leading-relaxed"
-              >
+              <li key={benefit} className="flex items-start gap-2.5 text-sm text-muted-foreground leading-relaxed">
                 <CheckCircle2
                   className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400 mt-0.5"
                   aria-hidden="true"
@@ -58,30 +50,17 @@ export const LibraryResourceDetail = ({ resource, overviewItem }) => {
 
       <div className="flex flex-wrap items-center gap-3 pt-2">
         {resource.primaryUrl && (
-          <a
-            href={resource.primaryUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2"
-          >
+          <a href={resource.primaryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2">
             <span>{resource.primaryLabel}</span>
           </a>
         )}
         {resource.secondaryUrl && (
-          <a
-            href={resource.secondaryUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
-          >
+          <a href={resource.secondaryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2">
             <span>{resource.secondaryLabel}</span>
           </a>
         )}
         {resource.internalLink && (
-          <Link
-            to={resource.internalLink}
-            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
-          >
+          <Link to={resource.internalLink} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2" >
             <span>{resource.internalLabel}</span>
             <ArrowRight className="h-4 w-4" />
           </Link>

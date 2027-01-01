@@ -10,17 +10,7 @@ import { toast } from "sonner";
  * Reusable admin list/upload/delete page for content resources backed by
  * outlet context and React Query.
  */
-export function AdminResourcePage({
-  title,
-  uploadLabel,
-  tableType,
-  itemsKey,
-  loadingKey,
-  queryKeys,
-  onDelete,
-  deleteSuccessMessage,
-  DialogComponent,
-}) {
+export function AdminResourcePage({ title, uploadLabel, tableType, itemsKey, loadingKey, queryKeys, onDelete,deleteSuccessMessage, DialogComponent }) {
   const context = useOutletContext();
   const items = context[itemsKey];
   const loading = context[loadingKey];
@@ -50,11 +40,7 @@ export function AdminResourcePage({
           <h2 className="text-lg font-semibold">{title}</h2>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setIsAddOpen(true)}
-            className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5"
-          >
+          <button type="button" onClick={() => setIsAddOpen(true)} className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1.5">
             <Plus className="h-4 w-4" /> {uploadLabel}
           </button>
         </div>

@@ -1,15 +1,7 @@
 import { RotateCcw } from "lucide-react";
 import { formatInterviewDuration } from "@/lib/mockInterviewHistory";
 
-export const InterviewSummaryReport = ({
-  finalReport,
-  roleLabel,
-  interviewTypeLabel,
-  durationSeconds = 0,
-  qaHistory = [],
-  onStartAnother,
-  variant = "history", // "history" | "session"
-}) => {
+export const InterviewSummaryReport = ({ finalReport, roleLabel, interviewTypeLabel, durationSeconds = 0, qaHistory = [], onStartAnother, variant = "history" }) => {
   const isSession = variant === "session";
 
   return (
@@ -22,14 +14,12 @@ export const InterviewSummaryReport = ({
                 {finalReport.readinessLevel}
               </span>
               {finalReport.hireSignal && (
-                <span
-                  className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors ${
+                <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors ${
                     finalReport.hireSignal.includes("Strong") ||
                     finalReport.hireSignal === "Hire"
                       ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
                       : "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
-                  }`}
-                >
+                  }`}>
                   Hiring Signal: {finalReport.hireSignal}
                 </span>
               )}
@@ -71,10 +61,7 @@ export const InterviewSummaryReport = ({
                 val: finalReport.rubricScores.leadershipAndOwnership,
               },
             ].map((item) => (
-              <div
-                key={item.label}
-                className="rounded-lg border bg-muted/25 p-3 text-center space-y-1"
-              >
+              <div key={item.label} className="rounded-lg border bg-muted/25 p-3 text-center space-y-1">
                 <div className="text-[11px] font-medium text-muted-foreground">
                   {item.label}
                 </div>
@@ -135,10 +122,7 @@ export const InterviewSummaryReport = ({
             </h3>
             <div className="space-y-3">
               {qaHistory.map((item, idx) => (
-                <div
-                  key={item.id || idx}
-                  className="rounded-lg border p-4 space-y-2"
-                >
+                <div key={item.id || idx} className="rounded-lg border p-4 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-primary">
                       Q{idx + 1} • {item.topic}
@@ -167,10 +151,7 @@ export const InterviewSummaryReport = ({
             Question-by-Question Review
           </h3>
           {qaHistory.map((item, idx) => (
-            <div
-              key={item.id || idx}
-              className="rounded-xl border bg-card p-4 shadow-card space-y-2"
-            >
+            <div key={item.id || idx} className="rounded-xl border bg-card p-4 shadow-card space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-primary">
                   Q{idx + 1} • {item.topic}
@@ -194,11 +175,7 @@ export const InterviewSummaryReport = ({
       )}
 
       <div className={isSession ? "flex justify-center" : "flex justify-end"}>
-        <button
-          type="button"
-          onClick={onStartAnother}
-          className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs sm:text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 h-10 px-4 py-2 bg-hero-gradient text-white"
-        >
+        <button type="button" onClick={onStartAnother} className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs sm:text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 h-10 px-4 py-2 bg-hero-gradient text-white">
           <RotateCcw className="h-4 w-4" /> Start Another Mock Interview
         </button>
       </div>

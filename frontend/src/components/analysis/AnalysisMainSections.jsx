@@ -1,12 +1,5 @@
 import { Link } from "react-router-dom";
-import {
-  Clock,
-  BookOpen,
-  Play,
-  Bot,
-  TrendingUp,
-  BarChart3,
-} from "lucide-react";
+import { Clock, BookOpen, Play, Bot, TrendingUp, BarChart3 } from "lucide-react";
 import { formatStudyHours } from "@/lib/courseProgress";
 
 const CARD_CLS =
@@ -50,27 +43,17 @@ export function EnrolledCoursesCard({ enrolledCourses, onEnrollToggle }) {
                     {c.provider || c.dept}
                   </p>
                   <div className="h-1.5 w-full max-w-md rounded-full bg-muted overflow-hidden">
-                    <div
-                      className="h-full bg-emerald-600 transition-all duration-300"
-                      style={{ width: `${c.progress.progressPercent}%` }}
-                    />
+                    <div  className="h-full bg-emerald-600 transition-all duration-300" style={{ width: `${c.progress.progressPercent}%` }}/>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <Link to={`/watch/${c.id}`}>
-                    <button
-                      type="button"
-                      className={`${BTN_OUTLINE_CLS} h-8 gap-1`}
-                    >
+                    <button type="button" className={`${BTN_OUTLINE_CLS} h-8 gap-1`}>
                       <Play className="h-3 w-3" />{" "}
                       {c.progress.completed ? "Rewatch" : "Continue"}
                     </button>
                   </Link>
-                  <button
-                    type="button"
-                    onClick={() => onEnrollToggle(c)}
-                    className="inline-flex items-center justify-center font-medium transition-colors hover:bg-accent rounded-md text-xs text-muted-foreground hover:text-destructive h-8 px-2"
-                  >
+                  <button type="button" onClick={() => onEnrollToggle(c)} className="inline-flex items-center justify-center font-medium transition-colors hover:bg-accent rounded-md text-xs text-muted-foreground hover:text-destructive h-8 px-2">
                     Drop
                   </button>
                 </div>
@@ -98,11 +81,7 @@ export function EnrolledCoursesCard({ enrolledCourses, onEnrollToggle }) {
   );
 }
 
-export function StudyTimeBreakdownCard({
-  studyBreakdownCourses,
-  totalStudySeconds,
-  maxCourseStudySeconds,
-}) {
+export function StudyTimeBreakdownCard({ studyBreakdownCourses, totalStudySeconds, maxCourseStudySeconds }) {
   return (
     <div id="study-breakdown" className={CARD_CLS}>
       <div className="flex items-center justify-between gap-2">
@@ -190,19 +169,12 @@ export function InterviewAnalysisCard({ interviewHistory }) {
                   Math.min(100, Number(session.overallScore) || 0),
                 );
                 return (
-                  <div
-                    key={session.id}
-                    className="flex-1 flex flex-col items-center justify-end gap-1 h-full"
-                    title={`${session.targetRole}: ${score}/100`}
-                  >
+                  <div key={session.id} className="flex-1 flex flex-col items-center justify-end gap-1 h-full" title={`${session.targetRole}: ${score}/100`}>
                     <span className="text-[10px] font-bold text-foreground">
                       {score}
                     </span>
                     <div className="w-full max-w-[32px] flex-1 flex items-end">
-                      <div
-                        className="w-full rounded-t-md bg-amber-500/80 dark:bg-amber-400/80 transition-all duration-300"
-                        style={{ height: `${Math.max(12, score)}%` }}
-                      />
+                      <div className="w-full rounded-t-md bg-amber-500/80 dark:bg-amber-400/80 transition-all duration-300" style={{ height: `${Math.max(12, score)}%` }}/>
                     </div>
                   </div>
                 );
@@ -211,10 +183,7 @@ export function InterviewAnalysisCard({ interviewHistory }) {
 
           <div className="divide-y divide-border/60">
             {interviewHistory.slice(0, 3).map((session, idx) => (
-              <div
-                key={session.id}
-                className={`flex items-center justify-between gap-3 ${idx > 0 ? "pt-3" : ""} ${idx < Math.min(3, interviewHistory.length) - 1 ? "pb-3" : ""}`}
-              >
+              <div key={session.id} className={`flex items-center justify-between gap-3 ${idx > 0 ? "pt-3" : ""} ${idx < Math.min(3, interviewHistory.length) - 1 ? "pb-3" : ""}`}>
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-foreground truncate">
                     {session.targetRole}

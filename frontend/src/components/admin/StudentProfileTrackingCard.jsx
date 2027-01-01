@@ -3,29 +3,8 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { api } from "@/lib/api";
-import {
-  formatStudyHours,
-  formatStudyMinutesLabel,
-} from "@/lib/courseProgress";
-import {
-  Award,
-  BookOpen,
-  Bot,
-  Building,
-  CheckCircle2,
-  Circle,
-  Clock,
-  Download,
-  Github,
-  Globe,
-  GraduationCap,
-  Linkedin,
-  Mail,
-  Phone,
-  TrendingUp,
-  Twitter,
-  User,
-} from "lucide-react";
+import { formatStudyHours, formatStudyMinutesLabel } from "@/lib/courseProgress";
+import { Award, BookOpen, Bot, Building, CheckCircle2, Circle, Clock,Download, Github, Globe, GraduationCap, Linkedin, Mail, Phone, TrendingUp, Twitter, User } from "lucide-react";
 
 const formatUrl = (url) => {
   if (!url) return "";
@@ -132,15 +111,7 @@ export const StudentProfileTrackingCard = ({ student }) => {
             <div className="flex items-center gap-4">
               <div className="relative flex shrink-0 overflow-hidden rounded-full h-16 w-16 border-2 border-primary/20 shadow-xs">
                 {student.avatar_url ? (
-                  <img
-                    src={student.avatar_url}
-                    alt={student.full_name || "Student Member"}
-                    width={64}
-                    height={64}
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-square h-full w-full object-cover"
-                  />
+                  <img src={student.avatar_url} alt={student.full_name || "Student Member"} width={64} height={64} loading="lazy" decoding="async" className="aspect-square h-full w-full object-cover" />
                 ) : (
                   <span className="flex h-full w-full items-center justify-center rounded-full bg-primary/10 text-lg font-bold text-primary">
                     {initials}
@@ -167,22 +138,18 @@ export const StudentProfileTrackingCard = ({ student }) => {
                 </div>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1">
-                    <Building className="h-3.5 w-3.5" />
                     {student.department || "Department not set"}
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <GraduationCap className="h-3.5 w-3.5" />
                     {student.year ? `Year ${student.year}` : "Year not set"}
                   </span>
                   {student.email && (
                     <span className="inline-flex items-center gap-1">
-                      <Mail className="h-3.5 w-3.5" />
                       {student.email}
                     </span>
                   )}
                   {student.phone_number && (
                     <span className="inline-flex items-center gap-1">
-                      <Phone className="h-3.5 w-3.5" />
                       {student.phone_number}
                     </span>
                   )}
@@ -191,10 +158,7 @@ export const StudentProfileTrackingCard = ({ student }) => {
             </div>
 
             {student.user_id && (
-              <Link
-                to={`/profile/${student.user_id}`}
-                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 self-start sm:self-auto"
-              >
+              <Link to={`/profile/${student.user_id}`} className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 self-start sm:self-auto">
                 <User className="h-3.5 w-3.5" />
                 Open Public Profile
               </Link>
@@ -222,10 +186,7 @@ export const StudentProfileTrackingCard = ({ student }) => {
               {Array.isArray(student.skills) && student.skills.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5">
                   {student.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors border-transparent bg-secondary text-secondary-foreground text-xs font-normal"
-                    >
+                    <span key={skill} className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors border-transparent bg-secondary text-secondary-foreground text-xs font-normal">
                       {skill}
                     </span>
                   ))}
@@ -237,16 +198,12 @@ export const StudentProfileTrackingCard = ({ student }) => {
 
             <div>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
-                <BookOpen className="h-3.5 w-3.5 text-primary" />
                 Enrolled Courses ({student.enrolled_courses?.length || 0})
               </h4>
               {Array.isArray(student.enrolled_courses) && student.enrolled_courses.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5">
                   {student.enrolled_courses.map((course) => (
-                    <span
-                      key={course}
-                      className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors text-foreground text-xs font-normal"
-                    >
+                    <span key={course} className="inline-flex items-center rounded-full border px-2.5 py-0.5 transition-colors text-foreground text-xs font-normal">
                       {course}
                     </span>
                   ))}
@@ -265,23 +222,14 @@ export const StudentProfileTrackingCard = ({ student }) => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               {socialLinks.map(({ label, url, icon: Icon }) =>
                 url ? (
-                  <a
-                    key={label}
-                    href={formatUrl(url)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2 text-xs font-medium hover:border-primary/40 hover:text-primary transition-colors"
-                  >
+                  <a key={label} href={formatUrl(url)} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2 text-xs font-medium hover:border-primary/40 hover:text-primary transition-colors">
                     <span className="inline-flex items-center gap-1.5 truncate">
                       <Icon className="h-3.5 w-3.5 shrink-0" />
                       {label}
                     </span>
                   </a>
                 ) : (
-                  <div
-                    key={label}
-                    className="flex items-center gap-2 rounded-lg border border-dashed bg-muted/20 px-3 py-2 text-xs text-muted-foreground"
-                  >
+                  <div key={label} className="flex items-center gap-2 rounded-lg border border-dashed bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
                     <Icon className="h-3.5 w-3.5 shrink-0 opacity-50" />
                     <span>{label}: Not set</span>
                   </div>
@@ -308,9 +256,7 @@ export const StudentProfileTrackingCard = ({ student }) => {
               </div>
             </div>
             <div className="flex items-center gap-2.5">
-              <span
-                className={`inline-flex items-center rounded-full border transition-colors text-xs font-semibold px-2.5 py-1 ${getTierStyle(tracking.performanceTier)}`}
-              >
+              <span className={`inline-flex items-center rounded-full border transition-colors text-xs font-semibold px-2.5 py-1 ${getTierStyle(tracking.performanceTier)}`}>
                 <Award className="h-3.5 w-3.5 mr-1" />
                 {tracking.performanceTier || "Needs Attention"}
               </span>
@@ -325,10 +271,7 @@ export const StudentProfileTrackingCard = ({ student }) => {
               <span>{tracking.performanceScore ?? 0}%</span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full bg-primary transition-all duration-300"
-                style={{ width: `${Math.min(100, Math.max(0, tracking.performanceScore ?? 0))}%` }}
-              />
+              <div className="h-full bg-primary transition-all duration-300" style={{ width: `${Math.min(100, Math.max(0, tracking.performanceScore ?? 0))}%` }}/>
             </div>
           </div>
         </div>
@@ -339,10 +282,7 @@ export const StudentProfileTrackingCard = ({ student }) => {
             {learningPerformance.map((card) => {
               const Icon = card.icon;
               return (
-                <div
-                  key={card.title}
-                  className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs flex items-start justify-between"
-                >
+                <div key={card.title} className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs flex items-start justify-between" >
                   <div className="space-y-1 min-w-0">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                       {card.title}
@@ -354,9 +294,7 @@ export const StudentProfileTrackingCard = ({ student }) => {
                       {card.subtext}
                     </p>
                   </div>
-                  <div
-                    className={`h-9 w-9 rounded-xl ${card.bg} flex items-center justify-center shrink-0`}
-                  >
+                  <div className={`h-9 w-9 rounded-xl ${card.bg} flex items-center justify-center shrink-0`}>
                     <Icon className={`h-4 w-4 ${card.color}`} />
                   </div>
                 </div>
@@ -371,14 +309,10 @@ export const StudentProfileTrackingCard = ({ student }) => {
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
               {(tracking.fieldBreakdown || []).map((field) => (
-                <div
-                  key={field.key}
-                  className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs ${
-                    field.completed
+                <div key={field.key} className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs ${ field.completed
                       ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400"
                       : "bg-muted/30 border-border text-muted-foreground"
-                  }`}
-                >
+                  }`}>
                   {field.completed ? (
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                   ) : (
@@ -388,55 +322,6 @@ export const StudentProfileTrackingCard = ({ student }) => {
                 </div>
               ))}
             </div>
-          </div>
-
-          {/* Recent Uploads / Activity */}
-          <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
-              Recent Academic Contributions
-            </h4>
-            {Array.isArray(tracking.recentActivity) && tracking.recentActivity.length > 0 ? (
-              <div className="rounded-lg border overflow-hidden">
-                <div className="divide-y">
-                  {tracking.recentActivity.map((item) => (
-                    <div
-                      key={`${item.type}-${item.id}`}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2.5 text-xs bg-card"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors text-foreground text-[10px] shrink-0">
-                          {item.type}
-                        </span>
-                        <span className="font-medium truncate">{item.title}</span>
-                        <span className="text-muted-foreground shrink-0">· {item.subject}</span>
-                      </div>
-                      <div className="flex items-center gap-3 shrink-0 text-muted-foreground">
-                        <span
-                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold transition-colors text-[10px] capitalize ${
-                            item.status === "approved"
-                              ? "border-transparent bg-primary text-primary-foreground"
-                              : "border-transparent bg-secondary text-secondary-foreground"
-                          }`}
-                        >
-                          {item.status}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <Download className="h-3 w-3" />
-                          {item.downloads}
-                        </span>
-                        {item.created_at && (
-                          <span>{format(new Date(item.created_at), "dd MMM yyyy")}</span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <p className="text-xs text-muted-foreground italic rounded-md border border-dashed p-3 text-center">
-                No notes or exam papers uploaded by this student yet.
-              </p>
-            )}
           </div>
         </div>
       </div>

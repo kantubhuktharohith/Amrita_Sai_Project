@@ -1,62 +1,32 @@
 import { BookOpen, Search, X, BookmarkPlus, Check } from "lucide-react";
 
-export const LibraryCatalogTab = ({
-  searchQuery,
-  setSearchQuery,
-  selectedDept,
-  setSelectedDept,
-  departments,
-  totalBooks,
-  page,
-  setPage,
-  pageSize,
-  books,
-  isBooksLoading,
-  onSearchSubmit,
-  onRequestBook,
-  activeRequestedBookIds = new Set(),
-}) => (
+export const LibraryCatalogTab = ({ searchQuery, setSearchQuery, selectedDept, setSelectedDept, departments, totalBooks, page, setPage, pageSize, books, isBooksLoading, onSearchSubmit, onRequestBook, activeRequestedBookIds = new Set() }) => (
   <div className="space-y-4">
     {/* Search & Department Filter */}
-    <form
-      onSubmit={onSearchSubmit}
-      className="flex flex-col sm:flex-row gap-3 items-stretch bg-card p-3 rounded-2xl border"
-    >
+    <form onSubmit={onSearchSubmit} className="flex flex-col sm:flex-row gap-3 items-stretch bg-card p-3 rounded-2xl border">
       <div className="relative flex-1">
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <input
-          placeholder="Search by Title, Author, Accession number, or Department..."
-          value={searchQuery}
-          onChange={(e) => {
+        <input placeholder="Search by Title, Author, Accession number, or Department..." value={searchQuery} onChange={(e) => {
             setSearchQuery(e.target.value);
             setPage(0);
-          }}
-          className="flex h-10 w-full rounded-md border border-input bg-background/60 px-3 py-2 pl-9 pr-9 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
+          }} className="flex h-10 w-full rounded-md border border-input bg-background/60 px-3 py-2 pl-9 pr-9 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"/>
         {searchQuery && (
-          <button
-            type="button"
-            onClick={() => {
+          <button type="button" onClick={() => {
               setSearchQuery("");
               setPage(0);
             }}
-            aria-label="Clear search"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-          >
+            aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
             <X className="h-4 w-4" />
           </button>
         )}
       </div>
 
-      <select
-        value={selectedDept}
-        onChange={(e) => {
+      <select value={selectedDept} onChange={(e) => {
           setSelectedDept(e.target.value);
           setPage(0);
         }}
         aria-label="Filter by Department"
-        className="flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-52"
-      >
+        className="flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-52" >
         <option value="all">All Departments</option>
         {departments.map((dept) => (
           <option key={dept} value={dept}>
@@ -85,10 +55,7 @@ export const LibraryCatalogTab = ({
       <div className="overflow-x-auto rounded-2xl border bg-card">
         <div className="p-6 space-y-3">
           {["sk-1", "sk-2", "sk-3", "sk-4", "sk-5"].map((sk) => (
-            <div
-              key={sk}
-              className="h-8 w-full animate-pulse rounded bg-muted"
-            />
+            <div key={sk} className="h-8 w-full animate-pulse rounded bg-muted" />
           ))}
         </div>
       </div>
@@ -131,10 +98,7 @@ export const LibraryCatalogTab = ({
               const alreadyRequested = activeRequestedBookIds.has(book.id);
 
               return (
-                <tr
-                  key={book.id}
-                  className="border-b last:border-b-0 hover:bg-muted/40 transition-colors"
-                >
+                <tr key={book.id} className="border-b last:border-b-0 hover:bg-muted/40 transition-colors">
                   <td className="px-4 py-3 text-muted-foreground">
                     {book.s_no ?? "—"}
                   </td>
@@ -170,12 +134,7 @@ export const LibraryCatalogTab = ({
                         Requested
                       </span>
                     ) : (
-                      <button
-                        type="button"
-                        disabled={!isAvailable}
-                        onClick={() => onRequestBook?.(book)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                      >
+                      <button type="button" disabled={!isAvailable} onClick={() => onRequestBook?.(book)} className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors" >
                         <BookmarkPlus className="h-3.5 w-3.5" />
                         Request
                       </button>
@@ -198,15 +157,12 @@ export const LibraryCatalogTab = ({
           Department.
         </p>
         {(searchQuery || selectedDept !== "all") && (
-          <button
-            type="button"
-            onClick={() => {
+          <button type="button" onClick={() => {
               setSearchQuery("");
               setSelectedDept("all");
               setPage(0);
             }}
-            className="inline-flex items-center justify-center rounded-xl text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 mt-4"
-          >
+            className="inline-flex items-center justify-center rounded-xl text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 mt-4" >
             Clear Filters
           </button>
         )}
@@ -216,20 +172,10 @@ export const LibraryCatalogTab = ({
     {/* Pagination */}
     {totalBooks > pageSize && (
       <div className="flex items-center justify-end gap-2 pt-1">
-        <button
-          type="button"
-          disabled={page === 0}
-          onClick={() => setPage((p) => Math.max(p - 1, 0))}
-          className="inline-flex items-center justify-center rounded-lg border border-input bg-background hover:bg-accent px-3 h-9 text-xs font-medium disabled:opacity-50"
-        >
+        <button type="button" disabled={page === 0} onClick={() => setPage((p) => Math.max(p - 1, 0))} className="inline-flex items-center justify-center rounded-lg border border-input bg-background hover:bg-accent px-3 h-9 text-xs font-medium disabled:opacity-50">
           Previous
         </button>
-        <button
-          type="button"
-          disabled={(page + 1) * pageSize >= totalBooks}
-          onClick={() => setPage((p) => p + 1)}
-          className="inline-flex items-center justify-center rounded-lg border border-input bg-background hover:bg-accent px-3 h-9 text-xs font-medium disabled:opacity-50"
-        >
+        <button type="button" disabled={(page + 1) * pageSize >= totalBooks} onClick={() => setPage((p) => p + 1)} className="inline-flex items-center justify-center rounded-lg border border-input bg-background hover:bg-accent px-3 h-9 text-xs font-medium disabled:opacity-50" >
           Next
         </button>
       </div>

@@ -1,28 +1,10 @@
 import { useMemo } from "react";
-import {
-  CheckCircle2,
-  Circle,
-  Layers,
-  Shield,
-  Compass,
-  Cloud,
-  Calendar,
-  ArrowUpRight,
-} from "lucide-react";
+import { CheckCircle2, Circle, Layers, Shield, Compass, Cloud, Calendar, ArrowUpRight } from "lucide-react";
 import { LEVEL_STYLES, findMatchingCourse } from "@/lib/roadmapUtils";
 
 const MILESTONE_ICONS = [Layers, Shield, Compass, Cloud, Calendar];
 
-export function MilestoneCard({
-  step,
-  stageIndex,
-  completedMap,
-  onToggleTopic,
-  onSelectStage,
-  onOpenTopic,
-  courses,
-  cardRef,
-}) {
+export function MilestoneCard({step, stageIndex, completedMap, onToggleTopic, onSelectStage, onOpenTopic, courses, cardRef }) {
   const topics = useMemo(() => step.topics || [], [step.topics]);
   const milestoneNum = String(step.stepNumber || stageIndex + 1).padStart(2, "0");
   const Icon = MILESTONE_ICONS[stageIndex % MILESTONE_ICONS.length];
@@ -33,23 +15,18 @@ export function MilestoneCard({
   const stageAllDone = topics.length > 0 && doneInStage === topics.length;
 
   return (
-    <div
-      ref={cardRef}
-      className={`relative rounded-2xl border bg-white dark:bg-slate-900 p-5 sm:p-6 transition-all duration-200 shadow-[0_6px_28px_-6px_rgba(15,23,42,0.08)] dark:shadow-[0_8px_28px_-6px_rgba(0,0,0,0.45)] hover:shadow-[0_12px_34px_-8px_rgba(15,23,42,0.13)] ${
+    <div ref={cardRef} className={`relative rounded-2xl border bg-white dark:bg-slate-900 p-5 sm:p-6 transition-all duration-200 shadow-[0_6px_28px_-6px_rgba(15,23,42,0.08)] dark:shadow-[0_8px_28px_-6px_rgba(0,0,0,0.45)] hover:shadow-[0_12px_34px_-8px_rgba(15,23,42,0.13)] ${
         stageAllDone
           ? "border-emerald-300/90 dark:border-emerald-700/70"
           : "border-slate-200/90 dark:border-slate-800"
-      }`}
-    >
+      }`}>
       {/* Header: Milestone pill + progress count */}
       <div className="flex items-center justify-between gap-2">
-        <span
-          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-[0.08em] uppercase ${
+        <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-[0.08em] uppercase ${
             stageAllDone
               ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
               : "border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300"
-          }`}
-        >
+          }`}>
           MILESTONE {milestoneNum}
         </span>
 
@@ -61,9 +38,7 @@ export function MilestoneCard({
       </div>
 
       {/* Title & Duration */}
-      <button
-        type="button"
-        onClick={() =>
+      <button type="button" onClick={() =>
           onSelectStage({
             name: step.title,
             description:
@@ -76,8 +51,7 @@ export function MilestoneCard({
             topics,
           })
         }
-        className="w-full text-left mt-3 group focus:outline-none"
-      >
+        className="w-full text-left mt-3 group focus:outline-none">
         <h3 className="text-[17px] sm:text-[19px] font-bold tracking-tight text-slate-900 dark:text-white leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
           {step.title}
         </h3>
@@ -102,12 +76,7 @@ export function MilestoneCard({
               : `Find related courses for "${topic.name}"`;
 
           return (
-            <div
-              key={topicKey}
-              onClick={() => onOpenTopic(topic)}
-              role="button"
-              tabIndex={0}
-              title={openTitle}
+            <div key={topicKey} onClick={() => onOpenTopic(topic)} role="button" tabIndex={0} title={openTitle}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
@@ -121,21 +90,14 @@ export function MilestoneCard({
               }`}
             >
               {/* Colored left accent bar */}
-              <span
-                aria-hidden="true"
-                className={`absolute left-0 top-0 bottom-0 w-1 ${
-                  isDone ? "bg-emerald-500" : levelStyle.barBg
-                }`}
-              />
+              <span aria-hidden="true" className={`absolute left-0 top-0 bottom-0 w-1 ${ isDone ? "bg-emerald-500" : levelStyle.barBg}`}/>
 
               <div className="min-w-0 flex-1 flex items-center gap-1.5">
-                <span
-                  className={`text-[13px] font-semibold leading-snug text-left truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors ${
+                <span className={`text-[13px] font-semibold leading-snug text-left truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors ${
                     isDone
                       ? "text-slate-600 dark:text-slate-300"
                       : "text-slate-800 dark:text-slate-100"
-                  }`}
-                >
+                  }`}>
                   {topic.name}
                 </span>
                 <ArrowUpRight
@@ -148,8 +110,7 @@ export function MilestoneCard({
                 />
               </div>
 
-              <button
-                type="button"
+              <button type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onToggleTopic(topicKey);
@@ -160,8 +121,7 @@ export function MilestoneCard({
                     : `Mark "${topic.name}" as done`
                 }
                 title={isDone ? "Completed — click to unmark" : "Click to mark completed"}
-                className="shrink-0 rounded-full p-1 transition-transform hover:scale-110 hover:bg-emerald-500/10 focus:outline-none focus:ring-2 focus:ring-emerald-400"
-              >
+                className="shrink-0 rounded-full p-1 transition-transform hover:scale-110 hover:bg-emerald-500/10 focus:outline-none focus:ring-2 focus:ring-emerald-400">
                 {isDone ? (
                   <CheckCircle2 className="h-[18px] w-[18px] text-emerald-500" />
                 ) : (

@@ -1,31 +1,6 @@
-import {
-  AlertCircle,
-  BookOpen,
-  Download,
-  FileText,
-  MoreHorizontal,
-  X,
-} from "lucide-react";
+import { AlertCircle, BookOpen, Download, FileText, MoreHorizontal, X } from "lucide-react";
 
-export function OfficeViewerFallback({
-  url,
-  title,
-  stageCls,
-  barCls,
-  ctrlBtnCls,
-  menuItemCls,
-  effectiveExt,
-  normalizedFileType,
-  isDocx,
-  officeViewer,
-  setOfficeViewer,
-  loadError,
-  setLoadError,
-  showMore,
-  setShowMore,
-  commonControls,
-  onDownload,
-}) {
+export function OfficeViewerFallback({ url, title, stageCls, barCls, ctrlBtnCls, menuItemCls, effectiveExt, normalizedFileType, isDocx, officeViewer, setOfficeViewer, loadError, setLoadError, showMore, setShowMore, commonControls, onDownload }) {
   const activeEmbedUrl =
     officeViewer === "office"
       ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`
@@ -60,38 +35,19 @@ export function OfficeViewerFallback({
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={switchViewer}
-              className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition"
-            >
+            <button type="button" onClick={switchViewer} className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition">
               {altViewerLabel}
             </button>
-            <a
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-4 py-2 rounded-lg border border-border bg-background text-foreground text-xs font-semibold hover:bg-muted transition"
-            >
+            <a href={url} target="_blank" rel="noopener noreferrer" className="px-4 py-2 rounded-lg border border-border bg-background text-foreground text-xs font-semibold hover:bg-muted transition">
               Open in New Tab
             </a>
-            <button
-              type="button"
-              onClick={() => onDownload?.()}
-              className="px-4 py-2 rounded-lg border border-border bg-background text-foreground text-xs font-semibold hover:bg-muted transition"
-            >
+            <button type="button" onClick={() => onDownload?.()} className="px-4 py-2 rounded-lg border border-border bg-background text-foreground text-xs font-semibold hover:bg-muted transition">
               {downloadLabel}
             </button>
           </div>
         </div>
       ) : (
-        <iframe
-          key={officeViewer}
-          src={activeEmbedUrl}
-          title={title}
-          onError={() => setLoadError(true)}
-          className="w-full h-full border-0 bg-white"
-        />
+        <iframe key={officeViewer} src={activeEmbedUrl} title={title} onError={() => setLoadError(true)} className="w-full h-full border-0 bg-white" />
       )}
 
       <div className={barCls}>
@@ -100,41 +56,22 @@ export function OfficeViewerFallback({
         </span>
         {commonControls}
         <div className="relative">
-          <button
-            type="button"
-            onClick={() => setShowMore((v) => !v)}
-            className={ctrlBtnCls}
-            title="More options"
-            aria-label="More options"
-          >
+          <button type="button" onClick={() => setShowMore((v) => !v)} className={ctrlBtnCls} title="More options" aria-label="More options">
             <MoreHorizontal className="h-4 w-4" />
           </button>
           {showMore && (
             <div className="absolute bottom-11 right-0 w-52 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 shadow-xl p-1.5 text-xs space-y-1">
-              <button
-                type="button"
-                onClick={switchViewer}
-                className={menuItemCls}
-              >
+              <button type="button" onClick={switchViewer} className={menuItemCls}>
                 <FileText className="h-3.5 w-3.5" /> {altViewerLabel}
               </button>
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setShowMore(false)}
-                className={menuItemCls}
-              >
+              <a href={url} target="_blank" rel="noopener noreferrer" onClick={() => setShowMore(false)} className={menuItemCls}>
                 <BookOpen className="h-3.5 w-3.5" /> Open in New Tab
               </a>
-              <button
-                type="button"
-                onClick={() => {
+              <button type="button" onClick={() => {
                   setShowMore(false);
                   onDownload?.();
                 }}
-                className={menuItemCls}
-              >
+                className={menuItemCls}>
                 <Download className="h-3.5 w-3.5" /> {downloadLabel}
               </button>
             </div>
@@ -159,19 +96,10 @@ export function PdfFailedFallback({ url, onDownload }) {
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition"
-        >
+        <a href={url} target="_blank" rel="noopener noreferrer" className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition">
           Open in New Tab
         </a>
-        <button
-          type="button"
-          onClick={() => onDownload?.()}
-          className="px-4 py-2 rounded-lg border border-border bg-background text-foreground text-xs font-semibold hover:bg-muted transition"
-        >
+        <button type="button" onClick={() => onDownload?.()} className="px-4 py-2 rounded-lg border border-border bg-background text-foreground text-xs font-semibold hover:bg-muted transition">
           Download PDF
         </button>
       </div>
@@ -179,13 +107,7 @@ export function PdfFailedFallback({ url, onDownload }) {
   );
 }
 
-export function PageGridModal({
-  numPages,
-  leftPage,
-  rightPage,
-  onJumpToPage,
-  onClose,
-}) {
+export function PageGridModal({ numPages, leftPage, rightPage, onJumpToPage, onClose }) {
   return (
     <div className="absolute inset-0 z-30 bg-black/60 backdrop-blur flex items-center justify-center p-4">
       <div className="w-full max-w-3xl max-h-[82vh] bg-white dark:bg-neutral-900 text-foreground rounded-2xl border shadow-2xl flex flex-col overflow-hidden">
@@ -193,12 +115,7 @@ export function PageGridModal({
           <span className="text-sm font-semibold">
             Jump to Page ({numPages} pages)
           </span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1 rounded-md hover:bg-muted"
-            aria-label="Close page grid"
-          >
+          <button type="button" onClick={onClose} className="p-1 rounded-md hover:bg-muted" aria-label="Close page grid">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -207,15 +124,11 @@ export function PageGridModal({
             const isActive =
               pageNo === leftPage || (rightPage && pageNo === rightPage);
             return (
-              <button
-                key={pageNo}
-                type="button"
-                onClick={() => {
+              <button key={pageNo} type="button" onClick={() => {
                   onJumpToPage(pageNo);
                   onClose();
                 }}
-                className={`py-2.5 rounded-lg border text-xs font-semibold transition ${isActive ? "bg-primary text-primary-foreground border-primary" : "bg-card hover:bg-muted border-border"}`}
-              >
+                className={`py-2.5 rounded-lg border text-xs font-semibold transition ${isActive ? "bg-primary text-primary-foreground border-primary" : "bg-card hover:bg-muted border-border"}`}>
                 Page {pageNo}
               </button>
             );

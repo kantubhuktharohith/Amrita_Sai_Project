@@ -1,14 +1,4 @@
-import {
-  Calendar,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  BookCheck,
-  RotateCcw,
-  Ban,
-  Ticket,
-  BookOpen,
-} from "lucide-react";
+import { Calendar, Clock, CheckCircle2, XCircle, BookCheck, RotateCcw, Ban, Ticket, BookOpen } from "lucide-react";
 
 const STATUS_CONFIG = {
   pending: {
@@ -60,13 +50,7 @@ function formatDate(dateStr) {
   }
 }
 
-export const MyBookRequestsTab = ({
-  requests,
-  isLoading,
-  onCancel,
-  cancellingId,
-  onBrowseBooks,
-}) => {
+export const MyBookRequestsTab = ({ requests, isLoading, onCancel, cancellingId, onBrowseBooks }) => {
   if (isLoading) {
     return (
       <div className="space-y-3">
@@ -88,11 +72,7 @@ export const MyBookRequestsTab = ({
           Search the Amrita Sai Library catalog and request any available book to
           collect it at the college library counter the next day.
         </p>
-        <button
-          type="button"
-          onClick={onBrowseBooks}
-          className="mt-4 inline-flex h-9 items-center justify-center rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
-        >
+        <button type="button" onClick={onBrowseBooks} className="mt-4 inline-flex h-9 items-center justify-center rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary/90" >
           Browse Books
         </button>
       </div>
@@ -107,16 +87,11 @@ export const MyBookRequestsTab = ({
         const canCancel = req.status === "pending" || req.status === "ready";
 
         return (
-          <div
-            key={req.id}
-            className="rounded-2xl border bg-card p-4 sm:p-5 transition-shadow hover:shadow-sm"
-          >
+          <div key={req.id} className="rounded-2xl border bg-card p-4 sm:p-5 transition-shadow hover:shadow-sm" >
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div className="space-y-1.5 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${cfg.className}`}
-                  >
+                  <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${cfg.className}`}>
                     <StatusIcon className="h-3 w-3" />
                     {cfg.label}
                   </span>
@@ -166,12 +141,7 @@ export const MyBookRequestsTab = ({
               </div>
 
               {canCancel && (
-                <button
-                  type="button"
-                  disabled={cancellingId === req.id}
-                  onClick={() => onCancel(req.id)}
-                  className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg border border-destructive/30 px-3 text-xs font-medium text-destructive hover:bg-destructive/10 disabled:opacity-50"
-                >
+                <button type="button" disabled={cancellingId === req.id} onClick={() => onCancel(req.id)} className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg border border-destructive/30 px-3 text-xs font-medium text-destructive hover:bg-destructive/10 disabled:opacity-50">
                   {cancellingId === req.id ? "Cancelling..." : "Cancel Request"}
                 </button>
               )}

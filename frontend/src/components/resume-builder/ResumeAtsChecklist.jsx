@@ -9,10 +9,7 @@ export const ResumeAtsChecklist = ({ atsScore, atsChecks }) => (
       <span className="text-xs font-bold text-primary">{atsScore}%</span>
     </div>
     <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-      <div
-        className="h-full bg-primary transition-all duration-300"
-        style={{ width: `${atsScore}%` }}
-      />
+      <div className="h-full bg-primary transition-all duration-300" style={{ width: `${atsScore}%` }}/>
     </div>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
       {atsChecks.map((check) => (
@@ -22,11 +19,9 @@ export const ResumeAtsChecklist = ({ atsScore, atsChecks }) => (
           ) : (
             <AlertCircle className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
           )}
-          <span
-            className={
+          <span className={
               check.passed ? "text-foreground" : "text-muted-foreground"
-            }
-          >
+            }>
             {check.label}
           </span>
         </div>

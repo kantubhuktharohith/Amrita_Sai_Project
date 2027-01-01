@@ -1,77 +1,44 @@
-import {
-  Cpu,
-  Network,
-  Newspaper,
-  Library,
-  GraduationCap,
-  PlayCircle,
-} from "lucide-react";
+import { Cpu, Network, Newspaper, Library, GraduationCap,PlayCircle } from "lucide-react";
 import collegeLogo from "@/assets/college-logo.webp";
 
 export const IeeeIllustration = () => (
-  <div
-    className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
-    aria-hidden="true"
-  >
+  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300" aria-hidden="true">
     <Cpu className="h-6 w-6" />
   </div>
 );
 
 export const DelnetIllustration = () => (
-  <div
-    className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
-    aria-hidden="true"
-  >
+  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300" aria-hidden="true">
     <Network className="h-6 w-6" />
   </div>
 );
 
 export const MagzterIllustration = () => (
-  <div
-    className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
-    aria-hidden="true"
-  >
+  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300" aria-hidden="true">
     <Newspaper className="h-6 w-6" />
   </div>
 );
 
 export const NdlIllustration = () => (
-  <div
-    className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300"
-    aria-hidden="true"
-  >
+  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300" aria-hidden="true">
     <Library className="h-6 w-6" />
   </div>
 );
 
 export const InflibnetIllustration = () => (
-  <div
-    className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300"
-    aria-hidden="true"
-  >
+  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300" aria-hidden="true">
     <GraduationCap className="h-6 w-6" />
   </div>
 );
 
 export const NptelIllustration = () => (
-  <div
-    className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300"
-    aria-hidden="true"
-  >
+  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300" aria-hidden="true">
     <PlayCircle className="h-6 w-6" />
   </div>
 );
 
 export const RealBooksIllustration = () => (
-  <img
-    src={collegeLogo}
-    alt="Amrita Sai Library"
-    width={64}
-    height={64}
-    loading="lazy"
-    decoding="async"
-    className="h-16 w-16 object-contain"
-  />
+  <img src={collegeLogo} alt="Amrita Sai Library" width={64} height={64} loading="lazy" decoding="async" className="h-16 w-16 object-contain"/>
 );
 
 export const LIBRARY_OVERVIEW_ITEMS = [

@@ -135,14 +135,8 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur p-4"
-      onClick={() => onOpenChange(false)}
-    >
-      <div
-        className="relative w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border bg-card p-6 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur p-4" onClick={() => onOpenChange(false)}>
+      <div className="relative w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border bg-card p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex flex-col space-y-1.5 text-center sm:text-left">
           <h2 className="text-lg font-semibold leading-none tracking-tight flex items-center gap-2">
             Generate & Publish Career Roadmap
@@ -157,28 +151,10 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
               <Cpu className="h-3.5 w-3.5" />
               AI Real-Time Industry Skills Generator
             </label>
-            <input
-              placeholder="Enter role or skill (e.g. GenAI Engineer, Full Stack Next.js, Kubernetes)"
-              value={aiTopic}
-              onChange={(e) => setAiTopic(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 text-xs"
-            />
+            <input placeholder="Enter role or skill" value={aiTopic} onChange={(e) => setAiTopic(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 text-xs"/>
             <div className="flex items-center gap-2">
-              <input
-                placeholder="Optional focus (e.g. 2026 placement stack, system design, AWS)"
-                value={aiFocusArea}
-                onChange={(e) => setAiFocusArea(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 text-xs"
-              />
-              <button
-                type="button"
-                disabled={analyzing}
-                onClick={runRealtimeAiGeneration}
-                className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 shrink-0 text-xs gap-1.5 bg-hero-gradient text-white"
-              >
-                {analyzing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                {analyzing ? "Generating..." : "Generate"}
-              </button>
+              <input placeholder="Optional focus" value={aiFocusArea} onChange={(e) => setAiFocusArea(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 text-xs"/>
+              <button type="button" disabled={analyzing} onClick={runRealtimeAiGeneration} className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 shrink-0 text-xs gap-1.5 bg-hero-gradient text-white">{analyzing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}{analyzing ? "Generating..." : "Generate"}</button>
             </div>
             {analyzing && (
               <div className="flex items-center gap-2 text-xs text-primary font-medium py-1">
@@ -208,10 +184,7 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
               </div>
               <div className="max-h-28 overflow-y-auto space-y-1.5 pr-1">
                 {generatedData.roadmapSteps.map((st, idx) => (
-                  <div
-                    key={idx}
-                    className="text-[11px] bg-background/80 rounded border px-2.5 py-1.5"
-                  >
+                  <div key={idx} className="text-[11px] bg-background/80 rounded border px-2.5 py-1.5">
                     <span className="font-semibold text-foreground">
                       {st.stepNumber || idx + 1}. {st.title}
                     </span>
@@ -236,26 +209,13 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="leading-none text-xs font-medium">
-                Role / Roadmap Title *
-              </label>
-              <input
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                placeholder="e.g. Cloud & DevOps Architect"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                required={!aiTopic.trim()}
-              />
+              <label className="leading-none text-xs font-medium">Role / Roadmap Title *</label>
+              <input className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" placeholder="e.g. Cloud & DevOps Architect" value={title} onChange={(e) => setTitle(e.target.value)} required={!aiTopic.trim()}/>
             </div>
             <div className="space-y-1">
-              <label className="leading-none text-xs font-medium">
-                Category
+              <label className="leading-none text-xs font-medium">Category
               </label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              >
+              <select value={category} onChange={(e) => setCategory(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50">
                 <option value="Software & IT">Software & IT</option>
                 <option value="AI & Data">AI & Data</option>
                 <option value="Cyber & Cloud">Cyber & Cloud</option>
@@ -271,26 +231,13 @@ export function AddRoadmapDialog({ open, onOpenChange, onSuccess }) {
             <label className="leading-none text-xs font-medium">
               Key Skills (comma separated)
             </label>
-            <input
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="Docker, Kubernetes, AWS, Terraform, CI/CD, Linux"
-              value={skills}
-              onChange={(e) => setSkills(e.target.value)}
-            />
+            <input className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" placeholder="Docker, Kubernetes, AWS, Terraform, CI/CD, Linux" value={skills} onChange={(e) => setSkills(e.target.value)}/>
           </div>
           <div className="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 mt-4">
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
-            >
+            <button type="button" onClick={() => onOpenChange(false)} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={submitting || analyzing}
-              className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 gap-1.5"
-            >
+            <button type="submit" disabled={submitting || analyzing} className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 gap-1.5">
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               {submitting ? "Publishing..." : "Publish to Roadmaps Page"}
             </button>

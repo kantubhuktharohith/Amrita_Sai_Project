@@ -6,21 +6,12 @@ import { Loader2, Upload, FileText, X, CheckCircle2, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { parseVivaText } from "@/lib/vivaTextParser";
 
-export function AddVivaDumpDialog({
-  open,
-  onOpenChange,
-  onSuccess,
-  existingQuestions = [],
-  maxCapacity = 100,
-  defaultSessionSize = 5,
-}) {
+export function AddVivaDumpDialog({ open, onOpenChange, onSuccess,existingQuestions = [], maxCapacity = 100, defaultSessionSize = 5 }) {
   const [department, setDepartment] = useState("General / All Branches");
   const [year, setYear] = useState("All");
   const [semester, setSemester] = useState("All");
   const [subject, setSubject] = useState("");
-  const [questionsPerStudent, setQuestionsPerStudent] = useState(
-    String(defaultSessionSize),
-  );
+  const [questionsPerStudent, setQuestionsPerStudent] = useState(String(defaultSessionSize));
   const [rawText, setRawText] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
   const [readingFile, setReadingFile] = useState(false);
@@ -181,14 +172,8 @@ export function AddVivaDumpDialog({
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur p-4"
-      onClick={handleClose}
-    >
-      <div
-        className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xl space-y-6"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur p-4" onClick={handleClose}>
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xl space-y-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
             <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">
@@ -199,12 +184,7 @@ export function AddVivaDumpDialog({
               questions for this lab. ({labCount}/{maxCapacity} stored)
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="Close dialog"
-            className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
-          >
+          <button type="button" onClick={handleClose} aria-label="Close dialog" className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -215,11 +195,7 @@ export function AddVivaDumpDialog({
             <label className="text-xs font-medium text-foreground">
               Department
             </label>
-            <select
-              value={department}
-              onChange={(e) => setDepartment(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
+            <select value={department} onChange={(e) => setDepartment(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <option value="General / All Branches">All Departments</option>
               {BRANCH_PILLS.map((b) => (
                 <option key={b.value} value={b.value}>
@@ -235,11 +211,7 @@ export function AddVivaDumpDialog({
               <label className="text-xs font-medium text-foreground">
                 Year
               </label>
-              <select
-                value={year}
-                onChange={(e) => setYear(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
+              <select value={year} onChange={(e) => setYear(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <option value="All">All Years</option>
                 {YEARS.map((y) => (
                   <option key={y} value={String(y)}>
@@ -253,11 +225,7 @@ export function AddVivaDumpDialog({
               <label className="text-xs font-medium text-foreground">
                 Semester
               </label>
-              <select
-                value={semester}
-                onChange={(e) => setSemester(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
+              <select value={semester} onChange={(e) => setSemester(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <option value="All">All Semesters</option>
                 {SEMESTERS.map((s) => (
                   <option key={s} value={String(s)}>
@@ -273,34 +241,16 @@ export function AddVivaDumpDialog({
             <label className="text-xs font-medium text-foreground">
               Subject
             </label>
-            <input
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="e.g. Data Structures Lab"
-              required
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            />
+            <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="e.g. Data Structures Lab" required className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
 
           {/* Questions Per Student & Parsed Count */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label
-                htmlFor="dialog-per-student"
-                className="text-xs font-medium text-foreground"
-              >
+              <label htmlFor="dialog-per-student" className="text-xs font-medium text-foreground">
                 Questions Per Student
               </label>
-              <input
-                id="dialog-per-student"
-                type="number"
-                min={1}
-                max={maxCapacity}
-                value={questionsPerStudent}
-                onChange={(e) => setQuestionsPerStudent(e.target.value)}
-                required
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
+              <input id="dialog-per-student" type="number" min={1} max={maxCapacity} value={questionsPerStudent} onChange={(e) => setQuestionsPerStudent(e.target.value)} required className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
             </div>
 
             <div className="space-y-1.5">
@@ -347,21 +297,12 @@ export function AddVivaDumpDialog({
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     {rawText && (
-                      <button
-                        type="button"
-                        onClick={() => setShowPreview((p) => !p)}
-                        className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-2 py-1 text-[11px] font-medium hover:bg-accent"
-                      >
+                      <button type="button" onClick={() => setShowPreview((p) => !p)} className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-2 py-1 text-[11px] font-medium hover:bg-accent">
                         <Eye className="h-3 w-3" />
                         {showPreview ? "Hide" : "Preview"}
                       </button>
                     )}
-                    <button
-                      type="button"
-                      onClick={resetForm}
-                      aria-label="Remove file"
-                      className="rounded-md p-1.5 text-muted-foreground hover:text-destructive"
-                    >
+                    <button type="button" onClick={resetForm} aria-label="Remove file" className="rounded-md p-1.5 text-muted-foreground hover:text-destructive">
                       <X className="h-4 w-4" />
                     </button>
                   </div>
@@ -389,12 +330,7 @@ export function AddVivaDumpDialog({
                 {/* Editable extracted text preview when toggled or 0 parsed */}
                 {showPreview && (
                   <div className="space-y-1">
-                    <textarea
-                      rows={6}
-                      value={rawText}
-                      onChange={(e) => setRawText(e.target.value)}
-                      className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    />
+                    <textarea rows={6} value={rawText} onChange={(e) => setRawText(e.target.value)} className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
                     <p className="text-[11px] text-muted-foreground">
                       Tip: Format each item as <code>Q1. ...</code> and{" "}
                       <code>Ans: ...</code> (or end questions with <code>?</code>).
@@ -411,42 +347,22 @@ export function AddVivaDumpDialog({
                 <span className="text-xs text-muted-foreground">
                   Supports .pdf, .txt, .csv, .json
                 </span>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".pdf,.txt,.csv,.json"
-                  onChange={handleFileChange}
-                  className="hidden"
-                />
+                <input ref={fileInputRef} type="file" accept=".pdf,.txt,.csv,.json" onChange={handleFileChange} className="hidden" />
               </label>
             )}
           </div>
 
           <label className="inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={replaceExisting}
-              onChange={(e) => setReplaceExisting(e.target.checked)}
-              className="rounded border-input"
-            />
+            <input type="checkbox" checked={replaceExisting} onChange={(e) => setReplaceExisting(e.target.checked)} className="rounded border-input"/>
             <span>Replace existing questions for this department &amp; lab only</span>
           </label>
 
           {/* Actions */}
           <div className="pt-2 flex items-center justify-end gap-3">
-            <button
-              type="button"
-              onClick={handleClose}
-              disabled={submitting}
-              className="inline-flex items-center justify-center rounded-md border border-input bg-background hover:bg-accent text-sm font-medium h-10 px-4"
-            >
+            <button type="button" onClick={handleClose} disabled={submitting}  className="inline-flex items-center justify-center rounded-md border border-input bg-background hover:bg-accent text-sm font-medium h-10 px-4">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={submitting || readingFile || parsedQuestions.length === 0}
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-hero-gradient text-white text-sm font-semibold h-10 px-6 shadow-sm hover:opacity-95 disabled:opacity-50"
-            >
+            <button type="submit" disabled={submitting || readingFile || parsedQuestions.length === 0} className="inline-flex items-center justify-center gap-2 rounded-md bg-hero-gradient text-white text-sm font-semibold h-10 px-6 shadow-sm hover:opacity-95 disabled:opacity-50">
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (

@@ -1,13 +1,6 @@
 import { useState, useRef } from "react";
 import { getErrorMessage, getStoredToken, RATE_LIMIT_ERROR } from "@/lib/api";
-import {
-  Upload,
-  Search,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  X,
-} from "lucide-react";
+import { Upload, Search, CheckCircle2, AlertCircle, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { extractLinesFromPdf, validateResumeContent } from "@/lib/resumeParser";
 

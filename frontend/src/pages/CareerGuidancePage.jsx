@@ -3,13 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { roadmapsStore } from "@/lib/roadmapsStore";
 import { CareerPathCard } from "@/components/CareerComponents";
-import {
-  CheckCircle2,
-  Compass,
-  GitBranch,
-  HelpCircle,
-  Search,
-} from "lucide-react";
+import { CheckCircle2, Compass, GitBranch, HelpCircle, Search } from "lucide-react";
 
 const TABS = [
   {

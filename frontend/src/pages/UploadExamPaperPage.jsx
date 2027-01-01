@@ -7,6 +7,7 @@ import { useAuth } from "@/components/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
+
 const UploadExamPaperPage = () => {
   const { user } = useAuth();
   const { isAdmin, isLoading: adminLoading } = useIsAdmin();

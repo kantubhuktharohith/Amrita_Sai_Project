@@ -4,20 +4,7 @@ import { useAuth } from "@/components/AuthContext";
 import { useResumeDraft } from "@/hooks/useResumeDraft";
 import ResumePreview from "@/components/ResumePreview";
 import { RESUME_TEMPLATES, ACCENT_COLORS } from "@/data/resumeBuilderData";
-import {
-  Printer,
-  Eye,
-  PenLine,
-  User,
-  GraduationCap,
-  Code2,
-  FolderGit2,
-  Briefcase,
-  Award,
-  Palette,
-  Upload,
-  Loader2,
-} from "lucide-react";
+import { Printer, Eye, PenLine, User, GraduationCap, Code2, FolderGit2, Briefcase, Award, Palette, Upload, Loader2 } from "lucide-react";
 import { ResumePersonalSection } from "@/components/resume-builder/ResumePersonalSection";
 import { ResumeEducationSection } from "@/components/resume-builder/ResumeEducationSection";
 import { ResumeSkillsSection } from "@/components/resume-builder/ResumeSkillsSection";

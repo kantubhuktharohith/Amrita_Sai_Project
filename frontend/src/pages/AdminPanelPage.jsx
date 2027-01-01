@@ -1,10 +1,5 @@
 import { useState, useEffect } from "react";
-import {
-  Outlet,
-  useLocation,
-  useNavigate,
-  useSearchParams,
-} from "react-router-dom";
+import { Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Shield } from "lucide-react";
 import { getStoredToken } from "@/lib/api";
 import { useAuth } from "@/components/AuthContext";
@@ -14,11 +9,7 @@ import { AdminDeleteDialog } from "@/components/admin/AdminDeleteDialog";
 import { YearAiAccessBar } from "@/components/admin/YearAiAccessBar";
 import { AdminStatsCards } from "@/components/admin/AdminStatsCards";
 import { AdminTabsBar } from "@/components/admin/AdminTabsBar";
-import {
-  ADMIN_TABS,
-  getAdminStatsCards,
-  getAdminTabItems,
-} from "@/lib/adminConfig";
+import { ADMIN_TABS, getAdminStatsCards, getAdminTabItems } from "@/lib/adminConfig";
 
 const AdminPanelPage = () => {
   const { signOut } = useAuth();

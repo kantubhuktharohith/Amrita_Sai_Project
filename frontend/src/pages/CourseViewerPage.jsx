@@ -1,25 +1,11 @@
 import { useState, useRef, useMemo, useEffect, useCallback } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import {
-  ArrowLeft,
-  Loader2,
-  Maximize2,
-  Minimize2,
-  Youtube,
-  Check,
-  ListChecks,
-} from "lucide-react";
+import { ArrowLeft, Loader2, Maximize2, Minimize2, Youtube, Check, ListChecks } from "lucide-react";
 import { coursesStore } from "@/lib/coursesStore";
 import { getYouTubeInfo } from "@/data/youtubeCourses";
 import { useAuth } from "@/components/AuthContext";
-import {
-  getCourseProgress,
-  enrollInCourse,
-  toggleTopicCompletion,
-  setCourseCompleted,
-  addCourseStudyTime,
-} from "@/lib/courseProgress";
+import { getCourseProgress, enrollInCourse, toggleTopicCompletion, setCourseCompleted, addCourseStudyTime } from "@/lib/courseProgress";
 import { useYouTubeCoursePlayer } from "@/hooks/useYouTubeCoursePlayer";
 import { CourseTrackerSidebar } from "@/components/CourseTrackerSidebar";
 import { toast } from "sonner";

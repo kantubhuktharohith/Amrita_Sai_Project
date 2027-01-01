@@ -6,11 +6,7 @@ import { toast } from "sonner";
 import collegeLogo from "@/assets/college-logo.webp";
 import { useAuth } from "@/components/AuthContext";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
-import {
-  ALLOWED_COLLEGE_EMAIL_DOMAIN,
-  getCollegeEmailErrorMessage,
-  isCollegeEmail,
-} from "@/lib/collegeEmail";
+import { ALLOWED_COLLEGE_EMAIL_DOMAIN, getCollegeEmailErrorMessage, isCollegeEmail } from "@/lib/collegeEmail";
 
 const SignupPage = () => {
   const navigate = useNavigate();

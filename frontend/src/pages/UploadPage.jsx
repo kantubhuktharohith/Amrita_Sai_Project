@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/components/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { api, getGenericErrorMessage } from "@/lib/api";
+
 const UploadPage = () => {
   const { user } = useAuth();
   const { isAdmin, isLoading: adminLoading } = useIsAdmin();

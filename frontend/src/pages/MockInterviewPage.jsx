@@ -2,17 +2,11 @@ import { useState, useRef, useEffect } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { useAuth } from "@/components/AuthContext";
-import {
-  getInterviewHistory,
-  deleteInterviewSession,
-} from "@/lib/mockInterviewHistory";
+import { getInterviewHistory, deleteInterviewSession } from "@/lib/mockInterviewHistory";
 import { saveActiveInterviewSession } from "@/lib/mockInterviewSessionStore";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import {
-  INTERVIEW_TYPES,
-  readFileAsBase64,
-} from "@/lib/mockInterviewUtils";
+import { INTERVIEW_TYPES, readFileAsBase64 } from "@/lib/mockInterviewUtils";
 import { extractLinesFromPdf, validateResumeContent } from "@/lib/resumeParser";
 import { ResumeUploadCard } from "@/components/mock-interview/ResumeUploadCard";
 import { InterviewSettingsCard } from "@/components/mock-interview/InterviewSettingsCard";

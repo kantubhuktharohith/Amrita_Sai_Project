@@ -2,33 +2,13 @@ import { useState, useRef, useEffect } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { useAuth } from "@/components/AuthContext";
-import {
-  saveInterviewSession,
-  formatInterviewDuration,
-} from "@/lib/mockInterviewHistory";
-import {
-  loadActiveInterviewSession,
-  saveActiveInterviewSession,
-  clearActiveInterviewSession,
-} from "@/lib/mockInterviewSessionStore";
+import { saveInterviewSession, formatInterviewDuration } from "@/lib/mockInterviewHistory";
+import { loadActiveInterviewSession, saveActiveInterviewSession, clearActiveInterviewSession } from "@/lib/mockInterviewSessionStore";
 import { recordDailyActivity } from "@/lib/dailyStreak";
-import {
-  Bot,
-  ArrowLeft,
-  RotateCcw,
-  Loader2,
-  Clock,
-  PhoneOff,
-} from "lucide-react";
+import { Bot, ArrowLeft, RotateCcw, Loader2, Clock, PhoneOff } from "lucide-react";
 import { toast } from "sonner";
-import {
-  isTechnicalQuestion,
-  getQuestionTimeLimit,
-} from "@/lib/mockInterviewUtils";
-import {
-  getSpeechRecognition,
-  useInterviewMedia,
-} from "@/hooks/useInterviewMedia";
+import { isTechnicalQuestion, getQuestionTimeLimit } from "@/lib/mockInterviewUtils";
+import { getSpeechRecognition, useInterviewMedia } from "@/hooks/useInterviewMedia";
 import { InterviewVideoPanel } from "@/components/mock-interview/InterviewVideoPanel";
 import { InterviewWorkspace } from "@/components/mock-interview/InterviewWorkspace";
 import { InterviewSummaryReport } from "@/components/mock-interview/InterviewSummaryReport";

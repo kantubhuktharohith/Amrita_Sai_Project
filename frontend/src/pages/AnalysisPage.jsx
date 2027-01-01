@@ -5,20 +5,9 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { getUserProfile } from "@/lib/profileService";
 import { coursesStore } from "@/lib/coursesStore";
-import {
-  getCourseProgress,
-  enrollInCourse,
-  dropCourse,
-  getTotalStudySeconds,
-  formatStudyHours,
-  formatStudyMinutesLabel,
-} from "@/lib/courseProgress";
+import { getCourseProgress, enrollInCourse, dropCourse, getTotalStudySeconds, formatStudyHours, formatStudyMinutesLabel } from "@/lib/courseProgress";
 import { useAnalysisActivity } from "@/hooks/useAnalysisActivity";
-import {
-  EnrolledCoursesCard,
-  StudyTimeBreakdownCard,
-  InterviewAnalysisCard,
-} from "@/components/analysis/AnalysisMainSections";
+import { EnrolledCoursesCard, StudyTimeBreakdownCard, InterviewAnalysisCard } from "@/components/analysis/AnalysisMainSections";
 import { AnalysisSidebar } from "@/components/analysis/AnalysisSidebar";
 import DailyStreakCard from "@/components/DailyStreakCard";
 import { toast } from "sonner";

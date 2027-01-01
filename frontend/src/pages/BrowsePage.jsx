@@ -8,6 +8,7 @@ import { fetchNotesWithProfiles } from "@/lib/noteQueries";
 import { SlidersHorizontal } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useDebounce } from "@/hooks/useDebounce";
+
 const SKELETON_IDS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"];
 const BrowsePage = () => {
     const isMobile = useIsMobile();

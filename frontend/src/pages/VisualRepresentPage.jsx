@@ -1,12 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import {
-  Globe,
-  Loader2,
-  Presentation,
-  Search,
-} from "lucide-react";
+import { Globe, Loader2, Presentation, Search } from "lucide-react";
 
 function getDomain(rawUrl) {
   try {

@@ -1,14 +1,7 @@
 import { useState, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import {
-  ArrowLeft,
-  Download,
-  Loader2,
-  Maximize2,
-  Minimize2,
-  FileText,
-} from "lucide-react";
+import { ArrowLeft, Download, Loader2, Maximize2, Minimize2, FileText } from "lucide-react";
 import { api } from "@/lib/api";
 import { fetchNoteById, fetchExamPaperById } from "@/lib/noteQueries";
 import { InAppDocumentReader } from "@/components/InAppDocumentReader";

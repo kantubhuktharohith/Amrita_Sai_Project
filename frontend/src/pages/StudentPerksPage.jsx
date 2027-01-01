@@ -1,10 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { studentPerksStore } from "@/lib/studentPerksStore";
-import {
-  Award,
-  Bookmark,
-} from "lucide-react";
+import { Award, Bookmark } from "lucide-react";
 import { toast } from "sonner";
 
 const StudentPerksPage = () => {

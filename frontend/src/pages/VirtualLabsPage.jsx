@@ -1,6 +1,4 @@
-import {
-  ArrowRight,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
 const VlabIllustration = () => (

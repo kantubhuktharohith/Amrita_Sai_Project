@@ -6,10 +6,7 @@ import { useAuth } from "@/components/AuthContext";
 import { getUserProfile } from "@/lib/profileService";
 import { BRANCH_PILLS } from "@/data/academicConstants";
 import { useVivaSpeech } from "@/hooks/useVivaSpeech";
-import {
-  MAX_EXAM_VIOLATIONS,
-  useVivaProctoring,
-} from "@/hooks/useVivaProctoring";
+import { MAX_EXAM_VIOLATIONS, useVivaProctoring } from "@/hooks/useVivaProctoring";
 import VivaSetupCard from "@/components/mock-viva/VivaSetupCard";
 import VivaActiveSession from "@/components/mock-viva/VivaActiveSession";
 import VivaResultsView from "@/components/mock-viva/VivaResultsView";

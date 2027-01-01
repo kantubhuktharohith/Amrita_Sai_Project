@@ -8,6 +8,7 @@ import { fetchNotesWithProfiles, fetchExamPapersWithProfiles, } from "@/lib/note
 import { api, getGenericErrorMessage } from "@/lib/api";
 import { Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+
 const MyUploadsPage = () => {
     const { user } = useAuth();
     const queryClient = useQueryClient();

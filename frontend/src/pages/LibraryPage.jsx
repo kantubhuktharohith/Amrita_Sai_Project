@@ -1,10 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowLeft } from "lucide-react";
-import {
-  LIBRARY_OVERVIEW_ITEMS,
-  COLLEGE_RESOURCES,
-} from "@/components/library/libraryData";
+import { LIBRARY_OVERVIEW_ITEMS, COLLEGE_RESOURCES } from "@/components/library/libraryData";
 import { LibraryResourceDetail } from "@/components/library/LibraryResourceDetail";
 
 export const LibraryPage = () => {

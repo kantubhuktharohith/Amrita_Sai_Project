@@ -7,6 +7,7 @@ import { fetchExamPapersWithProfiles } from "@/lib/noteQueries";
 import { X, SlidersHorizontal } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useDebounce } from "@/hooks/useDebounce";
+
 const SKELETON_IDS = ["ep1", "ep2", "ep3", "ep4", "ep5", "ep6", "ep7", "ep8"];
 const BrowseExamPapersPage = () => {
     const isMobile = useIsMobile();

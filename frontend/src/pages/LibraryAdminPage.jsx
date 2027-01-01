@@ -7,15 +7,8 @@ import { LibraryAdminLoginGate } from "@/components/library/LibraryAdminLoginGat
 import { ImportBooksDialog } from "@/components/admin/ImportBooksDialog";
 import { LibraryRequestsTab } from "@/components/library/LibraryRequestsTab";
 import { LibraryBooksTab } from "@/components/library/LibraryBooksTab";
-import {
-  RejectRequestModal,
-  AddBookModal,
-} from "@/components/library/LibraryAdminModals";
-import {
-  AUTH_KEY,
-  EMPTY_BOOK,
-  STAT_CARDS,
-} from "@/lib/libraryAdminConfig";
+import { RejectRequestModal, AddBookModal } from "@/components/library/LibraryAdminModals";
+import { AUTH_KEY, EMPTY_BOOK, STAT_CARDS } from "@/lib/libraryAdminConfig";
 
 const LibraryAdminPage = () => {
   const { signOut } = useAuth();

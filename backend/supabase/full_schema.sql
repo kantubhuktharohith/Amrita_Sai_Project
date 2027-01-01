@@ -53,6 +53,13 @@ CREATE INDEX IF NOT EXISTS idx_profiles_email_lower
 
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Profiles are viewable by everyone" ON public.profiles;
+DROP POLICY IF EXISTS "Users can view own profile or admins" ON public.profiles;
+CREATE POLICY "Users can view own profile or admins"
+  ON public.profiles FOR SELECT
+  TO authenticated
+  USING (auth.uid() = user_id OR public.has_role(auth.uid(), 'admin'));
+
 DROP POLICY IF EXISTS "Users can update their own profile" ON public.profiles;
 CREATE POLICY "Users can update their own profile"
   ON public.profiles FOR UPDATE
@@ -1030,7 +1037,6 @@ DO $do$
 DECLARE r record;
 BEGIN
   FOR r IN SELECT * FROM (VALUES
-    ('public.profiles', 'Profiles are viewable by everyone'),
     ('public.free_courses', 'Anyone can view courses'),
     ('public.course_roadmaps', 'Anyone can view roadmaps'),
     ('public.technical_bodies', 'Anyone can view library items'),

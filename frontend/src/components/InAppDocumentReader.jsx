@@ -15,8 +15,6 @@ import {
   BookOpen,
   FileText,
   Loader2,
-  X,
-  AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -27,8 +25,13 @@ import {
   IMAGE_EXTS,
   OFFICE_EXTS,
   getExtension,
-  safeDestroy,
-} from "./document-reader/readerUtils";
+} from "@/lib/readerUtils";
+import { useDocumentLoader } from "@/hooks/useDocumentLoader";
+import {
+  OfficeViewerFallback,
+  PdfFailedFallback,
+  PageGridModal,
+} from "./document-reader/DocumentFallbackViews";
 
 if (typeof Promise.withResolvers === "undefined") {
   Promise.withResolvers = function () {
@@ -62,19 +65,11 @@ export function InAppDocumentReader({
   fullHeight = false,
 }) {
   const stageRef = useRef(null);
-  const [pdfDoc, setPdfDoc] = useState(null);
-  const [docxPages, setDocxPages] = useState([]);
-  const [docxStyles, setDocxStyles] = useState("");
-  const [numPages, setNumPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [zoom, setZoom] = useState(1);
   const [bookMode, setBookMode] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth >= 768 : true,
   );
-  const [loading, setLoading] = useState(true);
-  const [loadProgress, setLoadProgress] = useState(null);
-  const [pdfFailed, setPdfFailed] = useState(false);
-  const [docxFailed, setDocxFailed] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [officeViewer, setOfficeViewer] = useState("office");
   const [showGrid, setShowGrid] = useState(false);
@@ -134,215 +129,23 @@ export function InAppDocumentReader({
     (OFFICE_EXTS.includes(effectiveExt) ||
       OFFICE_EXTS.includes(normalizedFileType));
 
-  // Load DOCX
-  useEffect(() => {
-    if (!url || !isDocx) return;
-    let cancelled = false;
-    const controller = new AbortController();
-    const measureHost = document.createElement("div");
-    Object.assign(measureHost.style, {
-      position: "fixed",
-      left: "-99999px",
-      top: "0",
-      visibility: "hidden",
-      pointerEvents: "none",
-    });
-    document.body.appendChild(measureHost);
+  const {
+    pdfDoc,
+    docxPages,
+    docxStyles,
+    numPages,
+    loading,
+    loadProgress,
+    pdfFailed,
+    docxFailed,
+    resetKey,
+  } = useDocumentLoader({ url, isImage, isDocx, isOfficeDoc });
 
-    setLoading(true);
-    setLoadProgress(null);
-    setDocxFailed(false);
+  useEffect(() => {
     setLoadError(false);
-    setDocxPages([]);
-    setDocxStyles("");
-    setPdfDoc(null);
-    setNumPages(0);
     setCurrentPage(1);
     setZoom(1);
-
-    (async () => {
-      try {
-        const [{ renderAsync }, res] = await Promise.all([
-          import("docx-preview"),
-          fetch(url, { signal: controller.signal }),
-        ]);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const contentLength = Number(res.headers.get("content-length") || 0);
-        let buffer;
-        if (contentLength > 0 && res.body?.getReader) {
-          const reader = res.body.getReader();
-          const chunks = [];
-          let received = 0;
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            chunks.push(value);
-            received += value.length;
-            if (!cancelled)
-              setLoadProgress(
-                Math.min(99, Math.round((received / contentLength) * 100)),
-              );
-          }
-          const combined = new Uint8Array(received);
-          let offset = 0;
-          for (const chunk of chunks) {
-            combined.set(chunk, offset);
-            offset += chunk.length;
-          }
-          buffer = combined.buffer;
-        } else {
-          buffer = await res.arrayBuffer();
-        }
-        if (cancelled) return;
-
-        const styleContainer = document.createElement("div");
-        const bodyContainer = document.createElement("div");
-        measureHost.append(styleContainer, bodyContainer);
-
-        await renderAsync(buffer, bodyContainer, styleContainer, {
-          className: "docx-book-page",
-          inWrapper: false,
-          breakPages: true,
-          ignoreLastRenderedPageBreak: false,
-          ignoreWidth: false,
-          ignoreHeight: false,
-          renderHeaders: true,
-          renderFooters: true,
-          renderFootnotes: true,
-          renderEndnotes: true,
-          useBase64URL: true,
-        });
-        if (cancelled) return;
-
-        const cssText = Array.from(styleContainer.querySelectorAll("style"))
-          .map((s) => s.textContent || "")
-          .join("\n");
-        const rawSections = Array.from(
-          bodyContainer.querySelectorAll("section.docx-book-page"),
-        );
-        const pages = [];
-
-        for (const el of rawSections.length > 0
-          ? rawSections
-          : [bodyContainer]) {
-          const rect = el.getBoundingClientRect();
-          const pageWidth = Math.max(
-            Math.round(el.offsetWidth || rect.width || 794),
-            300,
-          );
-          const rawHeight = Math.round(
-            el.scrollHeight || el.offsetHeight || rect.height || 1123,
-          );
-          const parsedMinHeight = parseFloat(
-            window.getComputedStyle(el).minHeight || "0",
-          );
-          const expectedH =
-            parsedMinHeight >= pageWidth * 1.1 &&
-            parsedMinHeight <= pageWidth * 1.6
-              ? Math.round(parsedMinHeight)
-              : Math.round(pageWidth * 1.414);
-          const clonedEl = el.cloneNode(true);
-
-          if (rawHeight > expectedH * 1.15) {
-            for (let i = 0; i < Math.ceil(rawHeight / expectedH); i++) {
-              pages.push({
-                node: clonedEl,
-                width: pageWidth,
-                height: expectedH,
-                offsetY: i * expectedH,
-              });
-            }
-          } else {
-            pages.push({
-              node: clonedEl,
-              width: pageWidth,
-              height: Math.max(rawHeight, 200),
-              offsetY: 0,
-            });
-          }
-        }
-
-        setDocxStyles(cssText);
-        setDocxPages(pages);
-        setNumPages(pages.length);
-        setLoading(false);
-      } catch (err) {
-        if (cancelled || err?.name === "AbortError") return;
-        console.warn("DOCX book reader load failed:", err);
-        toast.info(
-          "Book preview unavailable for this file. Opening viewer fallback.",
-        );
-        setDocxFailed(true);
-        setLoading(false);
-      } finally {
-        measureHost.remove();
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-      controller.abort();
-      measureHost.remove();
-    };
-  }, [url, isDocx]);
-
-  // Load PDF (Range streaming)
-  useEffect(() => {
-    if (!url || isImage || isDocx || isOfficeDoc) {
-      if (!isDocx) setLoading(false);
-      return;
-    }
-    let cancelled = false;
-    let loadingTask = null;
-    let loadedDoc = null;
-    setLoading(true);
-    setLoadProgress(null);
-    setPdfFailed(false);
-    setDocxFailed(false);
-    setLoadError(false);
-    setPdfDoc(null);
-    setDocxPages([]);
-    setCurrentPage(1);
-    setZoom(1);
-
-    (async () => {
-      try {
-        const cdnBase = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version || "6.5.438"}`;
-        loadingTask = pdfjsLib.getDocument({
-          url,
-          withCredentials: false,
-          rangeChunkSize: 1024 * 1024,
-          disableAutoFetch: true,
-          disableStream: false,
-          cMapUrl: `${cdnBase}/cmaps/`,
-          cMapPacked: true,
-          standardFontDataUrl: `${cdnBase}/standard_fonts/`,
-          wasmUrl: `${cdnBase}/wasm/`,
-        });
-        loadingTask.onProgress = ({ loaded, total }) => {
-          if (!cancelled && total > 0)
-            setLoadProgress(Math.min(100, Math.round((loaded / total) * 100)));
-        };
-        const doc = await loadingTask.promise;
-        if (cancelled) return safeDestroy(doc);
-        loadedDoc = doc;
-        setPdfDoc(doc);
-        setNumPages(doc.numPages);
-        setLoading(false);
-      } catch (err) {
-        if (cancelled) return;
-        console.warn("PDF.js streaming load failed:", err);
-        setPdfFailed(true);
-        setLoading(false);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-      safeDestroy(loadedDoc || loadingTask);
-    };
-  }, [url, isImage, isDocx, isOfficeDoc]);
+  }, [resetKey]);
 
   const isSpread = bookMode && !isMobile && numPages > 1;
   const step = isSpread ? 2 : 1;
@@ -431,160 +234,32 @@ export function InAppDocumentReader({
     </>
   );
 
-  // Office viewer fallback
   if (isOfficeDoc || (isDocx && docxFailed)) {
-    const activeEmbedUrl =
-      officeViewer === "office"
-        ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`
-        : `https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true`;
-    const altViewerLabel =
-      officeViewer === "office"
-        ? "Switch to Google Viewer"
-        : "Switch to Office Viewer";
-    const downloadLabel = isDocx
-      ? "Download DOCX"
-      : effectiveExt === "doc" || normalizedFileType === "doc"
-        ? "Download DOC"
-        : "Download Document";
-    const switchViewer = () => {
-      setLoadError(false);
-      setOfficeViewer((v) => (v === "office" ? "google" : "office"));
-      setShowMore(false);
-    };
-
     return (
-      <div className={stageCls}>
-        {loadError ? (
-          <div className="h-full flex flex-col items-center justify-center p-6 text-center gap-4">
-            <AlertCircle className="h-10 w-10 text-muted-foreground" />
-            <div className="space-y-1 max-w-sm">
-              <p className="text-sm font-medium text-foreground">
-                Unable to preview this document inline
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Try switching viewers, opening it in a new tab, or downloading
-                it directly.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={switchViewer}
-                className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition"
-              >
-                {altViewerLabel}
-              </button>
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2 rounded-lg border border-border bg-background text-foreground text-xs font-semibold hover:bg-muted transition"
-              >
-                Open in New Tab
-              </a>
-              <button
-                type="button"
-                onClick={() => onDownload?.()}
-                className="px-4 py-2 rounded-lg border border-border bg-background text-foreground text-xs font-semibold hover:bg-muted transition"
-              >
-                {downloadLabel}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <iframe
-            key={officeViewer}
-            src={activeEmbedUrl}
-            title={title}
-            onError={() => setLoadError(true)}
-            className="w-full h-full border-0 bg-white"
-          />
-        )}
-
-        <div className={barCls}>
-          <span className="px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium bg-neutral-100 dark:bg-neutral-700/70 rounded-md whitespace-nowrap uppercase">
-            {effectiveExt || normalizedFileType || "DOC"}
-          </span>
-          {commonControls}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setShowMore((v) => !v)}
-              className={CTRL_BTN}
-              title="More options"
-              aria-label="More options"
-            >
-              <MoreHorizontal className="h-4 w-4" />
-            </button>
-            {showMore && (
-              <div className="absolute bottom-11 right-0 w-52 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 shadow-xl p-1.5 text-xs space-y-1">
-                <button
-                  type="button"
-                  onClick={switchViewer}
-                  className={MENU_ITEM}
-                >
-                  <FileText className="h-3.5 w-3.5" /> {altViewerLabel}
-                </button>
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setShowMore(false)}
-                  className={MENU_ITEM}
-                >
-                  <BookOpen className="h-3.5 w-3.5" /> Open in New Tab
-                </a>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowMore(false);
-                    onDownload?.();
-                  }}
-                  className={MENU_ITEM}
-                >
-                  <Download className="h-3.5 w-3.5" /> {downloadLabel}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+      <OfficeViewerFallback
+        url={url}
+        title={title}
+        stageCls={stageCls}
+        barCls={barCls}
+        ctrlBtnCls={CTRL_BTN}
+        menuItemCls={MENU_ITEM}
+        effectiveExt={effectiveExt}
+        normalizedFileType={normalizedFileType}
+        isDocx={isDocx}
+        officeViewer={officeViewer}
+        setOfficeViewer={setOfficeViewer}
+        loadError={loadError}
+        setLoadError={setLoadError}
+        showMore={showMore}
+        setShowMore={setShowMore}
+        commonControls={commonControls}
+        onDownload={onDownload}
+      />
     );
   }
 
-  // Fallback for PDFs that PDF.js could not load
   if (pdfFailed) {
-    return (
-      <div className="flex-1 min-h-0 w-full bg-[#f4f5f7] dark:bg-neutral-900 flex flex-col items-center justify-center p-6 text-center gap-4">
-        <AlertCircle className="h-10 w-10 text-muted-foreground" />
-        <div className="space-y-1 max-w-sm">
-          <p className="text-sm font-medium text-foreground">
-            Unable to render this PDF inline
-          </p>
-          <p className="text-xs text-muted-foreground">
-            This file may be very large or use an unsupported encoding. You can
-            open it directly in your browser or download it.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition"
-          >
-            Open in New Tab
-          </a>
-          <button
-            type="button"
-            onClick={() => onDownload?.()}
-            className="px-4 py-2 rounded-lg border border-border bg-background text-foreground text-xs font-semibold hover:bg-muted transition"
-          >
-            Download PDF
-          </button>
-        </div>
-      </div>
-    );
+    return <PdfFailedFallback url={url} onDownload={onDownload} />;
   }
 
   const hasDocument = isDocx ? docxPages.length > 0 : Boolean(pdfDoc);
@@ -788,44 +463,13 @@ export function InAppDocumentReader({
       )}
 
       {showGrid && hasDocument && (
-        <div className="absolute inset-0 z-30 bg-black/60 backdrop-blur flex items-center justify-center p-4">
-          <div className="w-full max-w-3xl max-h-[82vh] bg-white dark:bg-neutral-900 text-foreground rounded-2xl border shadow-2xl flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 border-b">
-              <span className="text-sm font-semibold">
-                Jump to Page ({numPages} pages)
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowGrid(false)}
-                className="p-1 rounded-md hover:bg-muted"
-                aria-label="Close page grid"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="p-4 overflow-y-auto grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2">
-              {Array.from({ length: numPages }, (_, i) => i + 1).map(
-                (pageNo) => {
-                  const isActive =
-                    pageNo === leftPage || (rightPage && pageNo === rightPage);
-                  return (
-                    <button
-                      key={pageNo}
-                      type="button"
-                      onClick={() => {
-                        setCurrentPage(pageNo);
-                        setShowGrid(false);
-                      }}
-                      className={`py-2.5 rounded-lg border text-xs font-semibold transition ${isActive ? "bg-primary text-primary-foreground border-primary" : "bg-card hover:bg-muted border-border"}`}
-                    >
-                      Page {pageNo}
-                    </button>
-                  );
-                },
-              )}
-            </div>
-          </div>
-        </div>
+        <PageGridModal
+          numPages={numPages}
+          leftPage={leftPage}
+          rightPage={rightPage}
+          onJumpToPage={setCurrentPage}
+          onClose={() => setShowGrid(false)}
+        />
       )}
     </div>
   );

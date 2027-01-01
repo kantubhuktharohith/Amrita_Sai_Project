@@ -7,20 +7,18 @@ import {
   deleteInterviewSession,
 } from "@/lib/mockInterviewHistory";
 import { saveActiveInterviewSession } from "@/lib/mockInterviewSessionStore";
-import { Upload, ArrowLeft, Loader2, X, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  TARGET_ROLES,
   INTERVIEW_TYPES,
-  DIFFICULTIES,
   readFileAsBase64,
-} from "@/components/mock-interview/mockInterviewUtils";
+} from "@/lib/mockInterviewUtils";
 import { extractLinesFromPdf, validateResumeContent } from "@/lib/resumeParser";
+import { ResumeUploadCard } from "@/components/mock-interview/ResumeUploadCard";
+import { InterviewSettingsCard } from "@/components/mock-interview/InterviewSettingsCard";
 import { InterviewHistoryCard } from "@/components/mock-interview/InterviewHistoryCard";
 import { InterviewSummaryReport } from "@/components/mock-interview/InterviewSummaryReport";
 
-const SELECT_CLS =
-  "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 const EMPTY_RESUME = { fileName: "", text: "", imageBase64: "", mimeType: "" };
 const INITIAL_CONFIG = {
   targetRole: "Software Engineer",
@@ -42,22 +40,14 @@ const MockInterviewPage = () => {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
-  // Stage: "setup" | "summary"
   const [stage, setStage] = useState("setup");
   const [resume, setResume] = useState(EMPTY_RESUME);
   const [isParsingFile, setIsParsingFile] = useState(false);
 
   const [config, setConfig] = useState(INITIAL_CONFIG);
   const updateConfig = (patch) => setConfig((prev) => ({ ...prev, ...patch }));
-  const {
-    targetRole,
-    customRole,
-    suggestedRoles,
-    isSuggestingRoles,
-    interviewType,
-    difficulty,
-    questionCount,
-  } = config;
+  const { targetRole, customRole, interviewType, difficulty, questionCount } =
+    config;
 
   const [isStarting, setIsStarting] = useState(false);
   const [usage, setUsage] = useState(null);
@@ -283,7 +273,6 @@ const MockInterviewPage = () => {
   return (
     <div className="min-h-screen pb-16">
       <div className="container mt-8 max-w-5xl mx-auto px-4 space-y-6">
-        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-4">
           <h1 className="font-display text-2xl md:text-3xl font-semibold text-foreground">
             Resume-Based AI Mock Interview
@@ -311,271 +300,29 @@ const MockInterviewPage = () => {
           </div>
         </div>
 
-        {/* SETUP + HISTORY */}
         {stage === "setup" && (
           <div className="space-y-8">
             <form
               onSubmit={handleStartInterview}
               className="grid gap-6 lg:grid-cols-5"
             >
-              {/* Resume Upload */}
-              <div className="lg:col-span-3 rounded-xl border bg-card p-5 shadow-card flex flex-col gap-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="font-display font-semibold text-base text-foreground">
-                    1. Upload Your Resume
-                  </h2>
-                  {resume.fileName && (
-                    <span className="inline-flex items-center rounded-full bg-secondary text-secondary-foreground px-2.5 py-0.5 text-xs font-semibold gap-1">
-                      {resume.fileName}
-                      <button
-                        type="button"
-                        onClick={clearResume}
-                        aria-label="Remove uploaded resume"
-                        className="ml-1 hover:text-destructive"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    </span>
-                  )}
-                </div>
+              <ResumeUploadCard
+                resume={resume}
+                fileInputRef={fileInputRef}
+                isParsingFile={isParsingFile}
+                onFileUpload={handleFileUpload}
+                onClearResume={clearResume}
+              />
 
-                <div
-                  onClick={() => fileInputRef.current?.click()}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    const file = e.dataTransfer.files?.[0];
-                    if (file) handleFileUpload(file);
-                  }}
-                  className={`flex-1 min-h-[200px] border-2 border-dashed rounded-xl p-6 text-center cursor-pointer flex flex-col items-center justify-center transition-colors ${
-                    resume.fileName
-                      ? "border-emerald-500/50 bg-emerald-500/[0.03] hover:border-emerald-500/70"
-                      : "hover:border-primary/60 hover:bg-primary/[0.02]"
-                  }`}
-                >
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".pdf,.txt,.md,.png,.jpg,.jpeg,.webp"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) handleFileUpload(file);
-                      e.target.value = "";
-                    }}
-                  />
-                  {isParsingFile ? (
-                    <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                      <Loader2 className="h-7 w-7 animate-spin text-primary" />
-                      <span className="text-xs font-medium">
-                        Reading resume...
-                      </span>
-                    </div>
-                  ) : resume.fileName ? (
-                    <div className="flex flex-col items-center gap-2">
-                      <div className="h-10 w-10 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                        <CheckCircle2 className="h-5 w-5" />
-                      </div>
-                      <p className="text-xs sm:text-sm font-medium text-foreground">
-                        Resume Uploaded
-                      </p>
-                      <p className="text-xs text-muted-foreground max-w-full truncate px-2">
-                        {resume.fileName}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={clearResume}
-                        className="mt-1 inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-destructive hover:border-destructive/50 transition-colors"
-                      >
-                        <X className="h-3 w-3" /> Remove
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col items-center gap-2">
-                      <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center">
-                        <Upload className="h-5 w-5" />
-                      </div>
-                      <p className="text-xs sm:text-sm font-medium text-foreground">
-                        Upload Your Resume
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Interview Settings */}
-              <div className="lg:col-span-2 rounded-xl border bg-card p-5 shadow-card space-y-4 flex flex-col justify-between">
-                <div className="space-y-4">
-                  <h2 className="font-display font-semibold text-base text-foreground">
-                    2. Interview Settings
-                  </h2>
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <label className="text-xs font-semibold leading-none">
-                        Target Role
-                      </label>
-                      {(resume.text.trim().length >= 30 ||
-                        resume.imageBase64) && (
-                        <button
-                          type="button"
-                          disabled={isSuggestingRoles}
-                          onClick={() => detectRolesFromResume(resume)}
-                          className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline disabled:opacity-60"
-                        >
-                          {isSuggestingRoles ? (
-                            <>
-                              <Loader2 className="h-3 w-3 animate-spin" />{" "}
-                              Detecting roles...
-                            </>
-                          ) : (
-                            "Detect from resume"
-                          )}
-                        </button>
-                      )}
-                    </div>
-                    <select
-                      value={targetRole}
-                      onChange={(e) =>
-                        updateConfig({ targetRole: e.target.value })
-                      }
-                      className={SELECT_CLS}
-                    >
-                      {suggestedRoles.length > 0 && (
-                        <optgroup label="Recommended from Resume">
-                          {suggestedRoles.map((role) => (
-                            <option key={`rec-${role}`} value={role}>
-                              {role}
-                            </option>
-                          ))}
-                        </optgroup>
-                      )}
-                      {suggestedRoles.length > 0 ? (
-                        <optgroup label="Standard Roles">
-                          {TARGET_ROLES.filter(
-                            (role) => !suggestedRoles.includes(role),
-                          ).map((role) => (
-                            <option key={role} value={role}>
-                              {role}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ) : (
-                        TARGET_ROLES.map((role) => (
-                          <option key={role} value={role}>
-                            {role}
-                          </option>
-                        ))
-                      )}
-                      <option value="__custom__">Custom Role...</option>
-                    </select>
-                    {suggestedRoles.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                        <span className="text-[10px] font-medium text-muted-foreground">
-                          Resume matches:
-                        </span>
-                        {suggestedRoles.map((role) => (
-                          <button
-                            key={`chip-${role}`}
-                            type="button"
-                            onClick={() => updateConfig({ targetRole: role })}
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-medium border transition-colors ${
-                              targetRole === role
-                                ? "bg-primary text-primary-foreground border-primary"
-                                : "bg-muted/50 text-muted-foreground border-border hover:border-primary/50 hover:text-foreground"
-                            }`}
-                          >
-                            {role}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {targetRole === "__custom__" && (
-                      <input
-                        value={customRole}
-                        onChange={(e) =>
-                          updateConfig({ customRole: e.target.value })
-                        }
-                        placeholder="e.g. React Native Developer"
-                        className={`${SELECT_CLS} mt-1.5 placeholder:text-muted-foreground`}
-                      />
-                    )}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold leading-none">
-                      Interview Focus
-                    </label>
-                    <select
-                      value={interviewType}
-                      onChange={(e) =>
-                        updateConfig({ interviewType: e.target.value })
-                      }
-                      className={SELECT_CLS}
-                    >
-                      {INTERVIEW_TYPES.map((type) => (
-                        <option key={type} value={type}>
-                          {type}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold leading-none">
-                        Difficulty
-                      </label>
-                      <select
-                        value={difficulty}
-                        onChange={(e) =>
-                          updateConfig({ difficulty: e.target.value })
-                        }
-                        className={SELECT_CLS}
-                      >
-                        {DIFFICULTIES.map((lvl) => (
-                          <option key={lvl} value={lvl}>
-                            {lvl}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold leading-none">
-                        Questions
-                      </label>
-                      <select
-                        value={questionCount}
-                        onChange={(e) =>
-                          updateConfig({ questionCount: e.target.value })
-                        }
-                        className={SELECT_CLS}
-                      >
-                        {["3", "5", "8"].map((n) => (
-                          <option key={n} value={n}>
-                            {n} Questions
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isStarting || isParsingFile || !hasResume}
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-xs sm:text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 bg-primary hover:bg-primary/90 px-4 py-2 w-full bg-hero-gradient text-white h-10 mt-4"
-                >
-                  {isStarting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" /> Analyzing
-                      Resume & Preparing...
-                    </>
-                  ) : (
-                    "Start AI Mock Interview"
-                  )}
-                </button>
-              </div>
+              <InterviewSettingsCard
+                resume={resume}
+                config={config}
+                updateConfig={updateConfig}
+                onDetectRoles={() => detectRolesFromResume(resume)}
+                isStarting={isStarting}
+                isParsingFile={isParsingFile}
+                hasResume={hasResume}
+              />
             </form>
 
             <InterviewHistoryCard
@@ -586,7 +333,6 @@ const MockInterviewPage = () => {
           </div>
         )}
 
-        {/* FINAL SUMMARY REPORT */}
         {stage === "summary" && finalReport && (
           <InterviewSummaryReport
             finalReport={finalReport}

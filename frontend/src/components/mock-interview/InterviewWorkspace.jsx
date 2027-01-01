@@ -12,7 +12,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { CODE_LANGUAGES } from "./mockInterviewUtils";
+import { CODE_LANGUAGES } from "@/lib/mockInterviewUtils";
 
 export const InterviewWorkspace = ({
   roomTab,

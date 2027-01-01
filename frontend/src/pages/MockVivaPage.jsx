@@ -1,15 +1,18 @@
-import { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { getUserProfile } from "@/lib/profileService";
 import { BRANCH_PILLS } from "@/data/academicConstants";
+import { useVivaSpeech } from "@/hooks/useVivaSpeech";
+import {
+  MAX_EXAM_VIOLATIONS,
+  useVivaProctoring,
+} from "@/hooks/useVivaProctoring";
 import VivaSetupCard from "@/components/mock-viva/VivaSetupCard";
 import VivaActiveSession from "@/components/mock-viva/VivaActiveSession";
 import VivaResultsView from "@/components/mock-viva/VivaResultsView";
-
-const MAX_EXAM_VIOLATIONS = 3;
 
 function pickRandomLocal(items, count) {
   const pool = [...items];
@@ -18,20 +21,6 @@ function pickRandomLocal(items, count) {
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
   return pool.slice(0, Math.min(count, pool.length));
-}
-
-function pickPreferredVoice() {
-  const voices = window.speechSynthesis.getVoices?.() || [];
-  return (
-    voices.find(
-      (v) =>
-        /en/i.test(v.lang) &&
-        /(natural|google|samantha|daniel|aria|jenny|ravi|heera|neerja)/i.test(v.name),
-    ) ||
-    voices.find((v) => /en-IN/i.test(v.lang)) ||
-    voices.find((v) => /^en/i.test(v.lang)) ||
-    null
-  );
 }
 
 const MockVivaPage = () => {
@@ -72,203 +61,33 @@ const MockVivaPage = () => {
   const [sessionAnswers, setSessionAnswers] = useState({});
   const [sessionFinished, setSessionFinished] = useState(false);
 
-  const [violations, setViolations] = useState(0);
-  const [autoSubmitted, setAutoSubmitted] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const hasEnteredFullscreenRef = useRef(false);
-  const lastViolationAtRef = useRef(0);
-  const isExamLocked = sessionActive && !sessionFinished;
-
-  const ttsSupported =
-    typeof window !== "undefined" && "speechSynthesis" in window;
-  const [autoSpeak, setAutoSpeak] = useState(true);
-  const [speakingKey, setSpeakingKey] = useState(null);
-  const utteranceRef = useRef(null);
-  const speakTimerRef = useRef(null);
-
-  const stopSpeaking = useCallback(() => {
-    if (speakTimerRef.current) {
-      clearTimeout(speakTimerRef.current);
-      speakTimerRef.current = null;
-    }
-    if (ttsSupported) window.speechSynthesis.cancel();
-    utteranceRef.current = null;
-    setSpeakingKey(null);
-  }, [ttsSupported]);
-
-  const speakText = useCallback(
-    (text, key) => {
-      if (!ttsSupported) {
-        toast.error("Text-to-speech is not supported in this browser.");
-        return;
-      }
-      if (
-        typeof navigator !== "undefined" &&
-        navigator.userActivation &&
-        !navigator.userActivation.hasBeenActive
-      ) {
-        return;
-      }
-      const clean = String(text || "").trim();
-      if (!clean) return;
-
-      stopSpeaking();
-      window.speechSynthesis.resume();
-
-      // Short delay after cancel() prevents Chrome/Edge from dropping speak()
-      speakTimerRef.current = setTimeout(() => {
-        const utterance = new SpeechSynthesisUtterance(clean);
-        const voice = pickPreferredVoice();
-        if (voice) {
-          utterance.voice = voice;
-          utterance.lang = voice.lang;
-        } else {
-          utterance.lang = "en-US";
-        }
-        utterance.rate = 0.98;
-        utterance.onstart = () => setSpeakingKey(key);
-        utterance.onend = () => {
-          utteranceRef.current = null;
-          setSpeakingKey(null);
-        };
-        utterance.onerror = () => {
-          utteranceRef.current = null;
-          setSpeakingKey(null);
-        };
-        utteranceRef.current = utterance;
-        window.speechSynthesis.speak(utterance);
-      }, 80);
-    },
-    [ttsSupported, stopSpeaking],
-  );
-
   const currentQuestion =
     sessionActive && !sessionFinished ? sessionQuestions[currentIdx] : null;
+  const isExamLocked = sessionActive && !sessionFinished;
 
-  useEffect(() => {
-    if (!ttsSupported || !autoSpeak || !currentQuestion?.question) return;
-    speakText(currentQuestion.question, `q-${currentQuestion.id}`);
-  }, [ttsSupported, autoSpeak, currentQuestion?.id, currentQuestion?.question, speakText]);
+  const {
+    ttsSupported,
+    autoSpeak,
+    setAutoSpeak,
+    speakingKey,
+    speakText,
+    stopSpeaking,
+  } = useVivaSpeech(currentQuestion);
 
-  useEffect(() => stopSpeaking, [stopSpeaking]);
-
-  const enterFullscreen = useCallback(async () => {
-    try {
-      const el = document.documentElement;
-      if (!document.fullscreenElement && el.requestFullscreen) {
-        await el.requestFullscreen();
-      }
-      setIsFullscreen(Boolean(document.fullscreenElement));
-      if (document.fullscreenElement) {
-        hasEnteredFullscreenRef.current = true;
-      }
-    } catch {
-      // Browser may block fullscreen if not triggered by a direct user gesture
-    }
-  }, []);
-
-  const exitFullscreen = useCallback(async () => {
-    try {
-      if (document.fullscreenElement && document.exitFullscreen) {
-        await document.exitFullscreen();
-      }
-    } catch {
-      // ignore
-    } finally {
-      setIsFullscreen(false);
-    }
-  }, []);
-
-  const recordViolation = useCallback(
-    (reason) => {
-      const now = Date.now();
-      // Debounce so a single Alt+Tab firing both blur & visibilitychange counts once
-      if (now - lastViolationAtRef.current < 1200) return;
-      lastViolationAtRef.current = now;
-
-      setViolations((prev) => {
-        const next = prev + 1;
-        if (next >= MAX_EXAM_VIOLATIONS) {
-          stopSpeaking();
-          setAutoSubmitted(true);
-          setSessionFinished(true);
-          exitFullscreen();
-          toast.error(
-            `Exam auto-submitted (${MAX_EXAM_VIOLATIONS}/${MAX_EXAM_VIOLATIONS} violations): ${reason}.`,
-          );
-        } else {
-          toast.warning(
-            `Warning ${next}/${MAX_EXAM_VIOLATIONS}: ${reason}. Leaving the exam window again will auto-submit your viva.`,
-          );
-        }
-        return next;
-      });
-    },
-    [stopSpeaking, exitFullscreen],
-  );
-
-  useEffect(() => {
-    if (!isExamLocked) return;
-
-    const handleFullscreenChange = () => {
-      const active = Boolean(document.fullscreenElement);
-      setIsFullscreen(active);
-      if (active) {
-        hasEnteredFullscreenRef.current = true;
-      } else if (hasEnteredFullscreenRef.current) {
-        recordViolation("Exited fullscreen mode");
-      }
-    };
-    const handleVisibilityChange = () => {
-      if (document.hidden) recordViolation("Switched tab or minimized browser");
-    };
-    const handleWindowBlur = () => recordViolation("Left the exam window");
-    const handleBeforeUnload = (e) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    const preventAction = (e) => e.preventDefault();
-    const handleKeyDown = (e) => {
-      const key = e.key.toLowerCase();
-      const ctrlOrMeta = e.ctrlKey || e.metaKey;
-      const blockedShortcut =
-        key === "f12" ||
-        (ctrlOrMeta && e.shiftKey && ["i", "j", "c"].includes(key)) ||
-        (ctrlOrMeta && ["u", "p", "s", "c", "v", "x"].includes(key));
-      if (blockedShortcut) e.preventDefault();
-    };
-
-    setIsFullscreen(Boolean(document.fullscreenElement));
-    document.addEventListener("fullscreenchange", handleFullscreenChange);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    window.addEventListener("blur", handleWindowBlur);
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    document.addEventListener("contextmenu", preventAction);
-    document.addEventListener("copy", preventAction);
-    document.addEventListener("cut", preventAction);
-    document.addEventListener("paste", preventAction);
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("fullscreenchange", handleFullscreenChange);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("blur", handleWindowBlur);
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-      document.removeEventListener("contextmenu", preventAction);
-      document.removeEventListener("copy", preventAction);
-      document.removeEventListener("cut", preventAction);
-      document.removeEventListener("paste", preventAction);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isExamLocked, recordViolation]);
-
-  useEffect(() => {
-    return () => {
-      if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
-    };
-  }, []);
+  const handleAutoSubmit = useCallback(() => setSessionFinished(true), []);
+  const {
+    violations,
+    autoSubmitted,
+    setAutoSubmitted,
+    isFullscreen,
+    enterFullscreen,
+    exitFullscreen,
+    resetProctoring,
+  } = useVivaProctoring({
+    isExamLocked,
+    stopSpeaking,
+    onAutoSubmit: handleAutoSubmit,
+  });
 
   const loadBank = useCallback(async () => {
     setLoadingBank(true);
@@ -311,7 +130,8 @@ const MockVivaPage = () => {
         ? bankQuestions
         : bankQuestions.filter(
             (q) =>
-              q.branch === selectedBranch || q.branch === "General / All Branches",
+              q.branch === selectedBranch ||
+              q.branch === "General / All Branches",
           ),
     [bankQuestions, selectedBranch],
   );
@@ -321,7 +141,11 @@ const MockVivaPage = () => {
       branchFiltered.filter((q) => {
         const qYear = String(q.year || "All").trim();
         const qSem = String(q.semester || "All").trim();
-        if (selectedYear !== "All" && qYear !== "All" && qYear !== selectedYear) {
+        if (
+          selectedYear !== "All" &&
+          qYear !== "All" &&
+          qYear !== selectedYear
+        ) {
           return false;
         }
         if (
@@ -356,10 +180,7 @@ const MockVivaPage = () => {
     setSessionQuestions(picked);
     setCurrentIdx(0);
     setSessionAnswers({});
-    setViolations(0);
-    setAutoSubmitted(false);
-    hasEnteredFullscreenRef.current = false;
-    lastViolationAtRef.current = 0;
+    resetProctoring();
     setSessionFinished(false);
     setSessionActive(true);
   };
@@ -373,14 +194,12 @@ const MockVivaPage = () => {
 
   const startSession = async () => {
     if (!isSelectionComplete) {
-      toast.error(
+      return toast.error(
         "Please select Department, Year, Semester, and Subject first.",
       );
-      return;
     }
     if (matchingQuestions.length === 0) {
-      toast.error("No questions available for the selected options.");
-      return;
+      return toast.error("No questions available for the selected options.");
     }
 
     const desiredCount = Math.min(
@@ -388,9 +207,7 @@ const MockVivaPage = () => {
       matchingQuestions.length,
     );
 
-    // Enter fullscreen immediately inside the click gesture
     await enterFullscreen();
-
     setSessionLoading(true);
     try {
       const res = await api.viva.getSession({
@@ -400,7 +217,11 @@ const MockVivaPage = () => {
         subject: selectedSubject,
       });
       const picked = Array.isArray(res?.data) ? res.data : [];
-      beginSession(picked.length > 0 ? picked : pickRandomLocal(matchingQuestions, desiredCount));
+      beginSession(
+        picked.length > 0
+          ? picked
+          : pickRandomLocal(matchingQuestions, desiredCount),
+      );
     } catch {
       beginSession(pickRandomLocal(matchingQuestions, desiredCount));
     } finally {

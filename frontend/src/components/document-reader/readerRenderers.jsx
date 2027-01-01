@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle } from "lucide-react";
-import { safeCancel } from "./readerUtils";
+import { safeCancel } from "@/lib/readerUtils";
 
 export function PdfPageCanvas({ pdfDoc, pageNumber, scale, maxWidth, maxHeight, className = "" }) {
   const canvasRef = useRef(null);

@@ -13,7 +13,7 @@ import {
 import {
   resolveRoadmapSteps,
   buildConnectorPath,
-} from "./roadmap/roadmapUtils";
+} from "@/lib/roadmapUtils";
 import { MilestoneCard } from "./roadmap/MilestoneCard";
 import { TopicDetailModal } from "./roadmap/TopicDetailModal";
 

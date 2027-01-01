@@ -6,7 +6,7 @@ import {
   Layers,
   X,
 } from "lucide-react";
-import { LEVEL_STYLES } from "./roadmapUtils";
+import { LEVEL_STYLES } from "@/lib/roadmapUtils";
 
 export function TopicDetailModal({
   selectedTopic,

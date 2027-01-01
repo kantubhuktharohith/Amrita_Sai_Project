@@ -9,7 +9,7 @@ import {
   Calendar,
   ArrowUpRight,
 } from "lucide-react";
-import { LEVEL_STYLES, findMatchingCourse } from "./roadmapUtils";
+import { LEVEL_STYLES, findMatchingCourse } from "@/lib/roadmapUtils";
 
 const MILESTONE_ICONS = [Layers, Shield, Compass, Cloud, Calendar];
 

@@ -4,7 +4,7 @@ import { extractLinesFromPdf } from "@/lib/resumeParser";
 import { BRANCH_PILLS, YEARS, SEMESTERS } from "@/data/academicConstants";
 import { Loader2, Upload, FileText, X, CheckCircle2, Eye } from "lucide-react";
 import { toast } from "sonner";
-import { parseVivaText } from "./vivaTextParser";
+import { parseVivaText } from "@/lib/vivaTextParser";
 
 export function AddVivaDumpDialog({
   open,

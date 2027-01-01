@@ -38,7 +38,6 @@ const AdminPanelPage = () => {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
-  const [isTogglingGlobalAi, setIsTogglingGlobalAi] = useState(false);
   const [togglingYearAi, setTogglingYearAi] = useState(null);
 
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -250,28 +249,6 @@ const AdminPanelPage = () => {
     4: aiSettingsData?.yearAiEnabled?.[4] ?? aiSettingsData?.yearAiEnabled?.["4"] ?? true,
   };
 
-  const handleToggleGlobalAi = async () => {
-    const nextValue = !globalAiEnabled;
-    setIsTogglingGlobalAi(true);
-    try {
-      const res = await api.admin.updateAiSettings({ globalAiEnabled: nextValue });
-      queryClient.setQueryData(["admin-ai-settings"], (old) => ({
-        globalAiEnabled: res?.data?.globalAiEnabled ?? nextValue,
-        yearAiEnabled: res?.data?.yearAiEnabled || old?.yearAiEnabled || yearAiEnabled,
-      }));
-      toast.success(
-        res?.message ||
-          (nextValue
-            ? "AI features turned ON for all eligible users."
-            : "AI features turned OFF globally for all users."),
-      );
-    } catch (err) {
-      toast.error(getGenericErrorMessage(err));
-    } finally {
-      setIsTogglingGlobalAi(false);
-    }
-  };
-
   const handleToggleYearAi = async (year) => {
     const current = yearAiEnabled[year] !== false;
     const nextValue = !current;
@@ -321,24 +298,6 @@ const AdminPanelPage = () => {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={handleToggleGlobalAi}
-            disabled={isTogglingGlobalAi}
-            title="Master switch to enable or disable AI features for all users"
-            className={`inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border h-9 rounded-md px-3 ${
-              globalAiEnabled
-                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
-                : "border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20"
-            }`}
-          >
-            {isTogglingGlobalAi ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Bot className="h-4 w-4" />
-            )}
-            <span>Global AI: {globalAiEnabled ? "ON" : "OFF"}</span>
-          </button>
-          <button
-            type="button"
             onClick={handleAdminLogout}
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3"
           >
@@ -362,11 +321,7 @@ const AdminPanelPage = () => {
               type="button"
               onClick={() => handleToggleYearAi(yr)}
               disabled={isLoading}
-              title={
-                !globalAiEnabled
-                  ? `Global AI is OFF. Turning Year ${yr} ${isOn ? "OFF" : "ON"} will apply once Global AI is turned back ON.`
-                  : `Click to turn AI features ${isOn ? "OFF" : "ON"} for Year ${yr} students`
-              }
+              title={`Click to turn AI features ${isOn ? "OFF" : "ON"} for Year ${yr} students`}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors disabled:opacity-50 ${
                 isOn
                   ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
@@ -380,11 +335,6 @@ const AdminPanelPage = () => {
             </button>
           );
         })}
-        {!globalAiEnabled && (
-          <span className="ml-auto text-xs font-medium text-destructive">
-            Global AI is OFF — paused for all years
-          </span>
-        )}
       </div>
 
       {/* Stats Cards */}
